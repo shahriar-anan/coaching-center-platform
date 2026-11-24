@@ -149,6 +149,8 @@ public enum ErrorCode {
 	OPEN_ADMISSION,
 	/** Someone else changed the same row first (optimistic lock). The client reloads and tries again. */
 	STALE_VERSION,
+	/** A course rule refused the action. The message is a courses.errors key the web translates (contracts section 2). */
+	LMS_REFUSED,
 	INTERNAL_ERROR
 
 }
