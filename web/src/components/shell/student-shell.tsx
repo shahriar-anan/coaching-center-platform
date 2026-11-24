@@ -114,6 +114,9 @@ function useHeaderHidden() {
 /** The exam and package detail pages keep their own wide frame (detail-layout.tsx); every other page uses the full width. */
 const DETAIL_PATH = /^\/(exam\/[^/]+|mcq\/m\/[^/]+|written\/m\/[^/]+)\/?$/;
 
+/** A course class page (stage U): the video takes the width, so the page gets a wide frame and no side menu. */
+const LEARN_PATH = /^\/courses\/[^/]+\/learn\/[^/]+\/?$/;
+
 /** The category pages (`/mcq/c/<id>`, `/written/c/<id>`): from desktop width up the subcategories sit beside the exam list. */
 const CATEGORY_PATH = /^\/(mcq|written)\/c\//;
 
@@ -386,7 +389,8 @@ export function StudentShell({ children }: { children: ReactNode }) {
   // The top bar needs the wider header from large width up; the content column stays 760 px on detail pages.
   // The landing page's eight links need a wider bar than the content column, so its header takes the full 1280 px.
   // With the side menu showing, the header fills the column beside it, so its toggle sits at the menu's edge.
-  const sidebarApplies = student && !EXAM_PATH.test(pathname) && !pending && !wide;
+  const theatre = LEARN_PATH.test(pathname);
+  const sidebarApplies = student && !EXAM_PATH.test(pathname) && !theatre && !pending && !wide;
   const headerColumn = student && !wide
     ? sidebarApplies
       ? "max-w-none"
@@ -476,12 +480,12 @@ export function StudentShell({ children }: { children: ReactNode }) {
         className={cn(
           "mx-auto w-full flex-1",
           // The wide landing page sets its own gutters and column per section.
-          !wide && (roomy ? "max-w-5xl px-4 pt-6 pb-10" : "max-w-[760px] px-4 pt-6 pb-10"),
+          !wide && (theatre ? "max-w-7xl px-4 pt-4 pb-10" : roomy ? "max-w-5xl px-4 pt-6 pb-10" : "max-w-[760px] px-4 pt-6 pb-10"),
           showTabs && "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10",
         )}
       >
         {/* Lists and cards sit in a centred 768 px column; the sitting paper keeps the full frame. */}
-        {roomy && !SITTING_PATH.test(pathname) ? <div className={cn("mx-auto w-full max-w-3xl", CATEGORY_PATH.test(pathname) && "lg:max-w-5xl")}>{content}</div> : content}
+        {roomy && !theatre && !SITTING_PATH.test(pathname) ? <div className={cn("mx-auto w-full max-w-3xl", CATEGORY_PATH.test(pathname) && "lg:max-w-5xl")}>{content}</div> : content}
       </main>
       {footer !== "none" ? <SiteFooter tabBarInset={showTabs} /> : null}
       </div>

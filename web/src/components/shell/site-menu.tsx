@@ -5,7 +5,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { LocaleMenuItem, ThemeMenuItem } from "@/components/shell/pills";
-import { offlineAdmissionEnabled } from "@/lib/config";
+import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 
 type NavLink = { label: string; href: string };
 
@@ -29,6 +29,8 @@ export function useSiteNav(): SiteNavItem[] {
       ],
     },
     { label: t("landing.navPackages"), href: "/packages" },
+    // Stage U: the courses, while the courses switch is on.
+    ...(coursesEnabled ? [{ label: t("courses.nav.menu"), href: "/courses" }] : []),
     { label: t("landing.navNotices"), href: "/notice-board" },
     { label: t("landing.navPublications"), href: "/publications" },
     { label: t("landing.navBlog"), href: "/blog" },

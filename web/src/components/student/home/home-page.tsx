@@ -9,13 +9,14 @@ import { formatDate, formatTime, pickTitle } from "@/lib/format";
 import { useLocale } from "@/i18n/locale-context";
 import { useServerNow } from "@/lib/time/clock";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, ListChecks, Package, PenLine, School, ShoppingBag, type LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardCheck, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Countdown } from "@/components/ui/countdown";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pill } from "@/components/ui/pill";
 import { Skeleton } from "@/components/ui/skeleton";
-import { offlineAdmissionEnabled, staffHref } from "@/lib/config";
+import { coursesEnabled, offlineAdmissionEnabled, staffHref } from "@/lib/config";
+import { MyCoursesStrip } from "@/components/lms/student/my-courses-page";
 import { useMyAdmissions } from "@/lib/api/exam/my-admission";
 import { admissionStep } from "@/lib/admission/gate";
 import { usePublicBatches, type PublicBatch } from "@/lib/api/exam/public-admission";
@@ -79,11 +80,11 @@ function writeDismissed(list: string[]) {
 }
 
 /** Each door's line icon and its own soft tint, so the four read apart at a glance in both themes. */
-const DOORS: Record<"mcq" | "written" | "orders" | "packages" | "myBatches" | "batchOffers", { Icon: LucideIcon; tone: string }> = {
+const DOORS: Record<"exams" | "courses" | "orders" | "packages" | "myBatches" | "batchOffers", { Icon: LucideIcon; tone: string }> = {
   myBatches: { Icon: GraduationCap, tone: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300" },
   batchOffers: { Icon: School, tone: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300" },
-  mcq: { Icon: ListChecks, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" },
-  written: { Icon: PenLine, tone: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300" },
+  exams: { Icon: ClipboardCheck, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" },
+  courses: { Icon: BookOpen, tone: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300" },
   orders: { Icon: ShoppingBag, tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300" },
   packages: { Icon: Package, tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300" },
 };
@@ -106,19 +107,19 @@ function DoorLink({ href, icon, title, sub }: { href: string; icon: keyof typeof
 }
 
 /**
- * The exam segment: a heading and the two exam doors, MCQ and Written (the same category tree, filtered by exam type). The doors
- * are the mockup's large cards, as they were.
+ * The study segment (stage U): one Exams door, which opens the MCQ and Written types on /exams, and the Courses door beside it while
+ * the courses are on. The MCQ and Written doors used to sit here; /mcq and /written are unchanged.
  */
 function ExamDoors() {
   const { t } = useLocale();
   return (
-    <section aria-labelledby="exam-doors">
-      <h2 id="exam-doors" className="mb-3 text-card-title font-bold">
-        {t("home.examsTitle")}
+    <section aria-labelledby="study-doors">
+      <h2 id="study-doors" className="mb-3 text-card-title font-bold">
+        {t("home.studyTitle")}
       </h2>
       <div className="grid grid-cols-2 gap-3">
-        <DoorLink href="/mcq" icon="mcq" title={t("home.doorMcqTitle")} sub={t("home.doorMcqSub")} />
-        <DoorLink href="/written" icon="written" title={t("home.doorWrittenTitle")} sub={t("home.doorWrittenSub")} />
+        <DoorLink href="/exams" icon="exams" title={t("home.examsTitle")} sub={t("home.examsSub")} />
+        {coursesEnabled ? <DoorLink href="/courses" icon="courses" title={t("home.coursesTitle")} sub={t("home.coursesSub")} /> : null}
       </div>
     </section>
   );
@@ -274,6 +275,7 @@ function SignedInHome({ phoneRequired, emailVerified, name }: {
       <Nudges phoneRequired={phoneRequired} emailVerified={emailVerified} live={liveRow} />
 
       <ExamDoors />
+      {coursesEnabled ? <MyCoursesStrip /> : null}
       <ShopDoors />
       <OfflineActivitiesTile />
 

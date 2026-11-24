@@ -7,6 +7,8 @@ const common = {
   },
   nav: {
     dashboard: "Dashboard",
+    courses: "Courses",
+    myCourses: "My courses",
     myBatches: "My offline batches",
     home: "Home",
     myExams: "My orders",
@@ -75,6 +77,9 @@ const common = {
     STUDENT: "Student",
   },
   staffNav: {
+    courses: "Courses",
+    courseCategories: "Course categories",
+    courseInstructors: "Course teachers",
     announcements: "Announcements",
     noticeBoard: "Notice board",
     reviews: "Reviews",

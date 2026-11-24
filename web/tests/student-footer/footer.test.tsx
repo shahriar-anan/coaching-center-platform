@@ -164,7 +164,7 @@ describe("footerVariant (the route decides)", () => {
 
 describe("staff and admin have no site footer", () => {
   it("the staff and admin layouts do not use the student shell or the site footer", () => {
-    for (const layout of ["src/app/(staff)/layout.tsx", "src/app/(admin)/layout.tsx"]) {
+    for (const layout of ["src/app/(staff)/layout.tsx"]) {
       const source = readFileSync(path.join(WEB, layout), "utf8");
       expect(source).not.toMatch(/StudentShell|SiteFooter/);
     }

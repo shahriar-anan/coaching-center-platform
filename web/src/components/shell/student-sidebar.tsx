@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, CalendarDays, CircleUserRound, ClipboardList, GraduationCap, Home, LayoutDashboard, Star, Trophy, type LucideIcon } from "lucide-react";
+import { BookOpen, Bell, CalendarDays, CircleUserRound, ClipboardList, GraduationCap, Home, LayoutDashboard, Star, Trophy, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { Logo } from "@/components/shell/logo";
 import { cn } from "@/components/ui/cn";
 import { useUnreadCount } from "@/lib/api/exam/notices";
 import { formatNumber } from "@/lib/format";
-import { offlineAdmissionEnabled } from "@/lib/config";
+import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 
-type StudentNavKey = "dashboard" | "myBatches" | "home" | "myExams" | "results" | "routine" | "notices" | "favourites" | "account";
+type StudentNavKey = "dashboard" | "myBatches" | "home" | "myExams" | "results" | "routine" | "notices" | "favourites" | "account" | "courses" | "myCourses";
 // `match` is the path that marks the item current, for a link that carries a query.
 type StudentNavItem = { href: string; key: StudentNavKey; icon: LucideIcon; match?: string };
 type StudentNavGroup = "study" | "personal";
@@ -30,6 +30,13 @@ const GROUPS: { group: StudentNavGroup; items: StudentNavItem[] }[] = [
         ? [{ href: "/offline-activities?tab=mine", key: "myBatches", icon: GraduationCap, match: "/offline-activities" } satisfies StudentNavItem]
         : []),
       { href: "/", key: "home", icon: Home },
+      // Stage U: the courses, while the courses switch is on.
+      ...(coursesEnabled
+        ? [
+            { href: "/courses", key: "courses", icon: BookOpen, match: "/courses" } satisfies StudentNavItem,
+            { href: "/my-courses", key: "myCourses", icon: GraduationCap } satisfies StudentNavItem,
+          ]
+        : []),
       { href: "/my-modules", key: "myExams", icon: ClipboardList },
       { href: "/results", key: "results", icon: Trophy },
       { href: "/routine", key: "routine", icon: CalendarDays },

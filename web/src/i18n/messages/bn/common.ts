@@ -7,6 +7,8 @@ const common = {
   },
   nav: {
     dashboard: "ড্যাশবোর্ড",
+    courses: "কোর্স",
+    myCourses: "আমার কোর্স",
     myBatches: "আমার অফলাইন ব্যাচ",
     home: "হোম",
     myExams: "আমার অর্ডার",
@@ -75,6 +77,9 @@ const common = {
     STUDENT: "শিক্ষার্থী",
   },
   staffNav: {
+    courses: "কোর্স",
+    courseCategories: "কোর্সের বিভাগ",
+    courseInstructors: "কোর্সের শিক্ষক",
     announcements: "ঘোষণা",
     noticeBoard: "নোটিশ বোর্ড",
     reviews: "রিভিউ",

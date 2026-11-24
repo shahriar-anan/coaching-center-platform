@@ -1,6 +1,7 @@
 import {
   Activity,
   Banknote,
+  BookOpen,
   CalendarClock,
   ClipboardCheck,
   ClipboardList,
@@ -60,6 +61,9 @@ export type StaffNavKey =
   | "offlineBatches"
   | "instructorPayments"
   | "offlineInstructors"
+  | "courses"
+  | "courseCategories"
+  | "courseInstructors"
   | "finance"
   | "paymentRecords";
 
@@ -112,6 +116,28 @@ export const STAFF_NAV: StaffNavItem[] = [
     href: "/staff/categories",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Tags,
+  },
+  // Online courses (stage U): hidden in the sidebar while the courses switch is off (staff-sidebar.tsx).
+  {
+    key: "courses",
+    group: "catalog",
+    href: "/staff/courses",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "full" },
+    icon: BookOpen,
+  },
+  {
+    key: "courseCategories",
+    group: "catalog",
+    href: "/staff/courses/categories",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Tags,
+  },
+  {
+    key: "courseInstructors",
+    group: "catalog",
+    href: "/staff/courses/instructors",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: UserCheck,
   },
   {
     key: "modules",

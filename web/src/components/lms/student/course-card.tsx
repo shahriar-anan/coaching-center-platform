@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { PlayCircle } from "lucide-react";
+import { useLocale } from "@/i18n/locale-context";
+import { formatDuration, formatNumber, pickText, pickTitle } from "@/lib/format";
+import type { LmsCourseCard } from "@/lib/api/lms/types";
+import { Pill } from "@/components/ui/pill";
+import { PriceLine } from "@/components/student/catalog/price-line";
+import { priceLabel } from "@/components/student/catalog/price-view";
+import { RatingBadge } from "@/components/student/reviews/rating-badge";
+import { CourseCover, coursePath } from "@/components/lms/shared/lms-common";
+
+/** A course in the catalogue grid: cover, title, teachers, what is inside, the rating and the price (as package cards). */
+export function CourseCard({ course }: { course: LmsCourseCard }) {
+  const { t, locale } = useLocale();
+  const title = pickTitle(course, locale);
+  const summary = pickText({ ...course }, "summary", locale);
+  const teachers = course.instructors.map((i) => (locale === "bn" ? i.nameBn : i.nameEn)).join(", ");
+  return (
+    <Link
+      href={coursePath(course.id)}
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent"
+    >
+      <div className="relative">
+        <CourseCover src={course.coverUrl} title={title} className="rounded-none" />
+        <div className="absolute start-3 top-3 flex flex-wrap gap-1.5">
+          {course.enrolled ? <Pill tone="ok">✓ {t("courses.card.enrolled")}</Pill> : null}
+          {course.popular ? <Pill tone="warn">{t("courses.card.popular")}</Pill> : null}
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+        <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent">{title}</p>
+        {teachers ? <p className="line-clamp-1 text-meta text-muted">{teachers}</p> : null}
+        {summary ? <p className="line-clamp-2 text-body leading-relaxed text-muted">{summary}</p> : null}
+        <RatingBadge average={course.ratingAverage} count={course.ratingCount} />
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted">
+          <span className="inline-flex items-center gap-1">
+            <PlayCircle aria-hidden="true" className="size-3.5" />
+            {t("courses.card.classes", { count: formatNumber(course.classCount, locale) })}
+          </span>
+          {course.totalMinutes > 0 ? <span>{formatDuration(course.totalMinutes, locale)}</span> : null}
+          {course.examCount > 0 ? <span>{t("courses.card.exams", { count: formatNumber(course.examCount, locale) })}</span> : null}
+          {course.materialCount > 0 ? <span>{t("courses.card.materials", { count: formatNumber(course.materialCount, locale) })}</span> : null}
+        </p>
+        <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3 text-meta">
+          <span className="text-muted">{course.instalments ? t("courses.card.instalments") : null}</span>
+          <span className="min-w-0 max-w-full text-end">
+            <PriceLine label={priceLabel(course.pricing)} endOnOwnLine />
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
