@@ -14,8 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
-import com.coachingcenter.api.courses.Material;
-import com.coachingcenter.api.courses.MaterialRepository;
+
 import com.coachingcenter.api.files.LocalFileStorage;
 import com.coachingcenter.api.files.LocalFileStorage.StoredFile;
 

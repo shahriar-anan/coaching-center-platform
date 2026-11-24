@@ -35,11 +35,6 @@ import tools.jackson.databind.ObjectMapper;
 @Import(CapturingEmailConfig.class)
 class CatalogBrowseIT extends PostgresIntegrationTest {
 
-	private static final String OPEN_EN = "OpenCourseEnglish";
-	private static final String OPEN_BN = "খোলা কোর্স";
-	private static final String CLOSED_EN = "ClosedCourseEnglish";
-	private static final String DRAFT_EN = "DraftCourseEnglish";
-	private static final String ARCHIVED_EN = "ArchivedCourseEnglish";
 	private static final String BOOK_EN = "AvailableBookEnglish";
 	private static final String BOOK_BN = "উপলব্ধ বই";
 
@@ -57,54 +52,17 @@ class CatalogBrowseIT extends PostgresIntegrationTest {
 
 	private String master;
 
-	private UUID openCourseId;
-
-	private UUID closedCourseId;
-
-	private UUID draftCourseId;
-
-	private UUID archivedCourseId;
-
 	private UUID availableBookId;
 
 	private UUID unavailableBookId;
 
-	private UUID openCoverId;
-
 	private UUID bookCoverId;
-
-	private UUID lectureMaterialId;
 
 	private String student;
 
 	@BeforeEach
 	void seedCatalog() throws Exception {
 		master = token(seed("MASTER_ADMIN"));
-		openCourseId = createCourse(OPEN_EN, OPEN_BN);
-		publish(openCourseId);
-		UUID lectureId = createLecture(openCourseId);
-		mockMvc.perform(patch("/api/v1/courses/" + openCourseId + "/nodes/" + lectureId).header("Authorization",
-				"Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("""
-					{"videoUrl":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","notes":"secret notes","free":true}
-					"""))
-			.andExpect(status().isOk());
-		openCoverId = uploadCourseCover(openCourseId);
-		lectureMaterialId = uploadLectureMaterial(openCourseId, lectureId);
-
-		closedCourseId = createCourse(CLOSED_EN, "বন্ধ কোর্স");
-		publish(closedCourseId);
-		mockMvc.perform(post("/api/v1/courses/" + closedCourseId + "/close").header("Authorization", "Bearer " + master))
-			.andExpect(status().isOk());
-
-		draftCourseId = createCourse(DRAFT_EN, "খসড়া কোর্স");
-
-		archivedCourseId = createCourse(ARCHIVED_EN, "আর্কাইভ কোর্স");
-		publish(archivedCourseId);
-		mockMvc.perform(post("/api/v1/courses/" + archivedCourseId + "/archive").header("Authorization", "Bearer " + master))
-			.andExpect(status().isNoContent());
-
 		availableBookId = createBook(BOOK_EN, BOOK_BN, true);
 		bookCoverId = uploadBookCover(availableBookId);
 		unavailableBookId = createBook("HiddenBookEnglish", "লুকানো বই", false);
@@ -120,38 +78,7 @@ class CatalogBrowseIT extends PostgresIntegrationTest {
 
 	@Test
 	void studentCatalogBrowse() throws Exception {
-		mockMvc.perform(get("/api/v1/catalog/courses")).andExpect(status().isUnauthorized());
-
-		// Each title is searched for, because the shared test database can hold more courses than fit on the first page.
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + student).param("q", OPEN_EN))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.content[?(@.titleEn=='" + OPEN_EN + "')]").exists());
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + student).param("q", CLOSED_EN))
-			.andExpect(jsonPath("$.content.length()").value(0));
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + student).param("q", DRAFT_EN))
-			.andExpect(jsonPath("$.content.length()").value(0));
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + student).param("q", ARCHIVED_EN))
-			.andExpect(jsonPath("$.content.length()").value(0));
-
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + student).param("q", OPEN_EN))
-			.andExpect(jsonPath("$.content[0].titleEn").value(OPEN_EN));
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + student).param("q", OPEN_BN))
-			.andExpect(jsonPath("$.content[0].titleBn").value(OPEN_BN));
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + student).param("q", "secret notes"))
-			.andExpect(jsonPath("$.content.length()").value(0));
-
-		mockMvc.perform(get("/api/v1/catalog/courses/" + openCourseId).header("Authorization", "Bearer " + student))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.contentTree[?(@.nodeType=='LECTURE')].free").isArray())
-			.andExpect(jsonPath("$.videoRef").doesNotExist())
-			.andExpect(jsonPath("$.notes").doesNotExist());
-
-		mockMvc.perform(get("/api/v1/catalog/courses/" + closedCourseId).header("Authorization", "Bearer " + student))
-			.andExpect(status().isNotFound());
-		mockMvc.perform(get("/api/v1/catalog/courses/" + draftCourseId).header("Authorization", "Bearer " + student))
-			.andExpect(status().isNotFound());
-		mockMvc.perform(get("/api/v1/catalog/courses/" + archivedCourseId).header("Authorization", "Bearer " + student))
-			.andExpect(status().isNotFound());
+		mockMvc.perform(get("/api/v1/catalog/books")).andExpect(status().isUnauthorized());
 
 		mockMvc.perform(get("/api/v1/catalog/books").header("Authorization", "Bearer " + student).param("q", BOOK_EN))
 			.andExpect(jsonPath("$.content[?(@.titleEn=='" + BOOK_EN + "')]").exists());
@@ -163,81 +90,14 @@ class CatalogBrowseIT extends PostgresIntegrationTest {
 			.andExpect(jsonPath("$.content[0].titleBn").value(BOOK_BN));
 		mockMvc.perform(get("/api/v1/catalog/books/" + availableBookId).header("Authorization", "Bearer " + student))
 			.andExpect(status().isOk());
+		mockMvc.perform(get("/api/v1/catalog/books/" + unavailableBookId).header("Authorization", "Bearer " + student))
+			.andExpect(status().isNotFound());
 
-		mockMvc.perform(get("/api/v1/files/" + openCoverId).header("Authorization", "Bearer " + student))
-			.andExpect(status().isOk());
 		mockMvc.perform(get("/api/v1/files/" + bookCoverId).header("Authorization", "Bearer " + student))
 			.andExpect(status().isOk());
-		mockMvc.perform(get("/api/v1/files/" + lectureMaterialId).header("Authorization", "Bearer " + student))
-			.andExpect(status().isOk());
 
-		mockMvc.perform(post("/api/v1/courses").header("Authorization", "Bearer " + student)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{}"))
+		mockMvc.perform(get("/api/v1/catalog/books").header("Authorization", "Bearer " + master))
 			.andExpect(status().isForbidden());
-
-		mockMvc.perform(get("/api/v1/catalog/courses").header("Authorization", "Bearer " + master))
-			.andExpect(status().isForbidden());
-	}
-
-	private UUID createCourse(String titleEn, String titleBn) throws Exception {
-		MvcResult result = mockMvc.perform(post("/api/v1/courses").header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("""
-					{
-					  "titleEn":"%s",
-					  "titleBn":"%s",
-					  "contentLanguage":"EN",
-					  "description":"Course description",
-					  "deliveryMode":"ONLINE",
-					  "accessType":"FREEMIUM"
-					}
-					""".formatted(titleEn, titleBn)))
-			.andExpect(status().isCreated())
-			.andReturn();
-		return id(result);
-	}
-
-	private void publish(UUID courseId) throws Exception {
-		mockMvc.perform(patch("/api/v1/courses/" + courseId).header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"price\":100}"))
-			.andExpect(status().isOk());
-		mockMvc.perform(patch("/api/v1/courses/" + courseId).header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"status\":\"PUBLISHED\"}"))
-			.andExpect(status().isOk());
-	}
-
-	private UUID createLecture(UUID courseId) throws Exception {
-		MvcResult result = mockMvc
-			.perform(post("/api/v1/courses/" + courseId + "/nodes").header("Authorization", "Bearer " + master)
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"nodeType\":\"LECTURE\",\"title\":\"Lecture one\"}"))
-			.andExpect(status().isCreated())
-			.andReturn();
-		return id(result);
-	}
-
-	private UUID uploadCourseCover(UUID courseId) throws Exception {
-		MvcResult result = mockMvc
-			.perform(multipart("/api/v1/courses/" + courseId + "/cover")
-				.file(new MockMultipartFile("file", "cover.png", "image/png", "png".getBytes()))
-				.header("Authorization", "Bearer " + master))
-			.andExpect(status().isCreated())
-			.andReturn();
-		return UUID.fromString(json.readTree(result.getResponse().getContentAsString()).get("id").asText());
-	}
-
-	private UUID uploadLectureMaterial(UUID courseId, UUID lectureId) throws Exception {
-		MvcResult result = mockMvc
-			.perform(multipart("/api/v1/courses/" + courseId + "/materials")
-				.file(new MockMultipartFile("file", "notes.pdf", "application/pdf", "pdf".getBytes()))
-				.param("lectureNodeId", lectureId.toString())
-				.header("Authorization", "Bearer " + master))
-			.andExpect(status().isCreated())
-			.andReturn();
-		return UUID.fromString(json.readTree(result.getResponse().getContentAsString()).get("id").asText());
 	}
 
 	private UUID createBook(String titleEn, String titleBn, boolean available) throws Exception {

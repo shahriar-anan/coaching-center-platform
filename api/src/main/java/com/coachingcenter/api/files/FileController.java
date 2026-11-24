@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
-import com.coachingcenter.api.courses.Material;
-import com.coachingcenter.api.courses.MaterialRepository;
+import com.coachingcenter.api.library.Material;
+import com.coachingcenter.api.library.MaterialRepository;
+
+
 
 @RestController
 public class FileController {

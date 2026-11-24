@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
-import com.coachingcenter.api.courses.CourseRepository;
 
 import tools.jackson.databind.JsonNode;
 
@@ -23,17 +22,14 @@ public class ExamModuleService {
 
 	private static final Set<String> STATUSES = Set.of("DRAFT", "PUBLISHED", "ARCHIVED");
 
-	private static final Set<String> ACCESS_MODES = Set.of("OPEN", "ENROLLED_ONLY", "PURCHASE_REQUIRED");
+	private static final Set<String> ACCESS_MODES = Set.of("OPEN", "PURCHASE_REQUIRED");
 
 	private final ExamModuleRepository modules;
 
-	private final CourseRepository courses;
-
 	private final AuditRecorder audit;
 
-	public ExamModuleService(ExamModuleRepository modules, CourseRepository courses, AuditRecorder audit) {
+	public ExamModuleService(ExamModuleRepository modules, AuditRecorder audit) {
 		this.modules = modules;
-		this.courses = courses;
 		this.audit = audit;
 	}
 
@@ -131,15 +127,6 @@ public class ExamModuleService {
 				if (module.getPrice() == null) {
 					throw new ApiException(ErrorCode.PRICE_REQUIRED, HttpStatus.CONFLICT, "Price is required.");
 				}
-			}
-			case "ENROLLED_ONLY" -> {
-				if (courseId == null) {
-					throw linkMismatch();
-				}
-				if (module.getPrice() != null) {
-					throw priceNotAllowed();
-				}
-				courses.findByIdAndDeletedAtIsNull(courseId).orElseThrow(this::notFound);
 			}
 			default -> throw validationFailed();
 		}

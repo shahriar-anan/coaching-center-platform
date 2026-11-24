@@ -72,9 +72,6 @@ class ExamPurchaseIT extends PostgresIntegrationTest {
 	@Test
 	void purchaseAndVerify() throws Exception {
 		assertThat(columns("exam_module_purchases")).doesNotContain("expires_at");
-		mockMvc.perform(get("/api/v1/me/purchases").header("Authorization", "Bearer " + student))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$").isEmpty());
 
 		mockMvc.perform(get("/api/v1/catalog/exam-modules/" + paidModule).header("Authorization", "Bearer " + student))
 			.andExpect(status().isOk())
@@ -142,9 +139,6 @@ class ExamPurchaseIT extends PostgresIntegrationTest {
 		assertThat(new JdbcTemplate(dataSource).queryForObject(
 				"select count(*) from audit_log where action = 'PAYMENT_SUCCESS' and entity_id = ?", Integer.class,
 				paymentId)).isEqualTo(1);
-		mockMvc.perform(get("/api/v1/me/purchases").header("Authorization", "Bearer " + student))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$").isEmpty());
 
 		mockMvc.perform(get("/api/v1/catalog/exam-modules/" + paidModule).header("Authorization", "Bearer " + student))
 			.andExpect(status().isOk())
@@ -267,22 +261,6 @@ class ExamPurchaseIT extends PostgresIntegrationTest {
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("EXAM_NOT_FOR_SALE"));
 
-		UUID enrolled = createModule();
-		UUID course = createCourse();
-		mockMvc.perform(patch("/api/v1/exam-modules/" + enrolled + "/access").header("Authorization", "Bearer " + system)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"accessMode\":\"ENROLLED_ONLY\",\"courseId\":\"" + course + "\"}"))
-			.andExpect(status().isOk());
-		mockMvc.perform(patch("/api/v1/exam-modules/" + enrolled).header("Authorization", "Bearer " + system)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"status\":\"PUBLISHED\"}"))
-			.andExpect(status().isOk());
-		mockMvc.perform(post("/api/v1/exam-modules/" + enrolled + "/purchases").header("Authorization", "Bearer " + student)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"method\":\"BKASH\",\"transactionRef\":\"enrolled-" + UUID.randomUUID() + "\"}"))
-			.andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("EXAM_NOT_FOR_SALE"));
-
 		UUID archivedSale = publishPaidModule(70);
 		mockMvc.perform(post("/api/v1/exam-modules/" + archivedSale + "/archive").header("Authorization", "Bearer " + master))
 			.andExpect(status().isNoContent());
@@ -322,21 +300,6 @@ class ExamPurchaseIT extends PostgresIntegrationTest {
 		assertThat(docs).doesNotContain("/exam-module-purchases/{id}");
 	}
 
-	private UUID createCourse() throws Exception {
-		MvcResult result = mockMvc.perform(post("/api/v1/courses").header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("""
-					{"titleEn":"C","titleBn":"ক","contentLanguage":"EN","description":"d","deliveryMode":"ONLINE","accessType":"FULL_FREE"}
-					"""))
-			.andExpect(status().isCreated())
-			.andReturn();
-		UUID id = UUID.fromString(json.readTree(result.getResponse().getContentAsString()).get("id").asText());
-		mockMvc.perform(patch("/api/v1/courses/" + id).header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"status\":\"PUBLISHED\"}"))
-			.andExpect(status().isOk());
-		return id;
-	}
 
 	private UUID publishPaidModule(int price) throws Exception {
 		UUID module = createModule();

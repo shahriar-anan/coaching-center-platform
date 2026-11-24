@@ -15,10 +15,8 @@ public class PaymentAccessPermissionContributor implements PermissionContributor
 	public void contribute(PermissionRegistry registry) {
 		registry.grant(Role.MASTER_ADMIN, Permissions.PAYMENT_VERIFY, PermissionScope.ANY);
 		registry.grant(Role.MASTER_ADMIN, Permissions.CASH_RECEIVE, PermissionScope.ANY);
-		registry.grant(Role.MASTER_ADMIN, Permissions.ENROLLMENT_GRANT, PermissionScope.ANY);
 		registry.grant(Role.MASTER_ADMIN, Permissions.ORDER_FULFILL, PermissionScope.ANY);
 
-		registry.grant(Role.SYSTEM_ADMIN, Permissions.ENROLLMENT_GRANT, PermissionScope.ANY);
 		registry.grant(Role.SYSTEM_ADMIN, Permissions.ORDER_FULFILL, PermissionScope.ANY);
 	}
 
