@@ -1,0 +1,206 @@
+package com.coachingcenter.api.lms.staff;
+
+import static com.coachingcenter.api.lms.staff.LmsStaffTestSupport.staff;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.UUID;
+
+import javax.sql.DataSource;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import com.coachingcenter.api.PostgresIntegrationTest;
+import com.coachingcenter.api.auth.CapturingEmailConfig;
+import com.coachingcenter.api.lms.LmsTestData;
+import com.coachingcenter.api.lms.staff.LmsStaffTestSupport.Staff;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** Course categories (contracts section 3): create, rename, order, delete, the refusals, and who may do what. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(CapturingEmailConfig.class)
+@TestPropertySource(properties = "app.courses.enabled=true")
+class LmsCategoryIT extends PostgresIntegrationTest {
+
+	private static final String BASE = "/api/v1/staff/lms/categories";
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@Autowired
+	private DataSource dataSource;
+
+	@Autowired
+	private PasswordEncoder passwords;
+
+	@Autowired
+	private ObjectMapper json;
+
+	private JdbcTemplate jdbc() {
+		return new JdbcTemplate(dataSource);
+	}
+
+	@Test
+	void createRenameAndListInPositionOrder() throws Exception {
+		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		String first = create(system, "Maths " + UUID.randomUUID(), "গণিত");
+		String second = create(system, "English " + UUID.randomUUID(), "ইংরেজি");
+
+		mockMvc.perform(put(BASE + "/" + second).header("Authorization", system.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"titleEn\":\"English renamed\",\"titleBn\":\"ইংরেজি\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.titleEn").value("English renamed"));
+
+		MvcResult list = mockMvc.perform(get(BASE).header("Authorization", system.bearer()))
+			.andExpect(status().isOk())
+			.andReturn();
+		List<String> ids = ids(list);
+		assertThat(ids.indexOf(first)).isLessThan(ids.indexOf(second));
+		assertThat(audit("LMS_CATEGORY_CREATED", first)).isEqualTo(1);
+		assertThat(audit("LMS_CATEGORY_UPDATED", second)).isEqualTo(1);
+	}
+
+	@Test
+	void reorderChangesTheOrder() throws Exception {
+		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		String one = create(system, "Order one " + UUID.randomUUID(), "এক");
+		String two = create(system, "Order two " + UUID.randomUUID(), "দুই");
+
+		mockMvc.perform(post(BASE + "/order").header("Authorization", system.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"ids\":[\"" + two + "\",\"" + one + "\"]}"))
+			.andExpect(status().isNoContent());
+
+		List<String> ids = ids(mockMvc.perform(get(BASE).header("Authorization", system.bearer())).andReturn());
+		assertThat(ids.indexOf(two)).isLessThan(ids.indexOf(one));
+	}
+
+	@Test
+	void aBlankTitleIsRefusedWithTheMessageKey() throws Exception {
+		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		mockMvc.perform(post(BASE).header("Authorization", system.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"titleEn\":\"  \",\"titleBn\":\"গণিত\"}"))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("LMS_REFUSED"))
+			.andExpect(jsonPath("$.message").value("courses.errors.titleRequired"));
+	}
+
+	@Test
+	void updatingAnUnknownCategoryIsNotFound() throws Exception {
+		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		mockMvc.perform(put(BASE + "/" + UUID.randomUUID()).header("Authorization", system.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"titleEn\":\"X\",\"titleBn\":\"ক\"}"))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+	}
+
+	@Test
+	void deleteIsRefusedWhileALiveDraftUsesTheCategory() throws Exception {
+		Staff master = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		String id = create(master, "Used live " + UUID.randomUUID(), "ব্যবহৃত");
+		LmsTestData.course(jdbc(), master.id(), LmsTestData.draft("Course", java.math.BigDecimal.ZERO, 3, UUID.fromString(id),
+				List.of()), "DRAFT");
+
+		mockMvc.perform(delete(BASE + "/" + id).header("Authorization", master.bearer()))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.message").value("courses.errors.categoryInUse"));
+	}
+
+	@Test
+	void deleteIsRefusedWhileAStagedRevisionUsesTheCategory() throws Exception {
+		Staff master = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		String id = create(master, "Used staged " + UUID.randomUUID(), "স্টেজড");
+		UUID course = LmsTestData.course(jdbc(), master.id(), LmsTestData.draft("Published", java.math.BigDecimal.ZERO, 3, null,
+				List.of()), "PUBLISHED");
+		jdbc().update("update lms_courses set staged_draft = cast(? as jsonb) where id = ?",
+				json.writeValueAsString(LmsTestData.draft("Staged", java.math.BigDecimal.ZERO, 3, UUID.fromString(id), List.of())),
+				course);
+
+		mockMvc.perform(delete(BASE + "/" + id).header("Authorization", master.bearer()))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.message").value("courses.errors.categoryInUse"));
+	}
+
+	@Test
+	void deleteOfAnUnusedCategorySoftDeletesIt() throws Exception {
+		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		String id = create(system, "Unused " + UUID.randomUUID(), "অব্যবহৃত");
+
+		mockMvc.perform(delete(BASE + "/" + id).header("Authorization", system.bearer()))
+			.andExpect(status().isNoContent());
+
+		assertThat(ids(mockMvc.perform(get(BASE).header("Authorization", system.bearer())).andReturn())).doesNotContain(id);
+		Integer rows = jdbc().queryForObject("select count(*) from lms_categories where id = ?", Integer.class, UUID.fromString(id));
+		assertThat(rows).isEqualTo(1);
+		assertThat(audit("LMS_CATEGORY_DELETED", id)).isEqualTo(1);
+	}
+
+	@Test
+	void instructorsReadButCannotChange() throws Exception {
+		Staff master = staff(jdbc(), passwords, mockMvc, "MASTER_ADMIN");
+		Staff instructor = staff(jdbc(), passwords, mockMvc, "INSTRUCTOR");
+		String id = create(master, "Read only " + UUID.randomUUID(), "পড়া");
+
+		mockMvc.perform(get(BASE).header("Authorization", instructor.bearer())).andExpect(status().isOk());
+		mockMvc.perform(post(BASE).header("Authorization", instructor.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"titleEn\":\"No\",\"titleBn\":\"না\"}"))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+		mockMvc.perform(delete(BASE + "/" + id).header("Authorization", instructor.bearer()))
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void aStudentCannotReadTheCategories() throws Exception {
+		Staff student = staff(jdbc(), passwords, mockMvc, "STUDENT");
+		mockMvc.perform(get(BASE).header("Authorization", student.bearer())).andExpect(status().isForbidden());
+	}
+
+	private String create(Staff by, String titleEn, String titleBn) throws Exception {
+		MvcResult result = mockMvc.perform(post(BASE).header("Authorization", by.bearer())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"titleEn\":\"" + titleEn + "\",\"titleBn\":\"" + titleBn + "\"}"))
+			.andExpect(status().isCreated())
+			.andReturn();
+		return json.readTree(result.getResponse().getContentAsString()).get("id").asText();
+	}
+
+	private List<String> ids(MvcResult result) throws Exception {
+		JsonNode rows = json.readTree(result.getResponse().getContentAsString());
+		List<String> ids = new java.util.ArrayList<>();
+		for (JsonNode row : rows) {
+			ids.add(row.get("id").asText());
+		}
+		return ids;
+	}
+
+	private int audit(String action, String entityId) {
+		Integer count = jdbc().queryForObject("select count(*) from audit_log where action = ? and entity_id = ?", Integer.class,
+				action, UUID.fromString(entityId));
+		return count == null ? 0 : count;
+	}
+
+}

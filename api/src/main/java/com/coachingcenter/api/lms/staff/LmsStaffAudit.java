@@ -1,0 +1,32 @@
+package com.coachingcenter.api.lms.staff;
+
+/**
+ * The audit actions of the staff course area. They live here, not in {@code AuditRecorder}, so the course agents do not share one file.
+ * Every staff write is audited (contracts section 7).
+ */
+final class LmsStaffAudit {
+
+	static final String CATEGORY = "LMS_CATEGORY";
+
+	static final String CATEGORY_CREATED = "LMS_CATEGORY_CREATED";
+
+	static final String CATEGORY_UPDATED = "LMS_CATEGORY_UPDATED";
+
+	static final String CATEGORY_ORDER_CHANGED = "LMS_CATEGORY_ORDER_CHANGED";
+
+	static final String CATEGORY_DELETED = "LMS_CATEGORY_DELETED";
+
+	static final String INSTRUCTOR = "LMS_INSTRUCTOR";
+
+	static final String INSTRUCTOR_CREATED = "LMS_INSTRUCTOR_CREATED";
+
+	static final String INSTRUCTOR_UPDATED = "LMS_INSTRUCTOR_UPDATED";
+
+	static final String FILE = "LMS_FILE";
+
+	static final String FILE_UPLOADED = "LMS_FILE_UPLOADED";
+
+	private LmsStaffAudit() {
+	}
+
+}
