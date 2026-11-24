@@ -9,7 +9,7 @@ Read this first if you are a new orchestrator session. Last updated 25 Nov 2026.
 | Stage U (UI on sample data) | Committed on `lms/integration` (`d02c616`). Shahriar clicked through the student side; class page and routine redesigned on 25 Nov. |
 | Orchestration plan | Written and reviewed 25 Nov; committed with stage U on `lms/integration` (`d02c616`). Agents run on **Haiku** (Shahriar, 25 Nov). |
 | Phase 1 (F) | **Merged** into `lms/integration` (`a18f8723`): F1 `73d66342`, F2 `79542a9e`, F3 `1e40f04a`. F stopped before F4 (its own full run); gate 1 replaces it. Gate 1 web: green (2197 tests). Gate 1 API full suite: running. |
-| Phase 2 (S, P, M, C, W) | Not started. |
+| Phase 2 (S, P, M, C, W) | Launched 25 Nov on Haiku, in `F:cc-wtlms-s`, `lms-p`, `lms-m`, `lms-c`, `lms-w` (branches `lms/s-staff` etc., all from `lms/integration`). |
 | Phase 3 (integration) | Not started. |
 
 ## Launch steps (phase 1)
@@ -52,4 +52,5 @@ Checked the plan for parallel safety:
 ## Log
 
 - 25 Nov: orchestration plan written and reviewed.
+- 25 Nov: gate 1 API: full suite 1306 tests, 1 failure (StaffAssignmentWatcherIT, a reused-database row count); rerun alone on a fresh database: 3 of 3 pass. Gate 1 passes. Stale `.heavy.lock` from F's interrupted run removed.
 - 25 Nov: F merged. Production check: `exam_modules` has 0 rows (no ENROLLED_ONLY module loses access). Web gate 1: two stale tests updated, course lint fixed (`386f5275`); 7 old lint errors remain in files this build does not touch.
