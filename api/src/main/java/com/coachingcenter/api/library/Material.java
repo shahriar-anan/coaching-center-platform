@@ -1,4 +1,4 @@
-package com.coachingcenter.api.courses;
+package com.coachingcenter.api.library;
 
 import java.util.UUID;
 
@@ -8,21 +8,16 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+/**
+ * A stored file row: the file of a book (the file is the book's download, and its cover when it has one). The table is shared with
+ * the old course system, whose columns stay in the database unmapped (plan section 16: nothing is dropped).
+ */
 @Entity
 @Table(name = "materials")
 public class Material extends BaseEntity {
 
-	@Column(name = "course_id")
-	private UUID courseId;
-
 	@Column(name = "book_id")
 	private UUID bookId;
-
-	@Column(name = "lecture_node_id")
-	private UUID lectureNodeId;
-
-	@Column(name = "section_node_id")
-	private UUID sectionNodeId;
 
 	@Column(nullable = false, length = 500)
 	private String title;
@@ -51,36 +46,12 @@ public class Material extends BaseEntity {
 	@Column(nullable = false)
 	private boolean free;
 
-	public UUID getCourseId() {
-		return courseId;
-	}
-
-	public void setCourseId(UUID courseId) {
-		this.courseId = courseId;
-	}
-
 	public UUID getBookId() {
 		return bookId;
 	}
 
 	public void setBookId(UUID bookId) {
 		this.bookId = bookId;
-	}
-
-	public UUID getLectureNodeId() {
-		return lectureNodeId;
-	}
-
-	public void setLectureNodeId(UUID lectureNodeId) {
-		this.lectureNodeId = lectureNodeId;
-	}
-
-	public UUID getSectionNodeId() {
-		return sectionNodeId;
-	}
-
-	public void setSectionNodeId(UUID sectionNodeId) {
-		this.sectionNodeId = sectionNodeId;
 	}
 
 	public String getTitle() {
