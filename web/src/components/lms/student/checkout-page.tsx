@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
-import { useLmsCourse, useLmsOrder, useStartOrder } from "@/lib/api/lms/hooks";
+import { useLmsCourse, useLmsOrder, useMyLmsPayments, useStartOrder } from "@/lib/api/lms/hooks";
 import type { LmsCourseDetail } from "@/lib/api/lms/types";
 import { formatDate, formatMoney, formatNumber, pickTitle } from "@/lib/format";
 import { lmsPreview } from "@/lib/config";
@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { PreviewBar, coursePath, useErrorText, useLmsSignedIn } from "@/components/lms/shared/lms-common";
 import { accessLine } from "./course-page";
+import { ReceiptLink } from "@/components/lms/shared/receipt-link";
 
 type Choice = { kind: "FULL" } | { kind: "OPTION"; id: string };
 
@@ -181,6 +182,8 @@ export function CheckoutPage({ courseId }: { courseId: string }) {
 export function OrderResultPage({ courseId, tranId, simulate }: { courseId: string; tranId: string; simulate: string | null }) {
   const { t, locale } = useLocale();
   const order = useLmsOrder(tranId, simulate);
+  const payments = useMyLmsPayments(order.data?.status === "SUCCEEDED");
+  const receiptPayment = order.data?.receiptNo ? payments.data?.find((p) => p.receiptNo === order.data?.receiptNo) : undefined;
   return (
     <>
       <PreviewBar audience="student" />
@@ -195,6 +198,7 @@ export function OrderResultPage({ courseId, tranId, simulate }: { courseId: stri
           <h2 className="text-card-title font-bold">{t("courses.result.paid", { amount: formatMoney(order.data.amount, locale) ?? "" })}</h2>
           <p className="text-body">{pickTitle({ titleEn: order.data.courseTitleEn, titleBn: order.data.courseTitleBn }, locale)}</p>
           {order.data.receiptNo ? <p className="text-meta text-muted">{t("courses.result.receipt", { no: order.data.receiptNo })}</p> : null}
+          {receiptPayment ? <ReceiptLink paymentId={receiptPayment.id} label={t("courses.result.receiptOpen")} size="md" /> : null}
           <div className="flex flex-wrap justify-center gap-2">
             <Button href={coursePath(courseId)}>{t("courses.result.toCourse")}</Button>
             <Button variant="secondary" href="/account/payments">{t("courses.result.payments")}</Button>

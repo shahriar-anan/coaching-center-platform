@@ -1104,6 +1104,13 @@ route("DELETE", "/api/v1/staff/lms/categories/{id}", ([id], _b, _q, data) => {
 });
 
 route("GET", "/api/v1/staff/lms/instructors", (_m, _b, _q, data) => data.instructors);
+// The preview keeps no file: it answers with a made-up stored name. lmsUpload (request.ts) gives an image an address in the browser.
+route("POST", "/api/v1/staff/lms/uploads", (_m, body) => {
+  requireRole("MASTER_ADMIN", "SYSTEM_ADMIN");
+  const input = body as { name: string; byteSize: number; kind: "PDF" | "IMAGE" };
+  const storedName = `preview-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e4)}`;
+  return { storedName, name: input.name, byteSize: input.byteSize, url: `/preview/uploads/${storedName}` };
+});
 route("GET", "/api/v1/staff/lms/instructor-accounts", (_m, _b, _q, data) => data.staffInstructors);
 route("POST", "/api/v1/staff/lms/instructors", (_m, body, _q, data) => {
   requireRole("MASTER_ADMIN", "SYSTEM_ADMIN");
@@ -1423,6 +1430,11 @@ export async function previewBlob(path: string): Promise<Blob> {
   if (routineMatch) {
     const record = liveCourse(data, routineMatch[1]);
     return samplePdf(record.live.routinePdf?.name ?? "Routine", 1);
+  }
+  const receiptMatch = /\/api\/v1\/me\/lms\/payments\/([^/]+)\/receipt\.pdf/.exec(path);
+  if (receiptMatch) {
+    const payment = data.payments.find((p) => p.id === receiptMatch[1]) ?? notFound();
+    return samplePdf(`Receipt ${payment.receiptNo}`, 1);
   }
   notFound();
 }

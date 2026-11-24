@@ -196,6 +196,8 @@ const common = {
     drop: "Drag the file here, or",
     replace: "Replace file",
     notPdf: "This file is not a PDF. Choose a PDF file.",
+    notImage: "This file is not a photo. Choose a JPEG, PNG or WebP image.",
+    chooseImage: "Choose an image",
     notPdfOrImage: "This file is not a PDF or a photo. Choose a PDF, JPEG, PNG or WebP file.",
     pdfOrImage: "Choose a PDF file, or a photo of the paper",
     readFailed: "This file could not be read. Save it on your phone, then choose it again.",

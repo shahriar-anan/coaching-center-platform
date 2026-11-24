@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber } from "@/lib/format";
 import { checkYoutube, useExamOptions } from "@/lib/api/lms/staff";
-import type { LmsExamRef, LmsItemDraft, LmsItemKind, LmsPdfRef, LmsYoutubeCheck } from "@/lib/api/lms/types";
+import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
+import type { LmsUploaded } from "@/lib/api/lms/request";
+import { newLmsId } from "@/lib/api/lms/ids";
+import type { LmsExamRef, LmsItemDraft, LmsItemKind, LmsYoutubeCheck } from "@/lib/api/lms/types";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { DateTimeInput } from "@/components/ui/date-time-input";
 import { Field } from "@/components/ui/field";
-import { FileDrop } from "@/components/ui/file-drop";
 import { NumberInput } from "@/components/ui/number-input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,7 +21,7 @@ import { cn } from "@/components/ui/cn";
 /** A new item of a kind, with its empty fields. The id is made once, when the item is first added. */
 export function newItem(kind: LmsItemKind): LmsItemDraft {
   return {
-    id: `item-${Math.random().toString(36).slice(2, 10)}`,
+    id: newLmsId(),
     kind,
     titleEn: "",
     titleBn: "",
@@ -62,7 +64,6 @@ export function ItemDialog({
   const [checking, setChecking] = useState(false);
   const [examQuery, setExamQuery] = useState("");
   const exams = useExamOptions(examQuery);
-  const [pdfError, setPdfError] = useState<string | null>(null);
   const set = (patch: Partial<LmsItemDraft>) => setItem((current) => ({ ...current, ...patch }));
 
   const linkChanged = item.kind === "CLASS" && link.trim() !== (initial.videoId ? `https://youtu.be/${initial.videoId}` : "");
@@ -85,19 +86,13 @@ export function ItemDialog({
     }
   }
 
-  function pickPdf(file: File, target: "material" | "attachment") {
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setPdfError(t("courses.staff.pdfOnly"));
-      return;
+  /** A PDF the server has stored (the picker sends it at once). A new material starts with no download; an attachment may be downloaded. */
+  function storePdf(uploaded: LmsUploaded, target: "material" | "attachment") {
+    if (target === "material") {
+      set({ pdf: { name: uploaded.name, byteSize: uploaded.byteSize, downloadable: false, storedName: uploaded.storedName } });
+    } else {
+      set({ attachments: [...item.attachments, { name: uploaded.name, byteSize: uploaded.byteSize, downloadable: true, storedName: uploaded.storedName }] });
     }
-    if (file.size > MAX_PDF) {
-      setPdfError(t("courses.staff.pdfTooBig"));
-      return;
-    }
-    setPdfError(null);
-    const ref: LmsPdfRef = { name: file.name, byteSize: file.size, downloadable: false, storedName: file.name };
-    if (target === "material") set({ pdf: ref });
-    else set({ attachments: [...item.attachments, { ...ref, downloadable: true }] });
   }
 
   const kindTitle = t(`courses.kinds.${item.kind}`);
@@ -186,12 +181,12 @@ export function ItemDialog({
 
         {item.kind === "MATERIAL" ? (
           <section className="grid gap-3 rounded-card border border-border p-3">
-            <FileDrop
+            <LmsFileDrop
+              kind="PDF"
               accept="pdf"
               maxBytes={MAX_PDF}
               file={item.pdf ? { name: item.pdf.name, size: item.pdf.byteSize } : undefined}
-              onFile={(file) => pickPdf(file, "material")}
-              error={pdfError ?? undefined}
+              onUploaded={(uploaded) => storePdf(uploaded, "material")}
               id="material-file"
             />
             <Switch id="material-download" label={t("courses.staff.downloadable")} checked={Boolean(item.pdf?.downloadable)} disabled={!item.pdf} onCheckedChange={(value) => item.pdf && set({ pdf: { ...item.pdf, downloadable: value } })} />
@@ -211,8 +206,7 @@ export function ItemDialog({
                 </li>
               ))}
             </ul>
-            <FileDrop accept="pdf" maxBytes={MAX_PDF} onFile={(file) => pickPdf(file, "attachment")} id="attachment-file" />
-            {pdfError ? <p className="text-meta text-danger">{pdfError}</p> : null}
+            <LmsFileDrop kind="PDF" accept="pdf" maxBytes={MAX_PDF} onUploaded={(uploaded) => storePdf(uploaded, "attachment")} id="attachment-file" />
           </section>
         ) : null}
 

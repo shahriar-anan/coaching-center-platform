@@ -2,6 +2,7 @@
 
 import { useLocale } from "@/i18n/locale-context";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
+import { newLmsId } from "@/lib/api/lms/ids";
 import { dhakaToday, optionsPastAccess, resolveOption } from "@/lib/api/lms/money";
 import type { LmsAccessKind, LmsOptionPart, LmsPaymentOption } from "@/lib/api/lms/types";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,6 @@ import { NumberInput } from "@/components/ui/number-input";
 import { Select } from "@/components/ui/select";
 import { TextInput } from "@/components/ui/text-input";
 import type { DraftProps } from "./course-editor";
-
-const newId = () => `opt-${Math.random().toString(36).slice(2, 8)}`;
 
 function emptyPart(seq: number): LmsOptionPart {
   return { seq, amount: 0, dueDays: 30, dueDate: null };
@@ -102,7 +101,7 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setOptions([...draft.paymentOptions, { id: newId(), labelEn: "", labelBn: "", parts: [emptyPart(1), emptyPart(2)] }])}
+              onClick={() => setOptions([...draft.paymentOptions, { id: newLmsId(), labelEn: "", labelBn: "", parts: [emptyPart(1), emptyPart(2)] }])}
             >
               {t("courses.staff.addOption")}
             </Button>

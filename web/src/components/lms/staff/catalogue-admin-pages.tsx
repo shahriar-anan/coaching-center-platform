@@ -6,6 +6,7 @@ import { pickTitle, formatNumber } from "@/lib/format";
 import { useDeleteCategory, useOrderCategories, useSaveCategory, useSaveInstructor, useStaffCategories, useStaffInstructors, useInstructorAccounts } from "@/lib/api/lms/staff";
 import type { LmsInstructor } from "@/lib/api/lms/types";
 import { useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
+import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,6 +19,8 @@ import { Table } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
+
+const MAX_IMAGE = 5 * 1024 * 1024;
 
 function crumbs(t: (key: string) => string, title: string) {
   return [{ label: t("courses.staff.home"), href: "/staff" }, { label: t("courses.staff.listTitle"), href: "/staff/courses" }, { label: title }];
@@ -212,6 +215,24 @@ function InstructorDialog({ initial, onClose }: { initial: LmsInstructor | null;
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("courses.staff.nameEn")} required><TextInput value={value.nameEn} onChange={(e) => setValue({ ...value, nameEn: e.target.value })} /></Field>
         <Field label={t("courses.staff.nameBn")} required><TextInput value={value.nameBn} onChange={(e) => setValue({ ...value, nameBn: e.target.value })} /></Field>
+        <div className="grid content-start gap-3 sm:col-span-2">
+          <Field label={t("courses.staff.photo")} hint={t("courses.staff.photoHint")}>
+            <LmsFileDrop
+              kind="IMAGE"
+              accept="image"
+              maxBytes={MAX_IMAGE}
+              id="instructor-photo"
+              onUploaded={(uploaded) => setValue((current) => ({ ...current, photoUrl: uploaded.url }))}
+            />
+          </Field>
+          {value.photoUrl ? (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={value.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
+              <Button variant="ghost" size="sm" onClick={() => setValue({ ...value, photoUrl: null })}>{t("courses.staff.removeCover")}</Button>
+            </div>
+          ) : null}
+        </div>
         <Field label={t("courses.staff.bioEn")}><Textarea rows={3} value={value.bioEn} onChange={(e) => setValue({ ...value, bioEn: e.target.value })} /></Field>
         <Field label={t("courses.staff.bioBn")}><Textarea rows={3} value={value.bioBn} onChange={(e) => setValue({ ...value, bioBn: e.target.value })} /></Field>
         <Field label={t("courses.staff.linkAccount")} hint={t("courses.staff.linkAccountHint")}>

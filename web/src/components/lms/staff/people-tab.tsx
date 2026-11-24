@@ -6,7 +6,7 @@ import { useStaffInstructors } from "@/lib/api/lms/staff";
 import type { LmsCourseDraft } from "@/lib/api/lms/types";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { FileDrop } from "@/components/ui/file-drop";
+import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
 import { Switch } from "@/components/ui/switch";
 import type { DraftProps } from "./course-editor";
 
@@ -52,12 +52,15 @@ export function PeopleTab({ draft, setDraft, readOnly }: DraftProps) {
         <h2 className="text-card-title font-bold">{t("courses.staff.routinePdf")}</h2>
         <p className="text-meta text-muted">{t("courses.staff.routinePdfHint")}</p>
         {readOnly ? null : (
-          <FileDrop
+          <LmsFileDrop
+            kind="PDF"
             accept="pdf"
             maxBytes={MAX_PDF}
             id="routine-file"
             file={draft.routinePdf ? { name: draft.routinePdf.name, size: draft.routinePdf.byteSize } : undefined}
-            onFile={(file) => setDraft({ ...draft, routinePdf: { name: file.name, byteSize: file.size, downloadable: true, storedName: file.name } })}
+            onUploaded={(uploaded) =>
+              setDraft((current) => ({ ...current, routinePdf: { name: uploaded.name, byteSize: uploaded.byteSize, downloadable: true, storedName: uploaded.storedName } }))
+            }
           />
         )}
         {draft.routinePdf && !readOnly ? (
