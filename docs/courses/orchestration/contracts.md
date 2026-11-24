@@ -138,3 +138,17 @@ check constraints in V108, re-created from their last definition):
 - Staff notifications: `COURSE_CHANGES_WAITING`, `COURSE_QUESTION`, `COURSE_PAYMENT_TO_REVIEW`.
 
 W renders the student notice kinds on the notices page and the staff kinds in the staff bell.
+
+## 8. The foundation as built (agent F, merged 25 Nov as `a18f8723`)
+
+Read `progress/f-f1.md` to `f-f3.md`. In short:
+- Package `com.coachingcenter.api.lms`: `LmsSwitch`, `LmsSwitchFilter`, `LmsPermissionContributor`, `LmsErrors` (use
+  `throw LmsErrors.refuse("<key>")`, code `LMS_REFUSED`), draft records (`LmsCourseDraft` and the rest) and enums, `LmsDrafts`
+  (JSONB read and write; it does not write the list columns of `lms_courses`, S does), `LmsStanding` (port of `money.ts`,
+  `BigDecimal` and `LocalDate`), `LmsEnrolmentReader`, `LmsAccess`, and the interfaces `LmsNotices` and `LmsExamGrants` with default
+  beans.
+- **No JPA entities for the lms tables.** The shared classes use JDBC. Each agent adds the entities or JDBC code it needs, in its own
+  package.
+- Test helpers: `LmsTestData` (test sources, package `lms`). Add methods only at the end of the class.
+- Old course code is gone (`courses` package, course catalog routes, course purchases, `ENROLLED_ONLY` exam-module access). Production
+  had no rows on those paths (checked 25 Nov).

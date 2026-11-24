@@ -6,9 +6,9 @@ Read this first if you are a new orchestrator session. Last updated 25 Nov 2026.
 
 | Phase | State |
 |---|---|
-| Stage U (UI on sample data) | Built on `demo/client-review`, uncommitted. Shahriar clicked through the student side; class page and routine redesigned on 25 Nov. |
-| Orchestration plan | Written 25 Nov (this folder), reviewed once (section "Review"). Waiting for Shahriar's answers on committing and models. |
-| Phase 1 (F) | Not started. |
+| Stage U (UI on sample data) | Committed on `lms/integration` (`d02c616`). Shahriar clicked through the student side; class page and routine redesigned on 25 Nov. |
+| Orchestration plan | Written and reviewed 25 Nov; committed with stage U on `lms/integration` (`d02c616`). Agents run on **Haiku** (Shahriar, 25 Nov). |
+| Phase 1 (F) | **Merged** into `lms/integration` (`a18f8723`): F1 `73d66342`, F2 `79542a9e`, F3 `1e40f04a`. F stopped before F4 (its own full run); gate 1 replaces it. Gate 1 web: green (2197 tests). Gate 1 API full suite: running. |
 | Phase 2 (S, P, M, C, W) | Not started. |
 | Phase 3 (integration) | Not started. |
 
@@ -52,3 +52,4 @@ Checked the plan for parallel safety:
 ## Log
 
 - 25 Nov: orchestration plan written and reviewed.
+- 25 Nov: F merged. Production check: `exam_modules` has 0 rows (no ENROLLED_ONLY module loses access). Web gate 1: two stale tests updated, course lint fixed (`386f5275`); 7 old lint errors remain in files this build does not touch.
