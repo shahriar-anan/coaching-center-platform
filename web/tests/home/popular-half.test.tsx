@@ -37,14 +37,14 @@ const pkg = (id: string, titleEn: string) => ({
 const page = (content: unknown[]) => ({ content, page: 0, size: 6, totalElements: content.length, totalPages: 1 });
 
 describe("the doors on the student home", () => {
-  it("keep the exam segment on its own: a heading, then MCQ and Written", async () => {
+  it("keep the study segment on its own: a heading, then the Exams door (MCQ and Written live behind it)", async () => {
     mockApi({ "GET /api/v1/me/exam-routine": page([]) });
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
-    const heading = await screen.findByRole("heading", { name: "Exams" });
+    const heading = await screen.findByRole("heading", { name: "Study" });
     const segment = heading.closest("section") as HTMLElement;
     const doors = within(segment).getAllByRole("link");
-    expect(doors.map((door) => door.getAttribute("href"))).toEqual(["/mcq", "/written"]);
+    expect(doors.map((door) => door.getAttribute("href"))).toEqual(["/exams"]);
     expect(within(segment).queryByRole("link", { name: /My orders|Exam packages/ })).not.toBeInTheDocument();
   });
 
@@ -52,7 +52,7 @@ describe("the doors on the student home", () => {
     mockApi({ "GET /api/v1/me/exam-routine": page([]) });
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
-    const exams = (await screen.findByRole("heading", { name: "Exams" })).closest("section") as HTMLElement;
+    const exams = (await screen.findByRole("heading", { name: "Study" })).closest("section") as HTMLElement;
     const shop = screen.getByRole("heading", { name: "Orders and packages" }).closest("section") as HTMLElement;
     expect(shop).not.toBe(exams);
     expect(exams.compareDocumentPosition(shop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -67,20 +67,19 @@ describe("the doors on the student home", () => {
     mockApi({ "GET /api/v1/me/exam-routine": page([]) });
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
-    await screen.findByRole("heading", { name: "Exams" });
+    await screen.findByRole("heading", { name: "Study" });
     expect(screen.queryByText(fixtures.student.fullName)).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "My orders" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Popular" })).not.toBeInTheDocument();
   });
 
-  it("each show their own line icon: a checklist, a pen, a shopping bag and a package", async () => {
+  it("each show their own line icon: a clipboard, a shopping bag and a package", async () => {
     mockApi({ "GET /api/v1/me/exam-routine": page([]) });
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
     await screen.findByRole("link", { name: /My orders/ });
     const icon = (name: RegExp) => screen.getByRole("link", { name }).querySelector("svg")?.getAttribute("class") ?? "";
-    expect(icon(/MCQ/)).toContain("list-checks");
-    expect(icon(/Written/)).toContain("pen-line");
+    expect(icon(/^Exams/)).toContain("clipboard-check");
     expect(icon(/My orders/)).toContain("shopping-bag");
     expect(icon(/Exam packages/)).toContain("package");
   });

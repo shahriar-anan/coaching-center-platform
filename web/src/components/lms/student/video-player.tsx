@@ -122,7 +122,8 @@ export function VideoPlayer({
   const [masked, setMasked] = useState(true);
   const pending = useRef<[number, number][]>([]);
   const stretch = useRef<[number, number] | null>(null);
-  const lastSent = useRef(Date.now());
+  // Set on the first report; the interval below reads it, so the reference is taken when the player mounts.
+  const lastSent = useRef(0);
 
   const playing = state === 1 || state === 3;
   const ended = state === 0;
@@ -170,7 +171,6 @@ export function VideoPlayer({
   /* --- YouTube's title shows for a few seconds when playback starts: keep the top of the picture covered then --- */
   useEffect(() => {
     if (state !== 1) return;
-    setMasked(true);
     const timer = window.setTimeout(() => setMasked(false), 4000);
     return () => window.clearTimeout(timer);
   }, [state]);
@@ -210,6 +210,7 @@ export function VideoPlayer({
           },
           onStateChange: (event) => {
             setState(event.data);
+            if (event.data === 1) setMasked(true);
             // Captions are YouTube's own text over the picture; the course does not use them.
             if (event.data === 1) {
               event.target.unloadModule?.("captions");

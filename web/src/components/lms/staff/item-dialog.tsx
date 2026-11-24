@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber } from "@/lib/format";
 import { checkYoutube, useExamOptions } from "@/lib/api/lms/staff";
@@ -72,14 +72,6 @@ export function ItemDialog({
   const examReady = item.kind !== "EXAM" || item.exam !== null;
   const pdfReady = item.kind !== "MATERIAL" || item.pdf !== null;
   const ready = titlesReady && classReady && examReady && pdfReady;
-
-  useEffect(() => {
-    if (item.kind === "EXAM" && item.exam && !item.titleEn) {
-      set({ titleEn: item.exam.titleEn, titleBn: item.exam.titleBn });
-    }
-    // Only when an exam is first picked.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.exam]);
 
   async function runCheck() {
     setChecking(true);

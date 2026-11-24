@@ -10,6 +10,7 @@ import { formatDate, formatTime, pickTitle } from "@/lib/format";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
+import { useServerNow } from "@/lib/time/clock";
 import { Pill, type PillTone } from "@/components/ui/pill";
 import { buildIcs, downloadIcs } from "@/components/student/catalog/catalog-helpers";
 import { learnPath } from "@/components/lms/shared/lms-common";
@@ -78,9 +79,9 @@ function NameCell({ courseId, line }: { courseId: string; line: Line }) {
   );
 }
 
-function CalendarButton({ courseId, courseTitle, line }: { courseId: string; courseTitle: string; line: Line }) {
+function CalendarButton({ courseId, courseTitle, line, now }: { courseId: string; courseTitle: string; line: Line; now: number }) {
   const { t } = useLocale();
-  if (line.end <= line.start || line.end < Date.now()) return null;
+  if (line.end <= line.start || line.end < now) return null;
   return (
     <IconButton
       label={t("courses.routine.addCalendar")}
@@ -109,7 +110,7 @@ function CalendarButton({ courseId, courseTitle, line }: { courseId: string; cou
 export function CourseRoutine({ course }: { course: LmsCourseDetail }) {
   const { t, locale } = useLocale();
   const [showEarlier, setShowEarlier] = useState(false);
-  const now = Date.now();
+  const now = useServerNow(30_000);
   const today = dhakaToday(now);
   const tomorrow = addDays(today, 1);
   const items = new Map(course.sections.flatMap((s) => s.items).map((i) => [i.id, i]));
@@ -204,7 +205,7 @@ export function CourseRoutine({ course }: { course: LmsCourseDetail }) {
                             <StatusCell line={line} />
                           </td>
                           <td className="px-2 py-3 text-end align-middle">
-                            <CalendarButton courseId={course.id} courseTitle={courseTitle} line={line} />
+                            <CalendarButton courseId={course.id} courseTitle={courseTitle} line={line} now={now} />
                           </td>
                         </tr>
                       ))}
@@ -228,7 +229,7 @@ export function CourseRoutine({ course }: { course: LmsCourseDetail }) {
                           <NameCell courseId={course.id} line={line} />
                           <div className="flex items-center justify-between gap-2">
                             <TypeCell line={line} />
-                            <CalendarButton courseId={course.id} courseTitle={courseTitle} line={line} />
+                            <CalendarButton courseId={course.id} courseTitle={courseTitle} line={line} now={now} />
                           </div>
                         </li>
                       ))}
