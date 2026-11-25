@@ -273,7 +273,7 @@ function NoticeRow({ notice, tab, onOpen }: { notice: Notice; tab: NoticeGroup; 
     return <InstallmentRow notice={notice} onOpen={onOpen} />;
   }
   const unread = isMissing(notice.readAt);
-  const title = notice.exam ? pickTitle(notice.exam, locale) : "";
+  const title = notice.exam ? pickTitle(notice.exam, locale) : notice.course ? pickTitle(notice.course, locale) : "";
   const kindLabel = kindWord(notice.kind, t, notice.updated === true);
   const href = noticeHref(notice);
   const startsAt = notice.exam?.liveAt && STARTS_KINDS.has(notice.kind) ? notice.exam.liveAt : null;

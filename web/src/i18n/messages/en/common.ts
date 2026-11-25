@@ -305,6 +305,7 @@ const common = {
     label: "Sections",
   },
   quickSearch: {
+    courses: "Courses",
     open: "Search",
     label: "Quick search",
     placeholder: "Find a student or package (/)",

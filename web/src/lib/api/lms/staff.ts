@@ -21,6 +21,7 @@ import type {
   LmsStaffEnrolmentRow,
   LmsStaffInstructorAccount,
   LmsStaffQuestion,
+  LmsStudentEnrolment,
   LmsStudentHit,
   LmsWatchRow,
   LmsYoutubeCheck,
@@ -53,8 +54,8 @@ function useLmsMutation<I, O = null>(fn: (input: I) => Promise<O>) {
   });
 }
 
-export function useStaffCourses() {
-  return useQuery({ queryKey: staffLmsKeys.courses, queryFn: () => lmsRequest<LmsStaffCourseRow[]>(`${BASE}/courses`) });
+export function useStaffCourses(enabled = true) {
+  return useQuery({ queryKey: staffLmsKeys.courses, enabled, queryFn: () => lmsRequest<LmsStaffCourseRow[]>(`${BASE}/courses`) });
 }
 
 export function useStaffCourse(id: string) {
@@ -168,6 +169,14 @@ export function useEnrolmentAction(enrolmentId: string) {
 
 export function useGrantCourse() {
   return useLmsMutation((input: LmsGrantRequest) => lmsRequest<LmsGrantResult>(`${BASE}/grants`, { method: "POST", body: input }));
+}
+
+/** A student's enrolments in every course (the Courses section of the student page). */
+export function useStudentEnrolments(studentId: string) {
+  return useQuery({
+    queryKey: ["lms", "staff", "student-enrolments", studentId],
+    queryFn: () => lmsRequest<LmsStudentEnrolment[]>(`${BASE}/students/${studentId}/enrolments`),
+  });
 }
 
 export function useStudentSearch(q: string) {

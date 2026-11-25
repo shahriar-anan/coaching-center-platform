@@ -32,6 +32,17 @@ export const NOTICE_KINDS = [
   "OFFLINE_FEE_OVERDUE",
   "OFFLINE_RESULT_PUBLISHED",
   "OFFLINE_RESULT_UPDATED",
+  "COURSE_ENROLLED",
+  "COURSE_PAYMENT_RECEIVED",
+  "COURSE_INSTALMENT_DUE_SOON",
+  "COURSE_INSTALMENT_DUE_TODAY",
+  "COURSE_INSTALMENT_OVERDUE",
+  "COURSE_LOCKED",
+  "COURSE_UNLOCKED",
+  "COURSE_ACCESS_ENDING",
+  "COURSE_NEW_ITEM",
+  "COURSE_QA_ANSWERED",
+  "COURSE_ANNOUNCEMENT",
 ] as const;
 
 export type KnownNoticeKind = (typeof NOTICE_KINDS)[number];
@@ -46,7 +57,12 @@ export function noticeKindLabelKey(kind: string): string {
 }
 
 /** The part of a notice the link needs. */
-export type NoticeTarget = { kind: string; exam: { id: string } | null; code?: string | null };
+export type NoticeTarget = { kind: string; exam: { id: string } | null; code?: string | null; course?: { id: string } | null };
+
+/** The course notice kinds (contracts section 7). The money and access kinds open My courses; the others open the course. */
+export const COURSE_MONEY_KINDS: readonly string[] = ["COURSE_PAYMENT_RECEIVED", "COURSE_INSTALMENT_DUE_SOON", "COURSE_INSTALMENT_DUE_TODAY", "COURSE_INSTALMENT_OVERDUE"];
+const COURSE_MY_KINDS: readonly string[] = [...COURSE_MONEY_KINDS, "COURSE_ENROLLED", "COURSE_LOCKED", "COURSE_UNLOCKED", "COURSE_ACCESS_ENDING"];
+const COURSE_KINDS: readonly string[] = [...COURSE_MY_KINDS, "COURSE_NEW_ITEM", "COURSE_QA_ANSWERED", "COURSE_ANNOUNCEMENT"];
 
 /** The offline admission and fee kinds: their row opens the student's offline activities page (plan section 7). */
 const OFFLINE_KINDS: readonly string[] = [
@@ -87,6 +103,7 @@ export function noticeHref(notice: NoticeTarget): string | null {
   // The join form reads the code from the address fragment, so the student only presses Join (V101).
   if (notice.kind === "ADMISSION_JOIN_CODE") return notice.code ? `/admission/join#code=${encodeURIComponent(notice.code)}` : "/admission/join";
   if (OFFLINE_KINDS.includes(notice.kind)) return "/offline-activities";
+  if (COURSE_KINDS.includes(notice.kind)) return COURSE_MY_KINDS.includes(notice.kind) || !notice.course ? "/my-courses" : `/courses/${notice.course.id}`;
   return null;
 }
 
@@ -108,6 +125,9 @@ export function noticeActionKey(notice: NoticeTarget): string {
   if (OFFLINE_FEE_KINDS.includes(notice.kind)) return "notices.viewPayment";
   if (notice.kind === "ADMISSION_JOIN_CODE") return "notices.enterJoinCode";
   if (OFFLINE_KINDS.includes(notice.kind)) return "notices.openOffline";
+  if (COURSE_MONEY_KINDS.includes(notice.kind)) return "notices.viewPayment";
+  if (COURSE_MY_KINDS.includes(notice.kind)) return "notices.courseMine";
+  if (COURSE_KINDS.includes(notice.kind)) return "notices.courseOpen";
   if (!notice.exam && notice.kind === "PURCHASE_GRANTED") return "notices.myExams";
   return "notices.openExamAction";
 }

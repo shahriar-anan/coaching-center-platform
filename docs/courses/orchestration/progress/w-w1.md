@@ -1,6 +1,6 @@
 # W1: contract alignment (web)
 
-Branch `lms/w-web`, worktree `F:\cc-wt\lms-w`. Built 25 Nov 2026 (session date per the orchestrator; the run was on the same day).
+Branch lms/w-web, worktree lms-w (under cc-wt). Built 25 Nov 2026.
 
 ## Built
 

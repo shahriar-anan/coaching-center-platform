@@ -12,6 +12,7 @@ const courses = {
   progress: "{done} / {total} সম্পন্ন",
   coverAlt: "{title} কোর্সের ছবি",
   coverWord: "কোর্স",
+  payments: { title: "কোর্সের পেমেন্ট", voided: "বাতিল", refund: "ফেরত দেওয়া হয়েছে" },
 
   catalog: {
     title: "কোর্স",
@@ -397,6 +398,12 @@ const courses = {
   },
 
   staff: {
+    giveCourse: "কোর্স দিন",
+    giveCourseBody: "একজন শিক্ষার্থী বা একটি ব্যাচকে কোর্স দিন, অথবা নিজের মতো পরিকল্পনা করুন।",
+    studentCourses: "কোর্স",
+    studentCoursesEmpty: "এখনো কোনো কোর্সে ভর্তি নেই।",
+    studentCoursesPaid: "{paid} জমা · {due} বাকি",
+    studentCoursesOpen: "ভর্তির বিবরণ",
     home: "প্রধান পাতা",
     listTitle: "কোর্স",
     tabsLabel: "কোর্সের ভাগ",

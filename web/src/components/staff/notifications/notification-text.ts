@@ -38,6 +38,9 @@ const KNOWN_KINDS = new Set([
   "PAYMENT_EDIT_PENDING",
   "PAYMENT_EDIT_FINALIZED",
   "PAYMENT_EDIT_REJECTED",
+  "COURSE_CHANGES_WAITING",
+  "COURSE_QUESTION",
+  "COURSE_PAYMENT_TO_REVIEW",
 ]);
 
 /** A payload value as text: empty for a missing value. */
@@ -249,6 +252,12 @@ export function notificationText(
         amount: money(payload.amount, locale),
         reason: text(payload.reason) || "—",
       });
+    case "COURSE_CHANGES_WAITING":
+      return t("staffNotifications.kind.COURSE_CHANGES_WAITING", { course: courseLabel(payload, locale) });
+    case "COURSE_QUESTION":
+      return t("staffNotifications.kind.COURSE_QUESTION", { person: personLabel(payload, t), course: courseLabel(payload, locale) });
+    case "COURSE_PAYMENT_TO_REVIEW":
+      return t("staffNotifications.kind.COURSE_PAYMENT_TO_REVIEW", { person: personLabel(payload, t), amount: money(payload.amount, locale) });
     case "EXAM_ASSIGNED":
     case "EXAM_UNASSIGNED":
       return t(`staffNotifications.kind.${kind}`, { exam: examTitle(payload, locale) });
@@ -276,6 +285,11 @@ export function notificationText(
 }
 
 /** Where a row leads: its staff page, or the notification list when the link is not a staff page. */
+/** The course's title in the language, from the two title fields a course notification carries. */
+function courseLabel(payload: StaffNotificationPayload, locale: Locale): string {
+  return pickTitle({ titleEn: text(payload.courseTitleEn) || null, titleBn: text(payload.courseTitleBn) || null }, locale);
+}
+
 export function notificationHref(link: string): string {
   return link.startsWith("/staff/") ? link : "/staff/notifications";
 }

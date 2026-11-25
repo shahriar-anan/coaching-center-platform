@@ -1104,6 +1104,17 @@ route("DELETE", "/api/v1/staff/lms/categories/{id}", ([id], _b, _q, data) => {
 });
 
 route("GET", "/api/v1/staff/lms/instructors", (_m, _b, _q, data) => data.instructors);
+route("GET", "/api/v1/staff/lms/students/{id}/enrolments", ([id], _b, _q, data) => {
+  requireRole("MASTER_ADMIN", "SYSTEM_ADMIN");
+  return data.enrolments
+    .filter((e) => e.studentId === id)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+    .map((e) => {
+      const record = data.courses.find((c) => c.id === e.courseId);
+      return { ...enrolmentRow(data, e), courseId: e.courseId, courseTitleEn: record?.live.titleEn ?? "", courseTitleBn: record?.live.titleBn ?? "" };
+    });
+});
+
 // The preview keeps no file: it answers with a made-up stored name. lmsUpload (request.ts) gives an image an address in the browser.
 route("POST", "/api/v1/staff/lms/uploads", (_m, body) => {
   requireRole("MASTER_ADMIN", "SYSTEM_ADMIN");

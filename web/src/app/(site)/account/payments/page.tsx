@@ -47,6 +47,7 @@ import {
   type PaymentFilters,
 } from "./_components/payment-model";
 import { RefundNotice } from "./_components/refund-notice";
+import { CoursePaymentsCard } from "@/components/lms/student/course-payments-card";
 
 const STATUS_TONE: Record<PaymentStatus, PillTone> = {
   PENDING: "warn",
@@ -376,6 +377,8 @@ function PaymentsView() {
           </button>
         </div>
       ) : null}
+
+      <CoursePaymentsCard />
 
       <form className="mb-4 flex flex-wrap items-end gap-3 text-meta" aria-label={t("account.payments.filters.label")}>
         <label className="grid gap-1">

@@ -10,6 +10,7 @@ const courses: typeof bn = {
   progress: "{done} of {total} done",
   coverAlt: "Cover of the {title} course",
   coverWord: "Course",
+  payments: { title: "Course payments", voided: "Voided", refund: "Refunded" },
 
   catalog: {
     title: "Courses",
@@ -394,6 +395,12 @@ const courses: typeof bn = {
   },
 
   staff: {
+    giveCourse: "Give a course",
+    giveCourseBody: "Grant a course to one student or a batch, or set a custom plan.",
+    studentCourses: "Courses",
+    studentCoursesEmpty: "Not enrolled in any course yet.",
+    studentCoursesPaid: "{paid} paid · {due} still due",
+    studentCoursesOpen: "Open enrolment",
     home: "Home",
     listTitle: "Courses",
     tabsLabel: "Course sections",

@@ -305,6 +305,7 @@ const common = {
     label: "সূচি",
   },
   quickSearch: {
+    courses: "কোর্স",
     open: "খুঁজুন",
     label: "দ্রুত অনুসন্ধান",
     placeholder: "শিক্ষার্থী বা প্যাকেজ খুঁজুন (/)",
