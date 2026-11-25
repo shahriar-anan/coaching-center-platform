@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import com.coachingcenter.api.auth.Role;
 import com.coachingcenter.api.auth.permission.CurrentActor;
 import com.coachingcenter.api.auth.permission.PermissionChecker;
 import com.coachingcenter.api.common.error.ApiException;
@@ -28,6 +29,14 @@ final class LmsStaffSupport {
 		var authentication = SecurityContextHolder.getContext().getAuthentication();
 		if (authentication != null && authentication.getPrincipal() instanceof CurrentActor actor) {
 			return actor.userId();
+		}
+		throw new ApiException(ErrorCode.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED, "Authentication is required.");
+	}
+
+	static Role actorRole() {
+		var authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication != null && authentication.getPrincipal() instanceof CurrentActor actor) {
+			return actor.role();
 		}
 		throw new ApiException(ErrorCode.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED, "Authentication is required.");
 	}

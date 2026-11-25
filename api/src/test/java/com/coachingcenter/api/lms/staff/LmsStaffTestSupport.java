@@ -52,6 +52,25 @@ final class LmsStaffTestSupport {
 		return "+88017" + digits;
 	}
 
+	/** A whole course draft with no access end, no options, no instructors and no PDFs. */
+	static com.coachingcenter.api.lms.LmsCourseDraft draft(String titleEn, java.math.BigDecimal price,
+			java.util.List<com.coachingcenter.api.lms.LmsSectionDraft> sections) {
+		return new com.coachingcenter.api.lms.LmsCourseDraft(titleEn, "কোর্স", "", "", "", "", null, null, price, null, null, false, 3,
+				new com.coachingcenter.api.lms.LmsAccessRule(com.coachingcenter.api.lms.LmsAccessKind.NONE, null, null), null,
+				java.util.List.of(), java.util.List.of(), null, sections);
+	}
+
+	/** A section with the given items, in order. */
+	static com.coachingcenter.api.lms.LmsSectionDraft section(com.coachingcenter.api.lms.LmsItemDraft... items) {
+		return new com.coachingcenter.api.lms.LmsSectionDraft(UUID.randomUUID(), "Section", "সেকশন", java.util.List.of(items));
+	}
+
+	/** A free class with a YouTube id (null for a class with no video yet). */
+	static com.coachingcenter.api.lms.LmsItemDraft classItem(String videoId) {
+		return new com.coachingcenter.api.lms.LmsItemDraft(UUID.randomUUID(), com.coachingcenter.api.lms.LmsItemKind.CLASS, "Class",
+				"ক্লাস", true, null, videoId == null ? null : "YOUTUBE", videoId, null, 30, true, "", "", null, null, java.util.List.of());
+	}
+
 	/** A small real PNG (the image pipeline decodes it, so it must be a valid picture). */
 	static byte[] png(int width, int height) throws java.io.IOException {
 		java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
