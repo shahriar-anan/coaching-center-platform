@@ -507,7 +507,33 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"GET /api/v1/staff/reviews/counts",
 			"GET /api/v1/staff/reviews/pending-count",
 			"PUT /api/v1/staff/reviews/{id}/status",
-			"PUT /api/v1/staff/reviews/{id}/featured");
+			"PUT /api/v1/staff/reviews/{id}/featured",
+			// LMS-S: online courses, staff authoring (S1: categories, instructors, uploads)
+			"GET /api/v1/staff/lms/categories",
+			"POST /api/v1/staff/lms/categories",
+			"PUT /api/v1/staff/lms/categories/{id}",
+			"DELETE /api/v1/staff/lms/categories/{id}",
+			"POST /api/v1/staff/lms/categories/order",
+			"GET /api/v1/staff/lms/instructors",
+			"POST /api/v1/staff/lms/instructors",
+			"PUT /api/v1/staff/lms/instructors/{id}",
+			"GET /api/v1/staff/lms/instructor-accounts",
+			"POST /api/v1/staff/lms/uploads",
+			"GET /api/v1/staff/lms/files/{storedName}",
+			"GET /api/v1/public/lms/files/{storedName}",
+			// LMS-S: online courses, staff authoring (S2: courses, drafts, staging, publishing)
+			"GET /api/v1/staff/lms/courses",
+			"POST /api/v1/staff/lms/courses",
+			"GET /api/v1/staff/lms/courses/{id}",
+			"PUT /api/v1/staff/lms/courses/{id}/draft",
+			"POST /api/v1/staff/lms/courses/{id}/discard",
+			"POST /api/v1/staff/lms/courses/{id}/publish",
+			"POST /api/v1/staff/lms/courses/{id}/archive",
+			"POST /api/v1/staff/lms/courses/{id}/restore",
+			"DELETE /api/v1/staff/lms/courses/{id}",
+			// LMS-S: online courses, staff authoring (S3: the YouTube check and the exam picker)
+			"GET /api/v1/staff/lms/youtube",
+			"GET /api/v1/staff/lms/exam-options");
 
 	@Autowired
 	private MockMvc mockMvc;
