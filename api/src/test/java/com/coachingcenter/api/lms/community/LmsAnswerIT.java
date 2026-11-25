@@ -75,6 +75,8 @@ class LmsAnswerIT extends PostgresIntegrationTest {
 
 		assertThat(support.count("select count(*) from lms_answers where question_id = ? and author_role = 'MASTER_ADMIN'", question))
 			.isEqualTo(1);
+		assertThat(support.count("select count(*) from student_notices where kind = 'COURSE_QA_ANSWERED' and message_key = ?",
+				question.toString())).isEqualTo(1);
 		mockMvc.perform(get("/api/v1/me/lms/items/" + free.id() + "/questions").header("Authorization", "Bearer " + support.token(student)))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.questions[0].answers.length()").value(1))
