@@ -533,7 +533,7 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"DELETE /api/v1/staff/lms/courses/{id}",
 			// LMS-S: online courses, staff authoring (S3: the YouTube check and the exam picker)
 			"GET /api/v1/staff/lms/youtube",
-			"GET /api/v1/staff/lms/exam-options");
+			"GET /api/v1/staff/lms/exam-options",
 			// LMS-C: community (questions, reviews, announcements)
 			"GET /api/v1/me/lms/items/{id}/questions",
 			"POST /api/v1/me/lms/items/{id}/questions",
