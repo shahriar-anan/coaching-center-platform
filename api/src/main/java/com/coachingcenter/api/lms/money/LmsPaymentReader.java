@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,18 @@ public class LmsPaymentReader {
 			join lms_courses c on c.id = e.course_id
 			""";
 
+	/** The staff list's columns: a payment, the student's phone and profile name (for the name the list shows). */
+	private static final String STAFF_COLUMNS = """
+			select p.id, p.enrolment_id, e.course_id, c.title_en, c.title_bn, p.amount, p.method, p.reference, p.paid_on,
+			       p.receipt_no, p.recorded_by_role, p.review_status, p.voided_at, p.void_reason, p.refund,
+			       u.phone, pr.full_name
+			from lms_payments p
+			join lms_enrolments e on e.id = p.enrolment_id
+			join lms_courses c on c.id = e.course_id
+			join users u on u.id = e.student_id
+			left join student_profiles pr on pr.user_id = e.student_id
+			""";
+
 	private final JdbcTemplate jdbc;
 
 	private final LmsEnrolmentReader enrolments;
@@ -50,6 +63,38 @@ public class LmsPaymentReader {
 	public List<LmsPaymentView> ofStudent(UUID studentId) {
 		return jdbc.query(PAYMENT_COLUMNS + " where e.student_id = ? order by p.paid_on desc, p.receipt_no desc",
 				(rs, rowNum) -> view(rs), studentId);
+	}
+
+	/** The payments of one enrolment, newest first, voided ones included (the staff enrolment page). */
+	@Transactional(readOnly = true)
+	public List<LmsPaymentView> ofEnrolment(UUID enrolmentId) {
+		return jdbc.query(PAYMENT_COLUMNS + " where p.enrolment_id = ? order by p.paid_on desc, p.receipt_no desc",
+				(rs, rowNum) -> view(rs), enrolmentId);
+	}
+
+	/**
+	 * The payments for the staff list, newest first, with the student's name: all of them, or only those with the review status given
+	 * (for example TO_REVIEW).
+	 */
+	@Transactional(readOnly = true)
+	public List<StaffPayment> forStaff(String review) {
+		boolean filter = review != null && !review.isBlank();
+		String sql = STAFF_COLUMNS + (filter ? " where p.review_status = ?" : "") + " order by p.paid_on desc, p.receipt_no desc";
+		if (filter) {
+			return jdbc.query(sql, (rs, rowNum) -> staffRow(rs), review.trim());
+		}
+		return jdbc.query(sql, (rs, rowNum) -> staffRow(rs));
+	}
+
+	private static StaffPayment staffRow(ResultSet rs) throws SQLException {
+		LmsPaymentView payment = view(rs);
+		String name = rs.getString("full_name");
+		String phone = rs.getString("phone");
+		String student = name == null || name.isBlank() ? phone : name;
+		return new StaffPayment(payment.id(), payment.enrolmentId(), payment.courseId(), payment.courseTitleEn(),
+				payment.courseTitleBn(), payment.amount(), payment.method(), payment.reference(), payment.paidOn(),
+				payment.receiptNo(), payment.recordedBy(), payment.recordedByRole(), payment.reviewStatus(), payment.voidedAt(),
+				payment.voidReason(), payment.refund(), student);
 	}
 
 	/** One payment of the student, or empty. Another student's payment is empty too. */
@@ -97,6 +142,12 @@ public class LmsPaymentReader {
 	 * what it still owes.
 	 */
 	public record Receipt(LmsPaymentView payment, String studentName, BigDecimal paidToDate, BigDecimal stillDue) {
+	}
+
+	/** A payment on the staff list (types.ts {@code LmsPayment} plus {@code student}, the name the list shows). */
+	public record StaffPayment(UUID id, UUID enrolmentId, UUID courseId, String courseTitleEn, String courseTitleBn,
+			BigDecimal amount, String method, String reference, LocalDate paidOn, String receiptNo, String recordedBy,
+			String recordedByRole, String reviewStatus, Instant voidedAt, String voidReason, boolean refund, String student) {
 	}
 
 }
