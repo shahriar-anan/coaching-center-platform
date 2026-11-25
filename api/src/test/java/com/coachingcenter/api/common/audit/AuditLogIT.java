@@ -534,6 +534,18 @@ class AuditLogIT extends PostgresIntegrationTest {
 			// LMS-S: online courses, staff authoring (S3: the YouTube check and the exam picker)
 			"GET /api/v1/staff/lms/youtube",
 			"GET /api/v1/staff/lms/exam-options");
+			// LMS-C: community (questions, reviews, announcements)
+			"GET /api/v1/me/lms/items/{id}/questions",
+			"POST /api/v1/me/lms/items/{id}/questions",
+			"DELETE /api/v1/me/lms/questions/{id}",
+			"GET /api/v1/staff/lms/courses/{id}/questions",
+			"POST /api/v1/staff/lms/questions/{id}/answers",
+			"POST /api/v1/staff/lms/questions/{id}/hide",
+			"POST /api/v1/me/lms/courses/{id}/review",
+			"GET /api/v1/staff/lms/courses/{id}/reviews",
+			"POST /api/v1/staff/lms/reviews/{id}/moderate",
+			"GET /api/v1/staff/lms/courses/{id}/announcements",
+			"POST /api/v1/staff/lms/courses/{id}/announcements");
 
 	@Autowired
 	private MockMvc mockMvc;
