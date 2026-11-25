@@ -1,0 +1,102 @@
+package com.coachingcenter.api.lms.money;
+
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.coachingcenter.api.common.error.ApiException;
+import com.coachingcenter.api.common.error.ErrorCode;
+import com.coachingcenter.api.lms.LmsEnrolmentReader;
+import com.coachingcenter.api.lms.LmsStanding;
+import com.coachingcenter.api.users.StudentProfile;
+import com.coachingcenter.api.users.StudentProfileRepository;
+
+/** The payments of a student's enrolments, and the data of a receipt. Staff lists of payments are read by the staff area. */
+@Component
+public class LmsPaymentReader {
+
+	private static final String PAYMENT_COLUMNS = """
+			select p.id, p.enrolment_id, e.course_id, c.title_en, c.title_bn, p.amount, p.method, p.reference, p.paid_on,
+			       p.receipt_no, p.recorded_by_role, p.review_status, p.voided_at, p.void_reason, p.refund
+			from lms_payments p
+			join lms_enrolments e on e.id = p.enrolment_id
+			join lms_courses c on c.id = e.course_id
+			""";
+
+	private final JdbcTemplate jdbc;
+
+	private final LmsEnrolmentReader enrolments;
+
+	private final StudentProfileRepository profiles;
+
+	public LmsPaymentReader(JdbcTemplate jdbc, LmsEnrolmentReader enrolments, StudentProfileRepository profiles) {
+		this.jdbc = jdbc;
+		this.enrolments = enrolments;
+		this.profiles = profiles;
+	}
+
+	/** The student's own payments, newest first, voided ones included (the student sees them as voided). */
+	@Transactional(readOnly = true)
+	public List<LmsPaymentView> ofStudent(UUID studentId) {
+		return jdbc.query(PAYMENT_COLUMNS + " where e.student_id = ? order by p.paid_on desc, p.receipt_no desc",
+				(rs, rowNum) -> view(rs), studentId);
+	}
+
+	/** One payment of the student, or empty. Another student's payment is empty too. */
+	@Transactional(readOnly = true)
+	public Optional<LmsPaymentView> ofStudent(UUID paymentId, UUID studentId) {
+		List<LmsPaymentView> rows = jdbc.query(PAYMENT_COLUMNS + " where p.id = ? and e.student_id = ?",
+				(rs, rowNum) -> view(rs), paymentId, studentId);
+		return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
+	}
+
+	/**
+	 * The receipt of one of the student's payments: the payment, the student's name, what the enrolment has paid in all, and what it
+	 * still owes. A voided payment and a refund have no receipt (404).
+	 */
+	@Transactional(readOnly = true)
+	public Receipt receipt(UUID paymentId, UUID studentId) {
+		LmsPaymentView payment = ofStudent(paymentId, studentId).orElseThrow(LmsPaymentReader::notFound);
+		if (payment.voidedAt() != null || payment.refund()) {
+			throw notFound();
+		}
+		UUID enrolmentId = payment.enrolmentId();
+		LmsEnrolmentReader.Enrolment enrolment = enrolments.byId(enrolmentId).orElseThrow(LmsPaymentReader::notFound);
+		LmsStanding.Standing standing = enrolments.standingOf(enrolment);
+		StudentProfile profile = profiles.findById(studentId).orElse(null);
+		String name = profile == null || profile.getFullName() == null ? "" : profile.getFullName();
+		return new Receipt(payment, name, standing.paid(), standing.due());
+	}
+
+	private static LmsPaymentView view(ResultSet rs) throws SQLException {
+		Timestamp voided = rs.getTimestamp("voided_at");
+		return new LmsPaymentView(rs.getObject("id", UUID.class), rs.getObject("enrolment_id", UUID.class),
+				rs.getObject("course_id", UUID.class), rs.getString("title_en"), rs.getString("title_bn"),
+				rs.getBigDecimal("amount"), rs.getString("method"), rs.getString("reference"),
+				rs.getObject("paid_on", LocalDate.class), rs.getString("receipt_no"), null, rs.getString("recorded_by_role"),
+				rs.getString("review_status"), voided == null ? null : voided.toInstant(), rs.getString("void_reason"),
+				rs.getBoolean("refund"));
+	}
+
+	private static ApiException notFound() {
+		return new ApiException(ErrorCode.RESOURCE_NOT_FOUND, HttpStatus.NOT_FOUND, "Resource not found.");
+	}
+
+	/**
+	 * A receipt's data. {@code paidToDate} is what the enrolment has paid in all (not voided, refunds taken off); {@code stillDue} is
+	 * what it still owes.
+	 */
+	public record Receipt(LmsPaymentView payment, String studentName, BigDecimal paidToDate, BigDecimal stillDue) {
+	}
+
+}

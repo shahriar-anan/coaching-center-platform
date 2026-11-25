@@ -10,8 +10,22 @@ public interface LiveExamPaymentGateway {
 
 	Lookup lookup(String tranId, BigDecimal amount, String currency);
 
+	/**
+	 * {@code callbackPath} is the route the gateway calls back on, without the tran id: exam orders use
+	 * {@link Checkout#EXAM_CALLBACK_PATH}, course orders their own. {@code productCategory} is what the gateway files the payment under.
+	 */
 	record Checkout(String tranId, BigDecimal amount, String currency, String productName, String customerName,
-			String email, String phone) {
+			String email, String phone, String callbackPath, String productCategory) {
+
+		/** The callback route of exam orders. */
+		public static final String EXAM_CALLBACK_PATH = "/api/v1/live-exam-orders";
+
+		/** An exam order checkout: exam callbacks and the category "exam". */
+		public Checkout(String tranId, BigDecimal amount, String currency, String productName, String customerName,
+				String email, String phone) {
+			this(tranId, amount, currency, productName, customerName, email, phone, EXAM_CALLBACK_PATH, "exam");
+		}
+
 	}
 
 	record Started(String redirectUrl) {
