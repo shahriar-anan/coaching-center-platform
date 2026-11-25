@@ -22,6 +22,9 @@ public class LiveExamGrant {
 	/** Access given by an offline admission at onboarding. Its access ends at {@code accessEndsAt}. */
 	public static final String SOURCE_OFFLINE = "OFFLINE";
 
+	/** Access given by a course enrolment (online courses). Its access ends with the enrolment (see {@code lmsEnrolmentId}). */
+	public static final String SOURCE_COURSE = "COURSE";
+
 	@Id
 	private UUID id;
 
@@ -65,6 +68,18 @@ public class LiveExamGrant {
 	/** When an OFFLINE grant's access ends (the course end, in Dhaka time). Null for every other grant (plan C15, section 4.4). */
 	@Column(name = "access_ends_at")
 	private Instant accessEndsAt;
+
+	/** The course enrolment that made a COURSE grant (null for every other grant). Revoked and restored with the enrolment. */
+	@Column(name = "lms_enrolment_id")
+	private UUID lmsEnrolmentId;
+
+	public UUID getLmsEnrolmentId() {
+		return lmsEnrolmentId;
+	}
+
+	public void setLmsEnrolmentId(UUID lmsEnrolmentId) {
+		this.lmsEnrolmentId = lmsEnrolmentId;
+	}
 
 	public Instant getAccessEndsAt() {
 		return accessEndsAt;
