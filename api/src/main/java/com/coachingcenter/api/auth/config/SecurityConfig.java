@@ -53,6 +53,15 @@ public class SecurityConfig {
 				.requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/v1/public/offline-applications/**").permitAll()
 				// Anonymous browser failure reports (the PDF viewer): logged, never stored, limited per address.
 				.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/client-events").permitAll()
+				// Online courses: the public catalogue and course pages, read signed out too (contracts section 3). Behind the switch.
+				.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/lms/categories", "/api/v1/lms/courses",
+						"/api/v1/lms/courses/*", "/api/v1/lms/courses/*/reviews", "/api/v1/lms/courses/*/routine.pdf")
+				.permitAll()
+				// Course order callbacks from SSLCommerz, as the exam order callbacks below.
+				.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/course-orders/*/return").permitAll()
+				.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/course-orders/*/return",
+						"/api/v1/course-orders/*/ipn")
+				.permitAll()
 				.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/live-exam-orders/*/return").permitAll()
 				.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/live-exam-orders/*/return",
 						"/api/v1/live-exam-orders/*/ipn")

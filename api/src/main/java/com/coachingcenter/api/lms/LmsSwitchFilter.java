@@ -28,7 +28,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class LmsSwitchFilter extends OncePerRequestFilter {
 
 	private static final List<String> ROUTES = List.of("/api/v1/lms", "/api/v1/me/lms", "/api/v1/staff/lms",
-			"/api/v1/course-orders", "/api/v1/me/favourites/courses");
+			"/api/v1/course-orders", "/api/v1/me/favourites/courses", "/api/v1/public/lms");
 
 	private final LmsSwitch lmsSwitch;
 
