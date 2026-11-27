@@ -9,7 +9,7 @@ Read this first if you are a new orchestrator session. Last updated 25 Nov 2026.
 | Stage U (UI on sample data) | Committed on `lms/integration` (`d02c616`). Shahriar clicked through the student side; class page and routine redesigned on 25 Nov. |
 | Orchestration plan | Written and reviewed 25 Nov; committed with stage U on `lms/integration` (`d02c616`). Agents run on **Haiku** (Shahriar, 25 Nov). |
 | Phase 1 (F) | **Merged** into `lms/integration` (`a18f8723`): F1 `73d66342`, F2 `79542a9e`, F3 `1e40f04a`. F stopped before F4 (its own full run); gate 1 replaces it. Gate 1 web: green (2197 tests). Gate 1 API full suite: running. |
-| Phase 2 (S, P, M, C, W) | Launched 25 Nov on Haiku, in `F:cc-wtlms-s`, `lms-p`, `lms-m`, `lms-c`, `lms-w` (branches `lms/s-staff` etc., all from `lms/integration`). |
+| Phase 2 (S, P, M, C, W) | **All merged** into `lms/integration`: S `1dff4be9`, P and C `001cc48a`, M `ea67ff44`, W `ca85a29d`. Gate 2 running. |
 | Phase 3 (integration) | Not started. |
 
 ## Launch steps (phase 1)
@@ -50,6 +50,10 @@ Checked the plan for parallel safety:
   to stay green; review M's diff of `exams/` line by line before merging.
 
 ## Log
+
+- 28 Nov: phase 2 merged. Orchestrator fixes on integration: AuditLogIT joins (`20d453c4`), P routes (`ffda0949`), M3 routes (`328b34d1`); security for public course pages and course callbacks, public files behind the switch, `LmsPublicAccessIT` (`f90cbc46`). A full run on a reused database after P and C had 6 failures; 5 were leftover data (pass on a fresh database), 1 was the missing P audit block. Agents hit the 5-hour limit on 25 Nov and were resumed.
+- **Before any course release:** merge `demo/client-review` (accounting, V107_1 and V107_2, Flyway 107.2, live 28 Nov) into `lms/integration`. M changed `FinanceService` too, so expect a conflict there.
+- Open for phase 3: payment-records COURSE kind (M3 not built), staff names on course payments (null), per-student enrolments route for the staff student page (W asked), course notice links in the student inbox (C asked), instructor file access narrowed to own courses (S gap), BUNNY not built (later), web error keys from S's report.
 
 - 25 Nov: orchestration plan written and reviewed.
 - 25 Nov: gate 1 API: full suite 1306 tests, 1 failure (StaffAssignmentWatcherIT, a reused-database row count); rerun alone on a fresh database: 3 of 3 pass. Gate 1 passes. Stale `.heavy.lock` from F's interrupted run removed.
