@@ -560,7 +560,15 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"GET /api/v1/me/lms/items/{id}/play",
 			"GET /api/v1/me/lms/items/{id}/file",
 			"POST /api/v1/me/lms/items/{id}/progress",
-			"GET /api/v1/staff/lms/courses/{id}/watch");
+			"GET /api/v1/staff/lms/courses/{id}/watch",
+			// LMS-M: course orders, callbacks and the student's payments (money and access, M1)
+			"POST /api/v1/lms/orders",
+			"GET /api/v1/lms/orders/{tranId}",
+			"GET /api/v1/course-orders/{tranId}/return",
+			"POST /api/v1/course-orders/{tranId}/return",
+			"POST /api/v1/course-orders/{tranId}/ipn",
+			"GET /api/v1/me/lms/payments",
+			"GET /api/v1/me/lms/payments/{id}/receipt.pdf");
 
 	@Autowired
 	private MockMvc mockMvc;
