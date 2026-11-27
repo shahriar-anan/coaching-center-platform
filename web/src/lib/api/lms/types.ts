@@ -501,6 +501,13 @@ export interface LmsStaffEnrolmentRow {
   accessEndsAt: string | null;
 }
 
+/** A row of a student's own enrolments (`GET /api/v1/staff/lms/students/{id}/enrolments`, a route this build adds to contracts.md section 3). */
+export interface LmsStudentEnrolment extends LmsStaffEnrolmentRow {
+  courseId: string;
+  courseTitleEn: string;
+  courseTitleBn: string;
+}
+
 export interface LmsStaffEnrolment extends LmsStaffEnrolmentRow {
   courseId: string;
   courseTitleEn: string;

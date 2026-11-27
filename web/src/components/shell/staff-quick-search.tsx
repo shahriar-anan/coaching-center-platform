@@ -7,6 +7,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useRole } from "@/lib/auth/guards";
+import { useStaffCourses } from "@/lib/api/lms/staff";
+import { coursesEnabled } from "@/lib/config";
+import { pickTitle } from "@/lib/format";
 import { apiRequest } from "@/lib/api/client";
 import type { PageResponse } from "@/lib/api/exam/types";
 import { cn } from "@/components/ui/cn";
@@ -79,6 +82,8 @@ export function StaffQuickSearch() {
     staleTime: 30_000,
   });
 
+  const courses = useStaffCourses(coursesEnabled && enabled && role.canAuthor);
+
   const modules = useQuery({
     queryKey: ["staffQuickSearch", "modules", term],
     queryFn: ({ signal }) =>
@@ -96,6 +101,10 @@ export function StaffQuickSearch() {
 
   const studentRows = students.data?.content ?? [];
   const moduleRows = modules.data?.content ?? [];
+  const needle = term.toLowerCase();
+  const courseRows = coursesEnabled && role.canAuthor
+    ? (courses.data ?? []).filter((row) => `${row.titleEn} ${row.titleBn}`.toLowerCase().includes(needle)).slice(0, 5)
+    : [];
   const options: Option[] = [
     ...studentRows.map((row) => ({
       id: `student-${row.id}`,
@@ -111,10 +120,16 @@ export function StaffQuickSearch() {
         <Pill tone={STATUS_TONE[row.status] ?? "muted"}>{t(`staffCatalog.status.${row.status}`)}</Pill>
       ),
     })),
+    ...courseRows.map((row) => ({
+      id: `course-${row.id}`,
+      href: `/staff/courses/${row.id}`,
+      primary: pickTitle({ titleEn: row.titleEn, titleBn: row.titleBn }, locale),
+      secondary: <Pill tone={STATUS_TONE[row.status] ?? "muted"}>{t(`courses.status.${row.status}`)}</Pill>,
+    })),
   ];
 
   const showList = open && text.trim().length > 0;
-  const loading = enabled && (students.isFetching || modules.isFetching);
+  const loading = enabled && (students.isFetching || modules.isFetching || courses.isFetching);
   const nothing = enabled && !loading && options.length === 0;
   const activeOption = showList && active >= 0 ? options[active] : undefined;
 
@@ -184,13 +199,20 @@ export function StaffQuickSearch() {
           ) : null}
           {moduleRows.length > 0 ? (
             <Group title={t("common.quickSearch.modules")}>
-              {options.slice(studentRows.length).map((option, index) => (
+              {options.slice(studentRows.length, studentRows.length + moduleRows.length).map((option, index) => (
                 <Hit
                   key={option.id}
                   option={option}
                   selected={studentRows.length + index === active}
                   onPick={close}
                 />
+              ))}
+            </Group>
+          ) : null}
+          {courseRows.length > 0 ? (
+            <Group title={t("common.quickSearch.courses")}>
+              {options.slice(studentRows.length + moduleRows.length).map((option, index) => (
+                <Hit key={option.id} option={option} selected={studentRows.length + moduleRows.length + index === active} onPick={close} />
               ))}
             </Group>
           ) : null}

@@ -48,7 +48,7 @@ import { FinanceTheme, SOURCE_COLOR } from "@/components/staff/finance/finance-t
 
 /** The streams in their groups, the order the page lists them in. */
 const STREAM_GROUPS: { key: "online" | "offline" | "staff"; sources: FinanceSource[] }[] = [
-  { key: "online", sources: ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "OTHER_ONLINE"] },
+  { key: "online", sources: ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSES", "OTHER_ONLINE"] },
   { key: "offline", sources: ["OFFLINE_FEES", "OFFLINE_INSTRUCTORS"] },
   { key: "staff", sources: ["STAFF_PAY"] },
 ];

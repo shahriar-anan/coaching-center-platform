@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, FileText, PlayCircle, Pencil, ClipboardCheck, Radio
 import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, formatDuration, pickTitle } from "@/lib/format";
 import type { LmsItemDraft, LmsItemKind, LmsSectionDraft } from "@/lib/api/lms/types";
+import { newLmsId } from "@/lib/api/lms/ids";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -131,7 +132,7 @@ export function ContentTab({ draft, setDraft, readOnly }: DraftProps) {
 
       {!readOnly ? (
         <div>
-          <Button variant="secondary" onClick={() => put([...sections, { id: `sec-${Math.random().toString(36).slice(2, 8)}`, titleEn: "", titleBn: "", items: [] }])}>
+          <Button variant="secondary" onClick={() => put([...sections, { id: newLmsId(), titleEn: "", titleBn: "", items: [] }])}>
             {t("courses.staff.addSection")}
           </Button>
         </div>

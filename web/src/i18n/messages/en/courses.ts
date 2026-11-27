@@ -10,6 +10,7 @@ const courses: typeof bn = {
   progress: "{done} of {total} done",
   coverAlt: "Cover of the {title} course",
   coverWord: "Course",
+  payments: { title: "Course payments", voided: "Voided", refund: "Refunded" },
 
   catalog: {
     title: "Courses",
@@ -160,6 +161,7 @@ const courses: typeof bn = {
     title: "Payment result",
     paid: "{amount} paid",
     receipt: "Receipt number: {no}",
+    receiptOpen: "Open the receipt",
     toCourse: "Go to the course",
     payments: "My payments",
     failed: "Payment not made",
@@ -393,6 +395,12 @@ const courses: typeof bn = {
   },
 
   staff: {
+    giveCourse: "Give a course",
+    giveCourseBody: "Grant a course to one student or a batch, or set a custom plan.",
+    studentCourses: "Courses",
+    studentCoursesEmpty: "Not enrolled in any course yet.",
+    studentCoursesPaid: "{paid} paid · {due} still due",
+    studentCoursesOpen: "Open enrolment",
     home: "Home",
     listTitle: "Courses",
     tabsLabel: "Course sections",
@@ -519,7 +527,11 @@ const courses: typeof bn = {
     popularHint: "The card shows a “Popular” mark.",
     whatsapp: "WhatsApp group link",
     whatsappHint: "Only enrolled students see it.",
-    coverLater: "Uploading a course cover is added in a later step.",
+    cover: "Cover picture",
+    coverHint: "Shown on the course list and the course page. JPEG, PNG or WebP, up to 5 MB.",
+    removeCover: "Remove picture",
+    photo: "Photo",
+    photoHint: "Shown beside the teacher's name. JPEG, PNG or WebP, up to 5 MB.",
 
     price: "Course price (BDT)",
     priceHint: "Enter 0 for a free course.",

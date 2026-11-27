@@ -4,6 +4,9 @@ import { useLocale } from "@/i18n/locale-context";
 import { useStaffCategories } from "@/lib/api/lms/staff";
 import type { LmsCourseDraft } from "@/lib/api/lms/types";
 import { pickTitle } from "@/lib/format";
+import { CourseCover } from "@/components/lms/shared/lms-common";
+import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
+import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { Select } from "@/components/ui/select";
@@ -11,6 +14,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { TextInput } from "@/components/ui/text-input";
 import type { DraftProps } from "./course-editor";
+
+const MAX_IMAGE = 5 * 1024 * 1024;
 
 /** The Details tab: what the course is called, what it says, its category and its WhatsApp group. */
 export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
@@ -20,6 +25,28 @@ export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
 
   return (
     <div className="grid gap-5">
+      <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:grid-cols-2">
+        <div className="grid content-start gap-2">
+          <h2 className="text-card-title font-bold">{t("courses.staff.cover")}</h2>
+          <p className="text-meta text-muted">{t("courses.staff.coverHint")}</p>
+          {readOnly ? null : (
+            <LmsFileDrop
+              kind="IMAGE"
+              accept="image"
+              maxBytes={MAX_IMAGE}
+              id="cover-file"
+              onUploaded={(uploaded) => setDraft((current) => ({ ...current, coverUrl: uploaded.url }))}
+            />
+          )}
+          {draft.coverUrl && !readOnly ? (
+            <div>
+              <Button variant="ghost" size="sm" onClick={() => set("coverUrl", null)}>{t("courses.staff.removeCover")}</Button>
+            </div>
+          ) : null}
+        </div>
+        <CourseCover src={draft.coverUrl} title={pickTitle(draft, locale) || t("courses.staff.untitled")} />
+      </section>
+
       <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:grid-cols-2">
         <Field label={t("courses.staff.titleEn")} required>
           <TextInput value={draft.titleEn} disabled={readOnly} onChange={(e) => set("titleEn", e.target.value)} />
@@ -73,7 +100,6 @@ export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
         </Field>
       </section>
 
-      <p className="text-meta text-muted">{t("courses.staff.coverLater")}</p>
     </div>
   );
 }

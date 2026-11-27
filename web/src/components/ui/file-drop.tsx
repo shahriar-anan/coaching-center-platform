@@ -58,7 +58,7 @@ export function FileDrop({
   error,
   id,
 }: {
-  accept: "pdf" | "pdf-or-image";
+  accept: "pdf" | "pdf-or-image" | "image";
   maxBytes: number;
   file?: FileDropValue;
   onFile: (file: File) => void;
@@ -81,14 +81,17 @@ export function FileDrop({
     }
     let pdf: boolean;
     try {
-      pdf = (await hasPdfHeader(candidate)) || (accept === "pdf-or-image" && (await hasImageHeader(candidate)));
+      pdf =
+        accept === "image"
+          ? await hasImageHeader(candidate)
+          : (await hasPdfHeader(candidate)) || (accept === "pdf-or-image" && (await hasImageHeader(candidate)));
     } catch {
       // The phone could not read the file (a cloud or messaging app that has not downloaded it). Say so, rather than fail silently.
       setLocalError(t("common.file.readFailed"));
       return;
     }
     if (!pdf) {
-      setLocalError(t(accept === "pdf-or-image" ? "common.file.notPdfOrImage" : "common.file.notPdf"));
+      setLocalError(t(accept === "image" ? "common.file.notImage" : accept === "pdf-or-image" ? "common.file.notPdfOrImage" : "common.file.notPdf"));
       return;
     }
     if (candidate.size > maxBytes) {
@@ -161,7 +164,7 @@ export function FileDrop({
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" disabled={uploading} onClick={() => inputRef.current?.click()}>
-            {file ? t("common.file.replace") : t(accept === "pdf-or-image" ? "common.file.pdfOrImage" : "common.file.choose")}
+            {file ? t("common.file.replace") : t(accept === "image" ? "common.file.chooseImage" : accept === "pdf-or-image" ? "common.file.pdfOrImage" : "common.file.choose")}
           </Button>
           <span className="text-meta text-muted">{hint}</span>
         </div>
@@ -169,7 +172,13 @@ export function FileDrop({
           ref={inputRef}
           id={inputId}
           type="file"
-          accept={accept === "pdf-or-image" ? "application/pdf,.pdf,image/jpeg,image/png,image/webp" : "application/pdf,.pdf"}
+          accept={
+            accept === "image"
+              ? "image/jpeg,image/png,image/webp"
+              : accept === "pdf-or-image"
+                ? "application/pdf,.pdf,image/jpeg,image/png,image/webp"
+                : "application/pdf,.pdf"
+          }
           className="sr-only"
           tabIndex={-1}
           onChange={(e) => {

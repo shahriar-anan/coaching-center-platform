@@ -150,7 +150,7 @@ function flattenCategories(nodes: CategoryTreeNode[], depth = 0): { node: Catego
   return nodes.flatMap((node) => [{ node, depth }, ...flattenCategories(node.children ?? [], depth + 1)]);
 }
 
-const RECORD_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "CLASS", "OTHER", "STAFF"];
+const RECORD_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "COURSE", "CLASS", "OTHER", "STAFF"];
 const FILTER_METHODS = ["CASH", "BKASH", "NAGAD", "ROCKET", "BANK", "ONLINE"] as const;
 const FILTER_STATUSES: readonly PaymentRecordStatus[] = ["APPROVED", "PENDING", "REJECTED", "VOIDED", "REFUNDED"];
 
@@ -158,7 +158,7 @@ const STATUS_TONE: Record<PaymentRecordStatus, PillTone> = { ...PAYMENT_TONE, RE
 
 /** The kinds the caller sees, as the API decides it: the Master Admin every stream; a System Admin fees, instructor pay and online purchases. */
 function kindsFor(isMaster: boolean): RecordKind[] {
-  return isMaster ? [...RECORD_KINDS] : ["ONLINE", "FEE", "CLASS", "OTHER"];
+  return isMaster ? [...RECORD_KINDS] : ["ONLINE", "FEE", "COURSE", "CLASS", "OTHER"];
 }
 
 function statusLabel(status: PaymentRecordStatus, t: (key: string) => string): string {
@@ -311,8 +311,8 @@ function RecordsView({
       align: "end",
       cell: (row) =>
         !row.editable ? (
-          <Button size="sm" variant="ghost" href={row.kind === "ONLINE" ? "/staff/payments" : "/staff/pay"}>
-            {t(row.kind === "ONLINE" ? "paymentRecords.openOrders" : "paymentRecords.openStaffPay")}
+          <Button size="sm" variant="ghost" href={row.kind === "ONLINE" ? "/staff/payments" : row.kind === "COURSE" ? "/staff/courses" : "/staff/pay"}>
+            {t(row.kind === "ONLINE" ? "paymentRecords.openOrders" : row.kind === "COURSE" ? "paymentRecords.openCourses" : "paymentRecords.openStaffPay")}
           </Button>
         ) : row.status === "VOIDED" || row.status === "REJECTED" || row.pendingEdit ? null : (
           <Button size="sm" variant="secondary" onClick={() => setEditing(row)}>

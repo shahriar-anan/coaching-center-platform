@@ -28,7 +28,8 @@ export type EditorTab = "details" | "content" | "pricing" | "people" | "routine"
 /** The draft the tabs edit. It starts from what the server holds (the staged revision, else the live course) and is saved as a whole. */
 export type DraftProps = {
   draft: LmsCourseDraft;
-  setDraft: (next: LmsCourseDraft) => void;
+  /** Takes the whole draft, or an update from the draft as it is at that moment (for an upload that finishes later). */
+  setDraft: (next: LmsCourseDraft | ((current: LmsCourseDraft) => LmsCourseDraft)) => void;
   readOnly: boolean;
 };
 

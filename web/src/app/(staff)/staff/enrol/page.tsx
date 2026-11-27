@@ -9,6 +9,9 @@ import { RequireStaff } from "@/lib/auth/guards";
 import { DirectEnrolment } from "@/components/staff/enrol/direct-enrolment";
 import type { FoundStudent } from "@/components/staff/enrol/one-student-enrol";
 import { PageHeader } from "@/components/ui/page-header";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { coursesEnabled } from "@/lib/config";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -40,6 +43,20 @@ function EnrolRoute() {
   );
 }
 
+/** The way to give a course (a grant to one student or a batch) sits beside the package and exam enrolment. */
+function GiveCourseCard() {
+  const { t } = useLocale();
+  return (
+    <Card padding="md" className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="grid gap-1">
+        <h2 className="text-card-title font-bold">{t("courses.staff.giveCourse")}</h2>
+        <p className="text-meta text-muted">{t("courses.staff.giveCourseBody")}</p>
+      </div>
+      <Button variant="secondary" href="/staff/courses/grant">{t("courses.staff.giveCourse")}</Button>
+    </Card>
+  );
+}
+
 export default function StaffEnrolPage() {
   const { t } = useLocale();
   return (
@@ -49,6 +66,7 @@ export default function StaffEnrolPage() {
           title={t("staffAdmin.enrol.title")}
           breadcrumbs={[{ label: t("common.nav.home"), href: "/staff" }, { label: t("staffAdmin.enrol.title") }]}
         />
+        {coursesEnabled ? <GiveCourseCard /> : null}
         <EnrolRoute />
       </RequireStaff>
     </Suspense>

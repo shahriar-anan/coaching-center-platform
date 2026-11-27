@@ -37,6 +37,7 @@ const finance = {
   source: {
     ONLINE_ORDERS: "Online orders",
     DIRECT_ENROLMENT: "Direct enrolment",
+    COURSES: "Courses",
     OFFLINE_FEES: "Offline fees",
     OTHER_ONLINE: "Other online",
     STAFF_PAY: "Staff and online instructor pay",
