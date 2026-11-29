@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
+import com.coachingcenter.api.lms.staff.LmsUploadService;
 import com.coachingcenter.api.lms.LmsAccess;
 import com.coachingcenter.api.lms.LmsCourseDraft;
 import com.coachingcenter.api.lms.LmsDrafts;
@@ -171,14 +172,14 @@ public class LearnCourseReader {
 			.toList();
 	}
 
-	/** An instructor's profile. The photo link is not served yet, so it is null (see the progress note). */
+	/** An instructor's profile, with the public address of the photo (null without one). */
 	@Transactional(readOnly = true)
 	public Optional<LearnViews.Instructor> instructor(UUID id) {
 		return jdbc.query("""
-				select id, name_en, name_bn, bio_en, bio_bn, user_id from lms_instructors where id = ?
+				select id, name_en, name_bn, bio_en, bio_bn, photo_stored_name, user_id from lms_instructors where id = ?
 				""", (rs, rowNum) -> new LearnViews.Instructor(rs.getObject("id", UUID.class), rs.getString("name_en"),
-						rs.getString("name_bn"), rs.getString("bio_en"), rs.getString("bio_bn"), null,
-						rs.getObject("user_id", UUID.class), null), id).stream().findFirst();
+						rs.getString("name_bn"), rs.getString("bio_en"), rs.getString("bio_bn"),
+						LmsUploadService.publicUrl(rs.getString("photo_stored_name")), rs.getObject("user_id", UUID.class), null), id).stream().findFirst();
 	}
 
 	public boolean favourite(UUID studentId, UUID courseId) {

@@ -1,6 +1,6 @@
 /**
- * Course money rules (docs/courses/course-feature-plan.md, sections 6 and 7) as plain functions. The API owns these once it is built;
- * the preview store uses them, and the staff Pricing tab uses them to show what a student would pay.
+ * Course money rules (docs/courses/course-feature-plan.md, sections 6 and 7) as plain functions. The API owns the same rules; the web
+ * keeps these for the staff Pricing tab (what a student would pay, and the option checks on save) and for the tests.
  *
  * Days are Dhaka calendar days, `YYYY-MM-DD`.
  */
@@ -37,7 +37,8 @@ export function endOfDhakaDay(day: string): string {
 }
 
 export function discountActive(percent: number | null, endsAt: string | null, now: number = Date.now()): boolean {
-  return percent !== null && percent > 0 && (!endsAt || Date.parse(endsAt) > now);
+  // The API leaves a null field out of its JSON, so a missing value reads as null here too (`== null`).
+  return percent != null && percent > 0 && (!endsAt || Date.parse(endsAt) > now);
 }
 
 /** The discounted amount, in whole taka. */
@@ -97,7 +98,7 @@ export function optionsPastAccess(options: LmsPaymentOption[], rule: LmsAccessRu
         if (rule.kind === "NONE") return false;
         if (rule.kind === "DAYS") {
           const days = rule.days ?? 0;
-          return part.dueDays !== null ? part.dueDays >= days : part.dueDate !== null && daysBetween(today, part.dueDate) >= days;
+          return part.dueDays != null ? part.dueDays >= days : part.dueDate != null && daysBetween(today, part.dueDate) >= days;
         }
         const end = rule.endsOn;
         if (!end) return false;

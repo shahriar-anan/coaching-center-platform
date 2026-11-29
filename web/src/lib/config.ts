@@ -70,13 +70,11 @@ const offlineAdmissionFlag = process.env.NEXT_PUBLIC_OFFLINE_ADMISSION;
 export const offlineAdmissionEnabled = offlineAdmissionFlag === "1" || offlineAdmissionFlag === "true";
 
 /**
- * Online courses (docs/courses/course-feature-plan.md). Stage U: the screens run on sample data in the browser when
- * NEXT_PUBLIC_LMS_PREVIEW is "1" (dev only; release-build.sh refuses it). NEXT_PUBLIC_COURSES turns the feature on once the API
- * serves it. The preview implies the feature, so the menus show it on the dev server.
+ * Online courses (docs/courses/course-feature-plan.md). NEXT_PUBLIC_COURSES turns the feature on; it must match the API's switch
+ * (COURSES_ENABLED). The sample-data preview is gone (phase 3, W5); release-build.sh still refuses NEXT_PUBLIC_LMS_PREVIEW.
  */
-export const lmsPreview = process.env.NEXT_PUBLIC_LMS_PREVIEW === "1";
 const coursesFlag = process.env.NEXT_PUBLIC_COURSES;
-export const coursesEnabled = lmsPreview || coursesFlag === "1" || coursesFlag === "true";
+export const coursesEnabled = coursesFlag === "1" || coursesFlag === "true";
 
 function currentOrigin(): string | null {
   if (typeof window === "undefined") {

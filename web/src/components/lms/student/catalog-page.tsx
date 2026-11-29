@@ -11,7 +11,6 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
-import { PreviewBar } from "@/components/lms/shared/lms-common";
 import { CourseCard } from "./course-card";
 
 /** `/courses`: every published course, by category, with a search (plan section 10). */
@@ -26,7 +25,6 @@ export function CourseCatalogPage() {
 
   return (
     <>
-      <PreviewBar audience="student" />
       <PageHeader title={t("courses.catalog.title")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("courses.catalog.title") }]} />
       <p className="-mt-2 mb-4 text-body text-muted">{t("courses.catalog.lead")}</p>
 

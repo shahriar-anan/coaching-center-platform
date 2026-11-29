@@ -150,8 +150,6 @@ const courses = {
     payNow: "এখন দিচ্ছেন",
     pay: "{amount} দিয়ে এগিয়ে যান",
     sslNote: "পেমেন্ট SSLCommerz-এর পাতায় হবে। নিরাপদ পেমেন্ট।",
-    previewNote: "নমুনা মোড: এখানে কোনো টাকা কাটা হবে না।",
-    previewFail: "নমুনা: ব্যর্থ পেমেন্ট দেখুন",
     signIn: "কোর্স কিনতে আগে লগইন করুন।",
     signInButton: "লগইন",
     already: "আপনি এই কোর্সে ভর্তি আছেন।",
@@ -303,24 +301,6 @@ const courses = {
     nextItem: "পরের ধাপ {when}: {title}",
   },
 
-
-  preview: {
-    label: "নমুনা তথ্য",
-    title: "নমুনা মোড — এটি শুধু ডেভেলপমেন্ট সার্ভারে দেখা যাবে",
-    student: "শিক্ষার্থীর অবস্থা",
-    role: "আমি হিসেবে",
-    reset: "নমুনা তথ্য আবার শুরু করুন",
-    scenarios: {
-      VISITOR: "লগইন করা নেই",
-      SIGNED_IN: "লগইন, ভর্তি নেই",
-      PAID: "পুরো মূল্য দেওয়া",
-      INSTALMENT_OK: "কিস্তি ঠিক আছে",
-      DUE_SOON: "কিস্তির দিন কাছে",
-      GRACE: "কিস্তি বাকি, সময় আছে",
-      LOCKED: "তালাবদ্ধ",
-      ENDED: "মেয়াদ শেষ",
-    },
-  },
 
   changes: {
     fieldChanged: "{field} বদলানো হয়েছে",

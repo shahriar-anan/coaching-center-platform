@@ -399,7 +399,7 @@ export interface LmsOrderRequest {
   optionId?: string | null;
 }
 
-/** The order made; the browser goes to `redirectUrl` (SSLCommerz, or the result page in the preview). */
+/** The order made; the browser goes to `redirectUrl` (the SSLCommerz gateway page). */
 export interface LmsOrderStarted {
   orderId: string;
   tranId: string;

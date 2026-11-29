@@ -42,7 +42,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { examPath, modulePath } from "@/components/student/catalog/catalog-helpers";
-import { PreviewBar, coursePath, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
+import { coursePath, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
 import { CoursePdf } from "./course-pdf";
 import { VideoPlayer } from "./video-player";
 
@@ -65,7 +65,6 @@ export function LearnPage({ itemId }: { itemId: string }) {
   if (query.isPending) {
     return (
       <>
-        <PreviewBar audience="student" />
         <Skeleton variant="text" count={2} />
         <div className={cn(PLAYER_CAP, "mt-3 aspect-video animate-pulse rounded-card bg-border")} />
       </>
@@ -74,7 +73,6 @@ export function LearnPage({ itemId }: { itemId: string }) {
   if (query.isError && isNotFoundError(query.error)) {
     return (
       <>
-        <PreviewBar audience="student" />
         <NotFoundState title={t("courses.notFound")} body={t("courses.notFoundBody")} backHref="/courses" backLabel={t("courses.backToCourses")} />
       </>
     );
@@ -104,7 +102,6 @@ function LearnBody({ data }: { data: LmsItemDetail }) {
 
   return (
     <>
-      <PreviewBar audience="student" />
       <div className="grid gap-4">
         {/* One slim line: the way back to the course, and where this item sits in it. */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-meta">

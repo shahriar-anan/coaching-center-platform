@@ -74,10 +74,11 @@ export function ItemDialog({
 
   const linkChanged = item.kind === "CLASS" && link.trim() !== (initial.videoId ? `https://youtu.be/${initial.videoId}` : "");
   // A class saves only with a link that checked out; an edit that keeps the same link needs no new check.
-  const classReady = item.kind !== "CLASS" || (check?.ok === true && item.videoId !== null);
+  // The API leaves a null field out of the item, so a missing videoId, exam or pdf counts as none (`== null`).
+  const classReady = item.kind !== "CLASS" || (check?.ok === true && item.videoId != null);
   const titlesReady = item.titleEn.trim() !== "" && item.titleBn.trim() !== "";
-  const examReady = item.kind !== "EXAM" || item.exam !== null;
-  const pdfReady = item.kind !== "MATERIAL" || item.pdf !== null;
+  const examReady = item.kind !== "EXAM" || item.exam != null;
+  const pdfReady = item.kind !== "MATERIAL" || item.pdf != null;
   const ready = titlesReady && classReady && examReady && pdfReady;
 
   async function runCheck() {

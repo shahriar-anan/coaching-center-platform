@@ -6,9 +6,9 @@ export default async function Result({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tran?: string; simulate?: string }>;
+  searchParams: Promise<{ tran?: string }>;
 }) {
   const { id } = await params;
-  const { tran, simulate } = await searchParams;
-  return <OrderResultPage courseId={id} tranId={tran ?? ""} simulate={simulate ?? null} />;
+  const { tran } = await searchParams;
+  return <OrderResultPage courseId={id} tranId={tran ?? ""} />;
 }

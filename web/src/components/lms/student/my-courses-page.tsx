@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CourseCover, PreviewBar, coursePath, learnPath } from "@/components/lms/shared/lms-common";
+import { CourseCover, coursePath, learnPath } from "@/components/lms/shared/lms-common";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
 
 /** `/my-courses`: each course the student has, with progress, the next step and any money due (plan section 10). */
@@ -30,7 +30,6 @@ export function MyCoursesList() {
   const rows = query.data ?? [];
   return (
     <>
-      <PreviewBar audience="student" />
       <PageHeader title={t("courses.myCourses")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("courses.myCourses") }]} />
       {query.isPending ? (
         <Skeleton variant="card" count={2} />

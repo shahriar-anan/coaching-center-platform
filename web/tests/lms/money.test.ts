@@ -144,6 +144,20 @@ describe("access ends (rule 3)", () => {
     expect(optionsPastAccess([threeParts], { ...rule, days: 90 }, TODAY)).toEqual([]);
     expect(optionsPastAccess([threeParts], { kind: "NONE", endsOn: null, days: null }, TODAY)).toEqual([]);
   });
+
+  it("reads a part the API sent without dueDays (a null left out of the JSON) by its due date", () => {
+    const rule = { kind: "DAYS" as const, endsOn: null, days: 60 };
+    // The API omits dueDays when it is null: this part is due on a fixed date, 90 days after TODAY.
+    const dated = JSON.parse(`{"id":"dated","labelEn":"Dated","labelBn":"তারিখ","parts":[{"seq":1,"amount":100,"dueDate":"2027-02-28"}]}`) as LmsPaymentOption;
+    expect(optionsPastAccess([dated], rule, TODAY)).toEqual(["dated"]);
+    expect(optionsPastAccess([dated], { ...rule, days: 200 }, TODAY)).toEqual([]);
+  });
+});
+
+describe("a discount the API sent without a percent", () => {
+  it("is not counted as active", () => {
+    expect(discountActive(undefined as unknown as number, null, Date.parse("2026-11-20T00:00:00Z"))).toBe(false);
+  });
 });
 
 describe("where an enrolment stands (D7, section 6 rule 4)", () => {

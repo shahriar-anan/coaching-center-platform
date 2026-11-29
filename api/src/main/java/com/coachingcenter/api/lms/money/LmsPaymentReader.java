@@ -47,7 +47,7 @@ public class LmsPaymentReader {
 			select p.id, p.enrolment_id, e.course_id, c.title_en, c.title_bn, p.amount, p.method, p.reference, p.paid_on,
 			       p.receipt_no, p.recorded_by_role, p.review_status, p.voided_at, p.void_reason, p.refund,
 			       %s,
-			       u.phone, pr.full_name
+			       e.student_id, u.phone, pr.full_name
 			from lms_payments p
 			join lms_enrolments e on e.id = p.enrolment_id
 			join lms_courses c on c.id = e.course_id
@@ -110,7 +110,8 @@ public class LmsPaymentReader {
 		LmsPaymentView payment = view(rs);
 		String name = rs.getString("full_name");
 		String phone = rs.getString("phone");
-		String student = name == null || name.isBlank() ? phone : name;
+		LmsStaffEnrolments.StudentRef student = new LmsStaffEnrolments.StudentRef(rs.getObject("student_id", UUID.class), phone,
+				name == null || name.isBlank() ? phone : name);
 		return new StaffPayment(payment.id(), payment.enrolmentId(), payment.courseId(), payment.courseTitleEn(),
 				payment.courseTitleBn(), payment.amount(), payment.method(), payment.reference(), payment.paidOn(),
 				payment.receiptNo(), payment.recordedBy(), payment.recordedByRole(), payment.reviewStatus(), payment.voidedAt(),
@@ -165,10 +166,10 @@ public class LmsPaymentReader {
 	public record Receipt(LmsPaymentView payment, String studentName, BigDecimal paidToDate, BigDecimal stillDue) {
 	}
 
-	/** A payment on the staff list (types.ts {@code LmsPayment} plus {@code student}, the name the list shows). */
+	/** A payment on the staff list (types.ts {@code LmsPayment} plus {@code student}). */
 	public record StaffPayment(UUID id, UUID enrolmentId, UUID courseId, String courseTitleEn, String courseTitleBn,
 			BigDecimal amount, String method, String reference, LocalDate paidOn, String receiptNo, String recordedBy,
-			String recordedByRole, String reviewStatus, Instant voidedAt, String voidReason, boolean refund, String student) {
+			String recordedByRole, String reviewStatus, Instant voidedAt, String voidReason, boolean refund, LmsStaffEnrolments.StudentRef student) {
 	}
 
 }
