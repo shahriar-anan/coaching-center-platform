@@ -10,7 +10,7 @@ file. Status and resume steps: [ORCHESTRATOR-STATUS.md](ORCHESTRATOR-STATUS.md).
 |---|---|---|---|
 | **1** | Stage 0 clean-up (old course code out) and the foundation everyone builds on: schema V108, entities, shared rules, switch, permissions, error helper, notice facade. | Agent **F** alone. | Gate 1 |
 | **2** | Four API workstreams and one web workstream, in parallel. | Agents **S**, **P**, **M**, **C**, **W**. | Gate 2 |
-| **3** | Integration: preview store removed, the web on the real API, browser check, docs. | Orchestrator (**INT**), with W if needed. | Gate 3 |
+| **3** | Integration (revised 29 Nov, [phase3.md](phase3.md)): catch up with live, fix gate 2, gap slices, preview store removed, the web on the real API, browser check, docs. | Orchestrator (**INT**) with agents **S4**, **M4**, **C4**, **W4** in parallel, then **W5**. | Gate 3 |
 | 4 | Release (plan section 16). | Shahriar's go only. | Live checks |
 
 Stage numbers of the plan map onto these: plan stage 0 and the schema part of stage 1 are F; plan stages 1 to 6 are split across S, P,

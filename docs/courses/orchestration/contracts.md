@@ -139,6 +139,17 @@ check constraints in V108, re-created from their last definition):
 
 W renders the student notice kinds on the notices page and the staff kinds in the staff bell.
 
+## 9. Phase 3 additions (29 Nov, see phase3.md)
+
+1. `GET /api/v1/staff/lms/students/{id}/enrolments` (M), `LMS_READ`, Instructor 403: `LmsStudentEnrolment[]` as in `types.ts`
+   (`LmsStaffEnrolmentRow` plus `courseId`, `courseTitleEn`, `courseTitleBn`), newest first.
+2. Staff exam options (S) take an optional `q`: title match in en or bn, at most 100 per kind.
+3. Student inbox `NoticeView` (C) gains `course: { id, titleEn, titleBn, itemId } | null`; `itemId` is null unless the kind names an
+   item. The web's `NoticeCourse` gains `itemId: string | null`.
+4. Finance sources: `COURSE_PAYMENTS` (income) and `COURSE_REFUNDS` (expense).
+5. Payment records kind `COURSE` (office course payments editable; online rows read-only).
+6. `recordedBy` on course payments: staff name (`admin_profiles.full_name`), `""` when missing, `null` for online payments.
+
 ## 8. The foundation as built (agent F, merged 25 Nov as `a18f8723`)
 
 Read `progress/f-f1.md` to `f-f3.md`. In short:

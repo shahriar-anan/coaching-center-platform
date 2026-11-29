@@ -35,5 +35,21 @@ You are agent <X> of the online-courses build. Your worktree is F:\cc-wt\lms-<x>
 - **W:** "Build docs\courses\orchestration\w-web.md, slices W1 to W3. First junction web\node_modules to
   F:\coaching-center-platform\web\node_modules (`cmd /c mklink /J ...`). No Maven."
 
+## Phase 3 lines (29 Nov; spec phase3.md)
+
+Before launch the orchestrator moves each worktree to a fresh branch from the green `lms/integration` tip:
+`git -C F:\cc-wt\lms-<x> switch -c lms/<x>4 lms/integration` (worktrees are clean; `api\.env` and the web junction are already there).
+In the environment block use branch `lms/<x>4` and spec `phase3.md`, and add:
+"Your first Maven run uses -ResetDb (your database ran V108 before the accounting migrations V107_1 and V107_2 existed)."
+
+- **S4:** "Build docs\courses\orchestration\phase3.md, slice S4 (G5, Q4). Progress note progress/s-s4.md."
+- **M4:** "Build docs\courses\orchestration\phase3.md, slice M4 (G1, G6, G3). Real-money code on the live accounting version of
+  PaymentRecordService: keep every Payment records, finance and exam order test green. Progress note progress/m-m4.md."
+- **C4:** "Build docs\courses\orchestration\phase3.md, slice C4 (G4). Change only the course block in StudentInboxService; every
+  inbox test stays green. Progress note progress/c-c4.md."
+- **W4:** "Build docs\courses\orchestration\phase3.md, slice W4. No Maven. Progress note progress/w-w4.md."
+- **W5** (after S4, C4, M4, W4 are merged; branch `lms/w5` from the new tip): "Build docs\courses\orchestration\phase3.md, slice W5.
+  No Maven. Progress note progress/w-w5.md."
+
 Resuming an agent: add "You are resuming. Read your progress notes and `git log lms/integration..HEAD`. Finish or revert any
 uncommitted change, then continue from the first slice without a progress note."

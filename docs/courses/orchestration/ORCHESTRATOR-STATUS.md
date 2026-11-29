@@ -1,6 +1,6 @@
 # Online courses: orchestrator status and resume guide
 
-Read this first if you are a new orchestrator session. Last updated 25 Nov 2026.
+Read this first if you are a new orchestrator session. Last updated 29 Nov 2026 (review after the halt).
 
 ## Where things stand
 
@@ -8,9 +8,29 @@ Read this first if you are a new orchestrator session. Last updated 25 Nov 2026.
 |---|---|
 | Stage U (UI on sample data) | Committed on `lms/integration` (`d02c616`). Shahriar clicked through the student side; class page and routine redesigned on 25 Nov. |
 | Orchestration plan | Written and reviewed 25 Nov; committed with stage U on `lms/integration` (`d02c616`). Agents run on **Haiku** (Shahriar, 25 Nov). |
-| Phase 1 (F) | **Merged** into `lms/integration` (`a18f8723`): F1 `73d66342`, F2 `79542a9e`, F3 `1e40f04a`. F stopped before F4 (its own full run); gate 1 replaces it. Gate 1 web: green (2197 tests). Gate 1 API full suite: running. |
-| Phase 2 (S, P, M, C, W) | **All merged** into `lms/integration`: S `1dff4be9`, P and C `001cc48a`, M `ea67ff44`, W `ca85a29d`. Gate 2 running. |
-| Phase 3 (integration) | Not started. |
+| Phase 1 (F) | **Done.** Merged (`a18f8723`); gate 1 passed 25 Nov (API 1306 tests, web 2197). |
+| Phase 2 (S, P, M, C, W) | **Merged** (S `1dff4be9`, P and C `001cc48a`, M `ea67ff44`, W `ca85a29d`). Every agent branch is fully contained in `lms/integration` (0 commits ahead). **Gate 2 not passed** (see below). |
+| Phase 3 (integration) | Not started. Revised order below (29 Nov). |
+
+## Halt review (29 Nov 2026)
+
+The session stopped on 28 Nov at 04:16, right after starting gate 2. Found on 29 Nov:
+
+- **Gate 2 API full run did finish** (28 Nov 04:16 to 04:32, on `ca85a29d`, reused database): 1523 tests, **7 failures in 2 classes**:
+  - `LmsReminderJobIT` (6 errors): the context fails to load. The test's `@Primary RecordingNotices` and C's `@Primary LmsNoticeWriter`
+    are both primary once C and M are merged. A test-only fix (for example `@MockitoBean LmsNotices` or `@MockitoSpyBean`).
+  - `LmsFinanceIT` (1 failure): expected 1000, got 29840. The test sums **all** `lms_payments` in the period, so other money ITs in
+    the same run add to it. It fails on a fresh database too; scope the assertion to the test's own course or compare before and after.
+- **Gate 2 web side** (full vitest, lint, typecheck, build): no record that it ran. Run it.
+- **Live is ahead of this branch.** Accounting went live 28 Nov 03:58 (`ca7f97ae`, Flyway **107.2**) on `demo/client-review`, on the new
+  box `symam-vps` (72.62.69.214). `demo/client-review` has 33 commits not in `lms/integration`. A trial merge gives **11 conflicts**:
+  `Permissions`, `ErrorCode`, `FinanceService`, `AuditLogIT`, `staff-nav.ts`, finance entries page and theme, payment-records page,
+  `i18n/messages/index.ts`, `lib/api/exam/finance.ts`, `lib/api/exam/payment-records.ts`. Most are two lists that both grew.
+  `FinanceService`: accounting moved offline instructor pay onto `acc_entries` and added `ACCOUNTS_EXPENSE/INCOME`; keep both sets of
+  sources and add `COURSE_REFUNDS` to the new `direction()`. Accounting also rewrote `PaymentRecordService` (-82 lines) and removed
+  `OfflineInstructorPay*`, so the course kind in Payment records must be built **after** this merge.
+- **Migrations:** live is at 107.2; the course migrations are V108, V111, V112 (V109 and V110 unused), so they apply in order on live.
+  `cc_test_lms_int` already ran V108 without V107_1/V107_2: after the merge, every gate run uses `-ResetDb`.
 
 ## Launch steps (phase 1)
 
@@ -28,13 +48,49 @@ Read this first if you are a new orchestrator session. Last updated 25 Nov 2026.
 4. API full suite: `powershell -NoProfile -File docs\courses\orchestration\tools\lms-mvn.ps1 -Agent INT -Full` (background).
 5. Log the result below.
 
-## Phase 3 (integration, orchestrator)
+## Phase 3 (integration, orchestrator), revised 29 Nov
 
-1. After S, P, C, M and W are merged and gate 2 passes: delete `web/src/lib/api/lms/preview/`, the preview bar and `lmsPreview`
-   (keep the release-build refusal), so `lmsRequest` always calls the API.
-2. Start the dev API with `COURSES_ENABLED=true` (see the dev-server note: sample DB, `SEED_DEV=false`) and the web with
-   `NEXT_PUBLIC_COURSES=1` on port 3000; seed one course by hand through the staff pages.
-3. Gate 3, then Shahriar's browser check of every course screen. Update `docs/exam-site/current-api.md` and the plan's build log.
+Each step ends at its check; wait for Shahriar's go between steps 3.1, 3.3 and 3.5.
+
+**3.1 Catch up with live.** On `lms/integration`: `git merge --no-ff demo/client-review`. Resolve the 11 conflicts by keeping both
+sides (halt review above). In `AuditLogIT` keep the accounting routes and every `// LMS-<agent>` block. Check: compiles; web typecheck.
+
+**3.2 Fix gate 2.** The two test fixes above (`LmsReminderJobIT`, `LmsFinanceIT`), then gate 2 again: API
+`lms-mvn.ps1 -Agent INT -Full -ResetDb`; web full vitest, lint, typecheck, `npm run build`. Answer W3's question on the pdf-viewer
+test (is it red on `lms/integration` before W too).
+
+**3.3 Close the open API and web gaps** with agents **S4, M4, C4, W4 in parallel**, then **W5** for 3.4 (Shahriar, 29 Nov: multi-agent
+as planned). Slices, ownership and order: [phase3.md](phase3.md); new shapes: contracts.md section 9; launch lines: prompts.md.
+G6's name source is `admin_profiles.full_name` (live Payment records already uses it).
+
+| # | Gap | Owner | Needed for release |
+|---|---|---|---|
+| G1 | Payment records `COURSE` kind (rows, kinds, apply, permission), on the accounting version of `PaymentRecordService` | API | Yes (plan 7: office payments editable) |
+| G2 | Finance labels for `COURSE_PAYMENTS`, `COURSE_REFUNDS` (en, bn) | Web | Yes |
+| G3 | Route for one student's course enrolments, for the Courses section on `/staff/students/[id]` | API + web | Yes (D19) |
+| G4 | `course` block in `StudentInboxService.NoticeView` (course id, titles, item id) so course notices link | API + web | Yes |
+| G5 | Instructor file access only for own courses (S gap) | API | Yes |
+| G6 | `recordedBy` on course payments is null: show the staff name the way Payment records does today, or the role | API | Decide (Q2) |
+| G7 | Web error keys listed in S's report | Web | Yes |
+
+**3.4 Real API.** Delete `web/src/lib/api/lms/preview/`, the preview bar and `lmsPreview` (keep the release-build refusal), so
+`lmsRequest` always calls the API. Start the dev API with `COURSES_ENABLED=true` (dev-server note: sample DB, `SEED_DEV=false`) and the
+web with `NEXT_PUBLIC_COURSES=1` on port 3000; build one course by hand through the staff pages; SSLCommerz sandbox runs of plan
+stage 4's gate (full, instalment, late part locks and unlocks, balance, exam grant follows).
+
+**3.5 Gate 3.** API full (`-ResetDb`), web full, lint, typecheck, build; Shahriar's browser check of every course screen. Update
+`docs/exam-site/current-api.md` and the plan's build log.
+
+**Release (phase 4)** only on Shahriar's go, by plan section 16. Before it: Brevo accepts the new box's IP (it refused it on 26 Nov),
+the client confirms the YouTube channel (embedding on, not monetised), and `demo/client-review` has nothing newer than what 3.1 merged.
+
+### Questions for Shahriar: answered 29 Nov, all as recommended (phase3.md section 3)
+
+- Q1. Material PDFs with "downloadable" off: P serves the file inline to anyone who may open the item; only the Download button
+  hides. Enough, or should the server refuse a download? (Recommendation: enough; the viewer already watermarks.)
+- Q2. Staff name on course payments (G6): name, or role only? (Recommendation: name, as Payment records.)
+- Q3. Overdue reminders: one notice per part, once (built). A weekly repeat is not built. (Recommendation: keep once for v1.)
+- Q4. Exam picker in the course editor caps at 100 exams per kind. Live had 166 exams on 25 Nov, so a kind can pass 100. (Recommendation: add a search box.)
 
 ## Review (25 Nov, before launch)
 
@@ -51,6 +107,12 @@ Checked the plan for parallel safety:
 
 ## Log
 
+- 29 Nov: execution go. Phase 3 agents run on **Haiku 5.5, high effort** (Shahriar); orchestrator on Sonnet.
+- 29 Nov: halt review. Gate 2 API result read from the surefire reports (7 failures in 2 classes, causes above). Live found at
+  Flyway 107.2 with accounting; phase 3 reordered to merge `demo/client-review` first; gaps G1 to G7 and questions Q1 to Q4 listed.
+- 29 Nov: Shahriar approved the revised plan and Q1 to Q4 as recommended, multi-agent execution. Kit checked: six worktrees clean with
+  `api\.env`, web junction in place, `cc_test_lms_*` databases present (need `-ResetDb`), runner unchanged. Route check: every web
+  course route has an API route except G3 and the preview-only `?simulate=`. Phase 3 agent slices written (`phase3.md`, contracts 9).
 - 28 Nov: phase 2 merged. Orchestrator fixes on integration: AuditLogIT joins (`20d453c4`), P routes (`ffda0949`), M3 routes (`328b34d1`); security for public course pages and course callbacks, public files behind the switch, `LmsPublicAccessIT` (`f90cbc46`). A full run on a reused database after P and C had 6 failures; 5 were leftover data (pass on a fresh database), 1 was the missing P audit block. Agents hit the 5-hour limit on 25 Nov and were resumed.
 - **Before any course release:** merge `demo/client-review` (accounting, V107_1 and V107_2, Flyway 107.2, live 28 Nov) into `lms/integration`. M changed `FinanceService` too, so expect a conflict there.
 - Open for phase 3: payment-records COURSE kind (M3 not built), staff names on course payments (null), per-student enrolments route for the staff student page (W asked), course notice links in the student inbox (C asked), instructor file access narrowed to own courses (S gap), BUNNY not built (later), web error keys from S's report.

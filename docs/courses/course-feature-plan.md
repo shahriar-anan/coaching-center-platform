@@ -1,7 +1,8 @@
 # Online courses: plan
 
 Written 25 Nov 2026 for Shahriar, and for any session that builds it. Decisions came from two rounds of questions on 25 Nov
-(section 1). **Nothing is built.** Work starts only on Shahriar's go, one stage at a time; tests run only when he says.
+(section 1). **Status 29 Nov:** stage U and API stages 0 to 6 are built and merged on `lms/integration` (not live, not pushed);
+integration, stage 7 and the release remain. Current state and next steps: `orchestration/ORCHESTRATOR-STATUS.md`.
 
 ## 0a. Review of 25 Nov (what changed in this plan)
 
@@ -30,6 +31,10 @@ Shahriar asked for a review of the whole plan and for the UI to come first. Chan
 | Date | Stage | Commit | Note |
 |---|---|---|---|
 | 25 Nov | U (UI on sample data) | none yet (uncommitted, demo/client-review) | Built: sample store (`lib/api/lms/preview/`), API contract types (`lib/api/lms/types.ts`), student catalogue, course page, checkout and result, learn page with the player, My courses, `/exams` door, dashboard Study doors, staff list, editor (Details, Classes and exams, Pricing, Teachers and routine, Students, Q&A, Reviews, Announcements, Changes), enrolment page, grant page, categories, instructors. Removed the old `(admin)` pages, orphan components and their tests. Switches: `NEXT_PUBLIC_LMS_PREVIEW=1` (dev only, release refuses it), `NEXT_PUBLIC_COURSES` (release: `COURSES=1` in `release-build.sh`, default 0; course routes 404 while off). Typecheck clean (apart from stale `.next/types`). Dev server answered 200 on every new route (port 3100). Not done in U: browser click-through (Shahriar's gate), course cover upload, enrol-page link, quick search, Finance and Payment records rows, student-page Courses section (stage 5). Tests not run (no test runs until asked). |
+| 25 Nov | U committed; orchestration | `d02c616` | Stage U and the orchestration plan committed; `lms/integration` made from it. |
+| 25 Nov | 0 and foundation (agent F) | `a18f8723` | Old course code out, V108, `lms` package, switch, permissions. Gate 1 passed. |
+| 25-28 Nov | 1 to 6 (agents S, P, M, C, W) | `ca85a29d` | All merged. V111 (money), V112 (notices). Gate 2: API 1516 of 1523 pass; 2 test classes to fix; web side not run. |
+| 29 Nov | Halt review | | Live moved to Flyway 107.2 (accounting) on a new box. Phase 3 reordered: merge `demo/client-review` first. Gaps G1 to G7 open. |
 
 ## 1. Decisions
 
@@ -47,7 +52,7 @@ Shahriar asked for a review of the whole plan and for the UI to come first. Chan
 | D10 | Editing works as for exams (NR-01 E31, E32): a published course keeps its live version; System Admin and Master Admin edits are staged; only the Master Admin publishes, after a change list. One staged revision covers the whole course, sections and items included. |
 | D11 | Classes follow the routine. An item may have an "available from" date and time; after the Master Admin publishes, it opens by itself at that time with no further publish. A class may be a YouTube Live link that later becomes the recording. |
 | D12 | Routine: a dated list built from the items that have dates, plus an optional routine PDF (as packages have). |
-| D13 | Course instructors are display profiles (photo, name, Bangla and English bio), optionally linked to a staff Instructor account. A linked instructor answers Q&A on the course; instructors do not edit content in v1. Instructor pay for courses is out of scope; the Master Admin records it by hand on the existing instructor page if needed. |
+| D13 | Course instructors are display profiles (photo, name, Bangla and English bio), optionally linked to a staff Instructor account. A linked instructor answers Q&A on the course; instructors do not edit content in v1. Instructor pay for courses is out of scope; the Master Admin records it by hand in the Accounting section (a payee group), which replaced the offline instructor pay pages on 28 Nov. |
 | D14 | Video: YouTube, unlisted. The link never appears in page source or public data, our own player covers YouTube's logo, title and links, and the player carries a student watermark **outside the picture** (section 8). Bunny Stream comes later; each class has a video source field so the move needs no rebuild. No device limit in v1. |
 | D15 | Progress: a class counts as done at about 80% watched, or by "Mark as done". Course percentage, and "Continue where you left off" on the dashboard. |
 | D16 | Q&A under each class: visible to every student in the course, live at once, staff can hide; answered by admins and the course's linked instructors; text only. |
@@ -61,6 +66,10 @@ Shahriar asked for a review of the whole plan and for the UI to come first. Chan
 ## 2. Where things stand (checked 25 Nov 2026)
 
 ### 2.1 Production
+
+**Update 29 Nov:** production moved to the new box `symam-vps` (72.62.69.214) on 26 Nov and is at **Flyway 107.2** since 28 Nov
+(accounting, `ca7f97ae`). The old `(admin)` pages and old course code are gone from `lms/integration` but still live until the
+course release. The figures below are from 25 Nov.
 
 Flyway 107, `api.jar` dated 24 Nov 18:09. 263 students, 6 Instructors, 2 System Admins, 1 Master Admin. 15 exam categories,
 4 packages (3 published), 166 exams, 7 offline batches, 75 admissions. Uploaded files take 650 MB; 81 GB free. Old course and
@@ -354,7 +363,10 @@ Each stage builds the API for one area and switches that area's hooks from the s
 
 ## 16. Release
 
-1. Back up the database and files (`F:\exam-vps-backups\`), note Finance totals.
+0. `lms/integration` already holds everything live on `demo/client-review` (phase 3.1); Brevo accepts the new box's IP; the client
+   confirmed the YouTube channel settings (open item 6).
+1. Back up the database and files on `symam-vps` and pull a copy to `F:\exam-vps-backups\`, note Finance totals (accounting lines
+   included).
 2. Build the web with `OFFLINE_ADMISSION=1` **and** the courses flag; empty API base (see the web build note).
 3. Deploy API and web together; Flyway runs the new migrations (additive; the previous build runs on them).
 4. Set `app.courses.enabled=true`.
