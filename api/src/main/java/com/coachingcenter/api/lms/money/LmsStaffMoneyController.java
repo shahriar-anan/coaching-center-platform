@@ -108,7 +108,8 @@ public class LmsStaffMoneyController {
 	public ResponseEntity<Void> refund(@PathVariable UUID id, @RequestBody JsonNode body) {
 		CurrentActor actor = require(Permissions.LMS_REFUND);
 		BigDecimal amount = body.has("amount") && body.get("amount").isNumber() ? body.get("amount").decimalValue() : null;
-		office.refund(id, actor.userId(), amount, text(body, "reason"));
+		String method = text(body, "method");
+		office.refund(id, actor.userId(), amount, text(body, "reason"), method == null || method.isBlank() ? "BANK" : method);
 		return ResponseEntity.noContent().build();
 	}
 

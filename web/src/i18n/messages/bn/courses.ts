@@ -31,8 +31,11 @@ const courses = {
     enrolled: "আপনি ভর্তি আছেন",
     popular: "জনপ্রিয়",
     classes: "{count}টি ক্লাস",
+    classesOne: "{count}টি ক্লাস",
     exams: "{count}টি পরীক্ষা",
+    examsOne: "{count}টি পরীক্ষা",
     materials: "{count}টি পিডিএফ",
+    materialsOne: "{count}টি পিডিএফ",
     instalments: "কিস্তিতেও পাওয়া যায়",
   },
 
@@ -117,7 +120,9 @@ const courses = {
     fullCourse: "পুরো কোর্স",
     orInstalments: "অথবা কিস্তিতে শুরু {amount} থেকে",
     includedExams: "{count}টি পরীক্ষা",
+    includedExamsOne: "{count}টি পরীক্ষা",
     includedMaterials: "{count}টি পিডিএফ",
+    includedMaterialsOne: "{count}টি পিডিএফ",
     includedQa: "ক্লাসের প্রশ্নোত্তর",
     freeItemsNote: "কিছু ক্লাস বিনামূল্যে — লগইন করলেই দেখা যাবে।",
     signInFree: "বিনামূল্যে দেখতে লগইন করুন",
@@ -335,7 +340,8 @@ const courses = {
     itemAdded: "নতুন আইটেম যোগ: {title} ({section})",
     itemChanged: "আইটেম বদলানো হয়েছে: {title} ({fields})",
     itemRemoved: "আইটেম মুছে ফেলা হয়েছে: {title}",
-    itemsReordered: "আইটেমের ক্রম বদলানো হয়েছে",
+    itemsReordered: "{section}: আইটেমের ক্রম বদলেছে",
+    itemMoved: "অন্য বিভাগে সরানো হয়েছে: {title}",
   },
 
   errors: {

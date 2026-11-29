@@ -110,7 +110,8 @@ export function EnrolmentPage({ courseId, enrolmentId }: { courseId: string; enr
               columns={[
                 { key: "date", header: t("courses.staff.colDate"), cell: (row) => formatDate(row.paidOn, locale, { year: "auto" }) },
                 { key: "amount", header: t("courses.enrolment.amount"), align: "end", cell: (row) => (row.refund ? `−${formatMoney(row.amount, locale)}` : formatMoney(row.amount, locale)) },
-                { key: "method", header: t("courses.staff.colMethod"), cell: (row) => t(`courses.staff.method.${row.method}`) },
+                // A refund also shows its reason, which is kept as the payment's reference (B6-07).
+                { key: "method", header: t("courses.staff.colMethod"), cell: (row) => `${t(`courses.staff.method.${row.method}`)}${row.refund && row.reference ? ` · ${row.reference}` : ""}` },
                 { key: "receipt", header: t("courses.staff.colReceipt"), cell: (row) => row.receiptNo, mobileHidden: true },
                 {
                   key: "by",
@@ -211,7 +212,7 @@ function RecordPayment({ enrolmentId, due, onClose }: { enrolmentId: string; due
         </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
         <Field label={t("courses.staff.amountLabel")} required>
           <NumberInput min={1} max={due} step={1} value={amount} onChange={(e) => setAmount(Number(e.target.value) || 0)} />
         </Field>
@@ -278,6 +279,7 @@ function EnrolmentActionDialog({ kind, enrolmentId, paid, onClose }: { kind: "ex
   const [endsOn, setEndsOn] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [amount, setAmount] = useState<number>(paid);
+  const [method, setMethod] = useState<Exclude<LmsPayMethod, "SSLCOMMERZ">>("CASH");
   const valid = kind === "extend" ? true : reason.trim() !== "" && (kind === "revoke" || (amount > 0 && amount <= paid));
   const title = t(`courses.staff.${kind}Title`);
   return (
@@ -293,7 +295,7 @@ function EnrolmentActionDialog({ kind, enrolmentId, paid, onClose }: { kind: "ex
         try {
           if (kind === "extend") await action.mutateAsync({ action: "extend", endsOn: endsOn ? endsOn : null });
           else if (kind === "revoke") await action.mutateAsync({ action: "revoke", reason: reason.trim() });
-          else await action.mutateAsync({ action: "refund", amount, reason: reason.trim() });
+          else await action.mutateAsync({ action: "refund", amount, reason: reason.trim(), method });
           toast({ title: t("courses.staff.doneToast"), tone: "ok" });
           onClose();
         } catch (error) {
@@ -310,6 +312,15 @@ function EnrolmentActionDialog({ kind, enrolmentId, paid, onClose }: { kind: "ex
           {kind === "refund" ? (
             <Field label={t("courses.staff.refundAmount", { max: formatMoney(paid, locale) ?? "" })} required>
               <NumberInput min={1} max={paid} step={1} value={amount} onChange={(e) => setAmount(Number(e.target.value) || 0)} />
+            </Field>
+          ) : null}
+          {kind === "refund" ? (
+            <Field label={t("courses.staff.colMethod")} required>
+              <Select value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
+                {METHODS.map((m) => (
+                  <option key={m} value={m}>{t(`courses.staff.method.${m}`)}</option>
+                ))}
+              </Select>
             </Field>
           ) : null}
           <Field label={t("courses.staff.reason")} required>

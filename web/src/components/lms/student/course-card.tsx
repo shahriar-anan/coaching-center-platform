@@ -9,7 +9,7 @@ import { Pill } from "@/components/ui/pill";
 import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
 import { RatingBadge } from "@/components/student/reviews/rating-badge";
-import { CourseCover, assetSrc, coursePath } from "@/components/lms/shared/lms-common";
+import { CourseCover, assetSrc, coursePath, countKey } from "@/components/lms/shared/lms-common";
 
 /** A course in the catalogue grid: cover, title, teachers, what is inside, the rating and the price (as package cards). */
 export function CourseCard({ course }: { course: LmsCourseCard }) {
@@ -49,11 +49,11 @@ export function CourseCard({ course }: { course: LmsCourseCard }) {
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted">
           <span className="inline-flex items-center gap-1">
             <PlayCircle aria-hidden="true" className="size-3.5" />
-            {t("courses.card.classes", { count: formatNumber(course.classCount, locale) })}
+            {t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) })}
           </span>
           {course.totalMinutes > 0 ? <span>{formatDuration(course.totalMinutes, locale)}</span> : null}
-          {course.examCount > 0 ? <span>{t("courses.card.exams", { count: formatNumber(course.examCount, locale) })}</span> : null}
-          {course.materialCount > 0 ? <span>{t("courses.card.materials", { count: formatNumber(course.materialCount, locale) })}</span> : null}
+          {course.examCount > 0 ? <span>{t(countKey("courses.card.exams", course.examCount), { count: formatNumber(course.examCount, locale) })}</span> : null}
+          {course.materialCount > 0 ? <span>{t(countKey("courses.card.materials", course.materialCount), { count: formatNumber(course.materialCount, locale) })}</span> : null}
         </p>
         <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3 text-meta">
           <span className="text-muted">{course.instalments ? t("courses.card.instalments") : null}</span>

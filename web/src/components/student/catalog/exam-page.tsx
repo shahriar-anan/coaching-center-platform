@@ -275,10 +275,12 @@ export function ExamPage({ examId }: { examId: string }) {
         }
         card={
           <section ref={actionRef} aria-label={title} className="grid gap-4 rounded-card border border-border bg-card p-5">
-            <div className="grid gap-1">
-              <span className="text-meta font-semibold uppercase tracking-wide text-muted">{t("catalog.exam.price")}</span>
-              <PriceLine label={label} size="detail" />
-            </div>
+            {ownsExam && label.kind !== "free" ? null : (
+              <div className="grid gap-1">
+                <span className="text-meta font-semibold uppercase tracking-wide text-muted">{t("catalog.exam.price")}</span>
+                <PriceLine label={label} size="detail" />
+              </div>
+            )}
             {ownsExam && expiresAt ? (
               <p className="text-body font-semibold text-muted">
                 {t("catalog.exam.accessUntil", { date: formatDate(expiresAt, locale, { year: "auto" }) })}

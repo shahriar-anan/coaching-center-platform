@@ -57,7 +57,7 @@ export function useLmsCategories() {
   });
 }
 
-export function useLmsCourses(category: string | null, q: string) {
+export function useLmsCourses(category: string | null, q: string, enabled = true) {
   const params = new URLSearchParams();
   if (category) params.set("category", category);
   if (q.trim()) params.set("q", q.trim());
@@ -65,7 +65,7 @@ export function useLmsCourses(category: string | null, q: string) {
   const viewer = useViewer();
   return useQuery({
     queryKey: [...lmsKeys.courses(category, q.trim()), viewer.id],
-    enabled: viewer.ready,
+    enabled: enabled && viewer.ready,
     queryFn: () => lmsRequest<LmsCourseCard[]>(`/api/v1/lms/courses${query ? `?${query}` : ""}`),
     staleTime: 30_000,
   });

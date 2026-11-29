@@ -32,7 +32,8 @@ public class LearnExamRefs {
 		if ("PACKAGE".equals(ref.scope())) {
 			List<LmsExamRef> rows = jdbc.query("""
 					select m.title_en, m.title_bn,
-					  (select count(*) from live_exams e where e.module_id = m.id and e.deleted_at is null) as exam_count
+					  (select count(*) from live_exam_package_exams p join live_exams e on e.id = p.exam_id
+					    where p.module_id = m.id and p.removed_at is null and e.deleted_at is null and e.status = 'PUBLISHED') as exam_count
 					from live_exam_modules m where m.id = ? and m.deleted_at is null
 					""", (rs, rowNum) -> new LmsExamRef(ref.id(), "PACKAGE", rs.getString("title_en"), rs.getString("title_bn"), null,
 							null, null, rs.getInt("exam_count")), ref.id());

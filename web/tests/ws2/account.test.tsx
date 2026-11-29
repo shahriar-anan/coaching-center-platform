@@ -124,7 +124,7 @@ describe("notices", () => {
       "POST /api/v1/me/notices/read-all": { updated: 1 },
     });
     renderWithProviders(<NoticesPage />, { user: fixtures.student, route: "/notices" });
-    await userEvent.click(await screen.findByRole("button", { name: "এই ট্যাবের সব পড়া হয়েছে" }));
+    await userEvent.click(await screen.findByRole("button", { name: "এই ট্যাবের সব পড়া হিসেবে চিহ্নিত করুন" }));
     await waitFor(() => expect(calls.calls.some((c) => c.path === "/api/v1/me/notices/read-all")).toBe(true));
   });
 

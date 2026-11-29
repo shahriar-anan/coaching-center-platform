@@ -220,7 +220,8 @@ function RecordsView({
   const categories = useCategoryTree();
   const batches = useBatches();
   const [editing, setEditing] = useState<PaymentRow | null>(null);
-  const rows = useMemo(() => records.data ?? [], [records.data]);
+  // With the courses off the API may still name course payments; the page lists none of them.
+  const rows = useMemo(() => (records.data ?? []).filter((row) => coursesEnabled || row.kind !== "COURSE"), [records.data]);
   // The totals count what is paid and stands: approved payments, less what was refunded of an online purchase.
   const net = (row: PaymentRow) =>
     row.status === "APPROVED" ? toNumber(row.amount) : row.status === "REFUNDED" ? toNumber(row.amount) - toNumber(row.refundedAmount ?? 0) : 0;

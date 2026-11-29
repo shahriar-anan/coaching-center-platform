@@ -9,7 +9,7 @@ import { formatDate, formatTime, pickTitle } from "@/lib/format";
 import { useLocale } from "@/i18n/locale-context";
 import { useServerNow } from "@/lib/time/clock";
 import { Button } from "@/components/ui/button";
-import { BookOpen, ClipboardCheck, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
+import { BookOpen, ClipboardCheck, ListChecks, PenLine, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Countdown } from "@/components/ui/countdown";
 import { ErrorState } from "@/components/ui/error-state";
@@ -80,9 +80,11 @@ function writeDismissed(list: string[]) {
 }
 
 /** Each door's line icon and its own soft tint, so the four read apart at a glance in both themes. */
-const DOORS: Record<"exams" | "courses" | "orders" | "packages" | "myBatches" | "batchOffers", { Icon: LucideIcon; tone: string }> = {
+const DOORS: Record<"mcq" | "written" | "exams" | "courses" | "orders" | "packages" | "myBatches" | "batchOffers", { Icon: LucideIcon; tone: string }> = {
   myBatches: { Icon: GraduationCap, tone: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300" },
   batchOffers: { Icon: School, tone: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300" },
+  mcq: { Icon: ListChecks, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" },
+  written: { Icon: PenLine, tone: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300" },
   exams: { Icon: ClipboardCheck, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" },
   courses: { Icon: BookOpen, tone: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300" },
   orders: { Icon: ShoppingBag, tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300" },
@@ -118,8 +120,17 @@ function ExamDoors() {
         {t("home.studyTitle")}
       </h2>
       <div className="grid grid-cols-2 gap-3">
-        <DoorLink href="/exams" icon="exams" title={t("home.examsTitle")} sub={t("home.examsSub")} />
-        {coursesEnabled ? <DoorLink href="/courses" icon="courses" title={t("home.coursesTitle")} sub={t("home.coursesSub")} /> : null}
+        {coursesEnabled ? (
+          <>
+            <DoorLink href="/exams" icon="exams" title={t("home.examsTitle")} sub={t("home.examsSub")} />
+            <DoorLink href="/courses" icon="courses" title={t("home.coursesTitle")} sub={t("home.coursesSub")} />
+          </>
+        ) : (
+          <>
+            <DoorLink href="/mcq" icon="mcq" title={t("home.doorMcqTitle")} sub={t("home.doorMcqSub")} />
+            <DoorLink href="/written" icon="written" title={t("home.doorWrittenTitle")} sub={t("home.doorWrittenSub")} />
+          </>
+        )}
       </div>
     </section>
   );

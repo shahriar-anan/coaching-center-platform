@@ -158,6 +158,13 @@ public class LiveExamCourseGrants {
 		return restored;
 	}
 
+	/** Whether this enrolment ever granted the exam or package, whatever became of that grant. */
+	@Transactional(readOnly = true)
+	public boolean everGranted(UUID enrolmentId, UUID targetId) {
+		return grants.findByLmsEnrolmentId(enrolmentId).stream()
+			.anyMatch(grant -> targetId.equals(grant.getExamId()) || targetId.equals(grant.getModuleId()));
+	}
+
 	/** Every grant an enrolment made, revoked or not (for the staff enrolment page and the tests). */
 	@Transactional(readOnly = true)
 	public List<LiveExamGrant> grantsOf(UUID enrolmentId) {

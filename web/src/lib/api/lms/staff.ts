@@ -160,7 +160,7 @@ export function useStaffPayments(review: "TO_REVIEW" | null) {
 
 export function useEnrolmentAction(enrolmentId: string) {
   return useLmsMutation(
-    (input: { action: "extend"; endsOn: string | null } | { action: "revoke"; reason: string } | { action: "refund"; amount: number; reason: string }) => {
+    (input: { action: "extend"; endsOn: string | null } | { action: "revoke"; reason: string } | { action: "refund"; amount: number; reason: string; method: string }) => {
       const { action, ...body } = input;
       return lmsRequest<null>(`${BASE}/enrolments/${enrolmentId}/${action}`, { method: "POST", body });
     },

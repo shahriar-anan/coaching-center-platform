@@ -149,27 +149,40 @@ public class LmsChangeList {
 				}
 			}
 		}
-		String liveOrder = itemOrder(live, liveItems, stagedItems);
-		String stagedOrder = itemOrder(staged, liveItems, stagedItems);
-		boolean sectionsReordered = out.stream().anyMatch(change -> "sectionsReordered".equals(change.key()));
-		if (!liveOrder.equals(stagedOrder) && !sectionsReordered) {
-			out.add(new Change("itemsReordered", null, null, null));
+		moves(live, staged, out);
+	}
+
+	/** Items that went to another section, and sections whose kept items stand in another order. */
+	private static void moves(LmsCourseDraft live, LmsCourseDraft staged, List<Change> out) {
+		Map<UUID, LmsSectionDraft> from = new HashMap<>();
+		Map<UUID, LmsSectionDraft> liveSections = new HashMap<>();
+		for (LmsSectionDraft section : live.sections()) {
+			liveSections.put(section.id(), section);
+			section.items().forEach(item -> from.put(item.id(), section));
+		}
+		for (LmsSectionDraft section : staged.sections()) {
+			for (LmsItemDraft item : section.items()) {
+				LmsSectionDraft before = from.get(item.id());
+				if (before != null && !before.id().equals(section.id())) {
+					out.add(new Change("itemMoved", params("title", item.titleEn()), before.titleEn(), section.titleEn()));
+				}
+			}
+			LmsSectionDraft old = liveSections.get(section.id());
+			if (old == null) {
+				continue;
+			}
+			List<UUID> kept = section.items().stream().map(LmsItemDraft::id).toList();
+			List<UUID> had = old.items().stream().map(LmsItemDraft::id).toList();
+			List<LmsItemDraft> was = old.items().stream().filter(item -> kept.contains(item.id())).toList();
+			List<LmsItemDraft> now = section.items().stream().filter(item -> had.contains(item.id())).toList();
+			if (!was.stream().map(LmsItemDraft::id).toList().equals(now.stream().map(LmsItemDraft::id).toList())) {
+				out.add(new Change("itemsReordered", params("section", section.titleEn()), titles(was), titles(now)));
+			}
 		}
 	}
 
-	/** The items that are in both versions, in section order. */
-	private static String itemOrder(LmsCourseDraft draft, Map<UUID, LmsItemDraft> liveItems, Map<UUID, LmsItemDraft> stagedItems) {
-		StringBuilder text = new StringBuilder();
-		for (LmsSectionDraft section : draft.sections()) {
-			text.append(section.id()).append(':');
-			for (LmsItemDraft item : section.items()) {
-				if (liveItems.containsKey(item.id()) && stagedItems.containsKey(item.id())) {
-					text.append(item.id()).append(',');
-				}
-			}
-			text.append('|');
-		}
-		return text.toString();
+	private static String titles(List<LmsItemDraft> items) {
+		return String.join(", ", items.stream().map(LmsItemDraft::titleEn).toList());
 	}
 
 	private List<String> changedFields(LmsItemDraft before, LmsItemDraft after) {

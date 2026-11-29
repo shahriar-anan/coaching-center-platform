@@ -26,6 +26,11 @@ export function assetSrc(url: string): string {
   return url.startsWith("/") ? apiUrl(url) : url;
 }
 
+/** A counted phrase: the key ending in "One" for exactly one (B1-11). */
+export function countKey(key: string, count: number): string {
+  return count === 1 ? `${key}One` : key;
+}
+
 /** The last day of access: the API's end is the midnight after it (B5-05). */
 export function lastAccessDay(accessEndsAt: string): string {
   return new Date(Date.parse(accessEndsAt) - 1000).toISOString();

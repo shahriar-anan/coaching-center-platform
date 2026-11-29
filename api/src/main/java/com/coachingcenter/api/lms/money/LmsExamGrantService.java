@@ -118,7 +118,8 @@ public class LmsExamGrantService implements LmsExamGrants {
 	/** Every paid exam or package item of the enrolment's course, granted unless the student can sit it already. */
 	private void grantPaidItems(LmsEnrolmentReader.Enrolment enrolment, Instant now) {
 		for (LmsItemDraft item : drafts.liveItems(enrolment.courseId())) {
-			if (item.kind() != LmsItemKind.EXAM || item.free() || item.exam() == null) {
+			if (item.kind() != LmsItemKind.EXAM || item.free() || item.exam() == null
+					|| courseGrants.everGranted(enrolment.id(), item.exam().id())) {
 				continue;
 			}
 			grant(enrolment.studentId(), item.exam(), enrolment.id(), now, enrolment.accessEndsAt(), now);

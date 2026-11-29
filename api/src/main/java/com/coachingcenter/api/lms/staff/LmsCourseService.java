@@ -165,7 +165,7 @@ public class LmsCourseService {
 		drafts.writeStaged(id, checked);
 		jdbc.update("update lms_courses set staged_by = ?, staged_at = now(), updated_at = now() where id = ?", actorId(), id);
 		audit.record(LmsStaffAudit.COURSE_STAGED, LmsStaffAudit.COURSE, id);
-		if (actorRole() == Role.SYSTEM_ADMIN) {
+		if (actorRole() == Role.SYSTEM_ADMIN && !head.waiting()) {
 			notices.courseChangesWaiting(id);
 		}
 		return view(id);

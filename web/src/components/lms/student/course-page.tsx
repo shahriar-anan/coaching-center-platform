@@ -25,7 +25,7 @@ import { SectionCard } from "@/components/student/catalog/lms-blocks";
 import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
 import { RatingBadge } from "@/components/student/reviews/rating-badge";
-import { CourseCover, assetSrc, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
+import { CourseCover, assetSrc, learnPath, useErrorText, countKey } from "@/components/lms/shared/lms-common";
 import { CourseContents } from "./course-contents";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
 import { CourseReviews } from "./course-reviews";
@@ -77,9 +77,9 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
   const cheapest = course.options.length ? Math.min(...course.options.map((o) => o.parts[0]?.amount ?? 0)) : null;
 
   const included = [
-    t("courses.card.classes", { count: formatNumber(course.classCount, locale) }) + (course.totalMinutes ? ` · ${formatDuration(course.totalMinutes, locale)}` : ""),
-    ...(course.examCount ? [t("courses.page.includedExams", { count: formatNumber(course.examCount, locale) })] : []),
-    ...(course.materialCount ? [t("courses.page.includedMaterials", { count: formatNumber(course.materialCount, locale) })] : []),
+    t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) }) + (course.totalMinutes ? ` · ${formatDuration(course.totalMinutes, locale)}` : ""),
+    ...(course.examCount ? [t(countKey("courses.page.includedExams", course.examCount), { count: formatNumber(course.examCount, locale) })] : []),
+    ...(course.materialCount ? [t(countKey("courses.page.includedMaterials", course.materialCount), { count: formatNumber(course.materialCount, locale) })] : []),
     t("courses.page.includedQa"),
     accessLine(course, t, locale),
   ];
@@ -223,7 +223,7 @@ export function CoursePage({ courseId }: { courseId: string }) {
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
               <span className="inline-flex items-center gap-1">
                 <PlayCircle aria-hidden="true" className="size-3.5" />
-                {t("courses.card.classes", { count: formatNumber(course.classCount, locale) })}
+                {t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) })}
               </span>
               {course.totalMinutes ? (
                 <span className="inline-flex items-center gap-1">

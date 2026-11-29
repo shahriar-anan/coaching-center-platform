@@ -29,8 +29,11 @@ const courses: typeof bn = {
     enrolled: "Enrolled",
     popular: "Popular",
     classes: "{count} classes",
+    classesOne: "1 class",
     exams: "{count} exams",
+    examsOne: "1 exam",
     materials: "{count} PDFs",
+    materialsOne: "1 PDF",
     instalments: "Available in instalments",
   },
 
@@ -115,7 +118,9 @@ const courses: typeof bn = {
     fullCourse: "Full course",
     orInstalments: "Or in instalments from {amount}",
     includedExams: "{count} exams",
+    includedExamsOne: "1 exam",
     includedMaterials: "{count} PDFs",
+    includedMaterialsOne: "1 PDF",
     includedQa: "Questions on every class",
     freeItemsNote: "Some classes are free. Sign in to watch them.",
     signInFree: "Sign in to watch for free",
@@ -332,7 +337,8 @@ const courses: typeof bn = {
     itemAdded: "Item added: {title} ({section})",
     itemChanged: "Item changed: {title} ({fields})",
     itemRemoved: "Item removed: {title}",
-    itemsReordered: "Items were reordered",
+    itemsReordered: "Items were reordered in {section}",
+    itemMoved: "Item moved to another section: {title}",
   },
 
   errors: {

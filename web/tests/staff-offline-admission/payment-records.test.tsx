@@ -1,8 +1,15 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PaymentRecordsPage, periodRange } from "@/components/staff/payment-records/payment-records-page";
 import type { PaymentEdit, PaymentRow } from "@/lib/api/exam/payment-records";
 import { apiError, fixtures, mockApi, renderWithProviders } from "../helpers";
+
+// Course rows show only while the courses switch is on.
+vi.mock("@/lib/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/config")>()),
+  coursesEnabled: true,
+}));
+
 
 function row(overrides: Partial<PaymentRow> = {}): PaymentRow {
   return {

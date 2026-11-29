@@ -252,10 +252,19 @@ public class LmsOfficeService {
 	 */
 	@Transactional
 	public void refund(UUID enrolmentId, UUID actorId, BigDecimal amount, String reason) {
+		refund(enrolmentId, actorId, amount, reason, "BANK");
+	}
+
+	/** A refund with the way the money went back, one of the office methods. */
+	@Transactional
+	public void refund(UUID enrolmentId, UUID actorId, BigDecimal amount, String reason, String method) {
 		LmsEnrolmentReader.Enrolment enrolment = enrolments.byId(enrolmentId).orElseThrow(LmsOrderQuote::notFound);
 		String text = blankToNull(reason);
 		if (text == null) {
 			throw LmsErrors.refuse("reasonRequired");
+		}
+		if (method == null || !OFFICE_METHODS.contains(method)) {
+			throw validation("method");
 		}
 		BigDecimal paid = enrolments.paid(enrolment.id());
 		if (amount == null || amount.signum() <= 0 || amount.compareTo(paid) > 0) {
@@ -265,8 +274,8 @@ public class LmsOfficeService {
 		jdbc.update("""
 				insert into lms_payments (id, enrolment_id, amount, method, reference, paid_on, receipt_no, refund, recorded_by,
 				    recorded_by_role, review_status)
-				values (?, ?, ?, 'BANK', ?, ?, ?, true, ?, 'MASTER_ADMIN', 'NONE')
-				""", UUID.randomUUID(), enrolmentId, amount.setScale(2, RoundingMode.HALF_UP), text, today,
+				values (?, ?, ?, ?, ?, ?, ?, true, ?, 'MASTER_ADMIN', 'NONE')
+				""", UUID.randomUUID(), enrolmentId, amount.setScale(2, RoundingMode.HALF_UP), method, text, today,
 				receiptNo(clock.instant()), actorId);
 		jdbc.update("""
 				update lms_enrolments set revoked_at = now(), revoked_by = ?, revoke_reason = ?, updated_at = now(), version = version + 1

@@ -37,14 +37,14 @@ const pkg = (id: string, titleEn: string) => ({
 const page = (content: unknown[]) => ({ content, page: 0, size: 6, totalElements: content.length, totalPages: 1 });
 
 describe("the doors on the student home", () => {
-  it("keep the study segment on its own: a heading, then the Exams door (MCQ and Written live behind it)", async () => {
+  it("keep the study segment on its own: a heading, then the MCQ and Written doors while the courses are off", async () => {
     mockApi({ "GET /api/v1/me/exam-routine": page([]) });
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
     const heading = await screen.findByRole("heading", { name: "Study" });
     const segment = heading.closest("section") as HTMLElement;
     const doors = within(segment).getAllByRole("link");
-    expect(doors.map((door) => door.getAttribute("href"))).toEqual(["/exams"]);
+    expect(doors.map((door) => door.getAttribute("href"))).toEqual(["/mcq", "/written"]);
     expect(within(segment).queryByRole("link", { name: /My orders|Exam packages/ })).not.toBeInTheDocument();
   });
 
@@ -73,13 +73,14 @@ describe("the doors on the student home", () => {
     expect(screen.queryByRole("heading", { name: "Popular" })).not.toBeInTheDocument();
   });
 
-  it("each show their own line icon: a clipboard, a shopping bag and a package", async () => {
+  it("each show their own line icon: a list, a pen, a shopping bag and a package", async () => {
     mockApi({ "GET /api/v1/me/exam-routine": page([]) });
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
     await screen.findByRole("link", { name: /My orders/ });
     const icon = (name: RegExp) => screen.getByRole("link", { name }).querySelector("svg")?.getAttribute("class") ?? "";
-    expect(icon(/^Exams/)).toContain("clipboard-check");
+    expect(icon(/^MCQ/)).toContain("list-checks");
+    expect(icon(/^Written/)).toContain("pen-line");
     expect(icon(/My orders/)).toContain("shopping-bag");
     expect(icon(/Exam packages/)).toContain("package");
   });
