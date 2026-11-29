@@ -1,6 +1,6 @@
 /**
- * Course money rules (docs/courses/course-feature-plan.md, sections 6 and 7) as plain functions. The API owns these once it is built;
- * the preview store uses them, and the staff Pricing tab uses them to show what a student would pay.
+ * Course money rules (docs/courses/course-feature-plan.md, sections 6 and 7) as plain functions. The API owns the same rules; the web
+ * keeps these for the staff Pricing tab (what a student would pay, and the option checks on save) and for the tests.
  *
  * Days are Dhaka calendar days, `YYYY-MM-DD`.
  */

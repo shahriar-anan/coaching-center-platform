@@ -30,7 +30,7 @@ export function CourseProgress({ done, total }: { done: number; total: number })
   );
 }
 
-/** Starts an online payment and goes to SSLCommerz (or the preview's result page). */
+/** Starts an online payment and goes to SSLCommerz. */
 export function usePayNow(courseId: string) {
   const start = useStartOrder();
   const router = useRouter();

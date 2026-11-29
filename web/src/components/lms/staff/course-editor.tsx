@@ -6,7 +6,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, formatNumber, pickTitle } from "@/lib/format";
 import { useCourseAction, useDeleteCourse, useSaveDraft, useStaffCourse } from "@/lib/api/lms/staff";
 import type { LmsCourseDraft, LmsStaffCourse } from "@/lib/api/lms/types";
-import { PreviewBar, useLmsRole, useErrorText } from "@/components/lms/shared/lms-common";
+import { useLmsRole, useErrorText } from "@/components/lms/shared/lms-common";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorState } from "@/components/ui/error-state";
@@ -46,7 +46,6 @@ export function CourseEditor({ id }: { id: string }) {
   if (query.isPending) {
     return (
       <>
-        <PreviewBar audience="staff" />
         <PageHeader title={t("courses.staff.loading")} breadcrumbs={[{ label: t("courses.staff.home"), href: "/staff" }, { label: t("courses.staff.listTitle"), href: "/staff/courses" }]} />
         <Skeleton variant="card" count={3} />
       </>
@@ -74,7 +73,6 @@ export function CourseEditor({ id }: { id: string }) {
 
   return (
     <>
-      <PreviewBar audience="staff" />
       <EditorHeader course={course} role={role} />
       <Tabs
         ariaLabel={t("courses.staff.tabsLabel")}

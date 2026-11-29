@@ -7,7 +7,6 @@ import { useLocale } from "@/i18n/locale-context";
 import { useLmsCourse, useLmsOrder, useMyLmsPayments, useStartOrder } from "@/lib/api/lms/hooks";
 import type { LmsCourseDetail } from "@/lib/api/lms/types";
 import { formatDate, formatMoney, formatNumber, pickTitle } from "@/lib/format";
-import { lmsPreview } from "@/lib/config";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,7 +14,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
-import { PreviewBar, coursePath, useErrorText, useLmsSignedIn } from "@/components/lms/shared/lms-common";
+import { coursePath, useErrorText, useLmsSignedIn } from "@/components/lms/shared/lms-common";
 import { accessLine } from "./course-page";
 import { ReceiptLink } from "@/components/lms/shared/receipt-link";
 
@@ -50,12 +49,13 @@ function Plans({ course }: { course: LmsCourseDetail }) {
   const list = course.pricing.price ?? 0;
   const discounted = course.pricing.discountPercent !== null && (course.pricing.effectivePrice ?? list) < list;
 
-  function pay(simulate: "fail" | null) {
+  function pay() {
     start.mutate(
       { courseId: course.id, purpose: option ? "INSTALMENT" : "FULL", optionId: option?.id ?? null },
       {
+        // The gateway's own page (SSLCommerz), an absolute address.
         onSuccess: (order) => {
-          const url = simulate ? `${order.redirectUrl}&simulate=${simulate}` : order.redirectUrl;
+          const url = order.redirectUrl;
           if (url.startsWith("/")) router.push(url);
           else window.location.assign(url);
         },
@@ -121,15 +121,10 @@ function Plans({ course }: { course: LmsCourseDetail }) {
           <span className="text-card-title font-extrabold tabular-nums">{formatMoney(payNow, locale)}</span>
         </p>
         <p className="text-meta text-muted">{accessLine(course, t, locale)}</p>
-        <Button fullWidth loading={start.isPending} onClick={() => pay(null)}>
+        <Button fullWidth loading={start.isPending} onClick={() => pay()}>
           {t("courses.checkout.pay", { amount: formatMoney(payNow, locale) ?? "" })}
         </Button>
-        <p className="text-meta text-muted">{lmsPreview ? t("courses.checkout.previewNote") : t("courses.checkout.sslNote")}</p>
-        {lmsPreview ? (
-          <Button variant="ghost" size="sm" disabled={start.isPending} onClick={() => pay("fail")}>
-            {t("courses.checkout.previewFail")}
-          </Button>
-        ) : null}
+        <p className="text-meta text-muted">{t("courses.checkout.sslNote")}</p>
       </section>
     </div>
   );
@@ -170,7 +165,6 @@ export function CheckoutPage({ courseId }: { courseId: string }) {
 
   return (
     <>
-      <PreviewBar audience="student" />
       <PageHeader title={t("courses.checkout.title")} breadcrumbs={crumbs} />
       {course ? <p className="-mt-2 mb-4 font-semibold">{title}</p> : null}
       {body}
@@ -179,14 +173,13 @@ export function CheckoutPage({ courseId }: { courseId: string }) {
 }
 
 /** `/courses/[id]/checkout/result?tran=`: where SSLCommerz sends the student back. */
-export function OrderResultPage({ courseId, tranId, simulate }: { courseId: string; tranId: string; simulate: string | null }) {
+export function OrderResultPage({ courseId, tranId }: { courseId: string; tranId: string }) {
   const { t, locale } = useLocale();
-  const order = useLmsOrder(tranId, simulate);
+  const order = useLmsOrder(tranId);
   const payments = useMyLmsPayments(order.data?.status === "SUCCEEDED");
   const receiptPayment = order.data?.receiptNo ? payments.data?.find((p) => p.receiptNo === order.data?.receiptNo) : undefined;
   return (
     <>
-      <PreviewBar audience="student" />
       <PageHeader title={t("courses.result.title")} breadcrumbs={[{ label: t("courses.catalog.title"), href: "/courses" }, { label: t("courses.result.title") }]} />
       {order.isPending ? (
         <Skeleton variant="card" count={2} />

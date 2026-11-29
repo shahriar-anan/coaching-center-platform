@@ -19,7 +19,7 @@ import type {
   LmsReview,
 } from "@/lib/api/lms/types";
 
-/** Every course query starts with "lms", so one invalidation refreshes them all (after a payment, or a preview switch). */
+/** Every course query starts with "lms", so one invalidation refreshes them all (after a payment, or a staff save). */
 export const lmsKeys = {
   all: ["lms"] as const,
   categories: ["lms", "categories"] as const,
@@ -161,11 +161,11 @@ export function useEnrolFree(courseId: string) {
   });
 }
 
-export function useLmsOrder(tranId: string, simulate: string | null) {
+export function useLmsOrder(tranId: string) {
   return useQuery({
     queryKey: lmsKeys.order(tranId),
     enabled: Boolean(tranId),
-    queryFn: () => lmsRequest<LmsOrderResult>(`/api/v1/lms/orders/${tranId}${simulate ? `?simulate=${simulate}` : ""}`),
+    queryFn: () => lmsRequest<LmsOrderResult>(`/api/v1/lms/orders/${tranId}`),
   });
 }
 

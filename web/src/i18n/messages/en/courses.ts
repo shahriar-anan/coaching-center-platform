@@ -148,8 +148,6 @@ const courses: typeof bn = {
     payNow: "You pay now",
     pay: "Continue to pay {amount}",
     sslNote: "Payment is taken on the SSLCommerz page. Secure payment.",
-    previewNote: "Sample mode: no money is taken here.",
-    previewFail: "Sample: show a failed payment",
     signIn: "Sign in before you buy the course.",
     signInButton: "Sign in",
     already: "You are already enrolled in this course.",
@@ -299,24 +297,6 @@ const courses: typeof bn = {
     open: "Open course",
     nowOn: "Now: {title}",
     nextItem: "Next step {when}: {title}",
-  },
-
-  preview: {
-    label: "Sample data",
-    title: "Sample mode — only on the development server",
-    student: "Student state",
-    role: "I am",
-    reset: "Reset sample data",
-    scenarios: {
-      VISITOR: "Not signed in",
-      SIGNED_IN: "Signed in, not enrolled",
-      PAID: "Paid in full",
-      INSTALMENT_OK: "Instalments up to date",
-      DUE_SOON: "Instalment due soon",
-      GRACE: "Instalment owed, still time",
-      LOCKED: "Locked",
-      ENDED: "Access ended",
-    },
   },
 
   changes: {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// The real API path only: the preview flag is off in the test environment.
+// The real API path: course calls always go to the API (the sample-data preview is gone, W5).
 vi.mock("@/lib/api/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/client")>()),
   apiUpload: vi.fn(async () => ({ storedName: "stored-1", name: "routine.pdf", byteSize: 3, url: "https://api.test/u/1" })),

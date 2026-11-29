@@ -25,7 +25,7 @@ import { SectionCard } from "@/components/student/catalog/lms-blocks";
 import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
 import { RatingBadge } from "@/components/student/reviews/rating-badge";
-import { CourseCover, PreviewBar, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
+import { CourseCover, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
 import { CourseContents } from "./course-contents";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
 import { CourseReviews } from "./course-reviews";
@@ -177,7 +177,6 @@ export function CoursePage({ courseId }: { courseId: string }) {
   if (query.isPending) {
     return (
       <>
-        <PreviewBar audience="student" />
         <PageHeader title={t("courses.loading")} breadcrumbs={crumbs} />
         <Skeleton variant="card" count={4} />
       </>
@@ -186,7 +185,6 @@ export function CoursePage({ courseId }: { courseId: string }) {
   if (query.isError && isNotFoundError(query.error)) {
     return (
       <>
-        <PreviewBar audience="student" />
         <PageHeader title={t("courses.notFound")} breadcrumbs={crumbs} />
         <NotFoundState title={t("courses.notFound")} body={t("courses.notFoundBody")} backHref="/courses" backLabel={t("courses.backToCourses")} />
       </>
@@ -210,7 +208,6 @@ export function CoursePage({ courseId }: { courseId: string }) {
 
   return (
     <div className={detailFrame}>
-      <PreviewBar audience="student" />
       <Breadcrumbs items={[...crumbs, { label: title }]} />
       <DetailLayout
         header={
