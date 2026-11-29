@@ -68,11 +68,14 @@ public class LmsPaymentReader {
 		this.profiles = profiles;
 	}
 
-	/** The student's own payments, newest first, voided ones included (the student sees them as voided). */
+	/**
+	 * The student's own payments, newest first, voided ones included (the student sees them as voided). A student is not told which
+	 * staff member took a payment: {@code recordedBy} is null.
+	 */
 	@Transactional(readOnly = true)
 	public List<LmsPaymentView> ofStudent(UUID studentId) {
 		return jdbc.query(PAYMENT_COLUMNS + " where e.student_id = ? order by p.paid_on desc, p.receipt_no desc",
-				(rs, rowNum) -> view(rs), studentId);
+				(rs, rowNum) -> withoutRecorder(view(rs)), studentId);
 	}
 
 	/** The payments of one enrolment, newest first, voided ones included (the staff enrolment page). */
@@ -96,6 +99,13 @@ public class LmsPaymentReader {
 		return jdbc.query(sql, (rs, rowNum) -> staffRow(rs));
 	}
 
+	private static LmsPaymentView withoutRecorder(LmsPaymentView payment) {
+		return new LmsPaymentView(payment.id(), payment.enrolmentId(), payment.courseId(), payment.courseTitleEn(),
+				payment.courseTitleBn(), payment.amount(), payment.method(), payment.reference(), payment.paidOn(),
+				payment.receiptNo(), null, payment.recordedByRole(), payment.reviewStatus(), payment.voidedAt(), payment.voidReason(),
+				payment.refund());
+	}
+
 	private static StaffPayment staffRow(ResultSet rs) throws SQLException {
 		LmsPaymentView payment = view(rs);
 		String name = rs.getString("full_name");
@@ -111,7 +121,7 @@ public class LmsPaymentReader {
 	@Transactional(readOnly = true)
 	public Optional<LmsPaymentView> ofStudent(UUID paymentId, UUID studentId) {
 		List<LmsPaymentView> rows = jdbc.query(PAYMENT_COLUMNS + " where p.id = ? and e.student_id = ?",
-				(rs, rowNum) -> view(rs), paymentId, studentId);
+				(rs, rowNum) -> withoutRecorder(view(rs)), paymentId, studentId);
 		return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
 	}
 

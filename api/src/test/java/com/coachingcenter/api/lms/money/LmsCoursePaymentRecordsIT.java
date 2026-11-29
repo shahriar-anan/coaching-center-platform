@@ -157,10 +157,10 @@ class LmsCoursePaymentRecordsIT extends PostgresIntegrationTest {
 			.doesNotContain(payment.toString());
 		assertThat(idsOf(getJson(masterToken, "/api/v1/payment-records?item=COURSE&q=" + receipt))).contains(payment.toString());
 
-		// The student's own payments name the same recorder.
+		// The student's own payments do not name the staff member.
 		JsonNode mine = rowOf(getJson(studentToken, "/api/v1/me/lms/payments"), payment);
 		assertThat(mine).isNotNull();
-		assertThat(mine.get("recordedBy").asText()).isEqualTo("Office Master");
+		assertThat(mine.hasNonNull("recordedBy")).isFalse();
 	}
 
 	@Test
@@ -298,7 +298,7 @@ class LmsCoursePaymentRecordsIT extends PostgresIntegrationTest {
 		JsonNode row = rowOf(getJson(masterToken, "/api/v1/payment-records?kind=COURSE&q=" + receipt(payment)), payment);
 		assertThat(row.get("recordedByName").asText()).isEmpty();
 		JsonNode mine = rowOf(getJson(studentToken, "/api/v1/me/lms/payments"), payment);
-		assertThat(mine.get("recordedBy").asText()).isEmpty();
+		assertThat(mine.hasNonNull("recordedBy")).isFalse();
 	}
 
 	@Test

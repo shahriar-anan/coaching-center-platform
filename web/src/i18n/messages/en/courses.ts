@@ -10,7 +10,7 @@ const courses: typeof bn = {
   progress: "{done} of {total} done",
   coverAlt: "Cover of the {title} course",
   coverWord: "Course",
-  payments: { title: "Course payments", voided: "Voided", refund: "Refunded", takenBy: "Taken by {name}" },
+  payments: { title: "Course payments", voided: "Voided", refund: "Refunded" },
 
   catalog: {
     title: "Courses",

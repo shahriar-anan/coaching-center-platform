@@ -82,7 +82,7 @@ Tests: `npx tsc --noEmit -p .`, `npx vitest run tests/lms` and the touched test 
 ## 3. Decisions already made (do not reopen)
 
 - Q1: `downloadable` off hides only the Download button; the server keeps serving the file inline. Nothing to build.
-- Q2: staff name on course payments (G6).
+- Q2: staff name on course payments (G6), on staff pages only; students are not shown it (30 Nov).
 - Q3: overdue notice once per part. Nothing to build.
 - Q4: search box in the exam picker.
 - Finance source names are M's: `COURSE_PAYMENTS` (income), `COURSE_REFUNDS` (expense). W2's `COURSES` is dropped.

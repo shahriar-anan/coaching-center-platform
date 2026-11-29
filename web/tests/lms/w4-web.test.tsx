@@ -102,16 +102,16 @@ describe("taken-by name on course payments (G6)", () => {
     expect(within(table).getByText(en.staff.online)).toBeInTheDocument();
   });
 
-  it("shows who took each office payment on the student's Course payments card, and nothing for an online one", () => {
+  it("names no staff member on the student's Course payments card", () => {
     data.payments = [
       payment({ id: "card-named", recordedBy: "Nasrin Akter", receiptNo: "R-0101" }),
       payment({ id: "card-nameless", recordedBy: "", receiptNo: "R-0102" }),
       payment({ id: "card-online", recordedBy: null, method: "SSLCOMMERZ", receiptNo: "R-0103" }),
     ];
     renderWithProviders(<CoursePaymentsCard />, { user: fixtures.student, locale: "en" });
-    expect(screen.getByText("Taken by Nasrin Akter")).toBeInTheDocument();
-    expect(screen.getByText("Taken by Staff")).toBeInTheDocument();
-    expect(screen.getAllByText(/^Taken by/)).toHaveLength(2);
+    expect(screen.getByText(/R-0101/)).toBeInTheDocument();
+    expect(screen.queryByText(/Nasrin Akter/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Taken by/)).not.toBeInTheDocument();
     data.payments = [];
   });
 });
