@@ -81,6 +81,7 @@ export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
         </Field>
         <div className="grid gap-2 sm:col-span-2">
           <Switch
+            showLabel
             id="course-popular"
             label={t("courses.staff.popular")}
             checked={draft.popular}
@@ -92,12 +93,8 @@ export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
       </section>
 
       <section className="grid gap-4 rounded-card border border-border bg-card p-4">
-        <Field label={t("courses.staff.descriptionEn")}>
-          <RichTextEditor label={t("courses.staff.descriptionEn")} value={draft.descriptionEn} disabled={readOnly} onChange={(html) => set("descriptionEn", html)} />
-        </Field>
-        <Field label={t("courses.staff.descriptionBn")}>
-          <RichTextEditor label={t("courses.staff.descriptionBn")} value={draft.descriptionBn} disabled={readOnly} onChange={(html) => set("descriptionBn", html)} />
-        </Field>
+        <RichTextEditor label={t("courses.staff.descriptionEn")} value={draft.descriptionEn} disabled={readOnly} onChange={(html) => set("descriptionEn", html)} />
+        <RichTextEditor label={t("courses.staff.descriptionBn")} value={draft.descriptionBn} disabled={readOnly} onChange={(html) => set("descriptionBn", html)} />
       </section>
 
     </div>

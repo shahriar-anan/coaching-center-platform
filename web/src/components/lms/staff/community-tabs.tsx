@@ -134,7 +134,7 @@ export function ReviewsTab({ courseId }: { courseId: string }) {
               {review.status !== "HIDDEN" ? <Button size="sm" variant="secondary" onClick={() => act(review.id, "HIDDEN")}>{t("courses.staff.hideReview")}</Button> : null}
             </div>
             {review.status === "APPROVED" && review.comment ? (
-              <Switch id={`feature-${review.id}`} label={t("courses.staff.feature")} checked={review.featured} onCheckedChange={(on) => act(review.id, "APPROVED", on)} />
+              <Switch showLabel id={`feature-${review.id}`} label={t("courses.staff.feature")} checked={review.featured} onCheckedChange={(on) => act(review.id, "APPROVED", on)} />
             ) : null}
           </div>
         </li>

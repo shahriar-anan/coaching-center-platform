@@ -39,7 +39,7 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
 
   return (
     <div className="grid gap-5">
-      <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:grid-cols-2">
+      <section className="grid items-start gap-4 rounded-card border border-border bg-card p-4 sm:grid-cols-2">
         <Field label={t("courses.staff.price")} hint={t("courses.staff.priceHint")}>
           <NumberInput min={0} step={1} value={draft.price} disabled={readOnly} onChange={(e) => set({ price: Math.max(0, Number(e.target.value) || 0), ...(Number(e.target.value) <= 0 ? { paymentOptions: [] } : {}) })} />
         </Field>
@@ -128,7 +128,7 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
               </div>
               <div className="grid gap-2">
                 {option.parts.map((part, partIndex) => (
-                  <div key={partIndex} className="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                  <div key={partIndex} className="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
                     <span className="pb-2 text-body font-semibold">{t("courses.staff.partNo", { n: formatNumber(part.seq, locale) })}</span>
                     <Field label={t("courses.staff.partAmount")}>
                       <NumberInput min={1} step={1} value={part.amount || ""} disabled={readOnly} onChange={(e) => setPart(optionIndex, partIndex, { amount: Number(e.target.value) || 0 })} />
@@ -157,7 +157,7 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
                       </Field>
                     )}
                     {!readOnly && option.parts.length > 2 && partIndex > 0 ? (
-                      <Button variant="ghost" size="sm" onClick={() => setOption(optionIndex, { parts: option.parts.filter((_, i) => i !== partIndex).map((p, i) => ({ ...p, seq: i + 1 })) })}>
+                      <Button variant="ghost" size="sm" className="justify-self-start sm:col-start-2" onClick={() => setOption(optionIndex, { parts: option.parts.filter((_, i) => i !== partIndex).map((p, i) => ({ ...p, seq: i + 1 })) })}>
                         {t("courses.staff.removePart")}
                       </Button>
                     ) : null}

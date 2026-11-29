@@ -27,7 +27,7 @@ export function GrantPage() {
   const role = useLmsRole();
   const params = useSearchParams();
   const courses = useStaffCourses();
-  const batches = useBatches();
+  const batches = useBatches(role === "MASTER_ADMIN");
   const grant = useGrantCourse();
   const errorText = useErrorText();
   const { toast } = useToast();

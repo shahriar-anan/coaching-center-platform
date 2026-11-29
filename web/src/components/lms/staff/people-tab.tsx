@@ -35,6 +35,7 @@ export function PeopleTab({ draft, setDraft, readOnly }: DraftProps) {
             {(instructors.data ?? []).map((person) => (
               <li key={person.id}>
                 <Switch
+                  showLabel
                   id={`teacher-${person.id}`}
                   label={`${pickTitle({ titleEn: person.nameEn, titleBn: person.nameBn }, locale)}${person.userName ? ` · ${t("courses.staff.linkedAccount")}` : ""}`}
                   checked={draft.instructorIds.includes(person.id)}

@@ -25,7 +25,7 @@ import { SectionCard } from "@/components/student/catalog/lms-blocks";
 import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
 import { RatingBadge } from "@/components/student/reviews/rating-badge";
-import { CourseCover, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
+import { CourseCover, assetSrc, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
 import { CourseContents } from "./course-contents";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
 import { CourseReviews } from "./course-reviews";
@@ -148,7 +148,7 @@ function Instructors({ course }: { course: LmsCourseDetail }) {
           <li key={person.id} className="flex gap-3 rounded-card border border-border bg-card p-3">
             {person.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={person.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
+              <img src={assetSrc(person.photoUrl)} alt="" className="size-14 shrink-0 rounded-full object-cover" />
             ) : (
               <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent/15 text-card-title font-bold text-accent">
                 {name.replace(/^(Adv\.|Barrister|ব্যারিস্টার|অ্যাড\.)\s*/, "").charAt(0)}
@@ -285,7 +285,13 @@ export function CoursePage({ courseId }: { courseId: string }) {
                     {course.options.map((option) => (
                       <li key={option.id}>
                         <span className="font-semibold">{locale === "bn" ? option.labelBn : option.labelEn}:</span>{" "}
-                        {option.parts.map((p) => formatMoney(p.amount, locale)).join(" + ")}
+                        {option.parts
+                          .map((p, index) =>
+                            index === 0
+                              ? t("courses.page.partToday", { amount: formatMoney(p.amount, locale) ?? "" })
+                              : t("courses.page.partOn", { amount: formatMoney(p.amount, locale) ?? "", date: formatDate(p.dueOn, locale, { year: "auto" }) }),
+                          )
+                          .join(" + ")}
                       </li>
                     ))}
                     <li className="text-meta text-muted">{t("courses.page.graceNote", { count: formatNumber(course.graceDays, locale) })}</li>

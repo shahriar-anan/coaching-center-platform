@@ -5,7 +5,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { pickTitle, formatNumber } from "@/lib/format";
 import { useDeleteCategory, useOrderCategories, useSaveCategory, useSaveInstructor, useStaffCategories, useStaffInstructors, useInstructorAccounts } from "@/lib/api/lms/staff";
 import type { LmsInstructor } from "@/lib/api/lms/types";
-import { useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
+import { assetSrc, useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
 import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -228,7 +228,7 @@ function InstructorDialog({ initial, onClose }: { initial: LmsInstructor | null;
           {value.photoUrl ? (
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={value.photoUrl} alt="" className="size-14 shrink-0 rounded-full object-cover" />
+              <img src={assetSrc(value.photoUrl)} alt="" className="size-14 shrink-0 rounded-full object-cover" />
               <Button variant="ghost" size="sm" onClick={() => setValue({ ...value, photoUrl: null })}>{t("courses.staff.removeCover")}</Button>
             </div>
           ) : null}

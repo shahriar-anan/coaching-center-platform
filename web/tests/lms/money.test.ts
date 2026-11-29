@@ -145,6 +145,19 @@ describe("access ends (rule 3)", () => {
     expect(optionsPastAccess([threeParts], { kind: "NONE", endsOn: null, days: null }, TODAY)).toEqual([]);
   });
 
+  it("does not count the days stored on the first part, which is paid at checkout", () => {
+    const option: LmsPaymentOption = {
+      id: "first",
+      labelEn: "First",
+      labelBn: "প্রথম",
+      parts: [
+        { seq: 1, amount: 100, dueDays: 400, dueDate: null },
+        { seq: 2, amount: 100, dueDays: 10, dueDate: null },
+      ],
+    };
+    expect(optionsPastAccess([option], { kind: "DAYS", endsOn: null, days: 60 }, TODAY)).toEqual([]);
+  });
+
   it("reads a part the API sent without dueDays (a null left out of the JSON) by its due date", () => {
     const rule = { kind: "DAYS" as const, endsOn: null, days: 60 };
     // The API omits dueDays when it is null: this part is due on a fixed date, 90 days after TODAY.

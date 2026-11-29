@@ -5,6 +5,7 @@ import { ApiError, errorMessageKey } from "@/lib/api/errors";
 import type { LmsEnrolmentStatus, LmsInstalmentState, LmsItemKind, LmsItemState, LmsStaffRole } from "@/lib/api/lms/types";
 import { useRole } from "@/lib/auth/guards";
 import { useSession } from "@/lib/auth/session-context";
+import { apiUrl } from "@/lib/config";
 import { cn } from "@/components/ui/cn";
 import type { PillTone } from "@/components/ui/pill";
 
@@ -18,6 +19,16 @@ export function useLmsRole(): LmsStaffRole | null {
 export function useLmsSignedIn(): boolean {
   const { session } = useSession();
   return session.status === "authenticated" && session.user.role === "STUDENT";
+}
+
+/** A course picture's address: the API's own paths go to the API, as package covers do (B1-01). */
+export function assetSrc(url: string): string {
+  return url.startsWith("/") ? apiUrl(url) : url;
+}
+
+/** The last day of access: the API's end is the midnight after it (B5-05). */
+export function lastAccessDay(accessEndsAt: string): string {
+  return new Date(Date.parse(accessEndsAt) - 1000).toISOString();
 }
 
 /** A refusal's text: the API sends course refusals as i18n keys under courses.errors. */

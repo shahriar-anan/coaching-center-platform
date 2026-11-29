@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { useCourseEnrolments, useWatchReport } from "@/lib/api/lms/staff";
-import { ENROLMENT_TONE, useLmsRole } from "@/components/lms/shared/lms-common";
+import { ENROLMENT_TONE, lastAccessDay, useLmsRole } from "@/components/lms/shared/lms-common";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -52,7 +52,7 @@ export function StudentsTab({ courseId }: { courseId: string }) {
             { key: "paid", header: t("courses.staff.colPaid"), align: "end", cell: (row) => formatMoney(row.paid, locale), mobileHidden: true },
             { key: "due", header: t("courses.staff.colDue"), align: "end", cell: (row) => (row.due > 0 ? formatMoney(row.due, locale) : "–") },
             { key: "progress", header: t("courses.staff.colProgress"), align: "end", cell: (row) => `${formatNumber(row.progressPercent, locale)}%`, mobileHidden: true },
-            { key: "end", header: t("courses.staff.colAccessEnds"), cell: (row) => (row.accessEndsAt ? formatDate(row.accessEndsAt, locale, { year: "auto" }) : t("courses.access.lifetime")), mobileHidden: true },
+            { key: "end", header: t("courses.staff.colAccessEnds"), cell: (row) => (row.accessEndsAt ? formatDate(lastAccessDay(row.accessEndsAt), locale, { year: "auto" }) : t("courses.access.lifetime")), mobileHidden: true },
           ]}
         />
       )}

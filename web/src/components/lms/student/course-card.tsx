@@ -9,7 +9,7 @@ import { Pill } from "@/components/ui/pill";
 import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
 import { RatingBadge } from "@/components/student/reviews/rating-badge";
-import { CourseCover, coursePath } from "@/components/lms/shared/lms-common";
+import { CourseCover, assetSrc, coursePath } from "@/components/lms/shared/lms-common";
 
 /** A course in the catalogue grid: cover, title, teachers, what is inside, the rating and the price (as package cards). */
 export function CourseCard({ course }: { course: LmsCourseCard }) {
@@ -31,7 +31,19 @@ export function CourseCard({ course }: { course: LmsCourseCard }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
         <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent">{title}</p>
-        {teachers ? <p className="line-clamp-1 text-meta text-muted">{teachers}</p> : null}
+        {teachers ? (
+          <p className="flex min-w-0 items-center gap-2 text-meta text-muted">
+            {course.instructors.some((i) => i.photoUrl) ? (
+              <span className="flex shrink-0 -space-x-2">
+                {course.instructors.filter((i) => i.photoUrl).slice(0, 3).map((i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={i.id} src={assetSrc(i.photoUrl ?? "")} alt="" className="size-6 rounded-full border border-card object-cover" />
+                ))}
+              </span>
+            ) : null}
+            <span className="line-clamp-1">{teachers}</span>
+          </p>
+        ) : null}
         {summary ? <p className="line-clamp-2 text-body leading-relaxed text-muted">{summary}</p> : null}
         <RatingBadge average={course.ratingAverage} count={course.ratingCount} />
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted">

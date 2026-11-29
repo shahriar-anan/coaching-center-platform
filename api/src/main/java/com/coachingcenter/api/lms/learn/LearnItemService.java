@@ -19,6 +19,7 @@ import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.lms.LmsAccess;
 import com.coachingcenter.api.lms.LmsCourseDraft;
 import com.coachingcenter.api.lms.LmsDrafts;
+import com.coachingcenter.api.lms.LmsEnrolmentStatus;
 import com.coachingcenter.api.lms.LmsEnrolmentReader.Enrolment;
 import com.coachingcenter.api.lms.LmsExamGrants;
 import com.coachingcenter.api.lms.LmsExamRef;
@@ -109,7 +110,12 @@ public class LearnItemService {
 		return new LearnViews.ItemDetail(reader.item(item, at.sectionId(), at.standing(), true, progress), at.courseId(),
 				at.draft().titleEn(), at.draft().titleBn(), open ? item.notesEn() : "", open ? item.notesBn() : "", attachments,
 				reader.sections(at.draft(), at.standing(), true, progress), previous, next,
-				open && item.kind() == LmsItemKind.CLASS);
+				open && item.kind() == LmsItemKind.CLASS && !lockedOut(at.standing()));
+	}
+
+	/** A locked or ended enrolment reads the questions but cannot post (plan section 10). */
+	private static boolean lockedOut(LmsStanding.Standing standing) {
+		return standing != null && (standing.status() == LmsEnrolmentStatus.LOCKED || standing.status() == LmsEnrolmentStatus.ENDED);
 	}
 
 	/** The play token of an open class, with where the student left off and the watermark (plan section 8). 403 when locked. */

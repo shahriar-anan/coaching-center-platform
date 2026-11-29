@@ -40,6 +40,7 @@ import { NotFoundState } from "@/components/ui/not-found-state";
 import { Pill } from "@/components/ui/pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { useSession } from "@/lib/auth/session-context";
 import { useToast } from "@/components/ui/toast";
 import { examPath, modulePath } from "@/components/student/catalog/catalog-helpers";
 import { coursePath, learnPath, useErrorText } from "@/components/lms/shared/lms-common";
@@ -60,8 +61,17 @@ const PLAYER_CAP = "w-full max-w-[calc((100dvh_-_16rem)*16/9)]";
  */
 export function LearnPage({ itemId }: { itemId: string }) {
   const { t } = useLocale();
+  const { session } = useSession();
   const query = useLmsItem(itemId);
 
+  if (session.status === "anonymous") {
+    return (
+      <EmptyState
+        title={t("courses.errors.signIn")}
+        action={<Button href={`/login?next=${encodeURIComponent(typeof window === "undefined" ? "/courses" : window.location.pathname)}`}>{t("courses.page.signInFree")}</Button>}
+      />
+    );
+  }
   if (query.isPending) {
     return (
       <>
@@ -88,7 +98,8 @@ function LearnBody({ data }: { data: LmsItemDetail }) {
   const item = data.item;
   const all = data.sections.flatMap((section) => section.items);
   const position = all.findIndex((i) => i.id === item.id) + 1;
-  const doneCount = all.filter((i) => i.done).length;
+  const counted = all.filter((i) => i.kind !== "EXAM");
+  const doneCount = counted.filter((i) => i.done).length;
   const next = data.nextId ? all.find((i) => i.id === data.nextId) ?? null : null;
   const previous = data.previousId ? all.find((i) => i.id === data.previousId) ?? null : null;
   const courseTitle = pickTitle({ titleEn: data.courseTitleEn, titleBn: data.courseTitleBn }, locale);
@@ -110,7 +121,7 @@ function LearnBody({ data }: { data: LmsItemDetail }) {
             <span className="truncate">{courseTitle}</span>
           </Link>
           <span className="tabular-nums text-muted">
-            {t("courses.learn.position", { n: formatNumber(position, locale), total: formatNumber(all.length, locale) })}
+            {t("courses.learn.position", { n: formatNumber(position, locale), total: formatNumber(counted.length, locale) })}
             {" · "}
             {t("courses.progress", { done: formatNumber(doneCount, locale), total: formatNumber(all.length, locale) })}
           </span>
@@ -271,7 +282,8 @@ function LockedStage({ data }: { data: LmsItemDetail }) {
       <div className="flex flex-wrap justify-center gap-2">
         {state === "SIGN_IN" ? <Button href={loginHref}>{t("courses.locked.SIGN_IN.action")}</Button> : null}
         {state === "BUY" ? <Button href={coursePath(data.courseId)}>{t("courses.locked.BUY.action")}</Button> : null}
-        {state === "OVERDUE" || state === "ENDED" ? <Button href={coursePath(data.courseId)}>{t("courses.locked.payAction")}</Button> : null}
+        {state === "OVERDUE" ? <Button href={coursePath(data.courseId)}>{t("courses.locked.payAction")}</Button> : null}
+        {state === "ENDED" ? <Button href={`${coursePath(data.courseId)}/checkout`}>{t("courses.page.buyAgain")}</Button> : null}
       </div>
     </section>
   );
@@ -428,7 +440,7 @@ function QaPanel({ itemId, canAsk }: { itemId: string; canAsk: boolean }) {
             });
           }}
         >
-          <Field label={t("courses.qa.ask")} hint={t("courses.qa.hint", { left: formatNumber(left, locale) })}>
+          <Field label={t("courses.qa.ask")} hint={`${t("courses.qa.hint", { left: formatNumber(left, locale) })} · ${t("courses.qa.count", { used: formatNumber(text.length, locale), max: formatNumber(1000, locale) })}`}>
             <Textarea rows={3} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} />
           </Field>
           <div className="flex justify-end">
@@ -452,6 +464,7 @@ function QaPanel({ itemId, canAsk }: { itemId: string; canAsk: boolean }) {
                 <span>
                   {q.mine ? t("courses.qa.you") : q.authorName} · {formatDateTime(q.createdAt, locale)}
                 </span>
+                {q.hidden ? <Pill tone="muted">{t("courses.qa.hidden")}</Pill> : null}
                 {q.mine && q.answers.length === 0 ? (
                   <Button variant="ghost" size="sm" aria-label={t("courses.qa.delete")} loading={remove.isPending} onClick={() => remove.mutate(q.id)}>
                     <Trash2 aria-hidden="true" className="size-4" />

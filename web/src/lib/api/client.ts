@@ -276,7 +276,7 @@ function sendUpload(path: string, formData: FormData, options: UploadOptions): P
     };
     xhr.onload = () => {
       disarm();
-      resolve({ status: xhr.status, text: xhr.responseText, date: xhr.getResponseHeader("Date") });
+      resolve({ status: xhr.status, text: xhr.responseText, date: /^date:[ 	]*(.*?)s*$/im.exec(xhr.getAllResponseHeaders())?.[1] ?? null });
     };
     xhr.onerror = () => {
       disarm();

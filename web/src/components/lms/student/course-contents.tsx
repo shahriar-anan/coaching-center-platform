@@ -6,7 +6,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, formatDuration, formatNumber, pickTitle } from "@/lib/format";
 import type { LmsItemView, LmsSectionView } from "@/lib/api/lms/types";
 import { cn } from "@/components/ui/cn";
-import { learnPath } from "@/components/lms/shared/lms-common";
+import { coursePath, learnPath } from "@/components/lms/shared/lms-common";
 
 const KIND_ICON = { CLASS: PlayCircle, EXAM: ClipboardCheck, MATERIAL: FileText } as const;
 
@@ -21,7 +21,6 @@ function ItemMeta({ item }: { item: LmsItemView }) {
     else if (item.exam.scope === "PACKAGE") parts.push(t("courses.item.package", { count: formatNumber(item.exam.examCount ?? 0, locale) }));
     else parts.push(t("courses.item.practice"));
   }
-  if (item.kind === "MATERIAL" && item.pdf) parts.push("PDF");
   return <span className="text-meta text-muted">{parts.join(" · ")}</span>;
 }
 
@@ -91,9 +90,10 @@ function ItemRow({ courseId, item, current, compact }: { courseId: string; item:
     "flex min-h-14 items-center gap-3 px-3 py-2.5",
     current && "bg-accent/10",
   );
-  // A locked or later item is not a link on the course page; the learn page explains the lock when it is opened from a link.
-  return open || item.state === "OVERDUE" || item.state === "SIGN_IN" ? (
-    <Link href={learnPath(courseId, item.id)} aria-current={current ? "page" : undefined} className={cn(rowClass, "transition hover:bg-bg")}>
+  // A locked paid item leads to buying the course; a later item is not a link (the learn page explains it when opened from a link).
+  const href = item.state === "BUY" ? `${coursePath(courseId)}/checkout` : open || item.state === "OVERDUE" || item.state === "SIGN_IN" ? learnPath(courseId, item.id) : null;
+  return href ? (
+    <Link href={href} aria-current={current ? "page" : undefined} className={cn(rowClass, "transition hover:bg-bg")}>
       {body}
     </Link>
   ) : (

@@ -19,6 +19,7 @@ export function ChangesTab({ course, onEdit }: { course: LmsStaffCourse; onEdit:
   const { toast } = useToast();
   const errorText = useErrorText();
   const [confirm, setConfirm] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
 
   if (!course.staged) {
     return (
@@ -55,7 +56,7 @@ export function ChangesTab({ course, onEdit }: { course: LmsStaffCourse; onEdit:
       </ol>
       {role === "MASTER_ADMIN" ? (
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" loading={action.isPending && action.variables === "discard"} onClick={() => action.mutate("discard", { onSuccess: () => toast({ title: t("courses.staff.discarded"), tone: "ok" }) })}>
+          <Button variant="ghost" loading={action.isPending && action.variables === "discard"} onClick={() => setDiscarding(true)}>
             {t("courses.staff.discardStaged")}
           </Button>
           <Button onClick={() => setConfirm(true)}>{t("courses.staff.publish")}</Button>
@@ -63,6 +64,25 @@ export function ChangesTab({ course, onEdit }: { course: LmsStaffCourse; onEdit:
       ) : (
         <p className="text-meta text-muted">{t("courses.staff.waitForMaster")}</p>
       )}
+      {discarding ? (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && setDiscarding(false)}
+          title={t("courses.staff.discardTitle")}
+          body={t("courses.staff.discardBody")}
+          confirmLabel={t("courses.staff.discardStaged")}
+          tone="danger"
+          onConfirm={async () => {
+            try {
+              await action.mutateAsync("discard");
+              toast({ title: t("courses.staff.discarded"), tone: "ok" });
+            } catch (error) {
+              toast({ title: errorText(error), tone: "danger" });
+            }
+            setDiscarding(false);
+          }}
+        />
+      ) : null}
       {confirm ? (
         <ConfirmDialog
           open

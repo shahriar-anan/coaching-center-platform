@@ -260,7 +260,7 @@ function RecordsView({
       cell: (row) => (
         <div className="grid justify-items-end gap-0.5">
           <span className={row.direction === "EXPENSE" ? "font-latin text-danger" : "font-latin text-ok-text"}>
-            {row.direction === "EXPENSE" ? "−" : "+"}
+            {row.status === "VOIDED" || row.status === "REJECTED" ? "" : row.direction === "EXPENSE" ? "−" : "+"}
             {formatMoney(toNumber(row.amount))}
           </span>
           {row.status === "REFUNDED" && row.refundedAmount != null ? (

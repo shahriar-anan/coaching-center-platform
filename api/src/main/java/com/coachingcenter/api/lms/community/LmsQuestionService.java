@@ -118,7 +118,8 @@ public class LmsQuestionService {
 	public void ask(CurrentActor actor, UUID itemId, String text) {
 		LmsCommunityGuard.requireStudent(actor);
 		LmsDrafts.LiveItem found = liveItem(itemId);
-		if (access.stateFor(found.courseId(), found.item(), actor.userId()) != LmsItemState.OPEN) {
+		if (access.stateFor(found.courseId(), found.item(), actor.userId()) != LmsItemState.OPEN
+				|| access.lockedOut(found.courseId(), actor.userId())) {
 			throw LmsErrors.refuse("askLocked");
 		}
 		String body = text == null ? "" : text.trim();

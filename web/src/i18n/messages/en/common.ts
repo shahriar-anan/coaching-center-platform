@@ -329,6 +329,7 @@ const common = {
         EXAM: "This exam",
         ROSTER: "Roster",
         MANUAL: "Given by admin",
+        COURSE: "Course",
       },
       selectExam: "Select this exam",
       selectedCount: "{count} exams selected",

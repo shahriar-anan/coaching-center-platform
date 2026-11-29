@@ -30,7 +30,7 @@ public class LmsReviewController {
 	}
 
 	/** A moderation: APPROVED or HIDDEN, and whether to feature an approved review with a comment. */
-	public record ModerateBody(String status, boolean featured) {
+	public record ModerateBody(String status, Boolean featured) {
 	}
 
 	@PostMapping("/api/v1/me/lms/courses/{id}/review")
@@ -48,7 +48,7 @@ public class LmsReviewController {
 	@PostMapping("/api/v1/staff/lms/reviews/{id}/moderate")
 	public ResponseEntity<Void> moderate(@PathVariable UUID id, @RequestBody ModerateBody body) {
 		guard.require(Permissions.LMS_QA_MODERATE);
-		reviews.moderate(LmsCommunityGuard.actor(), id, body == null ? null : body.status(), body != null && body.featured());
+		reviews.moderate(LmsCommunityGuard.actor(), id, body == null ? null : body.status(), body != null && Boolean.TRUE.equals(body.featured()));
 		return ResponseEntity.noContent().build();
 	}
 

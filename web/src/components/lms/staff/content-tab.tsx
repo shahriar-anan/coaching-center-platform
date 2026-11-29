@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, FileText, PlayCircle, Pencil, ClipboardCheck, Radio, Trash2 } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
-import { formatDateTime, formatDuration, pickTitle } from "@/lib/format";
+import { formatDateTime, formatDuration, formatNumber, pickTitle } from "@/lib/format";
 import type { LmsItemDraft, LmsItemKind, LmsSectionDraft } from "@/lib/api/lms/types";
 import { newLmsId } from "@/lib/api/lms/ids";
 import { Button } from "@/components/ui/button";
@@ -34,12 +34,14 @@ export function ContentTab({ draft, setDraft, readOnly }: DraftProps) {
   const put = (next: LmsSectionDraft[]) => setDraft({ ...draft, sections: next });
   const putSection = (index: number, patch: Partial<LmsSectionDraft>) => put(sections.map((s, i) => (i === index ? { ...s, ...patch } : s)));
 
-  function saveItem(sectionId: string, item: LmsItemDraft, isNew: boolean) {
+  /** Puts the item back where it was, or moves it to the end of the section picked in the dialog. */
+  function saveItem(from: string, to: string, item: LmsItemDraft, isNew: boolean) {
     put(
       sections.map((section) => {
-        if (section.id !== sectionId) return section;
-        if (isNew) return { ...section, items: [...section.items, item] };
-        return { ...section, items: section.items.map((i) => (i.id === item.id ? item : i)) };
+        if (!isNew && from === to && section.id === from) return { ...section, items: section.items.map((i) => (i.id === item.id ? item : i)) };
+        if (from !== to && section.id === from) return { ...section, items: section.items.filter((i) => i.id !== item.id) };
+        if ((isNew || from !== to) && section.id === to) return { ...section, items: [...section.items, item] };
+        return section;
       }),
     );
     setEditing(null);
@@ -142,8 +144,10 @@ export function ContentTab({ draft, setDraft, readOnly }: DraftProps) {
         <ItemDialog
           initial={editing.item}
           isNew={editing.isNew}
+          sections={sections.map((s, i) => ({ id: s.id, title: pickTitle(s, locale).trim() || t("courses.staff.sectionNumber", { number: formatNumber(i + 1, locale) }) }))}
+          sectionId={editing.sectionId}
           onClose={() => setEditing(null)}
-          onSave={(item) => saveItem(editing.sectionId, item, editing.isNew)}
+          onSave={(item, to) => saveItem(editing.sectionId, to, item, editing.isNew)}
         />
       ) : null}
 

@@ -94,7 +94,8 @@ export function accessEndDay(rule: LmsAccessRule, startDay: string): string | nu
 export function optionsPastAccess(options: LmsPaymentOption[], rule: LmsAccessRule, today: string): string[] {
   return options
     .filter((option) =>
-      option.parts.some((part) => {
+      // The first part is paid at checkout whatever days it carries, so only the later parts can run past the end.
+      [...option.parts].sort((a, b) => a.seq - b.seq).slice(option.parts.length > 1 ? 1 : 0).some((part) => {
         if (rule.kind === "NONE") return false;
         if (rule.kind === "DAYS") {
           const days = rule.days ?? 0;

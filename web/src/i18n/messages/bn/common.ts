@@ -329,6 +329,7 @@ const common = {
         EXAM: "এই পরীক্ষা",
         ROSTER: "রোস্টার",
         MANUAL: "প্রশাসক দিয়েছেন",
+        COURSE: "কোর্স",
       },
       selectExam: "এই পরীক্ষাটি বেছে নিন",
       selectedCount: "{count}টি পরীক্ষা বেছে নেওয়া হয়েছে",

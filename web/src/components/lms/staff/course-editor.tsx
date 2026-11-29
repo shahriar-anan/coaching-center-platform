@@ -7,7 +7,9 @@ import { formatDateTime, formatNumber, pickTitle } from "@/lib/format";
 import { useCourseAction, useDeleteCourse, useSaveDraft, useStaffCourse } from "@/lib/api/lms/staff";
 import type { LmsCourseDraft, LmsStaffCourse } from "@/lib/api/lms/types";
 import { useLmsRole, useErrorText } from "@/components/lms/shared/lms-common";
+import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -50,6 +52,9 @@ export function CourseEditor({ id }: { id: string }) {
         <Skeleton variant="card" count={3} />
       </>
     );
+  }
+  if (query.error instanceof ApiError && query.error.status === 403) {
+    return <EmptyState title={t("courses.errors.forbidden")} action={<Button variant="secondary" href="/staff/courses">{t("courses.staff.listTitle")}</Button>} />;
   }
   if (query.isError || !query.data) {
     return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;

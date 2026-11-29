@@ -84,7 +84,7 @@ const notices = {
     EXAMS: "পরীক্ষা",
     ANNOUNCEMENTS: "ঘোষণা",
   },
-  markTab: "এই ট্যাবের সব পড়া হয়েছে",
+  markTab: "এই ট্যাবের সব পড়া হিসেবে চিহ্নিত করুন",
   markRead: "পড়া হয়েছে",
   viewResult: "ফলাফল দেখুন",
   openExamAction: "পরীক্ষা খুলুন",

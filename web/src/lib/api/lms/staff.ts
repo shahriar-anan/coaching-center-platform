@@ -187,8 +187,8 @@ export function useStudentSearch(q: string) {
   });
 }
 
-export function useBatches() {
-  return useQuery({ queryKey: ["lms", "staff", "batches"], queryFn: () => lmsRequest<LmsBatchHit[]>(`${BASE}/batches`) });
+export function useBatches(enabled = true) {
+  return useQuery({ queryKey: ["lms", "staff", "batches"], enabled, queryFn: () => lmsRequest<LmsBatchHit[]>(`${BASE}/batches`) });
 }
 
 export function useExamOptions(q: string) {

@@ -69,7 +69,7 @@ export function CoursesListPage() {
         ) : courses.isError ? (
           <ErrorState error={courses.error} onRetry={() => void courses.refetch()} />
         ) : (courses.data ?? []).length === 0 ? (
-          <EmptyState title={t("courses.staff.none")} body={t("courses.staff.noneBody")} />
+          <EmptyState title={t("courses.staff.none")} body={t(role === "INSTRUCTOR" ? "courses.staff.noneTeacher" : "courses.staff.noneBody")} />
         ) : (
           <Table
             rowKey={(row) => row.id}

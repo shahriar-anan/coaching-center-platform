@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const title = course.titleEn || course.titleBn;
     if (!title) return {};
     const description = course.summaryEn || course.summaryBn || undefined;
-    const images = course.coverUrl && /^https?:\/\//.test(course.coverUrl) ? [course.coverUrl] : undefined;
+    // The cover is stored as a path of the API; a shared link needs the full address.
+    const images = course.coverUrl ? [new URL(course.coverUrl, base).href] : undefined;
     return { title, description, openGraph: { title, description, images, type: "website" } };
   } catch {
     return {};

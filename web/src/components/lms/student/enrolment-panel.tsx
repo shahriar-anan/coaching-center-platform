@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Pill } from "@/components/ui/pill";
 import { useToast } from "@/components/ui/toast";
-import { ENROLMENT_TONE, INSTALMENT_TONE, useErrorText } from "@/components/lms/shared/lms-common";
+import { ENROLMENT_TONE, INSTALMENT_TONE, lastAccessDay, useErrorText } from "@/components/lms/shared/lms-common";
 
 /** A thin progress bar with "3 of 8 done" and the percent. */
 export function CourseProgress({ done, total }: { done: number; total: number }) {
@@ -62,11 +62,11 @@ export function EnrolmentStatusLine({ enrolment }: { enrolment: LmsEnrolmentView
       : enrolment.status === "OVERDUE"
         ? t("courses.enrolment.overdueLine", { amount: formatMoney(next?.amount ?? 0, locale) ?? "", date: formatDate(enrolment.locksOn ?? "", locale, { year: "auto" }) })
         : enrolment.status === "ENDED"
-          ? t("courses.enrolment.endedLine", { date: enrolment.accessEndsAt ? formatDate(enrolment.accessEndsAt, locale) : "" })
+          ? t("courses.enrolment.endedLine", { date: enrolment.accessEndsAt ? formatDate(lastAccessDay(enrolment.accessEndsAt), locale) : "" })
           : next
             ? t("courses.enrolment.nextLine", { amount: formatMoney(next.amount, locale) ?? "", date: formatDate(next.dueOn, locale, { year: "auto" }) })
             : enrolment.accessEndsAt
-              ? t("courses.enrolment.accessUntil", { date: formatDate(enrolment.accessEndsAt, locale) })
+              ? t("courses.enrolment.accessUntil", { date: formatDate(lastAccessDay(enrolment.accessEndsAt), locale) })
               : t("courses.enrolment.lifetime");
   return (
     <div className="grid gap-1.5">
@@ -92,7 +92,7 @@ export function EnrolmentPanel({ courseId, enrolment }: { courseId: string; enro
       {enrolment.status === "LOCKED" ? (
         <div role="alert" className="flex gap-2.5 rounded-card border border-danger/40 bg-danger/10 p-3 text-body">
           <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
-          <p>{t("courses.enrolment.lockedAlert")}</p>
+          <p>{t("courses.enrolment.lockedAlert", { amount: formatMoney(next?.amount ?? 0, locale) ?? "" })}</p>
         </div>
       ) : enrolment.status === "OVERDUE" ? (
         <div role="alert" className="flex gap-2.5 rounded-card border border-warn/50 bg-warn/10 p-3 text-body">

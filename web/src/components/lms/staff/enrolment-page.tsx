@@ -6,7 +6,7 @@ import { formatDate, formatMoney, formatNumber, pickTitle } from "@/lib/format";
 import { dhakaToday } from "@/lib/api/lms/money";
 import { useEnrolmentAction, useRecordPayment, useStaffEnrolment, useVoidPayment } from "@/lib/api/lms/staff";
 import type { LmsPayment, LmsPayMethod } from "@/lib/api/lms/types";
-import { ENROLMENT_TONE, INSTALMENT_TONE, useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
+import { ENROLMENT_TONE, INSTALMENT_TONE, lastAccessDay, useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
 import { takenByLabel } from "@/components/lms/shared/taken-by";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -75,10 +75,10 @@ export function EnrolmentPage({ courseId, enrolmentId }: { courseId: string; enr
           <Fact label={t("courses.staff.agreed")} value={formatMoney(e.agreedTotal, locale) ?? "–"} />
           <Fact label={t("courses.staff.paidLabel")} value={formatMoney(e.paid, locale) ?? "–"} />
           <Fact label={t("courses.staff.dueLabel")} value={formatMoney(e.due, locale) ?? "–"} />
-          <Fact label={t("courses.staff.accessLabel")} value={e.accessEndsAt ? formatDate(e.accessEndsAt, locale, { year: "auto" }) : t("courses.access.lifetime")} />
+          <Fact label={t("courses.staff.accessLabel")} value={e.accessEndsAt ? formatDate(lastAccessDay(e.accessEndsAt), locale, { year: "auto" }) : t("courses.access.lifetime")} />
           <p className="text-meta text-muted sm:col-span-4">
             {t("courses.staff.phone")}: {e.student.phone} · {t("courses.staff.plan." + e.plan)} · {t(`courses.staff.source.${e.source}`)}
-            {e.locksOn ? ` · ${t("courses.staff.locksOn", { date: formatDate(e.locksOn, locale, { year: "auto" }) })}` : ""}
+            {e.locksOn && e.status !== "REVOKED" ? ` · ${t("courses.staff.locksOn", { date: formatDate(e.locksOn, locale, { year: "auto" }) })}` : ""}
           </p>
         </section>
 

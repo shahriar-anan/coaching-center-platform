@@ -275,7 +275,8 @@ public class LmsNoticeWriter implements LmsNotices {
 	public void paymentToReview(UUID paymentId) {
 		List<Map<String, Object>> rows = jdbc.queryForList("""
 				select p.amount, e.student_id, e.course_id, c.title_en, c.title_bn,
-				  coalesce((select sp.full_name from student_profiles sp where sp.user_id = e.student_id), '') as student_name
+				  coalesce((select sp.full_name from student_profiles sp where sp.user_id = e.student_id), '') as student_name,
+				  coalesce((select ap.full_name from admin_profiles ap where ap.user_id = p.recorded_by), '') as recorder_name
 				from lms_payments p join lms_enrolments e on e.id = p.enrolment_id join lms_courses c on c.id = e.course_id
 				where p.id = ?
 				""", paymentId);
@@ -287,6 +288,8 @@ public class LmsNoticeWriter implements LmsNotices {
 		UUID courseId = (UUID) row.get("course_id");
 		Map<String, Object> payload = coursePayload((String) row.get("title_en"), (String) row.get("title_bn"), "", "");
 		payload.put("studentName", StaffNotificationWriter.fitText((String) row.get("student_name")));
+		// The bell's sentence is "{person} recorded ...": the staff member who took the money.
+		payload.put("personName", StaffNotificationWriter.fitText((String) row.get("recorder_name")));
 		payload.put("amount", (BigDecimal) row.get("amount"));
 		for (UUID master : jdbc.queryForList(STAFF_SQL, UUID.class, "MASTER_ADMIN")) {
 			staff.notify(master, StaffNotificationKind.COURSE_PAYMENT_TO_REVIEW, payload,

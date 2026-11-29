@@ -121,7 +121,9 @@ public final class LmsStanding {
 	 */
 	public static List<UUID> optionsPastAccess(List<LmsPaymentOption> options, LmsAccessRule rule, LocalDate today) {
 		return options.stream()
-			.filter(option -> option.parts().stream().anyMatch(part -> partPastAccess(part, rule, today)))
+			// The first part is paid at checkout, whatever days it carries, so only the later parts can run past the end.
+			.filter(option -> option.parts().stream().sorted(Comparator.comparingInt(LmsOptionPart::seq)).skip(option.parts().size() > 1 ? 1 : 0)
+				.anyMatch(part -> partPastAccess(part, rule, today)))
 			.map(LmsPaymentOption::id)
 			.toList();
 	}

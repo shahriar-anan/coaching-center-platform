@@ -36,6 +36,15 @@ public class LmsAccess {
 		return itemState(item, standing, true, clock.instant());
 	}
 
+	/** True when the student's enrolment on the course is locked or its access has ended: they read, but cannot post (plan section 10). */
+	@Transactional(readOnly = true)
+	public boolean lockedOut(UUID courseId, UUID studentId) {
+		return enrolments.liveOf(studentId, courseId)
+			.map(enrolment -> enrolments.standingOf(enrolment).status())
+			.map(status -> status == LmsEnrolmentStatus.LOCKED || status == LmsEnrolmentStatus.ENDED)
+			.orElse(false);
+	}
+
 	/**
 	 * The rule. In order: a dated item not yet open is SOON; a free item is OPEN for a signed-in student and SIGN_IN for anyone else; a
 	 * paid item with no enrolment (or a revoked one) is BUY; an enrolment that opens paid items is OPEN; a locked one is OVERDUE; an ended
