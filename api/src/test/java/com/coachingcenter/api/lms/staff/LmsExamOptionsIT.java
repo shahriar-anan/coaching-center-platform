@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -102,6 +104,41 @@ class LmsExamOptionsIT extends PostgresIntegrationTest {
 		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
 		mockMvc.perform(get("/api/v1/staff/lms/exam-options").param("q", "%_%").header("Authorization", system.bearer()))
 			.andExpect(status().isOk());
+	}
+
+	@Test
+	void aSearchListsTheNewestFirstAndMatchesBanglaAndUpperCase() throws Exception {
+		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		String token = "Newest" + UUID.randomUUID().toString().substring(0, 8);
+		UUID category = UUID.randomUUID();
+		jdbc().update("insert into live_exam_categories (id, title_en, title_bn, position, created_at, updated_at)"
+				+ " values (?, 'Category', 'বিভাগ', 0, now(), now())", category);
+		UUID older = exam(category, token + " older", "PUBLISHED");
+		UUID newer = exam(category, token + " newer", "PUBLISHED");
+		jdbc().update("update live_exams set created_at = now() - interval '2 days' where id = ?", older);
+		String banglaToken = "পরীক্ষা" + token;
+		UUID bangla = exam(category, "Bangla " + token, "PUBLISHED");
+		jdbc().update("update live_exams set title_bn = ? where id = ?", banglaToken + " বাংলা", bangla);
+
+		// Upper case search text still finds the English titles; the older one is listed after the newer.
+		List<String> ids = examIds(system, token.toUpperCase());
+		assertThat(ids.indexOf(newer.toString())).isGreaterThanOrEqualTo(0);
+		assertThat(ids.indexOf(older.toString())).isGreaterThan(ids.indexOf(newer.toString()));
+
+		// The Bangla title matches too.
+		assertThat(examIds(system, banglaToken)).contains(bangla.toString());
+	}
+
+	private List<String> examIds(Staff staff, String query) throws Exception {
+		MvcResult result = mockMvc.perform(get("/api/v1/staff/lms/exam-options").param("q", query)
+			.header("Authorization", staff.bearer()))
+			.andExpect(status().isOk())
+			.andReturn();
+		List<String> ids = new ArrayList<>();
+		for (JsonNode row : json.readTree(result.getResponse().getContentAsString())) {
+			ids.add(row.get("id").asText());
+		}
+		return ids;
 	}
 
 	@Test
