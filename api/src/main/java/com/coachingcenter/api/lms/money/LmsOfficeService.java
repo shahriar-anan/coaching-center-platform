@@ -38,6 +38,9 @@ public class LmsOfficeService {
 	/** The methods a staff member records a payment by (SSLCommerz is online only). */
 	static final Set<String> OFFICE_METHODS = Set.of("CASH", "BKASH", "NAGAD", "ROCKET", "BANK");
 
+	/** An office payment's reference, as offline fees require it: 1 to 100 printable characters, no accents. */
+	static final java.util.regex.Pattern REFERENCE = java.util.regex.Pattern.compile("^[\\x20-\\x7E]{1,100}$");
+
 	/** Audit actions and entity types of the course's money (AuditRecorder takes free text). */
 	static final String ACTION_PAYMENT_RECORD = "LMS_PAYMENT_RECORD";
 
@@ -84,7 +87,8 @@ public class LmsOfficeService {
 	}
 
 	/**
-	 * An office payment against an enrolment. The amount is at least 0.01 and at most what is still due; the day is today or earlier. A
+	 * An office payment against an enrolment. The amount is at least 0.01 and at most what is still due; the day is today or earlier; a
+	 * reference is required, as for offline fees. A
 	 * System Admin's entry waits for the Master Admin to review it (D7); either way the enrolment is brought into line at once.
 	 */
 	@Transactional
@@ -105,6 +109,10 @@ public class LmsOfficeService {
 		if (!OFFICE_METHODS.contains(method)) {
 			throw validation("method");
 		}
+		String reference = blankToNull(input.reference());
+		if (reference == null || !REFERENCE.matcher(reference).matches()) {
+			throw LmsErrors.refuse("referenceRequired");
+		}
 		boolean toReview = role == Role.SYSTEM_ADMIN;
 		UUID paymentId = UUID.randomUUID();
 		String receipt = receiptNo(clock.instant());
@@ -112,7 +120,7 @@ public class LmsOfficeService {
 				insert into lms_payments (id, enrolment_id, amount, method, reference, paid_on, receipt_no, note, refund,
 				    recorded_by, recorded_by_role, review_status)
 				values (?, ?, ?, ?, ?, ?, ?, ?, false, ?, ?, ?)
-				""", paymentId, enrolmentId, input.amount().setScale(2, RoundingMode.HALF_UP), method, blankToNull(input.reference()),
+				""", paymentId, enrolmentId, input.amount().setScale(2, RoundingMode.HALF_UP), method, reference,
 				input.paidOn(), receipt, blankToNull(input.note()), actorId, role.name(), toReview ? "TO_REVIEW" : "NONE");
 		audit.record(ACTION_PAYMENT_RECORD, ENTITY_PAYMENT, paymentId);
 		examGrants.sync(enrolmentId);

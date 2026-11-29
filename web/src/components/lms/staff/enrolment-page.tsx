@@ -178,7 +178,9 @@ function RecordPayment({ enrolmentId, due, onClose }: { enrolmentId: string; due
   const [method, setMethod] = useState<Exclude<LmsPayMethod, "SSLCOMMERZ">>("CASH");
   const [reference, setReference] = useState("");
   const [paidOn, setPaidOn] = useState(dhakaToday());
-  const valid = amount > 0 && amount <= due && paidOn <= dhakaToday();
+  // A reference is required, as for offline fees: 1 to 100 printable characters, no accents.
+  const referenceOk = /^[\x20-\x7E]{1,100}$/.test(reference.trim());
+  const valid = amount > 0 && amount <= due && paidOn <= dhakaToday() && referenceOk;
   return (
     <Dialog
       open
@@ -193,7 +195,7 @@ function RecordPayment({ enrolmentId, due, onClose }: { enrolmentId: string; due
             loading={record.isPending}
             onClick={() =>
               record.mutate(
-                { amount, method, reference: reference.trim() || null, paidOn, note: null },
+                { amount, method, reference: reference.trim(), paidOn, note: null },
                 {
                   onSuccess: () => {
                     toast({ title: t("courses.staff.recorded"), tone: "ok" });
@@ -220,8 +222,13 @@ function RecordPayment({ enrolmentId, due, onClose }: { enrolmentId: string; due
             ))}
           </Select>
         </Field>
-        <Field label={t("courses.staff.reference")}>
-          <TextInput value={reference} onChange={(e) => setReference(e.target.value)} />
+        <Field
+          label={t("courses.staff.reference")}
+          required
+          hint={t("courses.staff.referenceHint")}
+          error={reference.trim() !== "" && !referenceOk ? t("courses.errors.referenceRequired") : undefined}
+        >
+          <TextInput value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} invalid={reference.trim() !== "" && !referenceOk} />
         </Field>
         <Field label={t("courses.staff.paidOn")} required>
           <DateTimeInput dateOnly futureOnly={false} value={`${paidOn}T00:00:00+06:00`} onChange={(iso) => iso && setPaidOn(new Date(Date.parse(iso) + 6 * 3600_000).toISOString().slice(0, 10))} />

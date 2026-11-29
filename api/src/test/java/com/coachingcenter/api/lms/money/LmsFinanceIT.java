@@ -69,9 +69,9 @@ class LmsFinanceIT extends PostgresIntegrationTest {
 		// The report sums every course payment, and other tests leave some behind, so the test compares before and after.
 		FinanceService.Summary before = finance.summary("2026-11-01", "2026-11-30", null, null);
 		office.recordPayment(enrolment, master, Role.MASTER_ADMIN,
-				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("1000"), "CASH", null, LocalDate.of(2026, 11, 20), null));
+				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("1000"), "CASH", "ref-1", LocalDate.of(2026, 11, 20), null));
 		UUID voided = office.recordPayment(enrolment, master, Role.MASTER_ADMIN,
-				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("500"), "CASH", null, LocalDate.of(2026, 11, 20), null));
+				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("500"), "CASH", "ref-1", LocalDate.of(2026, 11, 20), null));
 		office.voidPayment(voided, master, "Entered twice");
 		office.refund(enrolment, master, new BigDecimal("300"), "Returned");
 

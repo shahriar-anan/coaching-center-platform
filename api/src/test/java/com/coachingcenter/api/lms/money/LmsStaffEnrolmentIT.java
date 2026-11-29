@@ -97,7 +97,7 @@ class LmsStaffEnrolmentIT extends PostgresIntegrationTest {
 	@Test
 	void theDetailShowsInstalmentsPaymentsAndTheLockDay() {
 		office.recordPayment(enrolment, master, Role.MASTER_ADMIN,
-				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("1000"), "CASH", null, LocalDate.of(2026, 11, 20), null));
+				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("1000"), "CASH", "ref-1", LocalDate.of(2026, 11, 20), null));
 
 		LmsStaffEnrolments.StaffEnrolment detail = staff.detail(enrolment).orElseThrow();
 

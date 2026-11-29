@@ -67,7 +67,7 @@ class LmsRefundIT extends PostgresIntegrationTest {
 		enrolment = LmsTestData.enrolment(jdbc, course, student, master, new BigDecimal("5400"),
 				List.of(new LmsTestData.Part(new BigDecimal("5400"), LocalDate.of(2026, 12, 20))));
 		office.recordPayment(enrolment, master, Role.MASTER_ADMIN,
-				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("1000"), "CASH", null, LocalDate.of(2026, 11, 20), null));
+				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("1000"), "CASH", "ref-1", LocalDate.of(2026, 11, 20), null));
 	}
 
 	@Test

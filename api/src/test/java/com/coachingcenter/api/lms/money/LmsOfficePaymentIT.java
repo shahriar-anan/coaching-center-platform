@@ -141,6 +141,15 @@ class LmsOfficePaymentIT extends PostgresIntegrationTest {
 		return jdbc.queryForObject("select review_status from lms_payments where id = ?", String.class, payment);
 	}
 
+	@Test
+	void anOfficePaymentNeedsAPrintableReference() {
+		for (String reference : new String[] { null, "  ", "রসিদ-১", "x".repeat(101) }) {
+			assertThatThrownBy(() -> office.recordPayment(enrolment, master, Role.MASTER_ADMIN,
+					new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("100"), "CASH", reference, LocalDate.of(2026, 11, 20), null)))
+				.isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getMessage()).isEqualTo("courses.errors.referenceRequired"));
+		}
+	}
+
 	private static LmsOfficeService.LmsRecordPaymentInput input(String amount, String method, LocalDate paidOn) {
 		return new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal(amount), method, "ref-1", paidOn, null);
 	}
