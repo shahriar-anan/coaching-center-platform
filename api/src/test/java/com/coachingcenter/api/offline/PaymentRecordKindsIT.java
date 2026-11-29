@@ -37,7 +37,8 @@ import tools.jackson.databind.ObjectMapper;
 @Import(CapturingEmailConfig.class)
 class PaymentRecordKindsIT extends PostgresIntegrationTest {
 
-	private static final Set<String> KINDS_LISTED = Set.of("FEE", "DIRECT", "ONLINE", "STAFF");
+	/** The kinds the page lists (G1 added COURSE: office and online course payments). CLASS and OTHER are still not among them. */
+	private static final Set<String> KINDS_LISTED = Set.of("FEE", "DIRECT", "ONLINE", "STAFF", "COURSE");
 
 	@Autowired
 	private MockMvc mockMvc;

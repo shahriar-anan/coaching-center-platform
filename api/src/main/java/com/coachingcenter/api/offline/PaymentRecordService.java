@@ -28,6 +28,7 @@ import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.common.error.FieldErrorDetail;
 import com.coachingcenter.api.exams.InstallmentPlanService;
+import com.coachingcenter.api.lms.money.LmsOfficeService;
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
 
@@ -62,11 +63,20 @@ public class PaymentRecordService {
 	/** Retired (accounting, R3): instructor payments moved to the accounting ledger. See {@link #CLASS}. */
 	public static final String OTHER = "OTHER";
 
-	/** The kinds a correction can be made to: the payments the office records by hand, fees and direct enrolment payments. */
-	static final Set<String> KINDS = Set.of(FEE, DIRECT);
+	/**
+	 * Course payments the office records (lms_payments, phase 3 / G1). Listed for LMS_PAYMENT_RECORD holders; an online one (SSLCOMMERZ) is
+	 * listed but never corrected, and a refund is not listed at all.
+	 */
+	public static final String COURSE = "COURSE";
+
+	/**
+	 * The kinds a correction can be made to: the payments the office records by hand, fees, direct enrolment payments and office course
+	 * payments.
+	 */
+	static final Set<String> KINDS = Set.of(FEE, DIRECT, COURSE);
 
 	/** Money in and money out, as Finance counts them (16 Nov). */
-	static final Set<String> INCOME = Set.of(ONLINE, DIRECT, FEE);
+	static final Set<String> INCOME = Set.of(ONLINE, DIRECT, FEE, COURSE);
 
 	static final Set<String> EXPENSE = Set.of(STAFF);
 
@@ -132,8 +142,10 @@ public class PaymentRecordService {
 
 	private final Clock clock;
 
+	private final LmsOfficeService courses;
+
 	public PaymentRecordService(JdbcTemplate jdbc, OfflineFeeLedger ledger, InstallmentPlanService installments,
-			StaffNotificationWriter staff, AuditRecorder audit, ObjectMapper json, Clock clock) {
+			StaffNotificationWriter staff, AuditRecorder audit, ObjectMapper json, Clock clock, LmsOfficeService courses) {
 		this.jdbc = jdbc;
 		this.ledger = ledger;
 		this.installments = installments;
@@ -141,6 +153,7 @@ public class PaymentRecordService {
 		this.audit = audit;
 		this.json = json;
 		this.clock = clock;
+		this.courses = courses;
 	}
 
 	// ---- the list ----------------------------------------------------------------------------------------------------------
@@ -195,6 +208,30 @@ public class PaymentRecordService {
 			where o.status = 'SUCCEEDED'
 			""";
 
+	/**
+	 * Office course payments and the online ones of courses (lms_payments, not refunds): a voided one shows as VOIDED. The method of an
+	 * online payment is shown as ONLINE, as the exam rows show it. The correction's time is the last finalized correction (payment_edits).
+	 * A course is not an exam category or a batch, so the batch and category filters leave these rows out.
+	 */
+	private static final String COURSE_ROWS = """
+			select 'COURSE' as kind, p.id, p.paid_on, p.amount,
+			  case when p.method = 'SSLCOMMERZ' then 'ONLINE' else p.method end as method, p.reference, p.note,
+			  case when p.voided_at is null then 'APPROVED' else 'VOIDED' end as status, p.receipt_no,
+			  coalesce(sp.full_name, '') as person_name, null::uuid as batch_id, null::varchar as batch_name_en,
+			  null::varchar as batch_name_bn, null::uuid as instructor_id, null::varchar as instructor_name,
+			  coalesce(ap.full_name, '') as recorded_by_name, p.created_at as recorded_at,
+			  (select max(pe.decided_at) from payment_edits pe where pe.kind = 'COURSE' and pe.payment_id = p.id
+			    and pe.status = 'FINALIZED') as corrected_at,
+			  'COURSE' as item_type, c.id as item_id, c.title_en as item_en, c.title_bn as item_bn, null::numeric as refunded_amount,
+			  null::uuid as item_category
+			from lms_payments p
+			join lms_enrolments e on e.id = p.enrolment_id
+			join lms_courses c on c.id = e.course_id
+			left join student_profiles sp on sp.user_id = e.student_id
+			left join admin_profiles ap on ap.user_id = p.recorded_by
+			where p.refund = false
+			""";
+
 	/** Staff pay: the payments on the staff ledger, a voided one shown as VOIDED (16 Nov). */
 	private static final String STAFF_ROWS = """
 			select 'STAFF' as kind, l.id, l.paid_on, l.amount, coalesce(l.method, 'CASH') as method, l.reference, l.note,
@@ -217,13 +254,14 @@ public class PaymentRecordService {
 	@Transactional(readOnly = true)
 	public List<PaymentRow> list(Set<String> kinds, Filters filters) {
 		List<String> parts = new ArrayList<>();
-		for (String kind : List.of(ONLINE, DIRECT, FEE, STAFF)) {
+		for (String kind : List.of(ONLINE, DIRECT, FEE, COURSE, STAFF)) {
 			boolean direction = filters.direction() == null || ("INCOME".equals(filters.direction()) ? INCOME : EXPENSE).contains(kind);
 			if (kinds.contains(kind) && (filters.kind() == null || filters.kind().equals(kind)) && direction) {
 				parts.add(switch (kind) {
 					case ONLINE -> ONLINE_ROWS;
 					case DIRECT -> DIRECT_ROWS;
 					case FEE -> FEE_ROWS;
+					case COURSE -> COURSE_ROWS;
 					default -> STAFF_ROWS;
 				});
 			}
@@ -292,7 +330,8 @@ public class PaymentRecordService {
 				rs.getString("recorded_by_name"), rs.getTimestamp("recorded_at").toInstant(),
 				corrected == null ? null : corrected.toInstant(), pending, INCOME.contains(rs.getString("kind")) ? "INCOME" : "EXPENSE",
 				rs.getString("item_type"), rs.getObject("item_id", UUID.class), rs.getString("item_en"), rs.getString("item_bn"),
-				rs.getBigDecimal("refunded_amount"), KINDS.contains(rs.getString("kind")));
+				rs.getBigDecimal("refunded_amount"),
+				KINDS.contains(rs.getString("kind")) && !(COURSE.equals(rs.getString("kind")) && "ONLINE".equals(rs.getString("method"))));
 	}
 
 	/** The corrections in one status (PENDING for the waiting tab), newest first, for the kinds the caller may see. */
@@ -384,6 +423,7 @@ public class PaymentRecordService {
 	@Transactional
 	public EditView finalizeEdit(UUID actorId, UUID editId) {
 		Map<String, Object> row = waiting(editId);
+		refuseOwnDecision(actorId, row);
 		String kind = (String) row.get("kind");
 		UUID paymentId = (UUID) row.get("payment_id");
 		String status = statusOf(kind, paymentId);
@@ -408,6 +448,7 @@ public class PaymentRecordService {
 			throw validation(List.of(new FieldErrorDetail("reason", "Give a reason of 1 to 500 characters.")));
 		}
 		Map<String, Object> row = waiting(editId);
+		refuseOwnDecision(actorId, row);
 		jdbc.update("update payment_edits set status = 'REJECTED', decided_by = ?, decided_at = ?, decision_reason = ? where id = ?",
 				actorId, Timestamp.from(clock.instant()), reason, editId);
 		audit.record(AuditRecorder.PAYMENT_EDIT_REJECTED, AuditRecorder.PAYMENT_EDIT_ENTITY, editId);
@@ -431,7 +472,15 @@ public class PaymentRecordService {
 		switch (kind) {
 			case FEE -> applyFee(paymentId, after);
 			case DIRECT -> installments.correctPayment(paymentId, after.amount(), after.paidOn(), after.method(), after.reference(), after.note());
+			case COURSE -> courses.correctPayment(paymentId, after.amount(), after.paidOn(), after.method(), after.reference(), after.note());
 			default -> throw OfflineSupport.notFound();
+		}
+	}
+
+	/** A correction is decided by someone other than the person who asked for it (a System Admin's never by the System Admin). */
+	private static void refuseOwnDecision(UUID actorId, Map<String, Object> row) {
+		if (actorId.equals(row.get("requested_by"))) {
+			throw new ApiException(ErrorCode.ACCESS_DENIED, HttpStatus.FORBIDDEN, "Access is denied.");
 		}
 	}
 
@@ -492,6 +541,7 @@ public class PaymentRecordService {
 		return switch (kind) {
 			case FEE -> "offline_fee_payments";
 			case DIRECT -> "live_exam_direct_payments";
+			case COURSE -> "lms_payments";
 			default -> throw OfflineSupport.notFound();
 		};
 	}
@@ -507,6 +557,9 @@ public class PaymentRecordService {
 	}
 
 	private String statusOf(String kind, UUID paymentId) {
+		if (COURSE.equals(kind)) {
+			return courseStatus(paymentId);
+		}
 		if (DIRECT.equals(kind)) {
 			return Boolean.TRUE.equals(jdbc.queryForObject("select voided_at is not null from live_exam_direct_payments where id = ?",
 					Boolean.class, paymentId)) ? "VOIDED" : "APPROVED";
@@ -514,8 +567,26 @@ public class PaymentRecordService {
 		return jdbc.queryForObject("select status from " + table(kind) + " where id = ?", String.class, paymentId);
 	}
 
+	/**
+	 * A course payment's status: APPROVED or VOIDED. A refund is not a payment the page lists (404), and an online payment is listed only
+	 * (409 to correct it).
+	 */
+	private String courseStatus(UUID paymentId) {
+		List<Map<String, Object>> rows = jdbc.queryForList("select voided_at, method, refund from lms_payments where id = ?", paymentId);
+		if (rows.isEmpty() || Boolean.TRUE.equals(rows.get(0).get("refund"))) {
+			throw OfflineSupport.notFound();
+		}
+		if ("SSLCOMMERZ".equals(rows.get(0).get("method"))) {
+			throw state("An online payment cannot be corrected here.");
+		}
+		return rows.get(0).get("voided_at") == null ? "APPROVED" : "VOIDED";
+	}
+
 	private String personName(String kind, UUID paymentId) {
 		String sql = switch (kind) {
+			case COURSE -> """
+					select coalesce(sp.full_name, '') from lms_payments p join lms_enrolments e on e.id = p.enrolment_id
+					left join student_profiles sp on sp.user_id = e.student_id where p.id = ?""";
 			case FEE -> """
 					select coalesce(a.full_name, sp.full_name, '') from offline_fee_payments p join offline_admissions a on a.id = p.admission_id
 					left join student_profiles sp on sp.user_id = a.student_id where p.id = ?""";

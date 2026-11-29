@@ -65,6 +65,16 @@ public class LmsStaffMoneyController {
 		return enrolments.ofCourse(id);
 	}
 
+	/**
+	 * One student's enrolments across the courses (G3, contracts 9.1). Money rows, so it needs LMS_PAYMENT_RECORD: the Master and System
+	 * Admins have it, an Instructor (LMS_READ only) gets 403.
+	 */
+	@GetMapping("/api/v1/staff/lms/students/{id}/enrolments")
+	public List<LmsStaffEnrolments.StudentRow> studentEnrolments(@PathVariable UUID id) {
+		require(Permissions.LMS_PAYMENT_RECORD);
+		return enrolments.ofStudent(id);
+	}
+
 	@GetMapping("/api/v1/staff/lms/enrolments/{id}")
 	public LmsStaffEnrolments.StaffEnrolment enrolment(@PathVariable UUID id) {
 		require(Permissions.LMS_PAYMENT_RECORD);

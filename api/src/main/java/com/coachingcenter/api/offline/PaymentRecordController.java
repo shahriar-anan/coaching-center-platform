@@ -94,6 +94,11 @@ public class PaymentRecordController {
 		if (permissions.has(Permissions.LIVE_EXAM_INSTALLMENT)) {
 			kinds.add(PaymentRecordService.DIRECT);
 		}
+		// Course payments the office records: who records course money (LMS_PAYMENT_RECORD) sees and proposes them; only the Master
+		// Admin approves (OFFLINE_FEE_APPROVE, as the other office kinds).
+		if (permissions.has(Permissions.LMS_PAYMENT_RECORD)) {
+			kinds.add(PaymentRecordService.COURSE);
+		}
 		if (listing && permissions.has(Permissions.LIVE_EXAM_ORDER_READ)) {
 			kinds.add(PaymentRecordService.ONLINE);
 		}

@@ -26,25 +26,35 @@ import com.coachingcenter.api.users.StudentProfileRepository;
 @Component
 public class LmsPaymentReader {
 
+	/**
+	 * The recorder's name (G6, as Payment records): the staff profile's full name, empty when there is none, and null for an online
+	 * payment, which has no recorder.
+	 */
+	private static final String RECORDED_BY_NAME = "case when p.recorded_by is null then null else coalesce(ap.full_name, '') end as recorded_by_name";
+
 	private static final String PAYMENT_COLUMNS = """
 			select p.id, p.enrolment_id, e.course_id, c.title_en, c.title_bn, p.amount, p.method, p.reference, p.paid_on,
-			       p.receipt_no, p.recorded_by_role, p.review_status, p.voided_at, p.void_reason, p.refund
+			       p.receipt_no, p.recorded_by_role, p.review_status, p.voided_at, p.void_reason, p.refund,
+			       %s
 			from lms_payments p
 			join lms_enrolments e on e.id = p.enrolment_id
 			join lms_courses c on c.id = e.course_id
-			""";
+			left join admin_profiles ap on ap.user_id = p.recorded_by
+			""".formatted(RECORDED_BY_NAME);
 
 	/** The staff list's columns: a payment, the student's phone and profile name (for the name the list shows). */
 	private static final String STAFF_COLUMNS = """
 			select p.id, p.enrolment_id, e.course_id, c.title_en, c.title_bn, p.amount, p.method, p.reference, p.paid_on,
 			       p.receipt_no, p.recorded_by_role, p.review_status, p.voided_at, p.void_reason, p.refund,
+			       %s,
 			       u.phone, pr.full_name
 			from lms_payments p
 			join lms_enrolments e on e.id = p.enrolment_id
 			join lms_courses c on c.id = e.course_id
 			join users u on u.id = e.student_id
 			left join student_profiles pr on pr.user_id = e.student_id
-			""";
+			left join admin_profiles ap on ap.user_id = p.recorded_by
+			""".formatted(RECORDED_BY_NAME);
 
 	private final JdbcTemplate jdbc;
 
@@ -128,7 +138,8 @@ public class LmsPaymentReader {
 		return new LmsPaymentView(rs.getObject("id", UUID.class), rs.getObject("enrolment_id", UUID.class),
 				rs.getObject("course_id", UUID.class), rs.getString("title_en"), rs.getString("title_bn"),
 				rs.getBigDecimal("amount"), rs.getString("method"), rs.getString("reference"),
-				rs.getObject("paid_on", LocalDate.class), rs.getString("receipt_no"), null, rs.getString("recorded_by_role"),
+				rs.getObject("paid_on", LocalDate.class), rs.getString("receipt_no"), rs.getString("recorded_by_name"),
+				rs.getString("recorded_by_role"),
 				rs.getString("review_status"), voided == null ? null : voided.toInstant(), rs.getString("void_reason"),
 				rs.getBoolean("refund"));
 	}

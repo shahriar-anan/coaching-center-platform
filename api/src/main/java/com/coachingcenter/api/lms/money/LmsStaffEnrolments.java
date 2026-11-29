@@ -62,6 +62,28 @@ public class LmsStaffEnrolments {
 		return rows;
 	}
 
+	/**
+	 * Every enrolment of one student across the courses, newest first, revoked ones included (G3, contracts 9.1). 404 for no such user;
+	 * a user with no enrolments gets an empty list.
+	 */
+	@Transactional(readOnly = true)
+	public List<StudentRow> ofStudent(UUID studentId) {
+		StudentRef student = student(studentId);
+		List<UUID> ids = jdbc.queryForList("select id from lms_enrolments where student_id = ? order by started_at desc", UUID.class,
+				studentId);
+		List<StudentRow> rows = new ArrayList<>();
+		for (UUID id : ids) {
+			LmsEnrolmentReader.Enrolment enrolment = enrolments.byId(id).orElseThrow(LmsOrderQuote::notFound);
+			LmsStanding.Standing standing = enrolments.standingOf(enrolment);
+			String titleEn = jdbc.queryForObject("select title_en from lms_courses where id = ?", String.class, enrolment.courseId());
+			String titleBn = jdbc.queryForObject("select title_bn from lms_courses where id = ?", String.class, enrolment.courseId());
+			rows.add(new StudentRow(enrolment.id(), student, enrolment.source(), enrolment.plan(), standing.status(), standing.paid(),
+					standing.due(), standing.nextDue() == null ? null : standing.nextDue().dueOn(), progress(enrolment).percent(),
+					enrolment.startedAt(), enrolment.accessEndsAt(), enrolment.courseId(), titleEn, titleBn));
+		}
+		return rows;
+	}
+
 	/** One enrolment, with its instalments, its payments (voided ones included) and the progress of each class. */
 	@Transactional(readOnly = true)
 	public Optional<StaffEnrolment> detail(UUID enrolmentId) {
@@ -168,6 +190,12 @@ public class LmsStaffEnrolments {
 	/** One enrolment in the course's list. */
 	public record StaffRow(UUID id, StudentRef student, String source, String plan, LmsEnrolmentStatus status, BigDecimal paid,
 			BigDecimal due, LocalDate nextDueOn, int progressPercent, Instant startedAt, Instant accessEndsAt) {
+	}
+
+	/** One of a student's enrolments, with the course it is for (types.ts {@code LmsStudentEnrolment}). */
+	public record StudentRow(UUID id, StudentRef student, String source, String plan, LmsEnrolmentStatus status, BigDecimal paid,
+			BigDecimal due, LocalDate nextDueOn, int progressPercent, Instant startedAt, Instant accessEndsAt, UUID courseId,
+			String courseTitleEn, String courseTitleBn) {
 	}
 
 	/** One enrolment in full (types.ts {@code LmsStaffEnrolment}). */
