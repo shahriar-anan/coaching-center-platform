@@ -12,7 +12,9 @@ const CSS = `
   --fin-src-4: #eda100;
   --fin-src-5: #e87ba4;
   --fin-src-6: #008300;
-  --fin-src-7: #2b7a78;
+  --fin-src-7: #7a5a12;
+  --fin-src-8: #0b7a86;
+  --fin-src-9: #7b4fb0;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .finance-viz {
@@ -22,7 +24,9 @@ const CSS = `
     --fin-src-4: #c98500;
     --fin-src-5: #d55181;
     --fin-src-6: #008300;
-  --fin-src-7: #2b7a78;
+    --fin-src-7: #b89a4a;
+    --fin-src-8: #3fb3c0;
+    --fin-src-9: #a98ae0;
   }
 }
 :root[data-theme="dark"] .finance-viz {
@@ -32,7 +36,9 @@ const CSS = `
   --fin-src-4: #c98500;
   --fin-src-5: #d55181;
   --fin-src-6: #008300;
-  --fin-src-7: #2b7a78;
+  --fin-src-7: #b89a4a;
+  --fin-src-8: #3fb3c0;
+  --fin-src-9: #a98ae0;
 }
 `;
 
@@ -40,11 +46,13 @@ const CSS = `
 export const SOURCE_COLOR: Record<FinanceSource, string> = {
   ONLINE_ORDERS: "var(--fin-src-1)",
   DIRECT_ENROLMENT: "var(--fin-src-2)",
-  COURSES: "var(--fin-src-7)",
+  COURSES: "var(--fin-src-9)",
   OFFLINE_FEES: "var(--fin-src-3)",
   OTHER_ONLINE: "var(--fin-src-4)",
   STAFF_PAY: "var(--fin-src-5)",
   OFFLINE_INSTRUCTORS: "var(--fin-src-6)",
+  ACCOUNTS_INCOME: "var(--fin-src-8)",
+  ACCOUNTS_EXPENSE: "var(--fin-src-7)",
 };
 
 /** Puts the source colours on the page. Render it once, at the top of the finance page. */

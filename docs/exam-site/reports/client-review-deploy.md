@@ -495,3 +495,81 @@ Rollback (no schema change, so any order works):
   viewer and draws its 3 pages, with no console errors.
 - **Website rollback now:** put `/opt/coaching-web.before-20261121-202730` back (the 17 Nov site, without the PDF fix).
   Do not use `.before-20261122-115627`: that build hides offline admission.
+
+## Emergency move to the new VPS, 26 November 2026 (Dhaka)
+
+The old box (`srv2089893`, `187.52.115.111`) stopped answering on ports 22 and 443 at about 18:20 Dhaka on 26 November.
+Its Hostinger subscription had ended (auto-renew was off, renewal payment failed). Plan written the day before:
+[../plans/vps-move-plan.md](../plans/vps-move-plan.md); the calm cutover in it was replaced by a restore from backup.
+
+- **New box:** `srv2197598.hstgr.cloud`, `72.62.69.214`, Hostinger KVM 2 on a 24-month plan in the client's own account.
+  Ubuntu 24.04.5, 2 vCPU, 8 GiB, 96 GB, 2 GiB swap, UTC. SSH alias `exam-kvm` (and `symam-vps`) now points here, key
+  `symam_vps_ed25519`; the old box is `old-exam-kvm`. SSH is key-only. UFW 22/80/443, fail2ban, unattended upgrades.
+- **Same stack:** OpenJDK 21.0.13, PostgreSQL 16.15, Node 22.23.5, nginx 1.24, certbot 2.9.
+- **Restored from backup** (`F:\exam-vps-backups\full-20261125-054244`): database `db-20261125-095400.dump` (25 Nov 15:54
+  Dhaka, SHA-256 `37ac11ed…a44e`), uploaded files and config of 25 Nov 11:42 (no file changed between the two), the running jar
+  (`fca58170…`) and website build `pilnQf0pqE7uQMtXVesE3` copied as they were, the env file with every secret, the four
+  symamlaw nginx sites, and `/etc/letsencrypt` (the `nip.io` and `hstgr.cloud` staging names were dropped). A default server
+  refuses unknown host names.
+- **Lost:** everything written between 25 Nov 15:54 and the shutdown on 26 Nov. SSLCommerz showed no online payment in that
+  window. Office entries for that window are re-entered by hand; students who need it are onboarded manually.
+- **Started** 12:51 UTC: 107 migrations validated, none applied, 0 errors. 272 users, 9 orders, 285 files.
+- **DNS** (Namecheap, by Shahriar): `@`, `www`, `admin`, `exam`, `admin.exam` A records to `72.62.69.214`, about 13:10 UTC;
+  seen at Namecheap, 1.1.1.1 and 8.8.8.8. Mail records unchanged.
+- **Checks:** live preflight (`MODE=live`, new `BOX_IP` default) 0 failed of 21; `certbot renew --dry-run` succeeds for all
+  four certificates (it failed on the old box); every public page and redirect answers as before.
+- **Live payment:** order `e1278da7a1504db69454947f99f733`, 15.00 BDT, 19:34 Dhaka: IPN from SSLCommerz 200, validation
+  accepted, granted; the browser return found it already granted.
+- **Mail is refused:** Brevo answers `525 5.7.1 Unauthorized IP address`. `72.62.69.214` must be added in Brevo, Security,
+  Authorised IPs (left for later by Shahriar). Until then no code, reset or receipt mail goes out.
+- **Backups:** the nightly job (`/usr/local/bin/coaching-backup`, 02:30 Dhaka, 14 days on the box) is installed. New: the PC
+  pulls it daily with `F:\exam-vps-backups\tools\pull-backups.ps1` (scheduled task "SYMAM backup pull", 10:00 or the next
+  time the PC is on): the newest database dump checked by SHA-256 (last 30 kept) and an incremental mirror of the uploaded files
+  in `F:\exam-vps-backups\nightly\`. Log: `pull.log` there. Object storage is still open.
+
+## Accounting, 28 November 2026 (Dhaka)
+
+API and website, two migrations (Flyway 107 to 107.2). Release code `ca7f97ae` (`demo/client-review`, the merge of
+`acc/integration`). Released by the agent on Shahriar's go, 03:57 to 03:58 Dhaka. Plan: [../../accounting/accounting-plan.md](../../accounting/accounting-plan.md).
+
+- **Ships:** the Accounting section (Master Admin only) replaces Instructor payments and Offline instructors: groups (Offline
+  instructors, Staff, Suppliers, Personal, Other income, and his own), payees with owed vs paid balances, charges as quantity × price,
+  "Paid now", money accounts, several payees at once, copy last month, edit and void with history, vouchers and statements (HTML
+  print), reports and CSV. Finance reads instructor pay from the ledger and gains two sources (`ACCOUNTS_EXPENSE`, `ACCOUNTS_INCOME`).
+  Payment records no longer lists instructor payments. The old instructor pages redirect to Accounting.
+- **Migrations:** `V107_1__accounting.sql` (new `acc_` tables and seed, nothing existing changed) and `V107_2__accounting_move.sql`
+  (old instructor payments moved as charge plus payment, with its own refusal on pending rows and its own total and balance checks).
+- **Before:** quiet window (no sitting in progress, no payment started in 15 minutes, no exam opening, closing or releasing answers
+  within 6 hours). Blockers all 0: no pending instructor payment, class decision or CLASS/OTHER payment edit.
+- **Tests:** full API suite on a fresh database 1,402/1,402 (`-ResetDb`; a run on the shared test database gave 6 false failures from
+  left-over rows, all four classes pass alone on a fresh database). Web: accounting 90/90, typecheck clean, lint with no new errors
+  (3 errors in files unchanged from production), full suite passes except the known `pdf-viewer` worker test and a course test that
+  passes alone. Production build passes.
+- **Browser check** on a local copy of production (`docs/accounting/orchestration/browser-check-report.md`): no blockers, the move
+  matched to the paisa, four fixes before the release.
+- **Rollback proof** on a local copy of the 26 Nov 20:30 dump: the new jar applied V107_1 and V107_2 (3 payments, 2,100.00), the live
+  jar (`api-2d78524.jar`, `fca58170…`) then started on 107.2 with 0 errors (Flyway ignores future migrations), and the new jar again.
+- **Jar:** `F:\cc-releases\api-ca7f97ae.jar`, SHA-256 `f5b87b0755fad682003c6488042617e58325ba47c620b434ae1e0b42eb1bca52`.
+  Restarted 21:57:23 UTC, started in 11.2 s, "Successfully applied 2 migrations", Flyway 107.2, 0 errors.
+- **Website:** `F:\cc-releases\web-ca7f97ae-20261127-215345.tgz` (SHA-256 `d0a6b8cd…81bd`), build `1kLe9z1Mk_gIgwegt354q`,
+  built with `OFFLINE_ADMISSION=1`. The dry run passed; swapped at 21:58 UTC, up after 1 s. Previous release:
+  `/opt/coaching-web.before-20261127-215804`.
+- **Backups** (stamp `20261127-215556`):
+  - `/var/backups/coaching/coaching-pre-acc-20261127-215556.dump` (600 entries, `3b545bf6…570f`), also in
+    `F:\cc-releases\backup-pre-acc-20261127-215556\` (SHA-256 checked);
+  - `files-pre-acc-20261127-215556.tgz` (627 MB, `01c30654…a57c`), on the box only (the release changes no file; the PC mirror is
+    pulled daily);
+  - `/etc/coaching-api.env.before-acc-20261127-215556` (also on the PC);
+  - `/opt/coaching-api/api.jar.before-acc-20261127-215556` (`fca58170…`, the 24 Nov release).
+- **Checks after:** live preflight 0 failed of 21; move figures on production match (6 payees with the instructors' ids, 3 charges and
+  3 payments moved, 2,100.00 in November, batch costs unchanged, 0 non-zero balances, old tables untouched); public pages, `/admission`
+  (not the not-found page, linked from home), admin login, `/staff/accounting` and the old `/staff/offline-instructors` answer 200;
+  accounting routes answer 401 without a sign-in; PDF worker unchanged (1,321,391 bytes); 0 API errors, 0 5xx.
+- **Not checked by the agent** (needs a Master Admin sign-in): the Accounting pages with the live account, a ৳1 test charge and
+  payment, voided afterwards; Finance totals on screen.
+- **Not pushed:** `origin/demo/client-review` is behind; push on Shahriar's go.
+
+Rollback (both together; the old website calls the removed instructor pay routes):
+- **API:** stop `coaching-api`, copy `api.jar.before-acc-20261127-215556` over `api.jar`, start it. The `acc_` tables stay; the old jar
+  ignores them and reads the untouched old payment tables. Entries recorded in Accounting after the release do not show in the old pages.
+- **Website:** stop `coaching-web`, move `/opt/coaching-web` aside, put `/opt/coaching-web.before-20261127-215804` back, start it.

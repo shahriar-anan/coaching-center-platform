@@ -151,6 +151,8 @@ public enum ErrorCode {
 	STALE_VERSION,
 	/** A course rule refused the action. The message is a courses.errors key the web translates (contracts section 2). */
 	LMS_REFUSED,
-	INTERNAL_ERROR
+	INTERNAL_ERROR,
+	/** An accounting refusal: the change is not allowed now. The message is the key accounting.errors.<key>. */
+	ACC_REFUSED
 
 }

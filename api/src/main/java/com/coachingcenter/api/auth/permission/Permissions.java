@@ -189,6 +189,9 @@ public final class Permissions {
 	/** Online courses: hide questions, moderate reviews, and post announcements. The Master Admin and System Admin. */
 	public static final String LMS_QA_MODERATE = "LMS_QA_MODERATE";
 
+	/** Accounting (plan 6.1): every accounting page and route. The Master Admin only; System Admins have none of it. */
+	public static final String ACCOUNTING = "ACCOUNTING";
+
 	private Permissions() {
 	}
 
