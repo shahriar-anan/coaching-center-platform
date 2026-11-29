@@ -11,7 +11,7 @@ import com.coachingcenter.api.lms.LmsExamRef;
 
 /**
  * The exams and packages an exam item can point at (contracts section 3): the published ones whose English or Bangla title holds the
- * search text. A package carries its exam count. At most {@link #LIMIT} come back, so the picker stays short. With a search the newest
+ * search text. A package carries its exam count. At most {@link #LIMIT} of each kind come back, so the picker stays short. With a search the newest
  * come first (contracts 9.2); without one the list stays in title order.
  */
 @Service
@@ -23,7 +23,7 @@ public class LmsExamOptionService {
 			select e.id, e.title_en, e.title_bn, e.exam_type, e.live_at, e.ends_at
 			from live_exams e
 			where e.status = 'PUBLISHED' and e.deleted_at is null
-			  and (lower(e.title_en) like ? escape '\' or lower(e.title_bn) like ? escape '\')
+			  and (lower(e.title_en) like ? escape '\\' or lower(e.title_bn) like ? escape '\\')
 			""";
 
 	private static final String PACKAGES = """
@@ -31,7 +31,7 @@ public class LmsExamOptionService {
 			       (select count(*) from live_exam_package_exams pe where pe.module_id = m.id and pe.removed_at is null) as exam_count
 			from live_exam_modules m
 			where m.status = 'PUBLISHED' and m.deleted_at is null
-			  and (lower(m.title_en) like ? escape '\' or lower(m.title_bn) like ? escape '\')
+			  and (lower(m.title_en) like ? escape '\\' or lower(m.title_bn) like ? escape '\\')
 			""";
 
 	private final JdbcTemplate jdbc;
@@ -52,7 +52,7 @@ public class LmsExamOptionService {
 		out.addAll(jdbc.query(PACKAGES + order("m", newest) + "limit ?", (rs, rowNum) -> new LmsExamRef(rs.getObject("id", UUID.class),
 				"PACKAGE", rs.getString("title_en"), rs.getString("title_bn"), null, null, null, rs.getInt("exam_count")),
 				pattern, pattern, LIMIT));
-		return out.size() > LIMIT ? out.subList(0, LIMIT) : out;
+		return out;
 	}
 
 	/** Newest first (by creation) for a search, title order otherwise. */

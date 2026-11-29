@@ -102,8 +102,14 @@ class LmsExamOptionsIT extends PostgresIntegrationTest {
 	@Test
 	void aTitleWithWildcardsMatchesItself() throws Exception {
 		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
-		mockMvc.perform(get("/api/v1/staff/lms/exam-options").param("q", "%_%").header("Authorization", system.bearer()))
-			.andExpect(status().isOk());
+		String token = "Wild" + UUID.randomUUID().toString().substring(0, 8);
+		UUID category = UUID.randomUUID();
+		jdbc().update("insert into live_exam_categories (id, title_en, title_bn, position, created_at, updated_at)"
+				+ " values (?, 'Category', 'বিভাগ', 0, now(), now())", category);
+		UUID wild = exam(category, token + " 100%_sure", "PUBLISHED");
+		UUID plain = exam(category, token + " 1000 sure", "PUBLISHED");
+
+		assertThat(examIds(system, token + " 100%_")).contains(wild.toString()).doesNotContain(plain.toString());
 	}
 
 	@Test
