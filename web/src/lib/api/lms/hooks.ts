@@ -18,6 +18,7 @@ import type {
   LmsQuestionList,
   LmsReview,
 } from "@/lib/api/lms/types";
+import { useSession } from "@/lib/auth/session-context";
 
 /** Every course query starts with "lms", so one invalidation refreshes them all (after a payment, or a staff save). */
 export const lmsKeys = {
@@ -32,6 +33,15 @@ export const lmsKeys = {
   order: (tran: string) => ["lms", "order", tran] as const,
   payments: ["lms", "payments"] as const,
 };
+
+/**
+ * Who is looking. The course routes answer differently for a visitor and for a signed-in student, so their queries wait until the
+ * session has been restored after a page load (else the request leaves without a token) and are kept per viewer.
+ */
+function useViewer() {
+  const { session } = useSession();
+  return { ready: session.status !== "loading", id: session.user?.id ?? "visitor" };
+}
 
 /** Refreshes every course query. */
 export function useLmsRefresh() {
@@ -52,39 +62,47 @@ export function useLmsCourses(category: string | null, q: string) {
   if (category) params.set("category", category);
   if (q.trim()) params.set("q", q.trim());
   const query = params.toString();
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.courses(category, q.trim()),
+    queryKey: [...lmsKeys.courses(category, q.trim()), viewer.id],
+    enabled: viewer.ready,
     queryFn: () => lmsRequest<LmsCourseCard[]>(`/api/v1/lms/courses${query ? `?${query}` : ""}`),
     staleTime: 30_000,
   });
 }
 
 export function useLmsCourse(id: string) {
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.course(id),
+    queryKey: [...lmsKeys.course(id), viewer.id],
+    enabled: viewer.ready,
     queryFn: () => lmsRequest<LmsCourseDetail>(`/api/v1/lms/courses/${id}`),
   });
 }
 
 export function useLmsReviews(id: string, enabled = true) {
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.reviews(id),
-    enabled,
+    queryKey: [...lmsKeys.reviews(id), viewer.id],
+    enabled: enabled && viewer.ready,
     queryFn: () => lmsRequest<LmsReview[]>(`/api/v1/lms/courses/${id}/reviews`),
   });
 }
 
 export function useMyLmsCourses(enabled = true) {
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.mine,
-    enabled,
+    queryKey: [...lmsKeys.mine, viewer.id],
+    enabled: enabled && viewer.ready,
     queryFn: () => lmsRequest<LmsMyCourse[]>("/api/v1/me/lms/courses"),
   });
 }
 
 export function useLmsItem(id: string) {
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.item(id),
+    queryKey: [...lmsKeys.item(id), viewer.id],
+    enabled: viewer.ready,
     queryFn: () => lmsRequest<LmsItemDetail>(`/api/v1/me/lms/items/${id}`),
   });
 }
@@ -107,9 +125,10 @@ export function useMarkDone(itemId: string) {
 }
 
 export function useLmsQuestions(itemId: string, enabled: boolean) {
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.questions(itemId),
-    enabled,
+    queryKey: [...lmsKeys.questions(itemId), viewer.id],
+    enabled: enabled && viewer.ready,
     queryFn: () => lmsRequest<LmsQuestionList>(`/api/v1/me/lms/items/${itemId}/questions`),
   });
 }
@@ -162,17 +181,19 @@ export function useEnrolFree(courseId: string) {
 }
 
 export function useLmsOrder(tranId: string) {
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.order(tranId),
-    enabled: Boolean(tranId),
+    queryKey: [...lmsKeys.order(tranId), viewer.id],
+    enabled: Boolean(tranId) && viewer.ready,
     queryFn: () => lmsRequest<LmsOrderResult>(`/api/v1/lms/orders/${tranId}`),
   });
 }
 
 export function useMyLmsPayments(enabled = true) {
+  const viewer = useViewer();
   return useQuery({
-    queryKey: lmsKeys.payments,
-    enabled,
+    queryKey: [...lmsKeys.payments, viewer.id],
+    enabled: enabled && viewer.ready,
     queryFn: () => lmsRequest<LmsPayment[]>("/api/v1/me/lms/payments"),
   });
 }

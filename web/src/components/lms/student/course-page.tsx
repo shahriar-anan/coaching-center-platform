@@ -130,7 +130,7 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
       ) : (
         <Button fullWidth href={`/courses/${course.id}/checkout`}>{t("courses.page.buyNow")}</Button>
       )}
-      {!free && course.sections.some((s) => s.items.some((i) => i.free)) ? (
+      {!free && !course.signedIn && course.sections.some((s) => s.items.some((i) => i.free)) ? (
         <p className="text-meta text-muted">{t("courses.page.freeItemsNote")}</p>
       ) : null}
     </section>

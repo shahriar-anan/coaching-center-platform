@@ -114,6 +114,9 @@ function useHeaderHidden() {
 /** The exam and package detail pages keep their own wide frame (detail-layout.tsx); every other page uses the full width. */
 const DETAIL_PATH = /^\/(exam\/[^/]+|mcq\/m\/[^/]+|written\/m\/[^/]+)\/?$/;
 
+/** A course page: the same wide detail frame as the package pages, so no side menu (browser check B3-11). */
+const COURSE_PAGE_PATH = /^\/courses\/[^/]+\/?$/;
+
 /** A course class page (stage U): the video takes the width, so the page gets a wide frame and no side menu. */
 const LEARN_PATH = /^\/courses\/[^/]+\/learn\/[^/]+\/?$/;
 
@@ -384,13 +387,14 @@ export function StudentShell({ children }: { children: ReactNode }) {
   const showTabs = student && !hidesTabBar(pathname) && !pending;
   // "/" is the landing page for everyone (16 Nov): full width, with no side menu, for a signed-in student too.
   const wide = pathname === "/";
-  const roomy = !wide && !DETAIL_PATH.test(pathname);
+  const coursePage = COURSE_PAGE_PATH.test(pathname);
+  const roomy = !wide && !DETAIL_PATH.test(pathname) && !coursePage;
   const column = wide ? "max-w-6xl" : roomy ? "max-w-5xl" : "max-w-[760px]";
   // The top bar needs the wider header from large width up; the content column stays 760 px on detail pages.
   // The landing page's eight links need a wider bar than the content column, so its header takes the full 1280 px.
   // With the side menu showing, the header fills the column beside it, so its toggle sits at the menu's edge.
   const theatre = LEARN_PATH.test(pathname);
-  const sidebarApplies = student && !EXAM_PATH.test(pathname) && !theatre && !pending && !wide;
+  const sidebarApplies = student && !EXAM_PATH.test(pathname) && !coursePage && !theatre && !pending && !wide;
   const headerColumn = student && !wide
     ? sidebarApplies
       ? "max-w-none"
