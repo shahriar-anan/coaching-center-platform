@@ -18,6 +18,13 @@ Agents start 3.3 only after 3.2 is green, from the new `lms/integration` tip.
 
 ## 2. Slices
 
+**Every slice** (lessons from gate 2):
+
+- Test databases are reused and some tests commit rows. Assert only on rows the test made (filter by id) or compare before and after; never expect a whole table, report total or job output to be empty or exact.
+- A `@Primary` test bean for an interface that already has a primary bean breaks the context; use `@MockitoBean` on the concrete class.
+- Web: a page whose tree uses `useSearchParams` (`RequireStudent` does) needs a `Suspense` boundary in `page.tsx`, or the build fails. Read the guide in `web/node_modules/next/dist/docs/` before writing Next.js code.
+- Accounting is merged: Payment records kinds are ONLINE, DIRECT, FEE, COURSE, STAFF (CLASS and OTHER are gone).
+
 ### S4 (staff authoring), owns `lms/staff/**` and its tests
 
 1. **G5:** the staff file route lets any `LMS_READ` user read any stored course file by name. An Instructor (no `LMS_EDIT`) may read
@@ -54,10 +61,10 @@ Tests: a course notice in the inbox carries the block; an exam notice has `cours
 
 Bangla copy natural, matching existing terms (কোর্স, ক্লাস, কিস্তি, …), never a literal translation.
 
-1. **G2:** Finance labels for the sources `COURSE_PAYMENTS` and `COURSE_REFUNDS` (en, bn), wherever the other sources are named.
+1. **G2:** the web still has one source `COURSES` (`lib/api/exam/finance.ts`, the finance page's stream groups, `finance-theme.tsx` colour `--fin-src-9`, en and bn `finance.ts`). Replace it with `COURSE_PAYMENTS` (income) and `COURSE_REFUNDS` (expense, a new colour `--fin-src-10` in all three theme blocks), with labels in en and bn.
 2. **G7:** every `courses.errors.*` key in `progress/s-s2.md` note 4 and the refusal keys in `progress/m-m3.md` (decision 5) exists in
    en and bn `courses.ts`.
-3. **G1 web:** Payment records shows and filters kind `COURSE` (label, row, correction form as the other office kinds).
+3. **G1 web:** the merge already lists kind `COURSE` in Payment records; check and complete the label (en, bn), the row, its link and the correction form as the other office kinds.
 4. **G6 web:** show `recordedBy` on course payment rows; empty means "Staff".
 5. **G3 web:** the Courses section on `/staff/students/[id]` reads the new route (types already in `types.ts`).
 6. **G4 web:** course notices link to `/courses/{id}` or, with `itemId`, `/courses/{id}/learn/{itemId}`; add `itemId` to `NoticeCourse`.

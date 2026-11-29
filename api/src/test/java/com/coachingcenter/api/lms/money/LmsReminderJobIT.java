@@ -1,14 +1,17 @@
 package com.coachingcenter.api.lms.money;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mockingDetails;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,13 +22,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.MutableClock;
 import com.coachingcenter.api.PostgresIntegrationTest;
-import com.coachingcenter.api.lms.LmsNotices;
 import com.coachingcenter.api.lms.LmsStanding;
 import com.coachingcenter.api.lms.LmsTestData;
+import com.coachingcenter.api.lms.community.LmsNoticeWriter;
 
 /**
  * The course job's reminders (plan sections 6 and 12): each goes out on its exact Dhaka day, once per part, and the job does nothing
@@ -40,11 +44,15 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 
 	private static final BigDecimal PART = new BigDecimal("1980");
 
+	/** The enrolments this test made. Other tests leave theirs in the database, and the job reminds those too. */
+	private final List<String> own = new ArrayList<>();
+
 	@Autowired
 	private LmsDailyJob job;
 
-	@Autowired
-	private RecordingNotices notices;
+	/** Stands in for the real writer, which is the primary {@code LmsNotices}; the calls it gets are the reminders. */
+	@MockitoBean
+	private LmsNoticeWriter notices;
 
 	@Autowired
 	private MutableClock clock;
@@ -61,7 +69,6 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 	@BeforeEach
 	void setUp() {
 		clock.set(Instant.parse("2026-11-20T06:00:00Z"));
-		notices.calls.clear();
 		creator = LmsTestData.user(jdbc, "MASTER_ADMIN");
 		category = LmsTestData.category(jdbc, "Law", "আইন");
 		course = LmsTestData.course(jdbc, creator,
@@ -74,7 +81,7 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 
 		job.run(TODAY);
 
-		assertThat(notices.calls).containsExactlyInAnyOrder(
+		assertThat(calls()).containsExactlyInAnyOrder(
 				"dueSoon:" + enrolment + ":1", "dueToday:" + enrolment + ":2", "overdue:" + enrolment + ":3");
 	}
 
@@ -84,7 +91,7 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 
 		job.run(TODAY);
 
-		assertThat(notices.calls).doesNotContain("dueToday:" + enrolment + ":1");
+		assertThat(calls()).doesNotContain("dueToday:" + enrolment + ":1");
 	}
 
 	@Test
@@ -94,7 +101,7 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 
 		job.run(TODAY);
 
-		assertThat(notices.calls).contains("locked:" + enrolment);
+		assertThat(calls()).contains("locked:" + enrolment);
 	}
 
 	@Test
@@ -106,7 +113,7 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 
 		job.run(TODAY);
 
-		assertThat(notices.calls).contains("accessEnding:" + enrolment);
+		assertThat(calls()).contains("accessEnding:" + enrolment);
 	}
 
 	@Test
@@ -115,7 +122,7 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 
 		job.run(TODAY);
 
-		assertThat(notices.calls).isEmpty();
+		assertThat(calls()).isEmpty();
 	}
 
 	@Test
@@ -124,7 +131,7 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 
 		job.daily();
 
-		assertThat(notices.calls).isEmpty();
+		assertThat(calls()).isEmpty();
 	}
 
 	/** An enrolment on the course with one part per due day, each paid or not, and its own student. */
@@ -140,84 +147,17 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 				LmsTestData.payment(jdbc, enrolment, PART, dues.get(index), false, null);
 			}
 		}
+		own.add(enrolment.toString());
 		return enrolment;
 	}
 
-	/** Records each notice as {@code kind:enrolment[:part]}. */
-	static class RecordingNotices implements LmsNotices {
-
-		final List<String> calls = new ArrayList<>();
-
-		@Override
-		public void enrolled(UUID enrolmentId) {
-			calls.add("enrolled:" + enrolmentId);
-		}
-
-		@Override
-		public void paymentReceived(UUID paymentId) {
-			calls.add("paymentReceived:" + paymentId);
-		}
-
-		@Override
-		public void instalmentDueSoon(UUID enrolmentId, int seq) {
-			calls.add("dueSoon:" + enrolmentId + ":" + seq);
-		}
-
-		@Override
-		public void instalmentDueToday(UUID enrolmentId, int seq) {
-			calls.add("dueToday:" + enrolmentId + ":" + seq);
-		}
-
-		@Override
-		public void instalmentOverdue(UUID enrolmentId, int seq) {
-			calls.add("overdue:" + enrolmentId + ":" + seq);
-		}
-
-		@Override
-		public void locked(UUID enrolmentId) {
-			calls.add("locked:" + enrolmentId);
-		}
-
-		@Override
-		public void unlocked(UUID enrolmentId) {
-			calls.add("unlocked:" + enrolmentId);
-		}
-
-		@Override
-		public void accessEnding(UUID enrolmentId) {
-			calls.add("accessEnding:" + enrolmentId);
-		}
-
-		@Override
-		public void newItems(UUID courseId, List<UUID> itemIds) {
-			calls.add("newItems:" + courseId);
-		}
-
-		@Override
-		public void questionAsked(UUID questionId) {
-			calls.add("questionAsked:" + questionId);
-		}
-
-		@Override
-		public void questionAnswered(UUID questionId) {
-			calls.add("questionAnswered:" + questionId);
-		}
-
-		@Override
-		public void announcement(UUID announcementId) {
-			calls.add("announcement:" + announcementId);
-		}
-
-		@Override
-		public void courseChangesWaiting(UUID courseId) {
-			calls.add("courseChangesWaiting:" + courseId);
-		}
-
-		@Override
-		public void paymentToReview(UUID paymentId) {
-			calls.add("paymentToReview:" + paymentId);
-		}
-
+	/** Each notice the job sent for this test's enrolments, as {@code kind:enrolment[:part]}. */
+	private List<String> calls() {
+		return mockingDetails(notices).getInvocations().stream()
+				.map(call -> call.getMethod().getName().replace("instalmentDue", "due").replace("instalmentOverdue", "overdue") + ":"
+						+ Arrays.stream(call.getArguments()).map(String::valueOf).collect(Collectors.joining(":")))
+				.filter(call -> own.stream().anyMatch(call::contains))
+				.toList();
 	}
 
 	@TestConfiguration
@@ -227,12 +167,6 @@ class LmsReminderJobIT extends PostgresIntegrationTest {
 		@Primary
 		MutableClock mutableClock() {
 			return new MutableClock(Instant.parse("2026-11-20T06:00:00Z"));
-		}
-
-		@Bean
-		@Primary
-		RecordingNotices recordingNotices() {
-			return new RecordingNotices();
 		}
 
 	}

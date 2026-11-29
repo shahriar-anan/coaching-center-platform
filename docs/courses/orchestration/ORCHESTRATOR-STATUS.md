@@ -107,6 +107,8 @@ Checked the plan for parallel safety:
 
 ## Log
 
+- 30 Nov: **gate 2 passed.** API full on a rebuilt database: 1638 tests, 2 failures, both `LmsReminderJobIT` seeing other tests' enrolments; the test now counts only its own and passes on the same used database (not followed by a second full run; 3.3m runs it). Web: 346 files, 2352 tests (pdf-viewer test green, W3's question closed); lint 7 old errors; build first failed on `/my-courses` (no Suspense around `RequireStudent`), fixed, then build, typecheck and `tests/lms` clean. 3.3 launched.
+- 29 Nov: **3.1 done** (`02a5e8e2`): live merged, 11 conflicts kept both sides (courses use Finance colour 9; Payment records kinds are ONLINE, DIRECT, FEE, COURSE, STAFF; web source is still `COURSES` until W4). API test-compile and web typecheck clean (stale `.next/types` aside). 3.2: both test fixes pass on a fresh database; lint 7 known old errors only; full API and web runs started.
 - 29 Nov: execution go. Phase 3 agents run on **Haiku 5.5, high effort** (Shahriar); orchestrator on Sonnet.
 - 29 Nov: halt review. Gate 2 API result read from the surefire reports (7 failures in 2 classes, causes above). Live found at
   Flyway 107.2 with accounting; phase 3 reordered to merge `demo/client-review` first; gaps G1 to G7 and questions Q1 to Q4 listed.
