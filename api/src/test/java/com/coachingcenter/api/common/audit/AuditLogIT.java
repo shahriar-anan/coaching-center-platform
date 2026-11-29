@@ -579,6 +579,8 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"POST /api/v1/staff/lms/grants",
 			"GET /api/v1/staff/lms/students",
 			"GET /api/v1/staff/lms/batches",
+			// LMS-M4: one student's enrolments across the courses (G3)
+			"GET /api/v1/staff/lms/students/{id}/enrolments",
 			// ACC-L: accounting ledger, groups, types and money accounts (L1).
 			"GET /api/v1/accounting/groups",
 			"POST /api/v1/accounting/groups",

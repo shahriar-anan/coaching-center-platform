@@ -8,6 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -122,6 +123,50 @@ public class LmsOfficeService {
 			}
 		});
 		return paymentId;
+	}
+
+	/**
+	 * Corrects an office payment (Payment records, kind COURSE, once the Master Admin has approved the correction or at once for the Master
+	 * Admin). The amount may grow only by what the enrolment still owes, that is its due plus the old amount; the day is today or earlier.
+	 * Online payments, refunds and voided payments are not corrected here. The enrolment is brought into line in the same transaction.
+	 */
+	@Transactional
+	public void correctPayment(UUID paymentId, BigDecimal amount, LocalDate paidOn, String method, String reference, String note) {
+		List<Map<String, Object>> rows = jdbc.queryForList(
+				"select enrolment_id, amount, method, refund, voided_at from lms_payments where id = ? for update", paymentId);
+		if (rows.isEmpty() || Boolean.TRUE.equals(rows.get(0).get("refund"))) {
+			throw LmsOrderQuote.notFound();
+		}
+		if ("SSLCOMMERZ".equals(rows.get(0).get("method"))) {
+			throw new ApiException(ErrorCode.ADMISSION_STATE, HttpStatus.CONFLICT, "An online payment cannot be corrected here.");
+		}
+		if (rows.get(0).get("voided_at") != null) {
+			throw new ApiException(ErrorCode.ADMISSION_STATE, HttpStatus.CONFLICT, "A voided payment cannot be corrected.");
+		}
+		if (amount == null || amount.signum() <= 0) {
+			throw validation("amount");
+		}
+		if (paidOn == null || paidOn.isAfter(LmsStanding.dhakaToday(clock))) {
+			throw LmsErrors.refuse("paidOnFuture");
+		}
+		if (method == null || !OFFICE_METHODS.contains(method)) {
+			throw validation("method");
+		}
+		UUID enrolmentId = (UUID) rows.get(0).get("enrolment_id");
+		BigDecimal oldAmount = (BigDecimal) rows.get(0).get("amount");
+		LmsEnrolmentReader.Enrolment enrolment = enrolments.byId(enrolmentId).orElseThrow(LmsOrderQuote::notFound);
+		BigDecimal room = enrolments.standingOf(enrolment).due().add(oldAmount);
+		if (amount.compareTo(room) > 0) {
+			throw new ApiException(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST, "The amount is more than is owed.",
+					List.of(new FieldErrorDetail("amount", "The most this payment can be is BDT " + room.toPlainString() + ".")));
+		}
+		if (enrolments.paid(enrolmentId).subtract(oldAmount).add(amount).signum() < 0) {
+			throw new ApiException(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST, "The amount is less than was refunded.",
+					List.of(new FieldErrorDetail("amount", "This payment cannot go below what has been refunded.")));
+		}
+		jdbc.update("update lms_payments set amount = ?, paid_on = ?, method = ?, reference = ?, note = ? where id = ?",
+				amount.setScale(2, RoundingMode.HALF_UP), paidOn, method, blankToNull(reference), blankToNull(note), paymentId);
+		examGrants.sync(enrolmentId);
 	}
 
 	/** Voids a payment with a reason (Master Admin). A waiting review is marked reviewed; the enrolment is brought into line. */
