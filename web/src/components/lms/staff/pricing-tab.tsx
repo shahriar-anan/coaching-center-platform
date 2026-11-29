@@ -59,7 +59,7 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
         <Field label={t("courses.staff.discountEnds")}>
           <DateTimeInput
             value={draft.discountEndsAt}
-            disabled={readOnly || free || draft.discountPercent === null}
+            disabled={readOnly || free || draft.discountPercent == null}
             onChange={(iso) => set({ discountEndsAt: iso })}
             clearable
             futureOnly

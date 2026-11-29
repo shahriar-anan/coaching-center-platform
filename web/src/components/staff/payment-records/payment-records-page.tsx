@@ -19,6 +19,7 @@ import { useToast } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/locale-context";
 import { ApiError } from "@/lib/api/errors";
 import { useBatches } from "@/lib/api/exam/offline-admin";
+import { coursesEnabled } from "@/lib/config";
 import { useCategoryTree, type CategoryTreeNode } from "@/lib/api/exam/staff-catalog";
 import {
   useFinalizePaymentEdit,
@@ -157,7 +158,9 @@ const STATUS_TONE: Record<PaymentRecordStatus, PillTone> = { ...PAYMENT_TONE, RE
 
 /** The kinds the caller sees, as the API decides it: the Master Admin every stream; a System Admin fees and online purchases. */
 function kindsFor(isMaster: boolean): RecordKind[] {
-  return isMaster ? [...RECORD_KINDS] : ["ONLINE", "FEE", "COURSE"];
+  const kinds: RecordKind[] = isMaster ? [...RECORD_KINDS] : ["ONLINE", "FEE", "COURSE"];
+  // The API names course payments whatever the courses switch says; with the switch off the page offers no COURSE kind or filter.
+  return coursesEnabled ? kinds : kinds.filter((kind) => kind !== "COURSE");
 }
 
 function statusLabel(status: PaymentRecordStatus, t: (key: string) => string): string {
