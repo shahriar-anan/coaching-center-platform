@@ -12,7 +12,7 @@ const courses = {
   progress: "{done} / {total} সম্পন্ন",
   coverAlt: "{title} কোর্সের ছবি",
   coverWord: "কোর্স",
-  payments: { title: "কোর্সের পেমেন্ট", voided: "বাতিল", refund: "ফেরত দেওয়া হয়েছে" },
+  payments: { title: "কোর্সের পেমেন্ট", voided: "বাতিল", refund: "ফেরত দেওয়া হয়েছে", takenBy: "গ্রহণ করেছেন {name}" },
 
   catalog: {
     title: "কোর্স",
@@ -588,6 +588,7 @@ const courses = {
       SSLCOMMERZ: "অনলাইন (SSLCommerz)",
     },
     online: "অনলাইন",
+    byStaff: "স্টাফ",
     toReview: "যাচাই বাকি",
     locksOn: "তালাবদ্ধ হবে {date}",
     schedule: "কিস্তির সময়সূচি",

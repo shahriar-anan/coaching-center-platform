@@ -57,6 +57,7 @@ const paymentRecords = {
     PACKAGE: "প্যাকেজ",
     EXAM: "পরীক্ষা",
     BATCH: "ব্যাচ",
+    COURSE: "কোর্স",
     CLASS: "ক্লাস",
     OTHER: "কিসের জন্য",
     STAFF: "বেতন",

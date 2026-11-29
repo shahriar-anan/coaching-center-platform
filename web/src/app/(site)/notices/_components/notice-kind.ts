@@ -57,7 +57,12 @@ export function noticeKindLabelKey(kind: string): string {
 }
 
 /** The part of a notice the link needs. */
-export type NoticeTarget = { kind: string; exam: { id: string } | null; code?: string | null; course?: { id: string } | null };
+export type NoticeTarget = {
+  kind: string;
+  exam: { id: string } | null;
+  code?: string | null;
+  course?: { id: string; itemId?: string | null } | null;
+};
 
 /** The course notice kinds (contracts section 7). The money and access kinds open My courses; the others open the course. */
 export const COURSE_MONEY_KINDS: readonly string[] = ["COURSE_PAYMENT_RECEIVED", "COURSE_INSTALMENT_DUE_SOON", "COURSE_INSTALMENT_DUE_TODAY", "COURSE_INSTALMENT_OVERDUE"];
@@ -103,7 +108,11 @@ export function noticeHref(notice: NoticeTarget): string | null {
   // The join form reads the code from the address fragment, so the student only presses Join (V101).
   if (notice.kind === "ADMISSION_JOIN_CODE") return notice.code ? `/admission/join#code=${encodeURIComponent(notice.code)}` : "/admission/join";
   if (OFFLINE_KINDS.includes(notice.kind)) return "/offline-activities";
-  if (COURSE_KINDS.includes(notice.kind)) return COURSE_MY_KINDS.includes(notice.kind) || !notice.course ? "/my-courses" : `/courses/${notice.course.id}`;
+  if (COURSE_KINDS.includes(notice.kind)) {
+    if (COURSE_MY_KINDS.includes(notice.kind) || !notice.course) return "/my-courses";
+    // A new item or an answered question opens that class or material; the other course kinds open the course page.
+    return notice.course.itemId ? `/courses/${notice.course.id}/learn/${notice.course.itemId}` : `/courses/${notice.course.id}`;
+  }
   return null;
 }
 

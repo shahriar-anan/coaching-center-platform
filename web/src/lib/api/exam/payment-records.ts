@@ -22,7 +22,7 @@ export type PaymentKind = "FEE" | "DIRECT" | "COURSE";
 export type RecordKind = PaymentKind | "ONLINE" | "STAFF";
 export type Direction = "INCOME" | "EXPENSE";
 /** What the money was for. */
-export type ItemType = "PACKAGE" | "EXAM" | "BATCH" | "CLASS" | "OTHER" | "STAFF";
+export type ItemType = "PACKAGE" | "EXAM" | "BATCH" | "CLASS" | "OTHER" | "STAFF" | "COURSE";
 export const INCOME_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "COURSE"];
 export const EXPENSE_KINDS: readonly RecordKind[] = ["STAFF"];
 export type PaymentMethod = "CASH" | "BKASH" | "NAGAD" | "ROCKET" | "BANK";

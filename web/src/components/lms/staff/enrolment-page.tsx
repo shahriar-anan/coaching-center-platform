@@ -7,6 +7,7 @@ import { dhakaToday } from "@/lib/api/lms/money";
 import { useEnrolmentAction, useRecordPayment, useStaffEnrolment, useVoidPayment } from "@/lib/api/lms/staff";
 import type { LmsPayment, LmsPayMethod } from "@/lib/api/lms/types";
 import { ENROLMENT_TONE, INSTALMENT_TONE, useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
+import { takenByLabel } from "@/components/lms/shared/taken-by";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DateTimeInput } from "@/components/ui/date-time-input";
@@ -114,7 +115,11 @@ export function EnrolmentPage({ courseId, enrolmentId }: { courseId: string; enr
                 {
                   key: "by",
                   header: t("courses.staff.colRecordedBy"),
-                  cell: (row) => (row.recordedBy ? `${row.recordedBy}${row.reviewStatus === "TO_REVIEW" ? ` · ${t("courses.staff.toReview")}` : ""}` : t("courses.staff.online")),
+                  cell: (row) => {
+                    const by = takenByLabel(row.recordedBy, t("courses.staff.byStaff"));
+                    if (by === null) return t("courses.staff.online");
+                    return `${by}${row.reviewStatus === "TO_REVIEW" ? ` · ${t("courses.staff.toReview")}` : ""}`;
+                  },
                   mobileHidden: true,
                 },
                 {

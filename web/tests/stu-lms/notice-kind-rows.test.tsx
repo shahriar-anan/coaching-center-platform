@@ -20,7 +20,7 @@ const installment = {
   receiptNo: "RCPT-2026-000140",
 };
 
-const course = { id: "c1", titleEn: "Course one", titleBn: "কোর্স এক" };
+const course = { id: "c1", titleEn: "Course one", titleBn: "কোর্স এক", itemId: null };
 
 /** One row per kind: the exam (or none) the API sends with it, and the link the row should have. */
 const rows: Record<(typeof NOTICE_KINDS)[number], { notice: Record<string, unknown>; href: string | null }> = {
@@ -69,8 +69,8 @@ const rows: Record<(typeof NOTICE_KINDS)[number], { notice: Record<string, unkno
   COURSE_LOCKED: { notice: { exam: null, course }, href: "/my-courses" },
   COURSE_UNLOCKED: { notice: { exam: null, course }, href: "/my-courses" },
   COURSE_ACCESS_ENDING: { notice: { exam: null, course }, href: "/my-courses" },
-  COURSE_NEW_ITEM: { notice: { exam: null, course }, href: "/courses/c1" },
-  COURSE_QA_ANSWERED: { notice: { exam: null, course }, href: "/courses/c1" },
+  COURSE_NEW_ITEM: { notice: { exam: null, course: { ...course, itemId: "i1" } }, href: "/courses/c1/learn/i1" },
+  COURSE_QA_ANSWERED: { notice: { exam: null, course: { ...course, itemId: "i1" } }, href: "/courses/c1/learn/i1" },
   COURSE_ANNOUNCEMENT: { notice: { exam: null, course }, href: "/courses/c1" },
   OFFLINE_RESULT_UPDATED: { notice: { exam: null }, href: "/offline-activities#results" },
 };

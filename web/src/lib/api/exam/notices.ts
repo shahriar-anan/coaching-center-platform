@@ -67,6 +67,8 @@ export interface NoticeCourse {
   id: string;
   titleEn: string;
   titleBn: string;
+  /** The class or material the notice is about (a new item, a question answered). Null unless the kind names an item. */
+  itemId: string | null;
 }
 
 export interface Notice {
