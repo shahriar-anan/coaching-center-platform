@@ -1,5 +1,8 @@
 package com.coachingcenter.api.lms.staff;
 
+import static com.coachingcenter.api.lms.staff.LmsStaffSupport.actorId;
+import static com.coachingcenter.api.lms.staff.LmsStaffSupport.actorRole;
+import static com.coachingcenter.api.lms.staff.LmsStaffSupport.denied;
 import static com.coachingcenter.api.lms.staff.LmsStaffSupport.notFound;
 import static com.coachingcenter.api.lms.staff.LmsStaffSupport.tooLarge;
 import static com.coachingcenter.api.lms.staff.LmsStaffSupport.validation;
@@ -9,6 +12,8 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,10 +21,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.coachingcenter.api.auth.Role;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.files.ExamImageStorage;
 import com.coachingcenter.api.files.LocalFileStorage;
 import com.coachingcenter.api.files.PdfUploads;
+import com.coachingcenter.api.lms.LmsCourseDraft;
+import com.coachingcenter.api.lms.LmsDrafts;
+import com.coachingcenter.api.lms.LmsItemDraft;
+import com.coachingcenter.api.lms.LmsPdfRef;
+import com.coachingcenter.api.lms.LmsSectionDraft;
 import com.coachingcenter.api.lms.LmsSwitch;
 
 /**
@@ -58,14 +69,17 @@ public class LmsUploadService {
 
 	private final AuditRecorder audit;
 
+	private final LmsDrafts drafts;
+
 	public LmsUploadService(JdbcTemplate jdbc, PdfUploads pdfs, ExamImageStorage images, LocalFileStorage files, LmsSwitch lmsSwitch,
-			AuditRecorder audit) {
+			AuditRecorder audit, LmsDrafts drafts) {
 		this.jdbc = jdbc;
 		this.pdfs = pdfs;
 		this.images = images;
 		this.files = files;
 		this.lmsSwitch = lmsSwitch;
 		this.audit = audit;
+		this.drafts = drafts;
 	}
 
 	/** Stores an uploaded file of the given kind (PDF or IMAGE) and returns what the course needs to refer to it. */
@@ -143,10 +157,84 @@ public class LmsUploadService {
 		return open(row);
 	}
 
-	/** Any stored course file, for staff (a PDF to preview before it is published, or a picture). */
+	/**
+	 * Any stored course file, for staff (a PDF to preview before it is published, or a picture). An Instructor reads only the files of
+	 * their own courses (see {@link #instructorReads}); anyone else with LMS_READ reads any file.
+	 */
 	@Transactional(readOnly = true)
 	public OpenFile openForStaff(String storedName) {
+		if (actorRole() == Role.INSTRUCTOR && !instructorReads(storedName)) {
+			throw denied();
+		}
 		return open(row(storedName));
+	}
+
+	/**
+	 * Whether an Instructor may read a stored file: some course names their instructor profile in its live version or its staged
+	 * draft, and the live or staged draft of that same course holds the file (as its cover, routine, a material or an attachment).
+	 */
+	private boolean instructorReads(String storedName) {
+		List<UUID> profiles = jdbc.queryForList("select id from lms_instructors where user_id = ?", UUID.class, actorId());
+		if (profiles.isEmpty()) {
+			return false;
+		}
+		List<UUID> courses = jdbc.queryForList("""
+				select c.id from lms_courses c
+				where exists (select 1 from jsonb_array_elements_text(c.live_draft -> 'instructorIds') as ids(id)
+				              join lms_instructors i on i.id = ids.id::uuid where i.user_id = ?)
+				   or exists (select 1 from jsonb_array_elements_text(c.staged_draft -> 'instructorIds') as ids(id)
+				              join lms_instructors i on i.id = ids.id::uuid where i.user_id = ?)
+				""", UUID.class, actorId(), actorId());
+		for (UUID course : courses) {
+			Optional<LmsCourseDraft> live = drafts.liveOptional(course);
+			Optional<LmsCourseDraft> staged = drafts.staged(course);
+			boolean named = names(live, profiles) || names(staged, profiles);
+			boolean holds = holds(live, storedName) || holds(staged, storedName);
+			if (named && holds) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean names(Optional<LmsCourseDraft> draft, List<UUID> profiles) {
+		return draft.map(LmsCourseDraft::instructorIds).filter(Objects::nonNull)
+			.map(ids -> ids.stream().anyMatch(profiles::contains)).orElse(false);
+	}
+
+	/** Whether a draft refers to the stored file: as its cover, its routine, or a PDF or an attachment of any item. */
+	private static boolean holds(Optional<LmsCourseDraft> draft, String storedName) {
+		if (draft.isEmpty()) {
+			return false;
+		}
+		LmsCourseDraft course = draft.get();
+		if (course.coverUrl() != null && storedName.equals(storedNameOf(course.coverUrl()))) {
+			return true;
+		}
+		if (pdfIs(course.routinePdf(), storedName)) {
+			return true;
+		}
+		if (course.sections() == null) {
+			return false;
+		}
+		for (LmsSectionDraft section : course.sections()) {
+			if (section.items() == null) {
+				continue;
+			}
+			for (LmsItemDraft item : section.items()) {
+				if (pdfIs(item.pdf(), storedName)) {
+					return true;
+				}
+				if (item.attachments() != null && item.attachments().stream().anyMatch(attachment -> pdfIs(attachment, storedName))) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static boolean pdfIs(LmsPdfRef ref, String storedName) {
+		return ref != null && storedName.equals(ref.storedName());
 	}
 
 	public static String publicUrl(String storedName) {

@@ -11,7 +11,8 @@ import com.coachingcenter.api.lms.LmsExamRef;
 
 /**
  * The exams and packages an exam item can point at (contracts section 3): the published ones whose English or Bangla title holds the
- * search text. A package carries its exam count. At most {@link #LIMIT} come back, so the picker stays short.
+ * search text. A package carries its exam count. At most {@link #LIMIT} of each kind come back, so the picker stays short. With a search the newest
+ * come first (contracts 9.2); without one the list stays in title order.
  */
 @Service
 public class LmsExamOptionService {
@@ -23,8 +24,6 @@ public class LmsExamOptionService {
 			from live_exams e
 			where e.status = 'PUBLISHED' and e.deleted_at is null
 			  and (lower(e.title_en) like ? escape '\\' or lower(e.title_bn) like ? escape '\\')
-			order by e.title_en
-			limit ?
 			""";
 
 	private static final String PACKAGES = """
@@ -33,8 +32,6 @@ public class LmsExamOptionService {
 			from live_exam_modules m
 			where m.status = 'PUBLISHED' and m.deleted_at is null
 			  and (lower(m.title_en) like ? escape '\\' or lower(m.title_bn) like ? escape '\\')
-			order by m.title_en
-			limit ?
 			""";
 
 	private final JdbcTemplate jdbc;
@@ -45,15 +42,22 @@ public class LmsExamOptionService {
 
 	@Transactional(readOnly = true)
 	public List<LmsExamRef> options(String query) {
-		String pattern = "%" + escape(query == null ? "" : query.trim().toLowerCase()) + "%";
-		List<LmsExamRef> out = new java.util.ArrayList<>(jdbc.query(EXAMS, (rs, rowNum) -> new LmsExamRef(
+		String text = query == null ? "" : query.trim();
+		boolean newest = !text.isEmpty();
+		String pattern = "%" + escape(text.toLowerCase()) + "%";
+		List<LmsExamRef> out = new java.util.ArrayList<>(jdbc.query(EXAMS + order("e", newest) + "limit ?", (rs, rowNum) -> new LmsExamRef(
 				rs.getObject("id", UUID.class), "EXAM", rs.getString("title_en"), rs.getString("title_bn"),
 				rs.getString("exam_type"), instant(rs.getTimestamp("live_at")), instant(rs.getTimestamp("ends_at")), null),
 				pattern, pattern, LIMIT));
-		out.addAll(jdbc.query(PACKAGES, (rs, rowNum) -> new LmsExamRef(rs.getObject("id", UUID.class), "PACKAGE",
-				rs.getString("title_en"), rs.getString("title_bn"), null, null, null, rs.getInt("exam_count")),
+		out.addAll(jdbc.query(PACKAGES + order("m", newest) + "limit ?", (rs, rowNum) -> new LmsExamRef(rs.getObject("id", UUID.class),
+				"PACKAGE", rs.getString("title_en"), rs.getString("title_bn"), null, null, null, rs.getInt("exam_count")),
 				pattern, pattern, LIMIT));
-		return out.size() > LIMIT ? out.subList(0, LIMIT) : out;
+		return out;
+	}
+
+	/** Newest first (by creation) for a search, title order otherwise. */
+	private static String order(String alias, boolean newest) {
+		return newest ? "order by " + alias + ".created_at desc, " + alias + ".title_en\n" : "order by " + alias + ".title_en\n";
 	}
 
 	/** The search text with the LIKE wildcards escaped, so a title with '%' or '_' matches itself. */
