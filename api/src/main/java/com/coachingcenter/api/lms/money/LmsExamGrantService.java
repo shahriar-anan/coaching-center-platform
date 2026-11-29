@@ -3,6 +3,7 @@ package com.coachingcenter.api.lms.money;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -66,14 +67,7 @@ public class LmsExamGrantService implements LmsExamGrants {
 		if (found.isEmpty() || found.get().revokedAt() != null) {
 			return;
 		}
-		LmsEnrolmentReader.Enrolment enrolment = found.get();
-		Instant now = clock.instant();
-		for (LmsItemDraft item : drafts.liveItems(enrolment.courseId())) {
-			if (item.kind() != LmsItemKind.EXAM || item.free() || item.exam() == null) {
-				continue;
-			}
-			grant(enrolment.studentId(), item.exam(), enrolmentId, now, enrolment.accessEndsAt(), now);
-		}
+		grantPaidItems(found.get(), clock.instant());
 	}
 
 	/** A free-in-course exam opened by a signed-in student: its grant, once. The grant has no end, as a free exam has none. */
@@ -107,11 +101,27 @@ public class LmsExamGrantService implements LmsExamGrants {
 			case ENDED -> courseGrants.revoke(enrolmentId, LiveExamCourseGrants.REASON_ENDED, now);
 			case LOCKED -> courseGrants.revoke(enrolmentId, LiveExamCourseGrants.REASON_LOCKED, now);
 			default -> {
-				int restored = courseGrants.restoreLocked(enrolmentId, now);
-				if (restored > 0) {
+				// Open: the grants follow the enrolment's end (an extension), what a lock or an end took comes back, and an exam item
+				// added to the course since enrolment gives its grant too.
+				Instant end = found.get().accessEndsAt();
+				courseGrants.alignEnds(enrolmentId, end);
+				int unlocked = courseGrants.restore(enrolmentId, Set.of(LiveExamCourseGrants.REASON_LOCKED), end, now);
+				courseGrants.restore(enrolmentId, Set.of(LiveExamCourseGrants.REASON_ENDED), end, now);
+				grantPaidItems(found.get(), now);
+				if (unlocked > 0) {
 					afterCommit.run(() -> notices.unlocked(enrolmentId));
 				}
 			}
+		}
+	}
+
+	/** Every paid exam or package item of the enrolment's course, granted unless the student can sit it already. */
+	private void grantPaidItems(LmsEnrolmentReader.Enrolment enrolment, Instant now) {
+		for (LmsItemDraft item : drafts.liveItems(enrolment.courseId())) {
+			if (item.kind() != LmsItemKind.EXAM || item.free() || item.exam() == null) {
+				continue;
+			}
+			grant(enrolment.studentId(), item.exam(), enrolment.id(), now, enrolment.accessEndsAt(), now);
 		}
 	}
 

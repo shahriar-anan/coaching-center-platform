@@ -202,6 +202,50 @@ class LmsExamGrantIT extends PostgresIntegrationTest {
 		assertThat(courseGrants.holdsPackage(student, module, NOW)).isTrue();
 	}
 
+	@Test
+	void anExamAddedToTheCourseAfterEnrolmentIsGrantedOnTheNextSync() {
+		grants.grantForEnrolment(enrolment);
+		UUID added = insertExam();
+		drafts.writeLive(course, LmsTestData.draft("Evidence", PRICE, 3, category,
+				List.of(examItem(exam, false, "EXAM"), examItem(added, false, "EXAM"))));
+
+		grants.sync(enrolment);
+
+		assertThat(courseGrantCount(added)).isEqualTo(1);
+		assertThat(courseGrants.holdsExam(student, added, NOW)).isTrue();
+	}
+
+	@Test
+	void anExtensionMovesTheEndOfTheCourseGrants() {
+		jdbc.update("update lms_enrolments set access_ends_at = ? where id = ?", Timestamp.from(Instant.parse("2026-12-31T18:00:00Z")),
+				enrolment);
+		grants.grantForEnrolment(enrolment);
+		Instant later = Instant.parse("2027-06-30T18:00:00Z");
+		jdbc.update("update lms_enrolments set access_ends_at = ? where id = ?", Timestamp.from(later), enrolment);
+
+		grants.sync(enrolment);
+
+		assertThat(jdbc.queryForObject("select access_ends_at from live_exam_grants where lms_enrolment_id = ? and revoked_at is null",
+				Timestamp.class, enrolment).toInstant()).isEqualTo(later);
+	}
+
+	@Test
+	void anExtensionAfterTheEndGivesTheExamBack() {
+		grants.grantForEnrolment(enrolment);
+		jdbc.update("update lms_enrolments set access_ends_at = ? where id = ?",
+				Timestamp.from(Instant.parse("2026-11-19T00:00:00Z")), enrolment);
+		grants.sync(enrolment);
+		assertThat(courseGrants.holdsExam(student, exam, NOW)).isFalse();
+
+		Instant later = Instant.parse("2027-06-30T18:00:00Z");
+		jdbc.update("update lms_enrolments set access_ends_at = ? where id = ?", Timestamp.from(later), enrolment);
+		grants.sync(enrolment);
+
+		assertThat(courseGrants.holdsExam(student, exam, NOW)).isTrue();
+		assertThat(jdbc.queryForObject("select access_ends_at from live_exam_grants where lms_enrolment_id = ? and revoked_at is null",
+				Timestamp.class, enrolment).toInstant()).isEqualTo(later);
+	}
+
 	private int courseGrantCount(UUID examId) {
 		return jdbc.queryForObject("select count(*) from live_exam_grants where lms_enrolment_id = ? and exam_id = ?", Integer.class,
 				enrolment, examId);

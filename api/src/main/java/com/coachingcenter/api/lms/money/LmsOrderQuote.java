@@ -56,11 +56,12 @@ class LmsOrderQuote {
 		if (request.courseId() == null || request.purpose() == null || !PURPOSES.contains(request.purpose())) {
 			throw validationFailed();
 		}
-		Titles course = courseOnSale(request.courseId());
-		LmsCourseDraft live = drafts.liveCourse(request.courseId());
-		Optional<LmsEnrolmentReader.Enrolment> enrolment = enrolments.liveOf(studentId, request.courseId());
 		boolean firstPurchase = LmsOrderRequest.FULL.equals(request.purpose())
 				|| (LmsOrderRequest.INSTALMENT.equals(request.purpose()) && request.optionId() != null);
+		// An archived course takes no new students, but its students keep paying their parts (plan section 9).
+		Titles course = firstPurchase ? courseOnSale(request.courseId()) : courseOfStudents(request.courseId());
+		LmsCourseDraft live = drafts.liveCourse(request.courseId());
+		Optional<LmsEnrolmentReader.Enrolment> enrolment = enrolments.liveOf(studentId, request.courseId());
 		if (firstPurchase) {
 			return buyFirst(course, live, request, enrolment, today, now);
 		}
@@ -112,16 +113,21 @@ class LmsOrderQuote {
 
 	/** The course's titles, when it is on sale. A draft is not found; an archived course is not on sale. */
 	private Titles courseOnSale(UUID courseId) {
+		Titles course = courseOfStudents(courseId);
+		if (!"PUBLISHED".equals(course.status())) {
+			throw LmsErrors.refuse("notOnSale");
+		}
+		return course;
+	}
+
+	/** The course's titles for a payment on an enrolment: published or archived. A draft or a missing course is not found. */
+	private Titles courseOfStudents(UUID courseId) {
 		List<Titles> rows = jdbc.query("select status, title_en, title_bn from lms_courses where id = ?",
 				(rs, rowNum) -> new Titles(rs.getString("status"), rs.getString("title_en"), rs.getString("title_bn")), courseId);
 		if (rows.isEmpty() || "DRAFT".equals(rows.get(0).status())) {
 			throw notFound();
 		}
-		Titles course = rows.get(0);
-		if (!"PUBLISHED".equals(course.status())) {
-			throw LmsErrors.refuse("notOnSale");
-		}
-		return course;
+		return rows.get(0);
 	}
 
 	static ApiException notFound() {

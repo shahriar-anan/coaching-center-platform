@@ -2,6 +2,8 @@ package com.coachingcenter.api.exams;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -103,12 +105,44 @@ public class LiveExamCourseGrants {
 	 */
 	@Transactional
 	public int restoreLocked(UUID enrolmentId, Instant now) {
+		return restore(enrolmentId, Set.of(REASON_LOCKED), null, false, now);
+	}
+
+	/**
+	 * Restores the course's grants revoked for one of the reasons (a lock, or an access end that was then extended), for an enrolment that
+	 * is open again. Each new grant keeps the old start and ends when the enrolment ends now. Returns how many were written.
+	 */
+	@Transactional
+	public int restore(UUID enrolmentId, Set<String> reasons, Instant accessEndsAt, Instant now) {
+		return restore(enrolmentId, reasons, accessEndsAt, true, now);
+	}
+
+	/**
+	 * Moves the end of the enrolment's live course grants to the enrolment's own end, so an extension of the course extends its exams too.
+	 * Returns how many grants changed.
+	 */
+	@Transactional
+	public int alignEnds(UUID enrolmentId, Instant accessEndsAt) {
+		int changed = 0;
+		for (LiveExamGrant grant : grants.findByLmsEnrolmentId(enrolmentId)) {
+			if (LiveExamAccess.isCourse(grant) && grant.getRevokedAt() == null
+					&& !Objects.equals(grant.getAccessEndsAt(), accessEndsAt)) {
+				grant.setAccessEndsAt(accessEndsAt);
+				changed++;
+			}
+		}
+		grants.flush();
+		return changed;
+	}
+
+	private int restore(UUID enrolmentId, Set<String> reasons, Instant newEnd, boolean useNewEnd, Instant now) {
 		int restored = 0;
 		for (LiveExamGrant old : grants.findByLmsEnrolmentId(enrolmentId)) {
-			if (!LiveExamAccess.isCourse(old) || old.getRevokedAt() == null || !REASON_LOCKED.equals(old.getRevokeReason())) {
+			if (!LiveExamAccess.isCourse(old) || old.getRevokedAt() == null || !reasons.contains(old.getRevokeReason())) {
 				continue;
 			}
-			if (old.getAccessEndsAt() != null && !now.isBefore(old.getAccessEndsAt())) {
+			Instant end = useNewEnd ? newEnd : old.getAccessEndsAt();
+			if (end != null && !now.isBefore(end)) {
 				continue;
 			}
 			UUID studentId = old.getStudentId();
@@ -118,8 +152,7 @@ public class LiveExamCourseGrants {
 			if (held) {
 				continue;
 			}
-			insert(studentId, old.getScope(), old.getModuleId(), old.getExamId(), enrolmentId, old.getCreatedAt(),
-					old.getAccessEndsAt());
+			insert(studentId, old.getScope(), old.getModuleId(), old.getExamId(), enrolmentId, old.getCreatedAt(), end);
 			restored++;
 		}
 		return restored;

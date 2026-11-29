@@ -28,6 +28,7 @@ import com.coachingcenter.api.lms.LmsAccessRule;
 import com.coachingcenter.api.lms.LmsCourseDraft;
 import com.coachingcenter.api.lms.LmsDrafts;
 import com.coachingcenter.api.lms.LmsErrors;
+import com.coachingcenter.api.lms.LmsExamGrants;
 import com.coachingcenter.api.lms.LmsNotices;
 import com.coachingcenter.api.lms.LmsStanding;
 import com.coachingcenter.api.lms.staff.LmsChangeList.Change;
@@ -70,6 +71,8 @@ public class LmsCourseService {
 
 	private final LmsNotices notices;
 
+	private final LmsExamGrants examGrants;
+
 	private final AuditRecorder audit;
 
 	private final ObjectMapper json;
@@ -77,13 +80,14 @@ public class LmsCourseService {
 	private final Clock clock;
 
 	public LmsCourseService(JdbcTemplate jdbc, LmsDrafts drafts, LmsDraftChecks checks, LmsChangeList changes, LmsItemIndex index,
-			LmsNotices notices, AuditRecorder audit, ObjectMapper json, Clock clock) {
+			LmsNotices notices, LmsExamGrants examGrants, AuditRecorder audit, ObjectMapper json, Clock clock) {
 		this.jdbc = jdbc;
 		this.drafts = drafts;
 		this.checks = checks;
 		this.changes = changes;
 		this.index = index;
 		this.notices = notices;
+		this.examGrants = examGrants;
 		this.audit = audit;
 		this.json = json;
 		this.clock = clock;
@@ -211,6 +215,11 @@ public class LmsCourseService {
 		syncColumns(id, staged);
 		clearStaged(id);
 		index.rewrite(id, staged);
+		// The enrolled students get the exams the change added (plan section 6, rule 5).
+		for (UUID enrolmentId : jdbc.queryForList("select id from lms_enrolments where course_id = ? and revoked_at is null", UUID.class,
+				id)) {
+			examGrants.sync(enrolmentId);
+		}
 		audit.record(LmsStaffAudit.COURSE_CHANGES_PUBLISHED, LmsStaffAudit.COURSE, id);
 		return view(id);
 	}

@@ -94,6 +94,9 @@ public class LmsOfficeService {
 	@Transactional
 	public UUID recordPayment(UUID enrolmentId, UUID actorId, Role role, LmsRecordPaymentInput input) {
 		LmsEnrolmentReader.Enrolment enrolment = enrolments.byId(enrolmentId).orElseThrow(LmsOrderQuote::notFound);
+		if (enrolment.revokedAt() != null) {
+			throw LmsErrors.refuse("enrolmentRevoked");
+		}
 		if (input.amount() == null || input.amount().signum() <= 0) {
 			throw LmsErrors.refuse("amount");
 		}
@@ -184,6 +187,12 @@ public class LmsOfficeService {
 		String text = blankToNull(reason);
 		if (text == null) {
 			throw LmsErrors.refuse("reasonRequired");
+		}
+		Map<String, Object> payment = jdbc.queryForMap("select amount, refund, voided_at from lms_payments where id = ?", paymentId);
+		if (payment.get("voided_at") == null && !Boolean.TRUE.equals(payment.get("refund"))
+				&& enrolments.paid(enrolmentId).subtract((BigDecimal) payment.get("amount")).signum() < 0) {
+			// The money was refunded: voiding this payment would leave less paid than was given back.
+			throw LmsErrors.refuse("voidAfterRefund");
 		}
 		jdbc.update("""
 				update lms_payments

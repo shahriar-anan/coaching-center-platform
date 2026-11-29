@@ -123,6 +123,11 @@ class LmsDraftValidationIT extends PostgresIntegrationTest {
 
 		save(system, course, withOptions(draft("Free with options", BigDecimal.ZERO, List.of()), List.of(oneLeg)))
 			.andExpect(status().isConflict());
+
+		LmsPaymentOption noId = new LmsPaymentOption(null, "No id", "আইডি নেই",
+				List.of(new LmsOptionPart(1, BigDecimal.valueOf(500), 0, null), new LmsOptionPart(2, BigDecimal.valueOf(500), 30, null)));
+		save(system, course, withOptions(draft("No id", BigDecimal.valueOf(1000), List.of()), List.of(noId)))
+			.andExpect(status().isBadRequest());
 	}
 
 	@Test

@@ -364,6 +364,8 @@ const courses: typeof bn = {
     paidOnFuture: "The payment date must be today or earlier.",
     referenceRequired: "Enter a reference: English letters, numbers or symbols only, up to 100 characters.",
     reasonRequired: "Enter a reason.",
+    enrolmentRevoked: "This enrolment was revoked or refunded, so no payment can be recorded on it.",
+    voidAfterRefund: "This payment was refunded. It cannot be voided, or less would be paid than was given back.",
     refundAmount: "The refund must be within the amount paid.",
     extendPast: "The new end day must be after today.",
     askLocked: "You cannot ask questions on this class right now.",

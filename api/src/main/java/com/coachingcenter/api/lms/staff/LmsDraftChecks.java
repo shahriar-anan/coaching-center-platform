@@ -158,7 +158,11 @@ public class LmsDraftChecks {
 			throw LmsErrors.refuse("optionsNeedPrice");
 		}
 		List<LmsPaymentOption> checked = new ArrayList<>();
+		Set<UUID> optionIds = new HashSet<>();
 		for (LmsPaymentOption option : options) {
+			if (option.id() == null || !optionIds.add(option.id())) {
+				throw validation("paymentOptions", "Every instalment option needs its own id.");
+			}
 			List<LmsOptionPart> parts = list(option.parts());
 			if (parts.size() < 2) {
 				throw LmsErrors.refuse("optionTwoParts");

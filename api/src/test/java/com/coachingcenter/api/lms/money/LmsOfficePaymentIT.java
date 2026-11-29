@@ -137,6 +137,23 @@ class LmsOfficePaymentIT extends PostgresIntegrationTest {
 		assertThat(jdbc.queryForObject("select voided_at is not null from lms_payments where id = ?", Boolean.class, payment)).isTrue();
 	}
 
+	@Test
+	void aRevokedEnrolmentTakesNoPayment() {
+		office.revoke(enrolment, master, "Left the course");
+
+		assertRefused(() -> office.recordPayment(enrolment, master, Role.MASTER_ADMIN, input("100", "CASH", LocalDate.of(2026, 11, 20))),
+				"courses.errors.enrolmentRevoked");
+	}
+
+	@Test
+	void aPaymentThatWasRefundedCannotBeVoided() {
+		UUID payment = office.recordPayment(enrolment, master, Role.MASTER_ADMIN, input("1000", "CASH", LocalDate.of(2026, 11, 20)));
+		office.refund(enrolment, master, new BigDecimal("1000"), "Returned");
+
+		assertRefused(() -> office.voidPayment(payment, master, "Entered twice"), "courses.errors.voidAfterRefund");
+		assertThat(enrolments.paid(enrolment)).isEqualByComparingTo("0");
+	}
+
 	private String reviewStatus(UUID payment) {
 		return jdbc.queryForObject("select review_status from lms_payments where id = ?", String.class, payment);
 	}

@@ -137,6 +137,19 @@ class LmsOrderIT extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void anArchivedCourseStillTakesItsStudentsLaterParts() {
+		UUID course = publishedCourse(new BigDecimal("5400"), null, List.of(threePartOption()));
+		payFirst(course, "INSTALMENT");
+		jdbc.update("update lms_courses set status = 'ARCHIVED' where id = ?", course);
+
+		LmsOrderStarted next = orders.initiate(student, new LmsOrderRequest(course, "INSTALMENT", null));
+
+		assertThat(next.amount()).isEqualByComparingTo(PART);
+		assertThat(orders.ipn(next.tranId(), null, "val-archived").status()).isEqualTo("SUCCEEDED");
+		assertThat(paidTotal(course)).isEqualByComparingTo("3960");
+	}
+
+	@Test
 	void theBalancePaysEverythingLeft() {
 		UUID course = publishedCourse(new BigDecimal("5400"), null, List.of(threePartOption()));
 		payFirst(course, "INSTALMENT");

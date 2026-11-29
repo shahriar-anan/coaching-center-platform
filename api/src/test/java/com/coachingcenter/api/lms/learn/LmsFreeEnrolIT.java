@@ -67,6 +67,21 @@ class LmsFreeEnrolIT extends LearnTestSupport {
 	}
 
 	@Test
+	void aFreeCourseCanBeTakenAgainAfterItsAccessEnded() throws Exception {
+		asStudent(post("/api/v1/lms/courses/" + free + "/enrol")).andExpect(status().isNoContent());
+		jdbc.update("update lms_enrolments set access_ends_at = now() - interval '1 day' where course_id = ? and student_id = ?", free,
+				student);
+
+		asStudent(post("/api/v1/lms/courses/" + free + "/enrol")).andExpect(status().isNoContent());
+
+		assertThat(jdbc.queryForObject("select count(*) from lms_enrolments where course_id = ? and student_id = ?", Integer.class,
+				free, student)).isEqualTo(2);
+		assertThat(jdbc.queryForObject(
+				"select count(*) from lms_enrolments where course_id = ? and student_id = ? and revoked_at is null and access_ends_at > now()",
+				Integer.class, free, student)).isEqualTo(1);
+	}
+
+	@Test
 	void aPaidCourseRefusesTheFreeEnrolment() throws Exception {
 		UUID paid = publish(draft("Paid " + UUID.randomUUID(), BigDecimal.valueOf(500), List.of()));
 		asStudent(post("/api/v1/lms/courses/" + paid + "/enrol"))

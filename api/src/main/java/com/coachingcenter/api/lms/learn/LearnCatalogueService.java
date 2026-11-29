@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.coachingcenter.api.lms.LmsCourseDraft;
 import com.coachingcenter.api.lms.LmsDrafts;
 import com.coachingcenter.api.lms.LmsEnrolmentReader.Enrolment;
+import com.coachingcenter.api.lms.LmsEnrolmentStatus;
 import com.coachingcenter.api.lms.LmsErrors;
 import com.coachingcenter.api.lms.LmsExamGrants;
 import com.coachingcenter.api.lms.LmsNotices;
@@ -160,10 +161,17 @@ public class LearnCatalogueService {
 		if (draft.price().signum() > 0) {
 			throw LmsErrors.refuse("notFree");
 		}
-		if (reader.liveEnrolment(Optional.of(student), courseId).isPresent()) {
-			return;
-		}
+		jdbc.queryForObject("select pg_advisory_xact_lock(hashtextextended(?, 0))::text", String.class, student + ":" + courseId);
 		Instant now = reader.now();
+		Optional<Enrolment> live = reader.liveEnrolment(Optional.of(student), courseId);
+		if (live.isPresent()) {
+			if (reader.standing(live.get()).status() != LmsEnrolmentStatus.ENDED) {
+				return;
+			}
+			// Its access has ended: it makes way for a new one (one live enrolment per student and course).
+			jdbc.update("update lms_enrolments set revoked_at = ?, revoke_reason = ?, updated_at = now() where id = ?",
+					Timestamp.from(now), "Replaced by a new enrolment", live.get().id());
+		}
 		LocalDate end = LmsStanding.accessEndDay(draft.access(), reader.today());
 		Timestamp accessEnds = end == null ? null : Timestamp.from(LmsStanding.endOfDhakaDay(end));
 		UUID enrolmentId = UUID.randomUUID();
