@@ -119,6 +119,19 @@ class LmsQuestionIT extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void aLockedStudentCannotAskOnAFreeClass() throws Exception {
+		UUID master = support.user("MASTER_ADMIN");
+		UUID student = support.user("STUDENT");
+		LmsItemDraft free = LmsTestData.classItem(true);
+		UUID course = support.course(master, support.draft(List.of(), free));
+		support.enrolmentDueDaysAgo(course, student, master, 30);
+
+		send("/api/v1/me/lms/items/" + free.id() + "/questions", support.token(student), Map.of("body", "Question"))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.message").value("courses.errors.askLocked"));
+	}
+
+	@Test
 	void aStudentWithNoAccessCannotReadTheQuestionsOfAPaidClass() throws Exception {
 		UUID master = support.user("MASTER_ADMIN");
 		UUID stranger = support.user("STUDENT");

@@ -187,6 +187,23 @@ class LmsReviewIT extends PostgresIntegrationTest {
 			.andExpect(status().isForbidden());
 	}
 
+	@Test
+	void approveAndHideNeedNoFeaturedField() throws Exception {
+		UUID master = support.user("MASTER_ADMIN");
+		UUID student = support.user("STUDENT");
+		UUID course = support.course(master, support.draft(List.of(), LmsTestData.classItem(false)));
+		support.enrolmentActive(course, student, master);
+		send("/api/v1/me/lms/courses/" + course + "/review", support.token(student), Map.of("rating", 4))
+			.andExpect(status().isNoContent());
+		UUID review = jdbc.queryForObject("select id from lms_reviews where course_id = ?", UUID.class, course);
+
+		send("/api/v1/staff/lms/reviews/" + review + "/moderate", support.token(master), Map.of("status", "APPROVED"))
+			.andExpect(status().isNoContent());
+		send("/api/v1/staff/lms/reviews/" + review + "/moderate", support.token(master), Map.of("status", "HIDDEN"))
+			.andExpect(status().isNoContent());
+		assertThat(jdbc.queryForObject("select status from lms_reviews where id = ?", String.class, review)).isEqualTo("HIDDEN");
+	}
+
 	private ResultActions send(String path, String token, Object body) throws Exception {
 		return mockMvc.perform(post(path).header("Authorization", "Bearer " + token)
 			.contentType(MediaType.APPLICATION_JSON)

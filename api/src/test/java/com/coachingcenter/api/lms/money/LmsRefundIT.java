@@ -71,6 +71,17 @@ class LmsRefundIT extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void aRefundKeepsTheMethodItWentBackBy() {
+		office.recordPayment(enrolment, master, Role.MASTER_ADMIN,
+				new LmsOfficeService.LmsRecordPaymentInput(new BigDecimal("1000"), "CASH", "ref-1", LocalDate.of(2026, 11, 20), null));
+
+		office.refund(enrolment, master, new BigDecimal("500"), "Returned", "BKASH");
+
+		assertThat(jdbc.queryForObject("select method from lms_payments where enrolment_id = ? and refund", String.class, enrolment))
+			.isEqualTo("BKASH");
+	}
+
+	@Test
 	void aPartialRefundRecordsARowAndRevokesTheEnrolment() {
 		office.refund(enrolment, master, new BigDecimal("400"), "Returned the book");
 

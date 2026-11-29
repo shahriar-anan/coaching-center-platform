@@ -185,6 +185,13 @@ class LmsStandingTest {
 	}
 
 	@Test
+	void theFirstPartsStoredDaysDoNotCountAgainstTheAccessEnd() {
+		LmsPaymentOption option = option(partInDays(1, "500", 400), partInDays(2, "500", 10));
+
+		assertThat(LmsStanding.optionsPastAccess(List.of(option), new LmsAccessRule(LmsAccessKind.DAYS, null, 60), TODAY)).isEmpty();
+	}
+
+	@Test
 	void theAccessEndDayFollowsTheRule() {
 		assertThat(LmsStanding.accessEndDay(new LmsAccessRule(LmsAccessKind.FIXED_DATE, LocalDate.of(2027, 1, 31), null),
 				TODAY)).isEqualTo(LocalDate.of(2027, 1, 31));

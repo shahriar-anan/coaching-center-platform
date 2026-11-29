@@ -53,6 +53,12 @@ class LmsExamGrantIT extends PostgresIntegrationTest {
 	private LiveExamCourseGrants courseGrants;
 
 	@Autowired
+	private com.coachingcenter.api.exams.StudentLiveExamAccessService staffAccess;
+
+	@Autowired
+	private com.coachingcenter.api.lms.learn.LearnExamRefs examRefs;
+
+	@Autowired
 	private LmsDrafts drafts;
 
 	@Autowired
@@ -244,6 +250,37 @@ class LmsExamGrantIT extends PostgresIntegrationTest {
 		assertThat(courseGrants.holdsExam(student, exam, NOW)).isTrue();
 		assertThat(jdbc.queryForObject("select access_ends_at from live_exam_grants where lms_enrolment_id = ? and revoked_at is null",
 				Timestamp.class, enrolment).toInstant()).isEqualTo(later);
+	}
+
+	@Test
+	void aGrantAnAdminTookAwayIsNotGivenBackByTheNextSync() {
+		grants.grantForEnrolment(enrolment);
+		jdbc.update("update live_exam_grants set revoked_at = now(), revoke_reason = 'Taken back by hand' where lms_enrolment_id = ?",
+				enrolment);
+
+		grants.sync(enrolment);
+
+		assertThat(courseGrantCount(exam)).isEqualTo(1);
+		assertThat(courseGrants.holdsExam(student, exam, NOW)).isFalse();
+	}
+
+	@Test
+	void theStaffStudentPageListsTheCoursesGrants() {
+		grants.grantForEnrolment(enrolment);
+
+		assertThat(staffAccess.list(student, org.springframework.data.domain.PageRequest.of(0, 20)).getContent())
+			.anySatisfy(row -> assertThat(row.via()).isEqualTo("COURSE"));
+	}
+
+	@Test
+	void aPackageReferenceCountsTheExamsThatBelongToIt() {
+		UUID module = newPackage(newCategory());
+		UUID member = insertExam();
+		jdbc.update("insert into live_exam_package_exams (id, module_id, exam_id, position, added_at) values (?, ?, ?, 1, now())",
+				UUID.randomUUID(), module, member);
+
+		assertThat(examRefs.refresh(new LmsExamRef(module, "PACKAGE", "Package", "Package", "PACKAGE", null, null, null)).examCount())
+			.isEqualTo(1);
 	}
 
 	private int courseGrantCount(UUID examId) {
