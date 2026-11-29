@@ -45,9 +45,9 @@ this plan; check what the queue does with them.
 | **A. Dark release** | New API and web, migrations, courses **off** | Proves the shared code and migrations in production with nothing new on show; rollback is clean (no course data) |
 | **B. Switch on** | `COURSES_ENABLED=true` and the courses web build | Small and reversible; done with the Master Admin at hand to publish the first course |
 
-Between A and B: at least one exam day passes cleanly.
+Step B follows step A in the same session once the checks of A4 and A5 pass.
 
-## 4. Gates before step A (all must be green)
+## 4. Gates before deploying (all must be green)
 
 | # | Gate | Who | State 30 Nov |
 |---|---|---|---|
@@ -61,19 +61,13 @@ Between A and B: at least one exam day passes cleanly.
 | G8 | Client confirms the YouTube channel: embedding on, not monetised | Shahriar | Open |
 | G9 | Go for merge, push and release | Shahriar | |
 
-G6 to G8 may follow step A if Shahriar accepts it, but all must be green before step B.
+Every gate is green before step A (Shahriar, 30 Nov).
 
-## 5. Windows (Dhaka)
+## 5. Timing
 
-Rule, as in earlier releases: no sitting in progress, no payment started in the last 15 minutes, no exam opening, closing or
-releasing answers within 6 hours. Checked again by query just before the swap. Published exams (30 Nov): 30 Nov 14:00 to 23:59,
-then 2, 3, 5, 6, 9, 12 December. **Re-check on the day; new exams can be added.**
-
-| Window | Gap | Use |
-|---|---|---|
-| Tue 1 Dec, 02:00 to 05:00 | next exam 2 Dec 12:01 | Only if every gate is green; unlikely |
-| **Fri 4 Dec, 02:00 to 05:00** | next exam 5 Dec 12:01 | **Step A (recommended)** |
-| **Mon 7 Dec, any quiet hour (widest: 6 Dec 23:59 to 9 Dec 12:01)** | | **Step B (recommended)** |
+**Deploy as soon as every gate is green. The exam schedule does not decide the date** (Shahriar, 30 Nov). The earlier releases'
+quiet-window rule does not apply. The API restart takes under a minute; a student answering an exam, or returning from a payment,
+in that minute gets an error and has to retry. The pre-check A1.1 only reports how many are active at that moment.
 
 ## 6. Step A: dark release
 
@@ -89,7 +83,7 @@ then 2, 3, 5, 6, 9, 12 December. **Re-check on the day; new exams can be added.*
 4. Run G4 and G5 with exactly this jar.
 
 ### A1. Pre-checks (T minus 30 minutes)
-1. Quiet-window query (section 5). Stop if it fails.
+1. Report the sittings in progress and the payments started in the last 15 minutes (information, not a stop).
 2. Live preflight `MODE=live`: 0 failed.
 3. Record baselines: Flyway version, user counts, grants by source, paid exam orders and their sum, offline fee payments and sum,
    accounting entries and sum, notices and outbound mail counts; Finance summary for the year (screenshot or numbers).
@@ -122,12 +116,12 @@ Student: dashboard shows MCQ and Written as before; open an exam, a bought exam,
 the baseline, Payment records, Accounting (its ৳1 live check is still open: charge, pay, void), a staff student page. One real
 10 BDT exam payment through SSLCommerz, then Finance shows it (the callback code is shared).
 
-### A6. Watch until the next exam has run
-API errors, 5xx, the exam's sittings, payments. Then record the release in `docs/exam-site/reports/client-review-deploy.md`.
+### A6. Watch and record
+API errors, 5xx, sittings, payments; look again after the next exam. Record the release in `docs/exam-site/reports/client-review-deploy.md`.
 
 ## 7. Step B: switch courses on
 
-1. Gates G6 to G8 green. Quiet window. Fresh database dump (A2.1, A2.2).
+1. A4 and A5 passed. Fresh database dump (A2.1, A2.2).
 2. Set `COURSES_ENABLED=true`; restart `coaching-api`; check `Started`, `/api/v1/lms/courses` answers 200 `[]`.
 3. `deploy-web.ps1 -Package <on.tgz>`.
 4. Students now see Courses with "nothing published yet", so do the next steps in the same sitting.
