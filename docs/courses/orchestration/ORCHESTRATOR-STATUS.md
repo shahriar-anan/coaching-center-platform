@@ -107,6 +107,7 @@ Checked the plan for parallel safety:
 
 ## Log
 
+- 30 Nov: **browser check B1 to B10 complete**: 75 findings (`browser-check/findings-B*.md`), B10 passed. B3-06/09/11/13 fixed on the way (`af1f355f`). Triage in `browser-check/triage.md`: 2 blockers, bugs to fix without questions, 7 decisions (D1 to D7) for Shahriar. Check servers (API 8092 jar, web 3000, courses on, `cc_qa_lms`) left running for the re-check; restart them with `F:lms-browser-check	oolsservers.ps1 -Courses 1`.
 - 30 Nov: Shahriar gave the go for the browser check. B0 done: `cc_qa_lms` restored from the pre-courses sample dump, all 5 migrations applied; API jar on 8092 and web on 3000 (pids in `F:lms-browser-check
 otespids.json`); helper `tools/bc.mjs` proved with all 12 roles. Stage agents run one at a time.
 - 30 Nov: **code review before the browser check** (Shahriar). Fixed in `1d343bf4`, each with a test: instalments of an archived course could not be paid online; course exam grants kept the old end after an extension and were never restored after an access end; exam items added after enrolment were never granted (now on every sync, and on publish for enrolled students); office payments were accepted on a revoked enrolment; voiding a refunded payment could leave a negative paid total; a free course could not be taken again after its access ended, and a double click could hit the one-enrolment rule; options without an id were accepted. 105 tests in 13 affected API classes pass; course web tests 77 pass. Browser check still waiting for Shahriar's go.
