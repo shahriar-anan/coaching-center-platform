@@ -232,6 +232,16 @@ class LmsCoursePaymentRecordsIT extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void theStaffPaymentListNamesTheStudentAsAnObject() throws Exception {
+		UUID payment = office.recordPayment(enrolment, master, Role.MASTER_ADMIN, input("100", "CASH", today));
+
+		JsonNode who = rowOf(getJson(masterToken, "/api/v1/staff/lms/payments"), payment).get("student");
+		assertThat(who.get("id").asText()).isEqualTo(student.toString());
+		assertThat(who.get("name").asText()).isNotBlank();
+		assertThat(who.get("phone").asText()).isNotBlank();
+	}
+
+	@Test
 	void aCorrectionCannotGoBelowWhatWasRefunded() throws Exception {
 		UUID payment = office.recordPayment(enrolment, master, Role.MASTER_ADMIN, input("4000", "CASH", today));
 		office.refund(enrolment, master, new BigDecimal("3000"), "Returned");

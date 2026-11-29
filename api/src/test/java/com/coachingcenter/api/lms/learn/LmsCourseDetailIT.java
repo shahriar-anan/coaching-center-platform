@@ -14,9 +14,11 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.coachingcenter.api.auth.CapturingEmailConfig;
 import com.coachingcenter.api.lms.LmsItemDraft;
@@ -43,6 +45,9 @@ class LmsCourseDetailIT extends LearnTestSupport {
 
 	private UUID course;
 
+	@Autowired
+	private LearnCourseReader reader;
+
 	@BeforeEach
 	void setUp() {
 		setUpUsers();
@@ -52,6 +57,16 @@ class LmsCourseDetailIT extends LearnTestSupport {
 		soonClass = item(LmsItemKind.CLASS, false, Instant.now().plus(5, ChronoUnit.DAYS), "soon-video", 20);
 		course = publish(draft("Physics " + UUID.randomUUID(), BigDecimal.valueOf(3960), List.of(freeClass, paidClass, paidExam,
 				soonClass)));
+	}
+
+	@Test
+	void anInstructorsPhotoIsServedFromThePublicAddress() {
+		UUID profile = UUID.randomUUID();
+		new JdbcTemplate(dataSource).update(
+				"insert into lms_instructors (id, name_en, name_bn, photo_stored_name) values (?, 'Teacher', 'শিক্ষক', 'face.jpg')",
+				profile);
+
+		assertThat(reader.instructor(profile).orElseThrow().photoUrl()).isEqualTo("/api/v1/public/lms/files/face.jpg");
 	}
 
 	@Test
