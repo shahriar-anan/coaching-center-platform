@@ -423,7 +423,6 @@ public class PaymentRecordService {
 	@Transactional
 	public EditView finalizeEdit(UUID actorId, UUID editId) {
 		Map<String, Object> row = waiting(editId);
-		refuseOwnDecision(actorId, row);
 		String kind = (String) row.get("kind");
 		UUID paymentId = (UUID) row.get("payment_id");
 		String status = statusOf(kind, paymentId);
@@ -448,7 +447,6 @@ public class PaymentRecordService {
 			throw validation(List.of(new FieldErrorDetail("reason", "Give a reason of 1 to 500 characters.")));
 		}
 		Map<String, Object> row = waiting(editId);
-		refuseOwnDecision(actorId, row);
 		jdbc.update("update payment_edits set status = 'REJECTED', decided_by = ?, decided_at = ?, decision_reason = ? where id = ?",
 				actorId, Timestamp.from(clock.instant()), reason, editId);
 		audit.record(AuditRecorder.PAYMENT_EDIT_REJECTED, AuditRecorder.PAYMENT_EDIT_ENTITY, editId);
@@ -474,13 +472,6 @@ public class PaymentRecordService {
 			case DIRECT -> installments.correctPayment(paymentId, after.amount(), after.paidOn(), after.method(), after.reference(), after.note());
 			case COURSE -> courses.correctPayment(paymentId, after.amount(), after.paidOn(), after.method(), after.reference(), after.note());
 			default -> throw OfflineSupport.notFound();
-		}
-	}
-
-	/** A correction is decided by someone other than the person who asked for it (a System Admin's never by the System Admin). */
-	private static void refuseOwnDecision(UUID actorId, Map<String, Object> row) {
-		if (actorId.equals(row.get("requested_by"))) {
-			throw new ApiException(ErrorCode.ACCESS_DENIED, HttpStatus.FORBIDDEN, "Access is denied.");
 		}
 	}
 

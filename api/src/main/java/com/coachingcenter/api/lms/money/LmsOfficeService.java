@@ -160,6 +160,10 @@ public class LmsOfficeService {
 			throw new ApiException(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST, "The amount is more than is owed.",
 					List.of(new FieldErrorDetail("amount", "The most this payment can be is BDT " + room.toPlainString() + ".")));
 		}
+		if (enrolments.paid(enrolmentId).subtract(oldAmount).add(amount).signum() < 0) {
+			throw new ApiException(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST, "The amount is less than was refunded.",
+					List.of(new FieldErrorDetail("amount", "This payment cannot go below what has been refunded.")));
+		}
 		jdbc.update("update lms_payments set amount = ?, paid_on = ?, method = ?, reference = ?, note = ? where id = ?",
 				amount.setScale(2, RoundingMode.HALF_UP), paidOn, method, blankToNull(reference), blankToNull(note), paymentId);
 		examGrants.sync(enrolmentId);

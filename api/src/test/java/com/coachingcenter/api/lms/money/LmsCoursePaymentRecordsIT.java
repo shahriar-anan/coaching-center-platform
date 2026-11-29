@@ -36,8 +36,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.PostgresIntegrationTest;
 import com.coachingcenter.api.auth.Role;
-import com.coachingcenter.api.common.error.ApiException;
-import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.lms.LmsEnrolmentReader;
 import com.coachingcenter.api.lms.LmsEnrolmentStatus;
 import com.coachingcenter.api.lms.LmsTestData;
@@ -200,7 +198,10 @@ class LmsCoursePaymentRecordsIT extends PostgresIntegrationTest {
 		assertThat(enrolments.paid(enrolment)).isEqualByComparingTo("4000");
 		assertThat(idsOf(getJson(masterToken, "/api/v1/payment-records/edits?status=PENDING"))).contains(editId);
 
-		// The System Admin cannot approve it, and nothing changes.
+		// The System Admin cannot approve or reject it, and nothing changes.
+		mockMvc.perform(post("/api/v1/payment-edits/" + editId + "/reject").header("Authorization", "Bearer " + sysToken)
+			.contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"No\"}"))
+			.andExpect(status().isForbidden());
 		mockMvc.perform(post("/api/v1/payment-edits/" + editId + "/finalize").header("Authorization", "Bearer " + sysToken))
 			.andExpect(status().isForbidden());
 		assertThat(enrolments.paid(enrolment)).isEqualByComparingTo("4000");
@@ -216,20 +217,6 @@ class LmsCoursePaymentRecordsIT extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void aSystemAdminCannotApproveOrRejectACorrectionTheyAsked() throws Exception {
-		UUID payment = office.recordPayment(enrolment, master, Role.MASTER_ADMIN, input("4000", "CASH", today));
-		PaymentRecordService.EditView edit = records.propose(sysAdmin, false, Set.of(PaymentRecordService.COURSE),
-				PaymentRecordService.COURSE, payment, json.readTree("{\"amount\":\"3000\",\"reason\":\"Typo\"}"));
-		assertThat(edit.status()).isEqualTo("PENDING");
-
-		assertThatThrownBy(() -> records.finalizeEdit(sysAdmin, edit.id())).isInstanceOfSatisfying(ApiException.class,
-				error -> assertThat(error.code()).isEqualTo(ErrorCode.ACCESS_DENIED));
-		assertThatThrownBy(() -> records.rejectEdit(sysAdmin, edit.id(), "No")).isInstanceOfSatisfying(ApiException.class,
-				error -> assertThat(error.code()).isEqualTo(ErrorCode.ACCESS_DENIED));
-		assertThat(enrolments.paid(enrolment)).isEqualByComparingTo("4000");
-	}
-
-	@Test
 	void aCorrectionIsNotMadeOnAnOnlinePaymentOrARefund() throws Exception {
 		UUID online = onlinePayment(new BigDecimal("1000"));
 		UUID refund = LmsTestData.payment(jdbc, enrolment, new BigDecimal("500"), today, true, master);
@@ -242,6 +229,18 @@ class LmsCoursePaymentRecordsIT extends PostgresIntegrationTest {
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"amount\":\"900\",\"reason\":\"Changed\"}"))
 			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void aCorrectionCannotGoBelowWhatWasRefunded() throws Exception {
+		UUID payment = office.recordPayment(enrolment, master, Role.MASTER_ADMIN, input("4000", "CASH", today));
+		office.refund(enrolment, master, new BigDecimal("3000"), "Returned");
+
+		mockMvc.perform(post("/api/v1/payment-records/COURSE/" + payment + "/edits").header("Authorization", "Bearer " + masterToken)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"amount\":\"2999\",\"reason\":\"Too low\"}"))
+			.andExpect(status().isBadRequest());
+		assertThat(jdbc.queryForObject("select amount from lms_payments where id = ?", BigDecimal.class, payment)).isEqualByComparingTo("4000");
 	}
 
 	@Test
