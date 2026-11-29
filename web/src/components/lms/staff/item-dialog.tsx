@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber } from "@/lib/format";
 import { checkYoutube, useExamOptions } from "@/lib/api/lms/staff";
@@ -63,7 +63,13 @@ export function ItemDialog({
   const [check, setCheck] = useState<LmsYoutubeCheck | null>(initial.videoId ? { ok: true, videoId: initial.videoId, title: null, thumbnailUrl: initial.thumbnailUrl, reason: null } : null);
   const [checking, setChecking] = useState(false);
   const [examQuery, setExamQuery] = useState("");
-  const exams = useExamOptions(examQuery);
+  // The picker asks the server only after a pause in typing (300 ms), so one request covers a word, not each letter.
+  const [examSearch, setExamSearch] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setExamSearch(examQuery.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [examQuery]);
+  const exams = useExamOptions(examSearch);
   const set = (patch: Partial<LmsItemDraft>) => setItem((current) => ({ ...current, ...patch }));
 
   const linkChanged = item.kind === "CLASS" && link.trim() !== (initial.videoId ? `https://youtu.be/${initial.videoId}` : "");

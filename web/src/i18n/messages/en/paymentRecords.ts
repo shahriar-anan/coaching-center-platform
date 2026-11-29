@@ -57,6 +57,7 @@ const paymentRecords = {
     PACKAGE: "Package",
     EXAM: "Exam",
     BATCH: "Batch",
+    COURSE: "Course",
     CLASS: "Class",
     OTHER: "For",
     STAFF: "Pay",

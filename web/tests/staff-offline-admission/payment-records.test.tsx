@@ -197,6 +197,37 @@ describe("every money stream on one page (16 Nov)", () => {
     expect(screen.getByText(/money in .*3,450\.00.* money out .*1,000\.00.* net .*2,450\.00/)).toBeInTheDocument();
   });
 
+  it("lists course office payments as editable rows and online course payments read-only with a link to the courses", async () => {
+    mockApi({
+      "GET /api/v1/payment-records": [
+        row({ kind: "COURSE", id: "cp-1", amount: "2000.00", itemType: "COURSE", itemNameEn: "Course one", itemNameBn: "কোর্স এক", personName: "Nasrin Akter" }),
+        row({
+          kind: "COURSE",
+          id: "cp-2",
+          amount: "1500.00",
+          method: "ONLINE",
+          reference: "TRAN-9",
+          itemType: "COURSE",
+          itemNameEn: "Course two",
+          itemNameBn: "কোর্স দুই",
+          personName: "Jamal Hossain",
+          editable: false,
+        }),
+      ],
+      "GET /api/v1/payment-records/edits": [],
+      "GET /api/v1/offline-batches": [],
+    });
+    renderWithProviders(<PaymentRecordsPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/payment-records" });
+
+    const office = (await screen.findAllByText("Nasrin Akter"))[0]?.closest("tr") as HTMLElement;
+    expect(within(office).getByText("Course payment")).toBeInTheDocument();
+    expect(within(office).getByText(/Course: Course one/)).toBeInTheDocument();
+    expect(within(office).getByRole("button", { name: "Edit" })).toBeInTheDocument();
+    const online = (await screen.findAllByText("Jamal Hossain"))[0]?.closest("tr") as HTMLElement;
+    expect(within(online).queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(within(online).getByRole("link", { name: "Open courses" })).toHaveAttribute("href", "/staff/courses");
+  });
+
   it("shows only the sources of money out when Money out is chosen, and asks the API for them", async () => {
     const api = routes();
     renderWithProviders(<PaymentRecordsPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/payment-records?direction=EXPENSE" });

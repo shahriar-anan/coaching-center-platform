@@ -7,6 +7,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { formatDate, formatMoney, formatNumber, pickTitle } from "@/lib/format";
 import { useCreateCourse, useStaffCategories, useStaffCourses, useStaffPayments, useMarkReviewed, type StaffLmsPayment } from "@/lib/api/lms/staff";
 import { useLmsRole, useErrorText } from "@/components/lms/shared/lms-common";
+import { takenByLabel } from "@/components/lms/shared/taken-by";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -183,7 +184,7 @@ function ToReview() {
         { key: "student", header: t("courses.staff.colStudent"), cell: (row) => row.student.name },
         { key: "course", header: t("courses.staff.colCourse"), cell: (row) => pickTitle({ titleEn: row.courseTitleEn, titleBn: row.courseTitleBn }, locale), mobileHidden: true },
         { key: "amount", header: t("courses.staff.colAmount"), align: "end", cell: (row) => formatMoney(row.amount, locale) },
-        { key: "by", header: t("courses.staff.colRecordedBy"), cell: (row) => row.recordedBy ?? "", mobileHidden: true },
+        { key: "by", header: t("courses.staff.colRecordedBy"), cell: (row) => takenByLabel(row.recordedBy, t("courses.staff.byStaff")) ?? "", mobileHidden: true },
         {
           key: "action",
           header: "",

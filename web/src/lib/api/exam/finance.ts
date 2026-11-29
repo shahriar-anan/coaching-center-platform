@@ -12,10 +12,11 @@ import type { BatchView } from "@/lib/api/exam/offline-admin";
 export const FINANCE_SOURCES = [
   "ONLINE_ORDERS",
   "DIRECT_ENROLMENT",
-  "COURSES",
+  "COURSE_PAYMENTS",
   "OFFLINE_FEES",
   "OTHER_ONLINE",
   "ACCOUNTS_INCOME",
+  "COURSE_REFUNDS",
   "STAFF_PAY",
   "OFFLINE_INSTRUCTORS",
   "ACCOUNTS_EXPENSE",
@@ -23,9 +24,9 @@ export const FINANCE_SOURCES = [
 
 export type FinanceSource = (typeof FINANCE_SOURCES)[number];
 
-export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSES", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME"];
+export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME"];
 
-export const EXPENSE_SOURCES: readonly FinanceSource[] = ["STAFF_PAY", "OFFLINE_INSTRUCTORS", "ACCOUNTS_EXPENSE"];
+export const EXPENSE_SOURCES: readonly FinanceSource[] = ["COURSE_REFUNDS", "STAFF_PAY", "OFFLINE_INSTRUCTORS", "ACCOUNTS_EXPENSE"];
 
 /** The sources that exist only with the offline segment (plan 9, side effect 6). */
 export const OFFLINE_SOURCES: readonly FinanceSource[] = ["OFFLINE_FEES", "OFFLINE_INSTRUCTORS"];
