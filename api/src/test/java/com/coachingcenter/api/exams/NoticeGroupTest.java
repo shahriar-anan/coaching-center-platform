@@ -33,9 +33,9 @@ class NoticeGroupTest {
 	void theTabKindsCoverTheSameSplitAsTheMapping() {
 		assertThat(NoticeGroup.RESULTS.kinds()).containsExactlyInAnyOrder("MCQ_SCORE", "WRITTEN_RESULT", "OFFLINE_RESULT_PUBLISHED",
 				"OFFLINE_RESULT_UPDATED");
-		assertThat(NoticeGroup.ANNOUNCEMENTS.kinds()).containsExactly("ANNOUNCEMENT");
+		assertThat(NoticeGroup.ANNOUNCEMENTS.kinds()).containsExactlyInAnyOrder("ANNOUNCEMENT", "COURSE_ANNOUNCEMENT");
 		assertThat(NoticeGroup.EXAMS.kinds()).containsExactlyInAnyOrder("MCQ_SCORE", "WRITTEN_RESULT", "OFFLINE_RESULT_PUBLISHED",
-				"OFFLINE_RESULT_UPDATED", "ANNOUNCEMENT");
+				"OFFLINE_RESULT_UPDATED", "ANNOUNCEMENT", "COURSE_ANNOUNCEMENT");
 	}
 
 	@Test

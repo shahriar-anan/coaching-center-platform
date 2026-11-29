@@ -255,8 +255,7 @@ class LmsExamGrantIT extends PostgresIntegrationTest {
 	@Test
 	void aGrantAnAdminTookAwayIsNotGivenBackByTheNextSync() {
 		grants.grantForEnrolment(enrolment);
-		jdbc.update("update live_exam_grants set revoked_at = now(), revoke_reason = 'Taken back by hand' where lms_enrolment_id = ?",
-				enrolment);
+		courseGrants.revoke(enrolment, "Taken back by hand", NOW);
 
 		grants.sync(enrolment);
 
