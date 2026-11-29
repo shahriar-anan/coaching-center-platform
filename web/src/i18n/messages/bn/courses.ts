@@ -12,7 +12,7 @@ const courses = {
   progress: "{done} / {total} সম্পন্ন",
   coverAlt: "{title} কোর্সের ছবি",
   coverWord: "কোর্স",
-  payments: { title: "কোর্সের পেমেন্ট", voided: "বাতিল", refund: "ফেরত দেওয়া হয়েছে", takenBy: "গ্রহণ করেছেন {name}" },
+  payments: { title: "কোর্সের পেমেন্ট", voided: "বাতিল", refund: "ফেরত দেওয়া হয়েছে" },
 
   catalog: {
     title: "কোর্স",
