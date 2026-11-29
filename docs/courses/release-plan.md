@@ -54,8 +54,8 @@ Step B follows step A in the same session once the checks of A4 and A5 pass.
 | G1 | Browser re-check of the fixes finished (`orchestration/browser-check/recheck.md`), anything broken fixed with tests | Claude | Running; one result in |
 | G2 | Final report with verdict (`browser-check/report.md`) | Claude | Not written |
 | G3 | If code changed after gate 3: affected tests; one full API and web run on the release commit | Claude | |
-| G4 | **Rollback rehearsal** on a copy of the newest production dump: new jar migrates, courses on, create a course and a course exam grant, then the **live jar** `api-ca7f97ae.jar` starts on that database, student exam list, sign-in, Finance and Payment records answer 200 with 0 errors; then the new jar again | Claude | Not done |
-| G5 | Migration rehearsal (browser-check B10) repeated with the **release jar** on the newest dump | Claude | Passed 30 Nov on an earlier build |
+| G4 | **Rollback rehearsal** on a copy of the newest production dump: new jar migrates, courses on, create a course and a course exam grant, then the **live jar** `api-ca7f97ae.jar` starts on that database, student exam list, sign-in, Finance and Payment records answer 200 with 0 errors; then the new jar again | Claude | **Passed 30 Nov** (`orchestration/browser-check/g4-g5-rehearsal.md`); repeat if `api/` changes |
+| G5 | Migration rehearsal (browser-check B10) repeated with the **release jar** on the newest dump | Claude | **Passed 30 Nov** on the dump of 29 Nov; repeat if `api/` changes |
 | G6 | Mail delivering (section 1.1) | Shahriar | Broken |
 | G7 | Shahriar's look at the screens on the test site, and one class video on a real iPhone | Shahriar | |
 | G8 | Client confirms the YouTube channel: embedding on, not monetised | Shahriar | Open |
@@ -141,6 +141,7 @@ API errors, 5xx, sittings, payments; look again after the next exam. Record the 
 |---|---|
 | Problem only in courses, after B | Set `COURSES_ENABLED=false`, restart the API, deploy the `off` web package. Course data stays. Check no course order is still `INITIATED` first (its callback would answer 404): settle it before |
 | Problem in the existing site, after A or B | Stop `coaching-api`, restore `api.jar.before-courses-<stamp>`, start; stop `coaching-web`, move `/opt/coaching-web` aside, restore `/opt/coaching-web.before-<stamp>`, start. **Both together.** The database stays at 112 (G4 proves the old jar runs on it) |
+| Rolling back after course students exist | The old release lets them keep course exams and ignores locks and end dates. Revoke with the SQL in `g4-g5-rehearsal.md` if that matters. Queued course mails are dropped |
 | After step B with real course sales | Do not roll back the code if it can be avoided: the old release cannot see course payments or access. Switch courses off and fix forward |
 | Data damaged | Last resort, Shahriar's decision: restore the pre-release dump; everything entered since is lost and is re-entered from SSLCommerz and the office records |
 
