@@ -79,6 +79,14 @@ Tests: `npx tsc --noEmit -p .`, `npx vitest run tests/lms` and the touched test 
 2. Tests that used the sample store move to mocked `fetch` (as the exam tests do) or are deleted when they only tested the store.
 3. Grep finds no `preview` import under `web/src`; full vitest, lint, typecheck, `npm run build` with `NEXT_PUBLIC_COURSES=1`.
 
+4. With the courses switch off (`coursesEnabled` false), Payment records offers no `COURSE` kind or filter and Finance lists no course
+   source (the API still names them). Add a test for each.
+5. **Shape check:** compare every type in `lib/api/lms/types.ts` and every request body the web sends with the API's Java records and
+   controllers (field names, nulls: the API **omits** null fields, enum values, query parameters, paging). Fix the web where the web is
+   wrong; list in the report each case where the API is wrong or missing, with file and line. The API is not W5's to edit.
+6. **Report only, do not build:** for each of these plan items say whether it exists and where: course cover upload; the course section
+   or link on `/staff/enrol`; courses in staff quick search; link previews on course pages; the per-class watch report on the Students tab.
+
 ## 3. Decisions already made (do not reopen)
 
 - Q1: `downloadable` off hides only the Download button; the server keeps serving the file inline. Nothing to build.
