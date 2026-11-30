@@ -1,6 +1,6 @@
 # Online courses: release plan
 
-Written 30 Nov 2026 (05:45 Dhaka) from a read-only check of the live server. **Step A ran 30 Nov 06:33 Dhaka** (record in `docs/exam-site/reports/client-review-deploy.md`); step B has not. Each release step needs
+Written 30 Nov 2026 (05:45 Dhaka) from a read-only check of the live server. **Step A ran 30 Nov 06:33 Dhaka** (record in `docs/exam-site/reports/client-review-deploy.md`); step B ran 06:40 (live checks of B5 open). Each release step needs
 Shahriar's go. Replaces section 16 of [course-feature-plan.md](course-feature-plan.md).
 
 ## 1. Live state (checked 30 Nov, 05:38 Dhaka)

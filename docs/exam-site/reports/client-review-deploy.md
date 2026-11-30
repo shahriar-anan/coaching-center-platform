@@ -603,3 +603,21 @@ the merge of `lms/integration`, pushed). Released by the agent on Shahriar's go,
 Rollback (both together; the database stays at 112):
 - **API:** stop `coaching-api`, copy `api.jar.before-courses-20261130-003040` over `api.jar`, start it.
 - **Website:** stop `coaching-web`, move `/opt/coaching-web` aside, put `/opt/coaching-web.before-20261130-003335` back, start it.
+
+## Online courses, step B (switched on), 30 November 2026 (Dhaka)
+
+On Shahriar's word ("switch on"), 06:40 Dhaka. He had not reported the signed-in checks of plan step A5.
+
+- **Before:** 0 sittings in progress, 0 exam orders started in 15 minutes, 0 courses, 0 API errors since step A.
+- **Backups** (stamp `20261130-004023`): `/var/backups/coaching/coaching-pre-courses-on-20261130-004023.dump` (771 entries,
+  `4fbb6e00…d93a`) and `/etc/coaching-api.env.before-courses-on-20261130-004023`, both on the box.
+- **API:** `COURSES_ENABLED=true`, restarted, started in 13.6 s, 0 errors, `/api/v1/lms/courses` 200 `[]`.
+- **Website:** `web-1d0f1e85-on.tgz`, build `t3UTRguVmYa1pkZxj7vgn`, up after 1 s. Previous (courses off):
+  `/opt/coaching-web.before-20261130-004050`.
+- **Checks after:** home (links to `/courses` and `/admission`), `/courses`, `/admission`, `/exams`, admin login 200; `/books`
+  404; course, Finance and Payment records staff routes 401 without a sign-in; PDF worker unchanged.
+- **Open (signed in, Shahriar):** create and publish a test course, a 10 BDT instalment purchase, an office payment, void, refund,
+  archive. The agent has no staff sign-in on production and created no data there.
+
+Rollback of step B: check no course order is `INITIATED`; set `COURSES_ENABLED=false`, restart `coaching-api`; deploy
+`web-1d0f1e85-off.tgz` with `deploy-web.ps1`. Course data stays.
