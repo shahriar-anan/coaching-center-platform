@@ -349,10 +349,10 @@ export function DateTimeInput({
   ];
 
   return (
-    <div ref={wrapRef} className={cn("relative grid gap-2", className)}>
-      <div className="grid gap-3 sm:flex sm:flex-wrap sm:items-end">
+    <div ref={wrapRef} className={cn("relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2", className)}>
+      <div className="grid min-w-0 gap-3 sm:flex sm:flex-wrap sm:items-end">
         {/* The calendar is the date field's own picker, so its button sits beside the typed date. */}
-        <div className={cn("flex items-end gap-2", clearable ? "sm:w-80" : "sm:w-56")}>
+        <div className={cn("flex min-w-0 max-w-full items-end gap-2", clearable ? "sm:w-80" : "sm:w-56")}>
           <label className="grid min-w-0 flex-1 gap-1 text-meta text-muted">
             <span>{t("common.dateTime.date")}</span>
             <input

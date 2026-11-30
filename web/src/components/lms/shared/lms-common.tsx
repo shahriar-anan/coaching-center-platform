@@ -55,7 +55,7 @@ export function CourseCover({ src, title, className, band = false }: { src: stri
     <div className={cn("relative w-full overflow-hidden bg-band text-on-band", band ? "h-40 lg:aspect-video lg:h-auto" : "aspect-video", className)}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={t("courses.coverAlt", { title })} loading="lazy" className="absolute inset-0 size-full object-cover" />
+        <img src={assetSrc(src)} alt={t("courses.coverAlt", { title })} loading="lazy" className="absolute inset-0 size-full object-cover" />
       ) : (
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-band via-band to-accent/70">
           <span className="absolute -end-8 -top-8 size-40 rounded-full bg-accent/20" />

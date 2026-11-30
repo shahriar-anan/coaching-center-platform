@@ -121,9 +121,9 @@ function LearnBody({ data }: { data: LmsItemDetail }) {
             <span className="truncate">{courseTitle}</span>
           </Link>
           <span className="tabular-nums text-muted">
-            {t("courses.learn.position", { n: formatNumber(position, locale), total: formatNumber(counted.length, locale) })}
+            {t("courses.learn.position", { n: formatNumber(position, locale), total: formatNumber(all.length, locale) })}
             {" · "}
-            {t("courses.progress", { done: formatNumber(doneCount, locale), total: formatNumber(all.length, locale) })}
+            {t("courses.progress", { done: formatNumber(doneCount, locale), total: formatNumber(counted.length, locale) })}
           </span>
         </div>
 

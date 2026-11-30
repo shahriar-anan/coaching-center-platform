@@ -51,9 +51,9 @@ Step B follows step A in the same session once the checks of A4 and A5 pass.
 
 | # | Gate | Who | State 30 Nov |
 |---|---|---|---|
-| G1 | Browser re-check of the fixes finished (`orchestration/browser-check/recheck.md`), anything broken fixed with tests | Claude | Running; one result in |
-| G2 | Final report with verdict (`browser-check/report.md`) | Claude | Not written |
-| G3 | If code changed after gate 3: affected tests; one full API and web run on the release commit | Claude | |
+| G1 | Browser re-check of the fixes finished (`orchestration/browser-check/recheck.md`), anything broken fixed with tests | Claude | **Done 30 Nov** |
+| G2 | Final report with verdict (`browser-check/report.md`) | Claude | **Done 30 Nov** (`orchestration/browser-check/report.md`) |
+| G3 | If code changed after gate 3: affected tests; one full API and web run on the release commit | Claude | **Done 30 Nov** (report); repeat only if code changes |
 | G4 | **Rollback rehearsal** on a copy of the newest production dump: new jar migrates, courses on, create a course and a course exam grant, then the **live jar** `api-ca7f97ae.jar` starts on that database, student exam list, sign-in, Finance and Payment records answer 200 with 0 errors; then the new jar again | Claude | **Passed 30 Nov** (`orchestration/browser-check/g4-g5-rehearsal.md`); repeat if `api/` changes |
 | G5 | Migration rehearsal (browser-check B10) repeated with the **release jar** on the newest dump | Claude | **Passed 30 Nov** on the dump of 29 Nov; repeat if `api/` changes |
 | G6 | Mail delivering (section 1.1) | Shahriar | Broken |

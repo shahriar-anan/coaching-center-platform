@@ -107,6 +107,7 @@ Checked the plan for parallel safety:
 
 ## Log
 
+- 30 Nov: re-check done (38 of 44 fixed at first; the rest fixed or explained). Final web 2374 tests, build with courses off and on. Rehearsals G4 and G5 pass. Report `browser-check/report.md`: code ready; release waits on G6 to G9 of `../release-plan.md`. Test site left running on `cc_qa_lms`.
 - 30 Nov: triage approved (D1 to D7 as recommended). Fixes committed (`fd23f544`, `56449529` and test commits). Gate 3: API full on a rebuilt database 1670 tests, 2 test-only failures fixed and rerun green; web 349 files, 2374 tests, typecheck, lint 7 old errors, production build with courses on. Not changed on purpose: B3-04, B3-08 (iPhone only), B5-06 (hint says it), and the later list. Browser re-check running (`browser-check/recheck.md`).
 - 30 Nov: **browser check B1 to B10 complete**: 75 findings (`browser-check/findings-B*.md`), B10 passed. B3-06/09/11/13 fixed on the way (`af1f355f`). Triage in `browser-check/triage.md`: 2 blockers, bugs to fix without questions, 7 decisions (D1 to D7) for Shahriar. Check servers (API 8092 jar, web 3000, courses on, `cc_qa_lms`) left running for the re-check; restart them with `F:lms-browser-check	oolsservers.ps1 -Courses 1`.
 - 30 Nov: Shahriar gave the go for the browser check. B0 done: `cc_qa_lms` restored from the pre-courses sample dump, all 5 migrations applied; API jar on 8092 and web on 3000 (pids in `F:lms-browser-check

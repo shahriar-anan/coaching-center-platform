@@ -410,7 +410,7 @@ function NoticesView() {
         ) : query.isError && rows.length === 0 ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
         ) : rows.length === 0 ? (
-          params.page === 0 ? (
+          params.page === 0 && tab !== "ANNOUNCEMENTS" ? (
             <EmptyState
               title={t(`notices.emptyTab.${tab}`)}
               body={t("notices.emptyBody")}
