@@ -621,3 +621,16 @@ On Shahriar's word ("switch on"), 06:40 Dhaka. He had not reported the signed-in
 
 Rollback of step B: check no course order is `INITIATED`; set `COURSES_ENABLED=false`, restart `coaching-api`; deploy
 `web-1d0f1e85-off.tgz` with `deploy-web.ps1`. Course data stays.
+
+## Number field fix, 30 November 2026 (Dhaka)
+
+Website only, 06:55 Dhaka, on Shahriar's go. Code `0523fed6`: a number field holding 0 showed a typed 15 as "015".
+
+- **Tests:** new `number-input` test, course tests (81 with it), exam form and other tests using the field; typecheck clean.
+- **Website:** `F:/cc-releases/web-0523fed6-on.tgz` (`5ad4b0df…d800`), build `alHIemVMWxUAfmVb7Drx1`, `OFFLINE_ADMISSION=1 COURSES=1`.
+  Up after 1 s. Previous: `/opt/coaching-web.before-20261130-005553`. No API or database change.
+- **Checks after:** public pages and admin login 200, 0 API errors, 0 5xx.
+- **Course payment test (Shahriar, before this swap):** one course published 06:48, one ৳15 SSLCommerz payment succeeded 06:49
+  (IPN 200, return 302), one active enrolment, enrolment and payment notices, course archived 06:50. No receipt mail was queued
+  (the rule skips a student without a verified email). Not seen by the agent: Finance and Payment records on screen. No office
+  payment, void or refund recorded.
