@@ -7,6 +7,8 @@ const common = {
   },
   nav: {
     dashboard: "ড্যাশবোর্ড",
+    courses: "কোর্স",
+    myCourses: "আমার কোর্স",
     myBatches: "আমার অফলাইন ব্যাচ",
     home: "হোম",
     myExams: "আমার অর্ডার",
@@ -75,6 +77,9 @@ const common = {
     STUDENT: "শিক্ষার্থী",
   },
   staffNav: {
+    courses: "কোর্স",
+    courseCategories: "কোর্সের বিভাগ",
+    courseInstructors: "কোর্সের শিক্ষক",
     announcements: "ঘোষণা",
     noticeBoard: "নোটিশ বোর্ড",
     reviews: "রিভিউ",
@@ -189,6 +194,8 @@ const common = {
     drop: "ফাইলটি এখানে টেনে আনুন, অথবা",
     replace: "ফাইল বদলান",
     notPdf: "ফাইলটি পিডিএফ নয়। একটি পিডিএফ ফাইল বেছে নিন।",
+    notImage: "ফাইলটি ছবি নয়। একটি JPEG, PNG বা WebP ছবি বেছে নিন।",
+    chooseImage: "একটি ছবি বেছে নিন",
     notPdfOrImage: "ফাইলটি পিডিএফ বা ছবি নয়। একটি পিডিএফ, JPEG, PNG বা WebP ফাইল বেছে নিন।",
     pdfOrImage: "একটি পিডিএফ ফাইল বেছে নিন, অথবা কাগজের ছবি দিন",
     readFailed: "ফাইলটি পড়া যায়নি। ফাইলটি ফোনে সেভ করে আবার বেছে নিন।",
@@ -296,6 +303,7 @@ const common = {
     label: "সূচি",
   },
   quickSearch: {
+    courses: "কোর্স",
     open: "খুঁজুন",
     label: "দ্রুত অনুসন্ধান",
     placeholder: "শিক্ষার্থী বা প্যাকেজ খুঁজুন (/)",
@@ -321,6 +329,7 @@ const common = {
         EXAM: "এই পরীক্ষা",
         ROSTER: "রোস্টার",
         MANUAL: "প্রশাসক দিয়েছেন",
+        COURSE: "কোর্স",
       },
       selectExam: "এই পরীক্ষাটি বেছে নিন",
       selectedCount: "{count}টি পরীক্ষা বেছে নেওয়া হয়েছে",

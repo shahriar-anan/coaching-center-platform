@@ -119,5 +119,14 @@ public enum StaffNotificationKind {
 	PAYMENT_EDIT_FINALIZED,
 
 	/** To the person who asked: the Master Admin rejected their correction of a payment. Payload: personName, amount, reason. */
-	PAYMENT_EDIT_REJECTED
+	PAYMENT_EDIT_REJECTED,
+
+	/** To the Master Admin: a staff member saved changes to a published course, waiting for approval. Payload: courseTitleEn, courseTitleBn. */
+	COURSE_CHANGES_WAITING,
+
+	/** To the admins and the course's linked instructors: a student asked a question. Payload: courseTitleEn, courseTitleBn, itemTitleEn, itemTitleBn. */
+	COURSE_QUESTION,
+
+	/** To the Master Admin: a System Admin's course payment waits for review. Payload: studentName, courseTitleEn, courseTitleBn, amount. */
+	COURSE_PAYMENT_TO_REVIEW
 }

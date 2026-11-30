@@ -86,7 +86,7 @@ function StudentAccessContent({ studentId, studentName }: { studentId: string; s
       align: "end",
       cell: (row) => (
         <div className="flex flex-wrap justify-end gap-2">
-          {row.grantId ? (
+          {row.grantId && row.via !== "COURSE" ? (
             <Button variant="danger" size="sm" onClick={() => setRevoking(row)}>
               {t("staffAdmin.access.revoke")}
             </Button>

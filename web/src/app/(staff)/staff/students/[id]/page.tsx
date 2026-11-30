@@ -20,6 +20,8 @@ import { RequireStaff } from "@/lib/auth/guards";
 import { useStudent, useUpdateStudentName } from "@/lib/api/exam/staff-people";
 import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
+import { coursesEnabled } from "@/lib/config";
+import { StudentCoursesSection } from "@/components/lms/staff/student-courses-section";
 
 export default function StaffStudentPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -98,6 +100,8 @@ function StudentDetail({ id }: { id: string }) {
       </div>
 
       <StudentAccessSection studentId={id} studentName={row.fullName} />
+
+      {coursesEnabled ? <StudentCoursesSection studentId={id} /> : null}
 
       <section className="grid gap-3">
         <h2 className="text-section text-text">{t("staffResults.history.title")}</h2>

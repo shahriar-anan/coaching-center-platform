@@ -13,8 +13,6 @@ import com.coachingcenter.api.auth.Role;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
-import com.coachingcenter.api.courses.Course;
-import com.coachingcenter.api.courses.CourseRepository;
 import com.coachingcenter.api.exams.ExamModule;
 import com.coachingcenter.api.exams.ExamModulePurchase;
 import com.coachingcenter.api.exams.ExamModulePurchaseRepository;
@@ -34,11 +32,7 @@ public class PaymentAccessService {
 
 	private final PaymentRepository payments;
 
-	private final EnrollmentRepository enrollments;
-
 	private final BookOrderRepository orders;
-
-	private final CourseRepository courses;
 
 	private final BookRepository books;
 
@@ -52,14 +46,12 @@ public class PaymentAccessService {
 
 	private final ExamModuleRepository examModules;
 
-	public PaymentAccessService(PaymentRepository payments, EnrollmentRepository enrollments,
-			BookOrderRepository orders, CourseRepository courses, BookRepository books, UserRepository users,
+	public PaymentAccessService(PaymentRepository payments,
+			BookOrderRepository orders, BookRepository books, UserRepository users,
 			StudentProfileRepository profiles, AuditRecorder audit, ExamModulePurchaseRepository examPurchases,
 			ExamModuleRepository examModules) {
 		this.payments = payments;
-		this.enrollments = enrollments;
 		this.orders = orders;
-		this.courses = courses;
 		this.books = books;
 		this.users = users;
 		this.profiles = profiles;
@@ -82,17 +74,7 @@ public class PaymentAccessService {
 		StudentProfile profile = profiles.findById(payment.getStudentId()).orElse(null);
 		String titleEn = null;
 		String titleBn = null;
-		if ("COURSE_ENROLLMENT".equals(payment.getPayableType())) {
-			Enrollment enrollment = enrollments.findByIdAndDeletedAtIsNull(payment.getPayableId()).orElse(null);
-			if (enrollment != null) {
-				Course course = courses.findByIdAndDeletedAtIsNull(enrollment.getCourseId()).orElse(null);
-				if (course != null) {
-					titleEn = course.getTitleEn();
-					titleBn = course.getTitleBn();
-				}
-			}
-		}
-		else if ("BOOK_ORDER".equals(payment.getPayableType())) {
+		if ("BOOK_ORDER".equals(payment.getPayableType())) {
 			BookOrder order = orders.findByIdAndDeletedAtIsNull(payment.getPayableId()).orElse(null);
 			if (order != null) {
 				Book book = books.findByIdAndDeletedAtIsNull(order.getBookId()).orElse(null);
@@ -138,30 +120,6 @@ public class PaymentAccessService {
 	}
 
 	@Transactional
-	public AdmissionResult admitStudent(UUID courseId, JsonNode body) {
-		Course course = requireAdmissibleCourse(courseId);
-		UUID studentId = requiredUuid(body, "studentId");
-		requireStudent(studentId);
-		if (enrollments.existsByStudentIdAndCourseIdAndOpeningNumberAndStatusAndDeletedAtIsNull(studentId, courseId,
-				course.getOpeningNumber(), "ACTIVE")) {
-			throw conflict(ErrorCode.ALREADY_ENROLLED, "Student already has access for this opening.");
-		}
-		String deliveryMode = resolveAdmissionDeliveryMode(course, body);
-		Enrollment enrollment = new Enrollment();
-		enrollment.setStudentId(studentId);
-		enrollment.setCourseId(courseId);
-		enrollment.setOpeningNumber(course.getOpeningNumber());
-		enrollment.setDeliveryMode(deliveryMode);
-		enrollment.setSource("OFFLINE");
-		enrollment.setStatus("ACTIVE");
-		enrollment.setPricePaid(course.getPrice());
-		enrollment.setStartedAt(Instant.now());
-		enrollment = enrollments.save(enrollment);
-		return new AdmissionResult(enrollment.getId(), enrollment.getStatus(), enrollment.getOpeningNumber(),
-				enrollment.getSource());
-	}
-
-	@Transactional
 	public BookOrderStatusResult updateOrderStatus(UUID orderId, JsonNode body, Role actorRole) {
 		String targetStatus = requiredText(body, "status");
 		BookOrder order = orders.findByIdAndDeletedAtIsNull(orderId)
@@ -194,21 +152,6 @@ public class PaymentAccessService {
 	}
 
 	private VerifyPaymentResult verifySuccess(Payment payment) {
-		if ("COURSE_ENROLLMENT".equals(payment.getPayableType())) {
-			Enrollment enrollment = enrollments.findByIdAndDeletedAtIsNull(payment.getPayableId())
-				.orElseThrow(() -> notFound("Enrollment not found."));
-			Course course = courses.findByIdAndDeletedAtIsNull(enrollment.getCourseId())
-				.orElseThrow(() -> notFound("Course not found."));
-			if (!courseCanActivate(course, enrollment)) {
-				throw conflict(ErrorCode.COURSE_NOT_OPEN, "Course is not open for activation.");
-			}
-			payment.setStatus("SUCCESS");
-			payments.save(payment);
-			enrollment.setStatus("ACTIVE");
-			enrollments.save(enrollment);
-			audit.record(AuditRecorder.PAYMENT_SUCCESS, AuditRecorder.PAYMENT_ENTITY, payment.getId());
-			return VerifyPaymentResult.from(payment, enrollment.getStatus(), null);
-		}
 		if ("BOOK_ORDER".equals(payment.getPayableType())) {
 			BookOrder order = orders.findByIdAndDeletedAtIsNull(payment.getPayableId())
 				.orElseThrow(() -> notFound("Order not found."));
@@ -242,13 +185,6 @@ public class PaymentAccessService {
 		payment.setStatus("FAILED");
 		payments.save(payment);
 		audit.record(AuditRecorder.PAYMENT_FAILED, AuditRecorder.PAYMENT_ENTITY, payment.getId());
-		if ("COURSE_ENROLLMENT".equals(payment.getPayableType())) {
-			Enrollment enrollment = enrollments.findByIdAndDeletedAtIsNull(payment.getPayableId())
-				.orElseThrow(() -> notFound("Enrollment not found."));
-			enrollment.setStatus("PAYMENT_FAILED");
-			enrollments.save(enrollment);
-			return VerifyPaymentResult.from(payment, enrollment.getStatus(), null);
-		}
 		if ("BOOK_ORDER".equals(payment.getPayableType())) {
 			BookOrder order = orders.findByIdAndDeletedAtIsNull(payment.getPayableId())
 				.orElseThrow(() -> notFound("Order not found."));
@@ -264,45 +200,6 @@ public class PaymentAccessService {
 			return VerifyPaymentResult.from(payment, purchase.getStatus(), null);
 		}
 		throw validationFailed();
-	}
-
-	private static boolean courseCanActivate(Course course, Enrollment enrollment) {
-		return "PUBLISHED".equals(course.getStatus()) && !course.isClosed()
-				&& enrollment.getOpeningNumber() == course.getOpeningNumber();
-	}
-
-	private Course requireAdmissibleCourse(UUID courseId) {
-		Course course = courses.findByIdAndDeletedAtIsNull(courseId)
-			.orElseThrow(() -> notFound("Course not found."));
-		if (!"PUBLISHED".equals(course.getStatus()) || course.isClosed()) {
-			throw conflict(ErrorCode.COURSE_NOT_OPEN, "Course is not open for admission.");
-		}
-		if ("FULL_FREE".equals(course.getAccessType())) {
-			throw conflict(ErrorCode.COURSE_IS_FREE, "This course does not require admission.");
-		}
-		if (course.getPrice() == null) {
-			throw conflict(ErrorCode.COURSE_NOT_OPEN, "Course is not open for admission.");
-		}
-		return course;
-	}
-
-	private void requireStudent(UUID studentId) {
-		User user = users.findById(studentId).orElseThrow(() -> notFound("Student not found."));
-		if (!Role.STUDENT.name().equals(user.getRole())) {
-			throw notFound("Student not found.");
-		}
-	}
-
-	private static String resolveAdmissionDeliveryMode(Course course, JsonNode body) {
-		String courseMode = course.getDeliveryMode();
-		if ("HYBRID".equals(courseMode)) {
-			String requested = requiredText(body, "deliveryMode");
-			if (!"ONLINE".equals(requested) && !"OFFLINE".equals(requested)) {
-				throw validationFailed();
-			}
-			return requested;
-		}
-		return courseMode;
 	}
 
 	private static void advanceToReady(BookOrder order) {
@@ -346,16 +243,6 @@ public class PaymentAccessService {
 		return result;
 	}
 
-	private static UUID requiredUuid(JsonNode body, String field) {
-		String value = requiredText(body, field);
-		try {
-			return UUID.fromString(value);
-		}
-		catch (IllegalArgumentException exception) {
-			throw validationFailed();
-		}
-	}
-
 	private static String requiredText(JsonNode body, String field) {
 		JsonNode node = body.get(field);
 		if (node == null || node.isNull() || node.asText().isBlank()) {
@@ -392,9 +279,6 @@ public class PaymentAccessService {
 			return new VerifyPaymentResult(payment.getId(), payment.getStatus(), enrollmentStatus, orderStatus);
 		}
 
-	}
-
-	public record AdmissionResult(UUID enrollmentId, String status, int openingNumber, String source) {
 	}
 
 	public record BookOrderStatusResult(UUID orderId, String status, String fulfillment, String paymentMethod) {

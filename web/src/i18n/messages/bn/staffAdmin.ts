@@ -46,6 +46,8 @@ const staffAdmin = {
       MODULE_PURCHASE: "প্যাকেজ কেনা",
       EXAM_PURCHASE: "পরীক্ষা কেনা",
       MANUAL: "হাতে দেওয়া",
+      OFFLINE: "অফলাইন ব্যাচ",
+      COURSE: "অনলাইন কোর্স",
     },
     allExams: "প্যাকেজের সব পরীক্ষা",
     manageRoster: "প্যাকেজের তালিকায় দেখুন",

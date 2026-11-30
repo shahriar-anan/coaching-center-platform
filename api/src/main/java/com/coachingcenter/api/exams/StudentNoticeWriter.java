@@ -16,7 +16,30 @@ import org.springframework.transaction.annotation.Transactional;
  * that would abort the caller's transaction. A row stores no text and no marks; the inbox reads those at view time.
  */
 @Service
-class StudentNoticeWriter {
+public class StudentNoticeWriter {
+
+	/** Course notices (contracts section 7, plan section 12). Each names its course, and its class when it has one (V112). */
+	public static final String COURSE_ENROLLED = "COURSE_ENROLLED";
+
+	public static final String COURSE_PAYMENT_RECEIVED = "COURSE_PAYMENT_RECEIVED";
+
+	public static final String COURSE_INSTALMENT_DUE_SOON = "COURSE_INSTALMENT_DUE_SOON";
+
+	public static final String COURSE_INSTALMENT_DUE_TODAY = "COURSE_INSTALMENT_DUE_TODAY";
+
+	public static final String COURSE_INSTALMENT_OVERDUE = "COURSE_INSTALMENT_OVERDUE";
+
+	public static final String COURSE_LOCKED = "COURSE_LOCKED";
+
+	public static final String COURSE_UNLOCKED = "COURSE_UNLOCKED";
+
+	public static final String COURSE_ACCESS_ENDING = "COURSE_ACCESS_ENDING";
+
+	public static final String COURSE_NEW_ITEM = "COURSE_NEW_ITEM";
+
+	public static final String COURSE_QA_ANSWERED = "COURSE_QA_ANSWERED";
+
+	public static final String COURSE_ANNOUNCEMENT = "COURSE_ANNOUNCEMENT";
 
 	static final String EXAM_REMINDER = "EXAM_REMINDER";
 
@@ -79,6 +102,15 @@ class StudentNoticeWriter {
 			select ?, u.id, ?, ?, null, null, null, null,
 			  (select d.id from live_exam_direct_payments d where d.plan_id = ? order by d.created_at desc, d.receipt_no desc
 			    limit 1), ?
+			from users u
+			where u.id = ? and u.role = 'STUDENT' and u.status = 'ACTIVE' and u.deleted_at is null
+			on conflict (kind, message_key) do nothing
+			""";
+
+	/** A course notice: no exam, module or money link; the course (and the class, if any) named by id. Same student check as the rest. */
+	private static final String INSERT_COURSE = """
+			insert into student_notices (id, user_id, kind, message_key, exam_id, participant_id, lms_course_id, lms_item_id, created_at)
+			select ?, u.id, ?, ?, null, null, ?, ?, ?
 			from users u
 			where u.id = ? and u.role = 'STUDENT' and u.status = 'ACTIVE' and u.deleted_at is null
 			on conflict (kind, message_key) do nothing
@@ -213,6 +245,15 @@ class StudentNoticeWriter {
 	boolean installmentOverdue(UUID studentId, UUID installmentId, LocalDate dueOn, String week) {
 		return insertInstallment(INSTALLMENT_OVERDUE, studentId + ":" + installmentId + ":" + dueOn + ":" + week, studentId,
 				installmentId, null);
+	}
+
+	/**
+	 * Joins the caller's transaction. Writes one course notice for a student, keyed by {@code key} (which must include the student
+	 * when the event is not already theirs alone). {@code itemId} is null for a course-level notice. Returns true when a row was new.
+	 */
+	public boolean course(String kind, String key, UUID studentId, UUID courseId, UUID itemId) {
+		return jdbc.update(INSERT_COURSE, UUID.randomUUID(), kind, key, courseId, itemId, Timestamp.from(clock.instant()),
+				studentId) == 1;
 	}
 
 	private boolean insertInstallment(String kind, String key, UUID studentId, UUID installmentId, UUID paymentId) {

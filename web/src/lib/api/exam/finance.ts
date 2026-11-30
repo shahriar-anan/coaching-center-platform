@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiFile, apiRequest } from "@/lib/api/client";
 import type { BatchView } from "@/lib/api/exam/offline-admin";
+import { coursesEnabled } from "@/lib/config";
 
 // The Master Admin's finance reports (plan section 6, stage 5). Read only; every route answers 403 to anyone but the Master Admin.
 // Paths and field names follow the API records in FinanceController and FinanceService. Money comes as JSON numbers; dates are
@@ -12,9 +13,11 @@ import type { BatchView } from "@/lib/api/exam/offline-admin";
 export const FINANCE_SOURCES = [
   "ONLINE_ORDERS",
   "DIRECT_ENROLMENT",
+  "COURSE_PAYMENTS",
   "OFFLINE_FEES",
   "OTHER_ONLINE",
   "ACCOUNTS_INCOME",
+  "COURSE_REFUNDS",
   "STAFF_PAY",
   "OFFLINE_INSTRUCTORS",
   "ACCOUNTS_EXPENSE",
@@ -22,12 +25,31 @@ export const FINANCE_SOURCES = [
 
 export type FinanceSource = (typeof FINANCE_SOURCES)[number];
 
-export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME"];
+export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME"];
 
-export const EXPENSE_SOURCES: readonly FinanceSource[] = ["STAFF_PAY", "OFFLINE_INSTRUCTORS", "ACCOUNTS_EXPENSE"];
+export const EXPENSE_SOURCES: readonly FinanceSource[] = ["COURSE_REFUNDS", "STAFF_PAY", "OFFLINE_INSTRUCTORS", "ACCOUNTS_EXPENSE"];
 
 /** The sources that exist only with the offline segment (plan 9, side effect 6). */
 export const OFFLINE_SOURCES: readonly FinanceSource[] = ["OFFLINE_FEES", "OFFLINE_INSTRUCTORS"];
+
+/** The course sources. The API counts them whatever the courses switch says; with the switch off no page lists them (see below). */
+export const COURSE_SOURCES: readonly FinanceSource[] = ["COURSE_PAYMENTS", "COURSE_REFUNDS"];
+
+/** Drops the course sources from a summary while the courses switch is off. The totals stay as the API sends them. */
+function withSwitchedSources(summary: FinanceSummary): FinanceSummary {
+  if (coursesEnabled) return summary;
+  return { ...summary, sources: summary.sources.filter((row) => !COURSE_SOURCES.includes(row.source)) };
+}
+
+/** Drops the course rows from an entries page while the courses switch is off. */
+function withSwitchedEntries(page: FinanceEntryPage): FinanceEntryPage {
+  if (coursesEnabled) return page;
+  return {
+    ...page,
+    items: page.items.filter((entry) => !COURSE_SOURCES.includes(entry.source)),
+    bySource: page.bySource?.filter((row) => !COURSE_SOURCES.includes(row.source)),
+  };
+}
 
 export type Direction = "INCOME" | "EXPENSE";
 
@@ -186,6 +208,7 @@ export function useFinanceSummary(filters: FinanceFilters, enabled = true) {
   return useQuery({
     queryKey: financeKeys.summary(query),
     queryFn: ({ signal }) => apiRequest<FinanceSummary>(`/api/v1/finance/summary?${query}`, { signal }),
+    select: withSwitchedSources,
     enabled,
     placeholderData: keepPreviousData,
   });
@@ -241,6 +264,7 @@ export function useFinanceLedger(filters: FinanceFilters, options: LedgerOptions
   return useQuery({
     queryKey: ["finance", "ledger", query, page, size] as const,
     queryFn: ({ signal }) => apiRequest<FinanceEntryPage>(`/api/v1/finance/entries?${query}&page=${page}&size=${size}`, { signal }),
+    select: withSwitchedEntries,
     enabled,
     placeholderData: keepPreviousData,
   });
@@ -253,6 +277,7 @@ export function useFinanceEntries(filters: FinanceFilters, page: number, enabled
     queryKey: financeKeys.entries(query, page, size),
     queryFn: ({ signal }) =>
       apiRequest<FinanceEntryPage>(`/api/v1/finance/entries?${query}&page=${page}&size=${size}`, { signal }),
+    select: withSwitchedEntries,
     enabled,
     placeholderData: keepPreviousData,
   });

@@ -49,7 +49,7 @@ describe("staff navigation by role", () => {
   it("an instructor sees only what they may open, and no create action", () => {
     const keys = keysFor("INSTRUCTOR");
     // The Packages item is gone for a teacher: the exams they teach are reached from Exams.
-    expect(keys).toEqual(["dashboard", "exams", "participation", "submissions", "reviews", "myPay", "account"]);
+    expect(keys).toEqual(["dashboard", "courses", "exams", "participation", "submissions", "reviews", "myPay", "account"]);
     expect(childKeysFor("INSTRUCTOR", "exams")).toEqual(["examsAll"]);
   });
 

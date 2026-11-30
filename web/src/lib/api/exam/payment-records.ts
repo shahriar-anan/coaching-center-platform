@@ -14,7 +14,7 @@ export const paymentRecordKeys = {
 };
 
 /** The payments the office records by hand, which can be corrected here. Instructor pay is in Accounting now (plan 4.8). */
-export type PaymentKind = "FEE" | "DIRECT";
+export type PaymentKind = "FEE" | "DIRECT" | "COURSE";
 /**
  * Every money stream the page lists (16 Nov): online purchases through the gateway, direct enrolment, offline course fees (money in);
  * offline instructor pay and staff pay (money out).
@@ -22,8 +22,8 @@ export type PaymentKind = "FEE" | "DIRECT";
 export type RecordKind = PaymentKind | "ONLINE" | "STAFF";
 export type Direction = "INCOME" | "EXPENSE";
 /** What the money was for. */
-export type ItemType = "PACKAGE" | "EXAM" | "BATCH" | "CLASS" | "OTHER" | "STAFF";
-export const INCOME_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE"];
+export type ItemType = "PACKAGE" | "EXAM" | "BATCH" | "CLASS" | "OTHER" | "STAFF" | "COURSE";
+export const INCOME_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "COURSE"];
 export const EXPENSE_KINDS: readonly RecordKind[] = ["STAFF"];
 export type PaymentMethod = "CASH" | "BKASH" | "NAGAD" | "ROCKET" | "BANK";
 export type PaymentRecordStatus = "PENDING" | "APPROVED" | "REJECTED" | "VOIDED" | "REFUNDED";

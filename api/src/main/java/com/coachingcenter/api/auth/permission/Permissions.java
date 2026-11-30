@@ -26,16 +26,6 @@ public final class Permissions {
 	/** The Master Admin's configuration status page: names and yes or no only. */
 	public static final String SYSTEM_STATUS_READ = "SYSTEM_STATUS_READ";
 
-	public static final String COURSE_READ = "COURSE_READ";
-
-	public static final String COURSE_MANAGE = "COURSE_MANAGE";
-
-	public static final String COURSE_PRICE = "COURSE_PRICE";
-
-	public static final String COURSE_CLOSE = "COURSE_CLOSE";
-
-	public static final String COURSE_DELETE = "COURSE_DELETE";
-
 	public static final String BOOK_READ = "BOOK_READ";
 
 	public static final String BOOK_MANAGE = "BOOK_MANAGE";
@@ -46,15 +36,11 @@ public final class Permissions {
 
 	public static final String CATALOG_BROWSE = "CATALOG_BROWSE";
 
-	public static final String CONTENT_READ = "CONTENT_READ";
-
 	public static final String PURCHASE_CREATE = "PURCHASE_CREATE";
 
 	public static final String PAYMENT_VERIFY = "PAYMENT_VERIFY";
 
 	public static final String CASH_RECEIVE = "CASH_RECEIVE";
-
-	public static final String ENROLLMENT_GRANT = "ENROLLMENT_GRANT";
 
 	public static final String ORDER_FULFILL = "ORDER_FULFILL";
 
@@ -175,6 +161,33 @@ public final class Permissions {
 
 	/** Finance: the income and expenditure pages, online and offline. The Master Admin only (plan G3). */
 	public static final String FINANCE_READ = "FINANCE_READ";
+
+	/** Online courses: read the staff course pages. The Master Admin and System Admin see all courses; an Instructor, only their own (checked in the service). */
+	public static final String LMS_READ = "LMS_READ";
+
+	/** Online courses: create, save the draft, manage categories, instructors and uploads. The Master Admin and System Admin. */
+	public static final String LMS_EDIT = "LMS_EDIT";
+
+	/** Online courses: publish, archive, restore and delete a course. The Master Admin only. */
+	public static final String LMS_PUBLISH = "LMS_PUBLISH";
+
+	/** Online courses: grant access, extend, revoke, and set a custom plan. The Master Admin only. */
+	public static final String LMS_GRANT = "LMS_GRANT";
+
+	/** Online courses: record an office payment (a System Admin's waits for review). The Master Admin and System Admin. */
+	public static final String LMS_PAYMENT_RECORD = "LMS_PAYMENT_RECORD";
+
+	/** Online courses: void a payment and mark a System Admin's payment reviewed. The Master Admin only. */
+	public static final String LMS_PAYMENT_VOID = "LMS_PAYMENT_VOID";
+
+	/** Online courses: refund an enrolment. The Master Admin only. */
+	public static final String LMS_REFUND = "LMS_REFUND";
+
+	/** Online courses: answer a question. The Master Admin, System Admin and the course's own instructors. */
+	public static final String LMS_QA_ANSWER = "LMS_QA_ANSWER";
+
+	/** Online courses: hide questions, moderate reviews, and post announcements. The Master Admin and System Admin. */
+	public static final String LMS_QA_MODERATE = "LMS_QA_MODERATE";
 
 	/** Accounting (plan 6.1): every accounting page and route. The Master Admin only; System Admins have none of it. */
 	public static final String ACCOUNTING = "ACCOUNTING";

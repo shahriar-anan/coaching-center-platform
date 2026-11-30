@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 import javax.sql.DataSource;
@@ -53,11 +52,7 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 
 	private String student;
 
-	private String studentB;
-
 	private String studentC;
-
-	private UUID courseId;
 
 	private UUID bookId;
 
@@ -65,21 +60,17 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 	void seed() throws Exception {
 		master = token(seed("MASTER_ADMIN"));
 		system = token(seed("SYSTEM_ADMIN"));
-		courseId = createCourse();
 		bookId = createBook();
 		student = registerStudent();
-		studentB = registerStudent();
 		studentC = registerStudent();
 	}
 
 	@Test
 	void paymentVerificationRules() throws Exception {
-		String courseTrx = "trx-course-" + UUID.randomUUID();
 		String bookTrx = "trx-book-" + UUID.randomUUID();
-		UUID coursePayment = purchaseCourse(courseTrx);
 		UUID bookPayment = placeBookOrder(bookTrx);
 
-		mockMvc.perform(post("/api/v1/payments/" + coursePayment + "/verify").header("Authorization", "Bearer " + system)
+		mockMvc.perform(post("/api/v1/payments/" + bookPayment + "/verify").header("Authorization", "Bearer " + system)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"result\":\"SUCCESS\"}"))
 			.andExpect(status().isForbidden());
@@ -89,64 +80,19 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 			.andReturn()
 			.getResponse()
 			.getContentAsString();
-		assertThat(pendingList).contains(courseTrx);
 		assertThat(pendingList).contains(bookTrx);
-
-		mockMvc.perform(patch("/api/v1/courses/" + courseId).header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"price\":250}"))
-			.andExpect(status().isOk());
-
-		mockMvc.perform(post("/api/v1/payments/" + coursePayment + "/verify").header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"result\":\"SUCCESS\"}"))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.paymentStatus").value("SUCCESS"))
-			.andExpect(jsonPath("$.enrollmentStatus").value("ACTIVE"));
-
-		BigDecimal pricePaid = new JdbcTemplate(dataSource).queryForObject(
-				"select price_paid from enrollments e join payments p on p.payable_id = e.id where p.id = ?",
-				BigDecimal.class, coursePayment);
-		assertThat(pricePaid).isEqualByComparingTo("100");
-
-		Integer successAudit = new JdbcTemplate(dataSource).queryForObject(
-				"select count(*) from audit_log where action = 'PAYMENT_SUCCESS' and entity_id = ?", Integer.class,
-				coursePayment);
-		assertThat(successAudit).isEqualTo(1);
-
-		UUID closedPayment = purchaseCourse(studentB, "trx-closed-" + UUID.randomUUID());
-		mockMvc.perform(post("/api/v1/courses/" + courseId + "/close").header("Authorization", "Bearer " + master))
-			.andExpect(status().isOk());
-		mockMvc.perform(post("/api/v1/payments/" + closedPayment + "/verify").header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"result\":\"SUCCESS\"}"))
-			.andExpect(status().isConflict())
-			.andExpect(jsonPath("$.code").value("COURSE_NOT_OPEN"));
-		assertThat(new JdbcTemplate(dataSource).queryForObject("select status from payments where id = ?", String.class,
-				closedPayment)).isEqualTo("PENDING");
-		assertThat(new JdbcTemplate(dataSource).queryForObject(
-				"select e.status from enrollments e join payments p on p.payable_id = e.id where p.id = ?", String.class,
-				closedPayment)).isEqualTo("AWAITING_PAYMENT");
-
-		mockMvc.perform(post("/api/v1/courses/" + courseId + "/reopen").header("Authorization", "Bearer " + master))
-			.andExpect(status().isOk());
-
-		UUID failPayment = purchaseCourse(studentC, "trx-fail-" + UUID.randomUUID());
-		mockMvc.perform(post("/api/v1/payments/" + failPayment + "/verify").header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"result\":\"FAILED\"}"))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.enrollmentStatus").value("PAYMENT_FAILED"));
-		Integer failedAudit = new JdbcTemplate(dataSource).queryForObject(
-				"select count(*) from audit_log where action = 'PAYMENT_FAILED' and entity_id = ?", Integer.class,
-				failPayment);
-		assertThat(failedAudit).isEqualTo(1);
 
 		mockMvc.perform(post("/api/v1/payments/" + bookPayment + "/verify").header("Authorization", "Bearer " + master)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"result\":\"SUCCESS\"}"))
 			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.paymentStatus").value("SUCCESS"))
 			.andExpect(jsonPath("$.orderStatus").value("PAID"));
+
+		Integer successAudit = new JdbcTemplate(dataSource).queryForObject(
+				"select count(*) from audit_log where action = 'PAYMENT_SUCCESS' and entity_id = ?", Integer.class,
+				bookPayment);
+		assertThat(successAudit).isEqualTo(1);
 
 		UUID failBookPayment = placeBookOrder(studentC, "trx-book-fail-" + UUID.randomUUID());
 		mockMvc.perform(post("/api/v1/payments/" + failBookPayment + "/verify").header("Authorization", "Bearer " + master)
@@ -154,8 +100,12 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 			.content("{\"result\":\"FAILED\"}"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.orderStatus").value("PAYMENT_FAILED"));
+		Integer failedAudit = new JdbcTemplate(dataSource).queryForObject(
+				"select count(*) from audit_log where action = 'PAYMENT_FAILED' and entity_id = ?", Integer.class,
+				failBookPayment);
+		assertThat(failedAudit).isEqualTo(1);
 
-		mockMvc.perform(post("/api/v1/payments/" + coursePayment + "/verify").header("Authorization", "Bearer " + master)
+		mockMvc.perform(post("/api/v1/payments/" + bookPayment + "/verify").header("Authorization", "Bearer " + master)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"result\":\"SUCCESS\"}"))
 			.andExpect(status().isConflict())
@@ -164,24 +114,24 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 
 	@Test
 	void paymentListFiltersByStatusAndType() throws Exception {
-		String courseTrx = "trx-filter-course-" + UUID.randomUUID();
 		String bookTrx = "trx-filter-book-" + UUID.randomUUID();
-		UUID coursePayment = purchaseCourse(courseTrx);
+		String bookFailTrx = "trx-filter-book-fail-" + UUID.randomUUID();
 		UUID bookPayment = placeBookOrder(bookTrx);
-		mockMvc.perform(post("/api/v1/payments/" + coursePayment + "/verify").header("Authorization", "Bearer " + master)
+		UUID failedBookPayment = placeBookOrder(studentC, bookFailTrx);
+		mockMvc.perform(post("/api/v1/payments/" + bookPayment + "/verify").header("Authorization", "Bearer " + master)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"result\":\"SUCCESS\"}"))
 			.andExpect(status().isOk());
-		mockMvc.perform(post("/api/v1/payments/" + bookPayment + "/verify").header("Authorization", "Bearer " + master)
+		mockMvc.perform(post("/api/v1/payments/" + failedBookPayment + "/verify").header("Authorization", "Bearer " + master)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"result\":\"FAILED\"}"))
 			.andExpect(status().isOk());
 
-		mockMvc.perform(get("/api/v1/payments").param("status", "SUCCESS").param("payableType", "COURSE_ENROLLMENT")
+		mockMvc.perform(get("/api/v1/payments").param("status", "SUCCESS").param("payableType", "BOOK_ORDER")
 			.header("Authorization", "Bearer " + master))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.content[?(@.transactionRef == '" + courseTrx + "')].titleEn").exists())
-			.andExpect(jsonPath("$.content[?(@.transactionRef == '" + courseTrx + "')].studentName").exists());
+			.andExpect(jsonPath("$.content[?(@.transactionRef == '" + bookTrx + "')].titleEn").exists())
+			.andExpect(jsonPath("$.content[?(@.transactionRef == '" + bookTrx + "')].studentName").exists());
 		String bookFailed = mockMvc
 			.perform(get("/api/v1/payments").param("status", "FAILED").param("payableType", "BOOK_ORDER")
 				.header("Authorization", "Bearer " + master))
@@ -189,12 +139,14 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 			.andReturn()
 			.getResponse()
 			.getContentAsString();
-		assertThat(bookFailed).contains(bookTrx);
-		assertThat(bookFailed).doesNotContain(courseTrx);
+		assertThat(bookFailed).contains(bookFailTrx);
+		assertThat(bookFailed).doesNotContain(bookTrx);
 
 		mockMvc.perform(get("/api/v1/payments").param("status", "CANCELLED").header("Authorization", "Bearer " + master))
 			.andExpect(status().isBadRequest());
 		mockMvc.perform(get("/api/v1/payments").param("payableType", "CATEGORY").header("Authorization", "Bearer " + master))
+			.andExpect(status().isBadRequest());
+		mockMvc.perform(get("/api/v1/payments").param("payableType", "COURSE_ENROLLMENT").header("Authorization", "Bearer " + master))
 			.andExpect(status().isBadRequest());
 		mockMvc.perform(get("/api/v1/payments").header("Authorization", "Bearer " + system))
 			.andExpect(status().isForbidden());
@@ -208,22 +160,6 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 					""".formatted(phone, uniqueEmail())))
 			.andExpect(status().isCreated());
 		return tokenFromPhone(phone);
-	}
-
-	private UUID purchaseCourse(String trx) throws Exception {
-		return purchaseCourse(student, trx);
-	}
-
-	private UUID purchaseCourse(String buyer, String trx) throws Exception {
-		MvcResult result = mockMvc
-			.perform(post("/api/v1/courses/" + courseId + "/purchases").header("Authorization", "Bearer " + buyer)
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("""
-						{"method":"BKASH","transactionRef":"%s"}
-						""".formatted(trx)))
-			.andExpect(status().isCreated())
-			.andReturn();
-		return UUID.fromString(json.readTree(result.getResponse().getContentAsString()).get("paymentId").asText());
 	}
 
 	private UUID placeBookOrder(String trx) throws Exception {
@@ -249,32 +185,6 @@ class PaymentVerifyIT extends PostgresIntegrationTest {
 		return UUID.fromString(body.get("paymentId").asText());
 	}
 
-	private UUID createCourse() throws Exception {
-		MvcResult result = mockMvc.perform(post("/api/v1/courses").header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("""
-					{
-					  "titleEn":"PayCourse",
-					  "titleBn":"কোর্স",
-					  "contentLanguage":"EN",
-					  "description":"d",
-					  "deliveryMode":"ONLINE",
-					  "accessType":"FREEMIUM"
-					}
-					"""))
-			.andExpect(status().isCreated())
-			.andReturn();
-		UUID id = UUID.fromString(json.readTree(result.getResponse().getContentAsString()).get("id").asText());
-		mockMvc.perform(patch("/api/v1/courses/" + id).header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"price\":100}"))
-			.andExpect(status().isOk());
-		mockMvc.perform(patch("/api/v1/courses/" + id).header("Authorization", "Bearer " + master)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"status\":\"PUBLISHED\"}"))
-			.andExpect(status().isOk());
-		return id;
-	}
 
 	private UUID createBook() throws Exception {
 		MvcResult result = mockMvc.perform(post("/api/v1/books").header("Authorization", "Bearer " + master)

@@ -26,6 +26,18 @@ case "$offline" in
   *) echo "OFFLINE_ADMISSION must be 1 or 0, not \"$offline\"" >&2; exit 1 ;;
 esac
 
+# Online courses (docs/courses/course-feature-plan.md): off unless COURSES=1. The sample-data preview of stage U must never
+# reach a release: it would show made-up courses and take no real payments.
+courses=${COURSES:-0}
+case "$courses" in
+  1|0) ;;
+  *) echo "COURSES must be 1 or 0, not \"$courses\"" >&2; exit 1 ;;
+esac
+if [ -n "${NEXT_PUBLIC_LMS_PREVIEW:-}" ]; then
+  echo "NEXT_PUBLIC_LMS_PREVIEW is set: the course preview runs on sample data and is for the dev server only." >&2
+  exit 1
+fi
+
 root=$(git rev-parse --show-toplevel)
 web="$root/web"
 . "$web/scripts/release-checks.sh"
@@ -49,6 +61,8 @@ NEXT_PUBLIC_SITE_URL="$site" \
 NEXT_PUBLIC_STAFF_URL="$staff" \
 NEXT_PUBLIC_GOOGLE_ENABLED=true \
 NEXT_PUBLIC_OFFLINE_ADMISSION="$offline" \
+NEXT_PUBLIC_COURSES="$courses" \
+NEXT_PUBLIC_LMS_PREVIEW= \
   npm run build
 
 # Lay the release out as it runs on the box, then check that layout.

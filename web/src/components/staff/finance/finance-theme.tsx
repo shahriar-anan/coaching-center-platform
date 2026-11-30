@@ -14,6 +14,8 @@ const CSS = `
   --fin-src-6: #008300;
   --fin-src-7: #7a5a12;
   --fin-src-8: #0b7a86;
+  --fin-src-9: #7b4fb0;
+  --fin-src-10: #6b6f7d;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .finance-viz {
@@ -25,6 +27,8 @@ const CSS = `
     --fin-src-6: #008300;
     --fin-src-7: #b89a4a;
     --fin-src-8: #3fb3c0;
+    --fin-src-9: #a98ae0;
+    --fin-src-10: #a3a8b8;
   }
 }
 :root[data-theme="dark"] .finance-viz {
@@ -36,6 +40,8 @@ const CSS = `
   --fin-src-6: #008300;
   --fin-src-7: #b89a4a;
   --fin-src-8: #3fb3c0;
+  --fin-src-9: #a98ae0;
+  --fin-src-10: #a3a8b8;
 }
 `;
 
@@ -43,6 +49,8 @@ const CSS = `
 export const SOURCE_COLOR: Record<FinanceSource, string> = {
   ONLINE_ORDERS: "var(--fin-src-1)",
   DIRECT_ENROLMENT: "var(--fin-src-2)",
+  COURSE_PAYMENTS: "var(--fin-src-9)",
+  COURSE_REFUNDS: "var(--fin-src-10)",
   OFFLINE_FEES: "var(--fin-src-3)",
   OTHER_ONLINE: "var(--fin-src-4)",
   STAFF_PAY: "var(--fin-src-5)",

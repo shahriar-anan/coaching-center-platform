@@ -1,6 +1,6 @@
 import { apiBaseUrl, apiUrl } from "@/lib/config";
 import { ApiError } from "@/lib/api/errors";
-import type { ApiErrorBody, CourseNodeView, TokenResponse } from "@/lib/api/types";
+import type { ApiErrorBody, TokenResponse } from "@/lib/api/types";
 import { getAccessToken, setAccessToken } from "@/lib/auth/token-store";
 import { recordServerDate } from "@/lib/time/clock";
 
@@ -13,10 +13,6 @@ let sessionLostHandler: (() => void) | null = null;
 
 export function onSessionLost(handler: (() => void) | null): void {
   sessionLostHandler = handler;
-}
-
-function courseNode(node: CourseNodeView): CourseNodeView {
-  return { ...node, parentId: node.parentId ?? null };
 }
 
 function isAuthRoute(path: string): boolean {
@@ -280,7 +276,7 @@ function sendUpload(path: string, formData: FormData, options: UploadOptions): P
     };
     xhr.onload = () => {
       disarm();
-      resolve({ status: xhr.status, text: xhr.responseText, date: xhr.getResponseHeader("Date") });
+      resolve({ status: xhr.status, text: xhr.responseText, date: /^date:[ 	]*(.*?)s*$/im.exec(xhr.getAllResponseHeaders())?.[1] ?? null });
     };
     xhr.onerror = () => {
       disarm();
@@ -485,154 +481,6 @@ export const api = {
     return apiRequest<void>(`/api/v1/students/${id}`, { method: "DELETE" });
   },
 
-  listCourses(page: number, size = 20) {
-    return apiRequest<import("@/lib/api/types").PageResponse<import("@/lib/api/types").CourseView>>(
-      `/api/v1/courses?page=${page}&size=${size}`,
-    );
-  },
-
-  getCourse(id: string) {
-    return apiRequest<import("@/lib/api/types").CourseView>(`/api/v1/courses/${id}`);
-  },
-
-  createCourse(body: Record<string, unknown>) {
-    return apiRequest<import("@/lib/api/types").CourseView>("/api/v1/courses", {
-      method: "POST",
-      body,
-    });
-  },
-
-  updateCourse(id: string, body: Record<string, unknown>) {
-    return apiRequest<import("@/lib/api/types").CourseView>(`/api/v1/courses/${id}`, {
-      method: "PATCH",
-      body,
-    });
-  },
-
-  archiveCourse(id: string) {
-    return apiRequest<void>(`/api/v1/courses/${id}/archive`, { method: "POST", body: {} });
-  },
-
-  deleteCourse(id: string) {
-    return apiRequest<void>(`/api/v1/courses/${id}`, { method: "DELETE" });
-  },
-
-  closeCourse(id: string) {
-    return apiRequest<import("@/lib/api/types").CourseView>(`/api/v1/courses/${id}/close`, {
-      method: "POST",
-      body: {},
-    });
-  },
-
-  reopenCourse(id: string) {
-    return apiRequest<import("@/lib/api/types").CourseView>(`/api/v1/courses/${id}/reopen`, {
-      method: "POST",
-      body: {},
-    });
-  },
-
-  listCourseNodes(courseId: string) {
-    return apiRequest<CourseNodeView[]>(`/api/v1/courses/${courseId}/nodes`).then((nodes) =>
-      nodes.map(courseNode),
-    );
-  },
-
-  createCourseNode(courseId: string, body: Record<string, unknown>) {
-    return apiRequest<CourseNodeView>(`/api/v1/courses/${courseId}/nodes`, {
-      method: "POST",
-      body,
-    }).then(courseNode);
-  },
-
-  updateCourseNode(courseId: string, nodeId: string, body: Record<string, unknown>) {
-    return apiRequest<CourseNodeView>(`/api/v1/courses/${courseId}/nodes/${nodeId}`, {
-      method: "PATCH",
-      body,
-    }).then(courseNode);
-  },
-
-  reorderCourseNodes(courseId: string, body: { parentId?: string | null; nodeIds: string[] }) {
-    return apiRequest<void>(`/api/v1/courses/${courseId}/nodes/reorder`, {
-      method: "POST",
-      body,
-    });
-  },
-
-  deleteCourseNode(courseId: string, nodeId: string) {
-    return apiRequest<void>(`/api/v1/courses/${courseId}/nodes/${nodeId}`, { method: "DELETE" });
-  },
-
-  listCourseMaterials(courseId: string) {
-    return apiRequest<import("@/lib/api/types").MaterialView[]>(
-      `/api/v1/courses/${courseId}/materials`,
-    );
-  },
-
-  uploadCourseCover(courseId: string, file: File) {
-    const form = new FormData();
-    form.append("file", file);
-    return apiRequest<import("@/lib/api/types").MaterialView>(
-      `/api/v1/courses/${courseId}/cover`,
-      { method: "POST", body: form },
-    );
-  },
-
-  uploadCourseMaterial(
-    courseId: string,
-    file: File,
-    options: { lectureNodeId?: string; free?: boolean } = {},
-  ) {
-    const form = new FormData();
-    form.append("file", file);
-    const params = new URLSearchParams();
-    if (options.lectureNodeId) {
-      params.set("lectureNodeId", options.lectureNodeId);
-    }
-    if (options.free) {
-      params.set("free", "true");
-    }
-    const query = params.toString();
-    const path = `/api/v1/courses/${courseId}/materials${query ? `?${query}` : ""}`;
-    return apiRequest<import("@/lib/api/types").MaterialView>(path, { method: "POST", body: form });
-  },
-
-  updateCourseMaterialFree(courseId: string, materialId: string, free: boolean) {
-    return apiRequest<import("@/lib/api/types").MaterialView>(
-      `/api/v1/courses/${courseId}/materials/${materialId}`,
-      { method: "PATCH", body: { free } },
-    );
-  },
-
-  replaceCourseMaterial(courseId: string, materialId: string, file: File) {
-    const form = new FormData();
-    form.append("file", file);
-    return apiRequest<import("@/lib/api/types").MaterialView>(
-      `/api/v1/courses/${courseId}/materials/${materialId}`,
-      { method: "PUT", body: form },
-    );
-  },
-
-  deleteCourseMaterial(courseId: string, materialId: string) {
-    return apiRequest<void>(`/api/v1/courses/${courseId}/materials/${materialId}`, {
-      method: "DELETE",
-    });
-  },
-
-  listCourseCategories() {
-    return apiRequest<import("@/lib/api/types").CategoryTreeNode[]>("/api/v1/course-categories");
-  },
-
-  createCourseCategory(body: { titleEn: string; titleBn: string; parentId?: string }) {
-    return apiRequest<import("@/lib/api/types").CategoryView>("/api/v1/course-categories", {
-      method: "POST",
-      body,
-    });
-  },
-
-  deleteCourseCategory(id: string) {
-    return apiRequest<void>(`/api/v1/course-categories/${id}`, { method: "DELETE" });
-  },
-
   listBooks(page: number, size = 20) {
     return apiRequest<import("@/lib/api/types").PageResponse<import("@/lib/api/types").BookView>>(
       `/api/v1/books?page=${page}&size=${size}`,
@@ -687,7 +535,7 @@ export const api = {
 
   listPayments(
     status: "PENDING" | "SUCCESS" | "FAILED",
-    payableType: "COURSE_ENROLLMENT" | "BOOK_ORDER",
+    payableType: "BOOK_ORDER",
     page = 0,
     size = 20,
   ) {
@@ -700,13 +548,6 @@ export const api = {
     return apiRequest<import("@/lib/api/types").VerifyPaymentResult>(
       `/api/v1/payments/${id}/verify`,
       { method: "POST", body: { result } },
-    );
-  },
-
-  admitStudent(courseId: string, body: { studentId: string; deliveryMode?: string }) {
-    return apiRequest<{ enrollmentId: string; status: string }>(
-      `/api/v1/courses/${courseId}/admissions`,
-      { method: "POST", body },
     );
   },
 

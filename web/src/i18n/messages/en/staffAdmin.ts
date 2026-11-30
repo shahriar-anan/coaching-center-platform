@@ -47,6 +47,8 @@ const staffAdmin = {
       MODULE_PURCHASE: "Package purchase",
       EXAM_PURCHASE: "Exam purchase",
       MANUAL: "Granted by hand",
+      OFFLINE: "Offline batch",
+      COURSE: "Online course",
     },
     allExams: "All exams in the module",
     manageRoster: "Manage on the module roster",

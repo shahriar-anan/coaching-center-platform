@@ -54,3 +54,5 @@ docs/exam-site/reports/private/
 
 # Client data and offline admission plans: kept on this PC only, not in the repository.
 docs/offline-admission/
+/.lms-slots/
+/.lms-queue/

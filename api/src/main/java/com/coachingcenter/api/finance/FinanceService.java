@@ -52,6 +52,12 @@ public class FinanceService {
 
 	public static final String OFFLINE_INSTRUCTORS = "OFFLINE_INSTRUCTORS";
 
+	/** Online course payments (SSLCommerz and the office), not voided, counted as income (online courses, M3). */
+	public static final String COURSE_PAYMENTS = "COURSE_PAYMENTS";
+
+	/** Refunds of course enrolments, counted as an expense, so a course's net income is payments less refunds. */
+	public static final String COURSE_REFUNDS = "COURSE_REFUNDS";
+
 	/** Payments and spending of the accounting groups that expense money and count in Finance (accounting plan 4.7). */
 	public static final String ACCOUNTS_EXPENSE = "ACCOUNTS_EXPENSE";
 
@@ -59,7 +65,7 @@ public class FinanceService {
 	public static final String ACCOUNTS_INCOME = "ACCOUNTS_INCOME";
 
 	public static final List<String> ALL = List.of(ONLINE_ORDERS, DIRECT_ENROLMENT, OFFLINE_FEES, OTHER_ONLINE, STAFF_PAY,
-			OFFLINE_INSTRUCTORS, ACCOUNTS_EXPENSE, ACCOUNTS_INCOME);
+			OFFLINE_INSTRUCTORS, ACCOUNTS_EXPENSE, ACCOUNTS_INCOME, COURSE_PAYMENTS, COURSE_REFUNDS);
 
 	static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
 
@@ -132,6 +138,22 @@ public class FinanceService {
 					  'EXPENSE' as direction, l.reference as reference, l.id as id, cast(null as uuid) as batch_id
 					from staff_ledger l
 					where l.kind = 'PAYMENT' and l.voided_at is null and l.paid_on between ? and ?
+					""",
+			COURSE_PAYMENTS, """
+					select 'COURSE_PAYMENTS' as source, p.paid_on as paid_on, 'Course: ' || c.title_en as description,
+					  p.amount as amount, 'INCOME' as direction, p.receipt_no as reference, p.id as id, cast(null as uuid) as batch_id
+					from lms_payments p
+					join lms_enrolments e on e.id = p.enrolment_id
+					join lms_courses c on c.id = e.course_id
+					where p.voided_at is null and p.refund = false and p.paid_on between ? and ?
+					""",
+			COURSE_REFUNDS, """
+					select 'COURSE_REFUNDS' as source, p.paid_on as paid_on, 'Course refund: ' || c.title_en as description,
+					  p.amount as amount, 'EXPENSE' as direction, p.receipt_no as reference, p.id as id, cast(null as uuid) as batch_id
+					from lms_payments p
+					join lms_enrolments e on e.id = p.enrolment_id
+					join lms_courses c on c.id = e.course_id
+					where p.voided_at is null and p.refund = true and p.paid_on between ? and ?
 					""",
 			OFFLINE_INSTRUCTORS, """
 					select 'OFFLINE_INSTRUCTORS' as source, e.entry_date as paid_on,
@@ -467,7 +489,8 @@ public class FinanceService {
 	}
 
 	private static String direction(String source) {
-		return STAFF_PAY.equals(source) || OFFLINE_INSTRUCTORS.equals(source) || ACCOUNTS_EXPENSE.equals(source) ? EXPENSE : INCOME;
+		return STAFF_PAY.equals(source) || OFFLINE_INSTRUCTORS.equals(source) || ACCOUNTS_EXPENSE.equals(source)
+				|| COURSE_REFUNDS.equals(source) ? EXPENSE : INCOME;
 	}
 
 	private static Totals totals(List<Entry> entries) {

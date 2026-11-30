@@ -19,6 +19,7 @@ import { useToast } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/locale-context";
 import { ApiError } from "@/lib/api/errors";
 import { useBatches } from "@/lib/api/exam/offline-admin";
+import { coursesEnabled } from "@/lib/config";
 import { useCategoryTree, type CategoryTreeNode } from "@/lib/api/exam/staff-catalog";
 import {
   useFinalizePaymentEdit,
@@ -149,7 +150,7 @@ function flattenCategories(nodes: CategoryTreeNode[], depth = 0): { node: Catego
   return nodes.flatMap((node) => [{ node, depth }, ...flattenCategories(node.children ?? [], depth + 1)]);
 }
 
-const RECORD_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "STAFF"];
+const RECORD_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "COURSE", "STAFF"];
 const FILTER_METHODS = ["CASH", "BKASH", "NAGAD", "ROCKET", "BANK", "ONLINE"] as const;
 const FILTER_STATUSES: readonly PaymentRecordStatus[] = ["APPROVED", "PENDING", "REJECTED", "VOIDED", "REFUNDED"];
 
@@ -157,7 +158,9 @@ const STATUS_TONE: Record<PaymentRecordStatus, PillTone> = { ...PAYMENT_TONE, RE
 
 /** The kinds the caller sees, as the API decides it: the Master Admin every stream; a System Admin fees and online purchases. */
 function kindsFor(isMaster: boolean): RecordKind[] {
-  return isMaster ? [...RECORD_KINDS] : ["ONLINE", "FEE"];
+  const kinds: RecordKind[] = isMaster ? [...RECORD_KINDS] : ["ONLINE", "FEE", "COURSE"];
+  // The API names course payments whatever the courses switch says; with the switch off the page offers no COURSE kind or filter.
+  return coursesEnabled ? kinds : kinds.filter((kind) => kind !== "COURSE");
 }
 
 function statusLabel(status: PaymentRecordStatus, t: (key: string) => string): string {
@@ -217,7 +220,8 @@ function RecordsView({
   const categories = useCategoryTree();
   const batches = useBatches();
   const [editing, setEditing] = useState<PaymentRow | null>(null);
-  const rows = useMemo(() => records.data ?? [], [records.data]);
+  // With the courses off the API may still name course payments; the page lists none of them.
+  const rows = useMemo(() => (records.data ?? []).filter((row) => coursesEnabled || row.kind !== "COURSE"), [records.data]);
   // The totals count what is paid and stands: approved payments, less what was refunded of an online purchase.
   const net = (row: PaymentRow) =>
     row.status === "APPROVED" ? toNumber(row.amount) : row.status === "REFUNDED" ? toNumber(row.amount) - toNumber(row.refundedAmount ?? 0) : 0;
@@ -257,7 +261,7 @@ function RecordsView({
       cell: (row) => (
         <div className="grid justify-items-end gap-0.5">
           <span className={row.direction === "EXPENSE" ? "font-latin text-danger" : "font-latin text-ok-text"}>
-            {row.direction === "EXPENSE" ? "−" : "+"}
+            {row.status === "VOIDED" || row.status === "REJECTED" ? "" : row.direction === "EXPENSE" ? "−" : "+"}
             {formatMoney(toNumber(row.amount))}
           </span>
           {row.status === "REFUNDED" && row.refundedAmount != null ? (
@@ -304,8 +308,8 @@ function RecordsView({
       align: "end",
       cell: (row) =>
         !row.editable ? (
-          <Button size="sm" variant="ghost" href={row.kind === "ONLINE" ? "/staff/payments" : "/staff/pay"}>
-            {t(row.kind === "ONLINE" ? "paymentRecords.openOrders" : "paymentRecords.openStaffPay")}
+          <Button size="sm" variant="ghost" href={row.kind === "ONLINE" ? "/staff/payments" : row.kind === "COURSE" ? "/staff/courses" : "/staff/pay"}>
+            {t(row.kind === "ONLINE" ? "paymentRecords.openOrders" : row.kind === "COURSE" ? "paymentRecords.openCourses" : "paymentRecords.openStaffPay")}
           </Button>
         ) : row.status === "VOIDED" || row.status === "REJECTED" || row.pendingEdit ? null : (
           <Button size="sm" variant="secondary" onClick={() => setEditing(row)}>

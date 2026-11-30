@@ -245,6 +245,9 @@ const catalog: typeof bn = {
     emptyExamsBody: "Tap the star on an exam to add it to your Wish List.",
     emptyPackages: "No packages in your Wish List yet",
     emptyPackagesBody: "Tap the star on a package to add it to your Wish List.",
+    tabCourses: "Courses",
+    emptyCourses: "No courses in your Wish List yet",
+    emptyCoursesBody: "Tap the heart on a course to add it to your Wish List.",
   },
   myExams: {
     title: "My orders",

@@ -20,6 +20,8 @@ const installment = {
   receiptNo: "RCPT-2026-000140",
 };
 
+const course = { id: "c1", titleEn: "Course one", titleBn: "কোর্স এক", itemId: null };
+
 /** One row per kind: the exam (or none) the API sends with it, and the link the row should have. */
 const rows: Record<(typeof NOTICE_KINDS)[number], { notice: Record<string, unknown>; href: string | null }> = {
   EXAM_REMINDER: { notice: { exam }, href: "/exam/e1" },
@@ -58,6 +60,18 @@ const rows: Record<(typeof NOTICE_KINDS)[number], { notice: Record<string, unkno
   OFFLINE_FEE_DUE_TODAY: { notice: { exam: null }, href: "/offline-activities" },
   OFFLINE_FEE_OVERDUE: { notice: { exam: null }, href: "/offline-activities" },
   OFFLINE_RESULT_PUBLISHED: { notice: { exam: null }, href: "/offline-activities#results" },
+  // Course notices (contracts section 7): the money and access kinds open My courses, the rest open the course.
+  COURSE_ENROLLED: { notice: { exam: null, course }, href: "/my-courses" },
+  COURSE_PAYMENT_RECEIVED: { notice: { exam: null, course, installment }, href: "/my-courses" },
+  COURSE_INSTALMENT_DUE_SOON: { notice: { exam: null, course, installment }, href: "/my-courses" },
+  COURSE_INSTALMENT_DUE_TODAY: { notice: { exam: null, course, installment }, href: "/my-courses" },
+  COURSE_INSTALMENT_OVERDUE: { notice: { exam: null, course, installment }, href: "/my-courses" },
+  COURSE_LOCKED: { notice: { exam: null, course }, href: "/my-courses" },
+  COURSE_UNLOCKED: { notice: { exam: null, course }, href: "/my-courses" },
+  COURSE_ACCESS_ENDING: { notice: { exam: null, course }, href: "/my-courses" },
+  COURSE_NEW_ITEM: { notice: { exam: null, course: { ...course, itemId: "i1" } }, href: "/courses/c1/learn/i1" },
+  COURSE_QA_ANSWERED: { notice: { exam: null, course: { ...course, itemId: "i1" } }, href: "/courses/c1/learn/i1" },
+  COURSE_ANNOUNCEMENT: { notice: { exam: null, course }, href: "/courses/c1" },
   OFFLINE_RESULT_UPDATED: { notice: { exam: null }, href: "/offline-activities#results" },
 };
 

@@ -37,6 +37,8 @@ const finance = {
   source: {
     ONLINE_ORDERS: "অনলাইন অর্ডার",
     DIRECT_ENROLMENT: "সরাসরি ভর্তি",
+    COURSE_PAYMENTS: "কোর্স ফি",
+    COURSE_REFUNDS: "কোর্সের ফেরত",
     OFFLINE_FEES: "অফলাইন ফি",
     OTHER_ONLINE: "অন্যান্য অনলাইন",
     STAFF_PAY: "স্টাফ ও অনলাইন শিক্ষকের বেতন",

@@ -48,6 +48,7 @@ const paymentRecords = {
     ONLINE: "অনলাইন কেনা",
     DIRECT: "সরাসরি ভর্তি",
     FEE: "অফলাইন কোর্স ফি",
+    COURSE: "কোর্সের পেমেন্ট",
     CLASS: "অফলাইন শিক্ষকের পেমেন্ট",
     OTHER: "শিক্ষকের অন্য পেমেন্ট",
     STAFF: "স্টাফ ও অনলাইন শিক্ষকের বেতন",
@@ -56,6 +57,7 @@ const paymentRecords = {
     PACKAGE: "প্যাকেজ",
     EXAM: "পরীক্ষা",
     BATCH: "ব্যাচ",
+    COURSE: "কোর্স",
     CLASS: "ক্লাস",
     OTHER: "কিসের জন্য",
     STAFF: "বেতন",
@@ -67,6 +69,7 @@ const paymentRecords = {
   refunded: "{amount} ফেরত দেওয়া হয়েছে",
   openOrders: "পেমেন্ট",
   openStaffPay: "স্টাফ ও অনলাইন শিক্ষকের বেতন",
+  openCourses: "কোর্স খুলুন",
   columns: {
     date: "পেমেন্টের তারিখ",
     kind: "ধরন",

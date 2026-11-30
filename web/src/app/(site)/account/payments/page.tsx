@@ -47,6 +47,9 @@ import {
   type PaymentFilters,
 } from "./_components/payment-model";
 import { RefundNotice } from "./_components/refund-notice";
+import { CoursePaymentsCard } from "@/components/lms/student/course-payments-card";
+import { useMyLmsPayments } from "@/lib/api/lms/hooks";
+import { coursesEnabled } from "@/lib/config";
 
 const STATUS_TONE: Record<PaymentStatus, PillTone> = {
   PENDING: "warn",
@@ -279,6 +282,10 @@ function PaymentsView() {
   };
   const query = useMyOrders(params.page, toOrderFilter(filters));
   const summary = useMyOrderSummary();
+  const coursePayments = useMyLmsPayments(coursesEnabled);
+  const courseMoney = (coursePayments.data ?? []).filter((payment) => !payment.voidedAt);
+  const courseTotal = courseMoney.reduce((total, payment) => total + (payment.refund ? -payment.amount : payment.amount), 0);
+  const courseCount = courseMoney.filter((payment) => !payment.refund).length;
   const detail = useMyOrder(params.order || null);
   const rows = query.data?.content ?? [];
   const selected = detail.data?.content?.[0] ?? null;
@@ -359,11 +366,11 @@ function PaymentsView() {
       {summary.data ? (
         <div className="mb-4 grid grid-cols-3 divide-x divide-border rounded-card border border-border bg-card" aria-label={t("account.payments.summary.label")}>
           <div className="grid gap-0.5 p-3 text-center">
-            <span className="text-section font-bold tabular-nums">{formatMoney(summary.data.totalPaid, locale)}</span>
+            <span className="text-section font-bold tabular-nums">{formatMoney(summary.data.totalPaid + courseTotal, locale)}</span>
             <span className="text-meta text-muted">{t("account.payments.summary.totalPaid")}</span>
           </div>
           <div className="grid gap-0.5 p-3 text-center">
-            <span className="text-section font-bold tabular-nums">{formatNumber(summary.data.paidCount, locale)}</span>
+            <span className="text-section font-bold tabular-nums">{formatNumber(summary.data.paidCount + courseCount, locale)}</span>
             <span className="text-meta text-muted">{t("account.payments.summary.paidCount")}</span>
           </div>
           <button
@@ -376,6 +383,8 @@ function PaymentsView() {
           </button>
         </div>
       ) : null}
+
+      <CoursePaymentsCard />
 
       <form className="mb-4 flex flex-wrap items-end gap-3 text-meta" aria-label={t("account.payments.filters.label")}>
         <label className="grid gap-1">

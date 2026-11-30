@@ -38,6 +38,9 @@ const staffNotifications = {
     ROCKET: "রকেট",
   },
   kind: {
+    COURSE_CHANGES_WAITING: "{course} কোর্সের পরিবর্তন মূল প্রশাসকের প্রকাশের অপেক্ষায় আছে।",
+    COURSE_QUESTION: "{person} {course} কোর্সে একটি প্রশ্ন করেছেন।",
+    COURSE_PAYMENT_TO_REVIEW: "{person} কোর্সের {amount} পেমেন্ট যাচাইয়ের জন্য লিখেছেন।",
     PAYOUT_ACCOUNT_CHANGED: "{person} টাকা পাওয়ার অ্যাকাউন্ট {change}।",
     MARKING_PUBLISHED_OWED: "{exam}-এর ফল প্রকাশ হয়েছে। {person}-কে {sheets}-এর জন্য {amount} দিতে হবে। এখন মোট বাকি {balance}।",
     MARKING_PUBLISHED_EARNED: "{exam}-এর {sheets} প্রকাশ হয়েছে। আপনি {amount} আয় করেছেন।",

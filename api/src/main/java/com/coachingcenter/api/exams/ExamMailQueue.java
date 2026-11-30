@@ -16,7 +16,7 @@ import com.coachingcenter.api.users.User;
 import com.coachingcenter.api.users.UserRepository;
 
 @Service
-class ExamMailQueue {
+public class ExamMailQueue {
 
 	private final ExamOutboundMailRepository mail;
 
@@ -145,6 +145,20 @@ class ExamMailQueue {
 			return;
 		}
 		insert(kind, ExamMailTexts.installmentKey(studentId, installmentId, dueOn, week), studentId);
+	}
+
+	/**
+	 * A course mail to a student (contracts section 7): a receipt, a reminder or a lock notice. Joins the caller's transaction, so the row
+	 * is written only if the caller's change is. Nothing is queued for a student who is not active or has no verified email. Returns true
+	 * when a row was new.
+	 */
+	@Transactional
+	public boolean enqueueCourseMail(String kind, String key, UUID studentId) {
+		User student = activeStudent(studentId);
+		if (student == null || ExamMailTexts.receiptAddress(student) == null) {
+			return false;
+		}
+		return insert(kind, key, studentId) != null;
 	}
 
 	/** The same reminder to the Master Admin (plan section 7, D20). Nothing is queued when there is no Master Admin with an email. */

@@ -42,17 +42,17 @@ class SslCommerzGateway implements LiveExamPaymentGateway {
 	@Override
 	public Started start(Checkout checkout) {
 		String base = trimSlash(properties.baseUrl());
-		String callback = trimSlash(properties.callbackBaseUrl());
+		String callback = trimSlash(properties.callbackBaseUrl()) + checkout.callbackPath() + "/" + checkout.tranId();
 		MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
 		form.add("store_id", properties.storeId());
 		form.add("store_passwd", properties.storePassword());
 		form.add("total_amount", checkout.amount().setScale(2).toPlainString());
 		form.add("currency", checkout.currency());
 		form.add("tran_id", checkout.tranId());
-		form.add("success_url", callback + "/api/v1/live-exam-orders/" + checkout.tranId() + "/return?status=success");
-		form.add("fail_url", callback + "/api/v1/live-exam-orders/" + checkout.tranId() + "/return?status=fail");
-		form.add("cancel_url", callback + "/api/v1/live-exam-orders/" + checkout.tranId() + "/return?status=cancel");
-		form.add("ipn_url", callback + "/api/v1/live-exam-orders/" + checkout.tranId() + "/ipn");
+		form.add("success_url", callback + "/return?status=success");
+		form.add("fail_url", callback + "/return?status=fail");
+		form.add("cancel_url", callback + "/return?status=cancel");
+		form.add("ipn_url", callback + "/ipn");
 		form.add("cus_name", limit(checkout.customerName(), 50));
 		form.add("cus_email", checkout.email());
 		form.add("cus_add1", "N/A");
@@ -62,7 +62,7 @@ class SslCommerzGateway implements LiveExamPaymentGateway {
 		form.add("cus_phone", checkout.phone());
 		form.add("shipping_method", "NO");
 		form.add("product_name", limit(checkout.productName(), 255));
-		form.add("product_category", "exam");
+		form.add("product_category", checkout.productCategory());
 		form.add("product_profile", "non-physical-goods");
 		try {
 			String body = http.post()

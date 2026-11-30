@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -53,6 +54,7 @@ public class StudentInboxService {
 			left join live_exam_grants ig on ig.id = ip.grant_id
 			left join live_exams ie on ie.id = ig.exam_id
 			left join live_exam_modules im on im.id = ig.module_id
+			left join lms_courses lc on lc.id = n.lms_course_id
 			where n.user_id = :me
 			  and (n.exam_id is null or e.id is not null)
 			  and (coalesce(e.module_id, n.module_id) is null or m.id is not null)
@@ -81,8 +83,13 @@ public class StudentInboxService {
 			    as inst_paid_now,
 			  dp.amount as pay_amount, dp.paid_to_date as pay_paid, dp.due_after as pay_due, dp.next_due_on as pay_next_on,
 			  dp.receipt_no as pay_receipt,
-			  coalesce(ie.title_en, im.title_en) as inst_title_en, coalesce(ie.title_bn, im.title_bn) as inst_title_bn
+			  coalesce(ie.title_en, im.title_en) as inst_title_en, coalesce(ie.title_bn, im.title_bn) as inst_title_bn,
+			  n.lms_course_id, n.lms_item_id, lc.title_en as course_title_en, lc.title_bn as course_title_bn
 			""";
+
+	/** The course kinds that name a class (V112). Every other course kind carries the course only. */
+	private static final Set<String> COURSE_KINDS_WITH_ITEM = Set.of(StudentNoticeWriter.COURSE_NEW_ITEM,
+			StudentNoticeWriter.COURSE_QA_ANSWERED);
 
 	private final NamedParameterJdbcTemplate jdbc;
 
@@ -186,7 +193,21 @@ public class StudentInboxService {
 						rs.getObject("notice_module_id", UUID.class), rs.getObject("announcement_exam_id", UUID.class));
 		return new NoticeView(rs.getObject("id", UUID.class), kind, format(rs.getTimestamp("created_at").toInstant()),
 				readAt == null ? null : format(readAt.toInstant()), exam, score, maximum, passed, announcement,
-				rs.getBoolean("updated") ? Boolean.TRUE : null, NoticeGroup.of(kind).name(), installment(kind, rs), rs.getString("code"));
+				rs.getBoolean("updated") ? Boolean.TRUE : null, NoticeGroup.of(kind).name(), installment(kind, rs), rs.getString("code"),
+				course(kind, rs));
+	}
+
+	/**
+	 * The course a course notice is about (contracts section 9.3). Null for every other notice. {@code itemId} is set only for the
+	 * kinds that name a class, so the other course kinds carry it as null.
+	 */
+	private static NoticeCourse course(String kind, java.sql.ResultSet rs) throws java.sql.SQLException {
+		UUID courseId = rs.getObject("lms_course_id", UUID.class);
+		if (courseId == null) {
+			return null;
+		}
+		UUID itemId = COURSE_KINDS_WITH_ITEM.contains(kind) ? rs.getObject("lms_item_id", UUID.class) : null;
+		return new NoticeCourse(courseId, rs.getString("course_title_en"), rs.getString("course_title_bn"), itemId);
 	}
 
 	/**
@@ -237,11 +258,16 @@ public class StudentInboxService {
 	/**
 	 * {@code exam} is null for an announcement, and {@code announcement} is null for every other kind. {@code group} is the
 	 * tab the notice sits under (N1). {@code installment} is set only for a direct-enrolment money notice. {@code code} is the join
-	 * code of a join-code notice while it still works (V101), and null otherwise.
+	 * code of a join-code notice while it still works (V101), and null otherwise. {@code course} is set for every course notice
+	 * (contracts section 9.3), and null for every other kind.
 	 */
 	public record NoticeView(UUID id, String kind, String createdAt, String readAt, NoticeExam exam, Integer score,
 			Integer maximum, Boolean passed, NoticeAnnouncement announcement, Boolean updated, String group,
-			NoticeInstallment installment, String code) {
+			NoticeInstallment installment, String code, NoticeCourse course) {
+	}
+
+	/** The course a course notice names. {@code itemId} is the class, for the kinds that name one, and null otherwise. */
+	public record NoticeCourse(UUID id, String titleEn, String titleBn, UUID itemId) {
 	}
 
 	/**

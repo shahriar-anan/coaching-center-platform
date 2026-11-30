@@ -40,6 +40,9 @@ public interface LiveExamGrantRepository extends JpaRepository<LiveExamGrant, UU
 
 	boolean existsByScopeAndExamId(String scope, UUID examId);
 
+	/** Every grant a course enrolment made, revoked or not (online courses, M2). */
+	List<LiveExamGrant> findByLmsEnrolmentId(UUID lmsEnrolmentId);
+
 	/**
 	 * Whether a package has a payment plan whose access is still given (plan section 4, C9). A package with one cannot be deleted.
 	 * Only a package grant counts: an exam grant names its exam, and its access does not depend on the package.

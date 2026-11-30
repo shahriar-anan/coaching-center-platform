@@ -69,6 +69,13 @@ export const bundleOrders = process.env.NEXT_PUBLIC_BUNDLE_ORDERS === "true";
 const offlineAdmissionFlag = process.env.NEXT_PUBLIC_OFFLINE_ADMISSION;
 export const offlineAdmissionEnabled = offlineAdmissionFlag === "1" || offlineAdmissionFlag === "true";
 
+/**
+ * Online courses (docs/courses/course-feature-plan.md). NEXT_PUBLIC_COURSES turns the feature on; it must match the API's switch
+ * (COURSES_ENABLED). The sample-data preview is gone (phase 3, W5); release-build.sh still refuses NEXT_PUBLIC_LMS_PREVIEW.
+ */
+const coursesFlag = process.env.NEXT_PUBLIC_COURSES;
+export const coursesEnabled = coursesFlag === "1" || coursesFlag === "true";
+
 function currentOrigin(): string | null {
   if (typeof window === "undefined") {
     return null;

@@ -13,7 +13,7 @@ import type { AccountStatus, ExamType, PageResponse } from "@/lib/api/exam/types
 /* ---------- access ---------- */
 
 /** How a student got access. `grantId` is null for roster rows, which have no grant to revoke. */
-export type AccessVia = "ROSTER" | "MODULE_PURCHASE" | "EXAM_PURCHASE" | "MANUAL";
+export type AccessVia = "ROSTER" | "MODULE_PURCHASE" | "EXAM_PURCHASE" | "MANUAL" | "OFFLINE" | "COURSE";
 
 /** One row of `GET /api/v1/students/{id}/live-exam-access`. */
 export type AdminAccessRow = {

@@ -31,23 +31,10 @@ public class PurchaseController {
 		this.permissions = permissions;
 	}
 
-	@PostMapping("/api/v1/courses/{id}/purchases")
-	public ResponseEntity<PurchaseService.CoursePurchaseResult> purchaseCourse(@PathVariable UUID id,
-			@RequestBody JsonNode body) {
-		requirePurchase();
-		return ResponseEntity.status(HttpStatus.CREATED).body(purchases.purchaseCourse(id, actor().userId(), body));
-	}
-
 	@PostMapping("/api/v1/books/{id}/orders")
 	public ResponseEntity<PurchaseService.BookOrderResult> placeOrder(@PathVariable UUID id, @RequestBody JsonNode body) {
 		requirePurchase();
 		return ResponseEntity.status(HttpStatus.CREATED).body(purchases.placeBookOrder(id, actor().userId(), body));
-	}
-
-	@GetMapping("/api/v1/me/purchases")
-	public List<PurchaseService.CoursePurchaseView> myPurchases() {
-		requirePurchase();
-		return purchases.listMyPurchases(actor().userId());
 	}
 
 	@GetMapping("/api/v1/me/orders")

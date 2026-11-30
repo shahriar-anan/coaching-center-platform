@@ -33,11 +33,17 @@ public class LiveExamAccess {
 
 	static final String MANUAL = "MANUAL";
 
+	/**
+	 * Access given by a course enrolment (plan section 6, rule 5). A course grant ends exactly when its enrolment ends, and a null end
+	 * means it never does (a lifetime enrolment, or a free-in-course exam): it does not take the exam's own window.
+	 */
+	static final String COURSE = "COURSE";
+
 	/** Access given by an offline admission: it ends on the course end (plan C15, section 4.4). */
 	static final String OFFLINE = "OFFLINE";
 
 	/** Ties go to the earlier route: an exam grant, then a package, then a bundle, then a manual grant. */
-	private static final List<String> PRECEDENCE = List.of(EXAM, ROSTER, MODULE, BUNDLE, MANUAL, OFFLINE);
+	private static final List<String> PRECEDENCE = List.of(EXAM, ROSTER, MODULE, BUNDLE, MANUAL, COURSE, OFFLINE);
 
 	private final LiveExamRosterRepository roster;
 
@@ -279,17 +285,31 @@ public class LiveExamAccess {
 	 * the exam's own window. A grant with no cap behaves exactly as before.
 	 */
 	static Instant examEnd(LiveExam exam, LiveExamGrant grant) {
+		if (isCourse(grant)) {
+			return grant.getAccessEndsAt();
+		}
 		return grant.getAccessEndsAt() != null ? grant.getAccessEndsAt() : AccessWindow.end(exam, grant.getCreatedAt());
 	}
 
 	/** When access through a package grant ends: the course-end cap of an OFFLINE grant, otherwise the package end. */
 	Instant packageEnd(UUID moduleId, LiveExamGrant grant) {
+		if (isCourse(grant)) {
+			return grant.getAccessEndsAt();
+		}
 		return grant.getAccessEndsAt() != null ? grant.getAccessEndsAt() : moduleEnd(moduleId, grant.getCreatedAt());
+	}
+
+	/** A grant a course enrolment made (its end is the enrolment's end). */
+	static boolean isCourse(LiveExamGrant grant) {
+		return LiveExamGrant.SOURCE_COURSE.equals(grant.getSource());
 	}
 
 	private static String examSource(LiveExamGrant grant) {
 		if (LiveExamGrant.SOURCE_OFFLINE.equals(grant.getSource())) {
 			return OFFLINE;
+		}
+		if (isCourse(grant)) {
+			return COURSE;
 		}
 		if (LiveExamGrant.SOURCE_BUNDLE.equals(grant.getSource())) {
 			return BUNDLE;
@@ -300,6 +320,9 @@ public class LiveExamAccess {
 	private static String moduleSource(LiveExamGrant grant) {
 		if (LiveExamGrant.SOURCE_OFFLINE.equals(grant.getSource())) {
 			return OFFLINE;
+		}
+		if (isCourse(grant)) {
+			return COURSE;
 		}
 		return LiveExamGrant.SOURCE_MANUAL.equals(grant.getSource()) ? MANUAL : MODULE;
 	}

@@ -11,8 +11,11 @@ import { Tabs } from "@/components/ui/tabs";
 import { CatalogExamRow } from "./exam-row";
 import { PackageLinkCard } from "./exam-packages";
 import { modulePath } from "./catalog-helpers";
+import { CourseCard } from "@/components/lms/student/course-card";
+import { useLmsCourses } from "@/lib/api/lms/hooks";
+import { coursesEnabled } from "@/lib/config";
 
-type Tab = "exams" | "packages";
+type Tab = "exams" | "packages" | "courses";
 
 /**
  * The student's favourite exams and packages, on two tabs (plan S3.4). Each tab has its own empty state. A favourite is removed with
@@ -24,6 +27,8 @@ export function FavouritesPage() {
   const favourites = useFavourites(true);
   const exams = favourites.data?.exams ?? [];
   const packages = favourites.data?.packages ?? [];
+  const courseList = useLmsCourses(null, "", coursesEnabled);
+  const courses = (courseList.data ?? []).filter((course) => course.favourite);
   const crumbs = [{ label: t("catalog.home"), href: "/" }, { label: t("catalog.favourites.title") }];
 
   if (favourites.isPending) {
@@ -51,6 +56,7 @@ export function FavouritesPage() {
         tabs={[
           { value: "exams", label: t("catalog.favourites.tabExams"), badge: exams.length },
           { value: "packages", label: t("catalog.favourites.tabPackages"), badge: packages.length },
+          ...(coursesEnabled ? [{ value: "courses", label: t("catalog.favourites.tabCourses"), badge: courses.length }] : []),
         ]}
         value={tab}
         onChange={(value) => setTab(value as Tab)}
@@ -65,6 +71,18 @@ export function FavouritesPage() {
               {exams.map((exam) => (
                 <li key={exam.id}>
                   <CatalogExamRow exam={exam} />
+                </li>
+              ))}
+            </ul>
+          )
+        ) : tab === "courses" ? (
+          courses.length === 0 ? (
+            <EmptyState title={t("catalog.favourites.emptyCourses")} body={t("catalog.favourites.emptyCoursesBody")} />
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {courses.map((course) => (
+                <li key={course.id}>
+                  <CourseCard course={course} />
                 </li>
               ))}
             </ul>

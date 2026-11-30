@@ -1,0 +1,70 @@
+package com.coachingcenter.api.lms.staff;
+
+import static com.coachingcenter.api.lms.staff.LmsStaffSupport.require;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.coachingcenter.api.auth.permission.PermissionChecker;
+import com.coachingcenter.api.auth.permission.Permissions;
+import com.coachingcenter.api.lms.staff.LmsCategoryService.CategoryInput;
+import com.coachingcenter.api.lms.staff.LmsCategoryService.CategoryOrder;
+import com.coachingcenter.api.lms.staff.LmsCategoryService.CategoryView;
+
+/** Course categories for the staff screens (contracts section 3). Reading needs LMS_READ; every change needs LMS_EDIT. */
+@RestController
+public class LmsCategoryController {
+
+	private final LmsCategoryService categories;
+
+	private final PermissionChecker permissions;
+
+	public LmsCategoryController(LmsCategoryService categories, PermissionChecker permissions) {
+		this.categories = categories;
+		this.permissions = permissions;
+	}
+
+	@GetMapping("/api/v1/staff/lms/categories")
+	public List<CategoryView> list() {
+		require(permissions, Permissions.LMS_READ);
+		return categories.list();
+	}
+
+	@PostMapping("/api/v1/staff/lms/categories")
+	@ResponseStatus(HttpStatus.CREATED)
+	public CategoryView create(@RequestBody CategoryInput body) {
+		require(permissions, Permissions.LMS_EDIT);
+		return categories.create(body);
+	}
+
+	@PutMapping("/api/v1/staff/lms/categories/{id}")
+	public CategoryView update(@PathVariable UUID id, @RequestBody CategoryInput body) {
+		require(permissions, Permissions.LMS_EDIT);
+		return categories.update(id, body);
+	}
+
+	@PostMapping("/api/v1/staff/lms/categories/order")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void order(@RequestBody CategoryOrder body) {
+		require(permissions, Permissions.LMS_EDIT);
+		categories.reorder(body.ids());
+	}
+
+	@DeleteMapping("/api/v1/staff/lms/categories/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void delete(@PathVariable UUID id) {
+		require(permissions, Permissions.LMS_EDIT);
+		categories.delete(id);
+	}
+
+}

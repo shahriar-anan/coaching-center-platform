@@ -24,7 +24,7 @@ public enum NoticeGroup {
 	private static final Set<String> RESULT_KINDS = Set.of(StudentNoticeWriter.MCQ_SCORE, StudentNoticeWriter.WRITTEN_RESULT,
 			"OFFLINE_RESULT_PUBLISHED", "OFFLINE_RESULT_UPDATED");
 
-	private static final Set<String> ANNOUNCEMENT_KINDS = Set.of("ANNOUNCEMENT");
+	private static final Set<String> ANNOUNCEMENT_KINDS = Set.of("ANNOUNCEMENT", "COURSE_ANNOUNCEMENT");
 
 	/** The direct-enrolment money notices (plan section 7). They sit under Exams. */
 	private static final Set<String> INSTALLMENT_KINDS = Set.of(StudentNoticeWriter.INSTALLMENT_PAYMENT_RECEIVED,

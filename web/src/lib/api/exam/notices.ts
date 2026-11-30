@@ -63,6 +63,14 @@ export interface NoticeInstallment {
   receiptNo?: string | null;
 }
 
+export interface NoticeCourse {
+  id: string;
+  titleEn: string;
+  titleBn: string;
+  /** The class or material the notice is about (a new item, a question answered). Null unless the kind names an item. */
+  itemId: string | null;
+}
+
 export interface Notice {
   id: string;
   kind: NoticeKind;
@@ -75,6 +83,8 @@ export interface Notice {
   announcement: NoticeAnnouncement | null;
   /** Set on a direct-enrolment money notice. Left out on every other kind. */
   installment?: NoticeInstallment | null;
+  /** A course notice's course (the course kinds only). */
+  course?: NoticeCourse | null;
   /** The join code of a join-code notice while it still works (V101). Left out on every other notice. */
   code?: string | null;
   /** Set on a written-result notice sent after an earlier one for the same paper (a correction was released). */

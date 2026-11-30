@@ -243,6 +243,9 @@ const catalog = {
     emptyExamsBody: "কোনো পরীক্ষায় তারকা-চিহ্নে চাপ দিলে তা Wish List-এ যোগ হবে।",
     emptyPackages: "Wish List-এ এখনো কোনো প্যাকেজ নেই",
     emptyPackagesBody: "কোনো প্যাকেজে তারকা-চিহ্নে চাপ দিলে তা Wish List-এ যোগ হবে।",
+    tabCourses: "কোর্স",
+    emptyCourses: "Wish List-এ এখনো কোনো কোর্স নেই",
+    emptyCoursesBody: "কোনো কোর্সে হার্ট-চিহ্নে চাপ দিলে তা Wish List-এ যোগ হবে।",
   },
   myExams: {
     title: "অর্ডার",

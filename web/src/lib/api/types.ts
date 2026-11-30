@@ -72,28 +72,6 @@ export interface CreateAccountRequest {
   email: string;
 }
 
-export type ContentLanguage = "BN" | "EN";
-export type DeliveryMode = "ONLINE" | "OFFLINE" | "HYBRID";
-export type AccessType = "FREEMIUM" | "FULL_FREE";
-export type CourseStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
-
-export interface CourseView {
-  id: string;
-  titleEn: string;
-  titleBn: string;
-  contentLanguage: ContentLanguage;
-  description: string;
-  price: number | null;
-  deliveryMode: DeliveryMode;
-  accessType: AccessType;
-  status: CourseStatus;
-  closed: boolean;
-  openingNumber: number;
-  coverFileId: string | null;
-  categoryId?: string | null;
-  categoryPosition?: number | null;
-}
-
 export interface CategoryView {
   id: string;
   parentId: string | null;
@@ -110,28 +88,6 @@ export interface CategoryTreeNode {
   titleBn: string;
   position: number;
   children?: CategoryTreeNode[] | null;
-}
-
-export interface CourseNodeView {
-  id: string;
-  parentId: string | null;
-  nodeType: "SECTION" | "LECTURE";
-  title: string;
-  position: number;
-  free: boolean;
-  videoProvider: string | null;
-  videoRef: string | null;
-  notes: string | null;
-}
-
-export interface MaterialView {
-  id: string;
-  courseId: string;
-  lectureNodeId: string | null;
-  originalFileName: string;
-  byteSize: number;
-  contentType: string;
-  free: boolean;
 }
 
 export interface BookView {

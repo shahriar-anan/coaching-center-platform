@@ -268,6 +268,98 @@ public final class EmailTemplates {
 	}
 
 	/**
+	 * The receipt of one payment on an online course (contracts section 7): the amount, how and when it was paid, the receipt number and
+	 * what the course still owes. The link opens the student's courses.
+	 */
+	public static RenderedEmail courseReceipt(MailContext ctx, MailRecipient who, String courseBn, String courseEn, String amount,
+			String method, String reference, String paidOn, String receiptNo, String stillDue) {
+		String first = who == null ? null : who.firstName();
+		String greet = first == null ? "" : esc(first) + ", ";
+		String link = ctx.site("/my-courses");
+		StringBuilder html = new StringBuilder();
+		html.append(hero("কোর্সের পেমেন্ট রসিদ", "Course payment receipt"));
+		html.append(para(greet + "আপনার পেমেন্ট পাওয়া গেছে। রসিদটি নিচে দেওয়া হলো।",
+				greet + "your payment was received. The receipt is below."));
+		html.append(facts(new java.util.ArrayList<>(List.of(
+				new String[] { "কোর্স", "Course", esc(courseBn) + "<br><span style=\"color:" + MUTED + ";font-size:13px\">" + esc(courseEn) + "</span>" },
+				new String[] { "জমা হয়েছে", "Received", "<strong>" + money(amount) + "</strong> BDT" },
+				new String[] { "পেমেন্টের মাধ্যম", "Paid with", esc(method) },
+				new String[] { "লেনদেন নম্বর", "Transaction", esc(reference == null ? "" : reference) },
+				new String[] { "তারিখ", "Date", esc(paidOn) },
+				new String[] { "রসিদ নম্বর", "Receipt number", esc(receiptNo) },
+				new String[] { "বাকি আছে", "Still due", money(stillDue) + " BDT" }))));
+		html.append(button("আমার কোর্স দেখুন", "See my courses", link));
+		html.append(note("রসিদটি সংরক্ষণ করুন। কোনো প্রশ্ন থাকলে রসিদ নম্বরসহ আমাদের জানান।",
+				"Keep this receipt. If you have a question, quote the receipt number."));
+		String text = text("কোর্সের পেমেন্ট রসিদ / Course payment receipt",
+				(first == null ? "" : first + ", ") + "আপনার পেমেন্ট পাওয়া গেছে / your payment was received.",
+				"কোর্স / Course: " + courseBn + " / " + courseEn, "জমা / Received: " + plainMoney(amount) + " BDT",
+				"পেমেন্টের মাধ্যম / Paid with: " + method, "লেনদেন / Transaction: " + (reference == null ? "" : reference),
+				"তারিখ / Date: " + paidOn, "রসিদ নম্বর / Receipt number: " + receiptNo,
+				"বাকি আছে / Still due: " + plainMoney(stillDue) + " BDT", "খুলুন / Open: " + link);
+		return new RenderedEmail("কোর্সের পেমেন্ট রসিদ · Course payment receipt",
+				frame(ctx, "৳" + plainMoney(amount) + " · " + courseBn, html.toString()), text);
+	}
+
+	/**
+	 * A reminder that an installment of an online course is due soon or overdue (contracts section 7). The student follows the link to
+	 * their courses. {@code amount} is what is owed on the installment, {@code stillDue} what the course still owes in all.
+	 */
+	public static RenderedEmail courseInstalmentReminder(MailContext ctx, MailRecipient who, boolean overdue, String courseBn,
+			String courseEn, String amount, String dueOn, String stillDue) {
+		String first = who == null ? null : who.firstName();
+		String greet = first == null ? "" : esc(first) + ", ";
+		String link = ctx.site("/my-courses");
+		String titleBn = overdue ? "কিস্তির মেয়াদ পেরিয়ে গেছে" : "কিস্তির তারিখ এগিয়ে আসছে";
+		String titleEn = overdue ? "Installment overdue" : "Installment due soon";
+		String bodyBn = overdue ? "আপনার কোর্সের একটি কিস্তির তারিখ পেরিয়ে গেছে। যত দ্রুত সম্ভব পরিশোধ করুন।"
+				: "আপনার কোর্সের পরবর্তী কিস্তির তারিখ কাছে এসেছে। সময়মতো পরিশোধ করুন।";
+		String bodyEn = overdue ? "an installment of your course is past its due date. Please pay it as soon as you can."
+				: "the next installment of your course is due soon. Please pay it on time.";
+		StringBuilder html = new StringBuilder();
+		html.append(hero(titleBn, titleEn));
+		html.append(para(greet + bodyBn, greet + bodyEn));
+		html.append(facts(new java.util.ArrayList<>(List.of(
+				new String[] { "কোর্স", "Course", esc(courseBn) + "<br><span style=\"color:" + MUTED + ";font-size:13px\">" + esc(courseEn) + "</span>" },
+				new String[] { "কিস্তির পরিমাণ", "Installment", "<strong>" + money(amount) + "</strong> BDT" },
+				new String[] { "তারিখ", "Due date", esc(dueOn) },
+				new String[] { "মোট বাকি", "Still due on the course", money(stillDue) + " BDT" }))));
+		html.append(button("পেমেন্টের বিবরণ", "View payments", link));
+		String text = text(titleBn + " / " + titleEn, greet + bodyBn + " / " + greet + bodyEn,
+				"কোর্স / Course: " + courseBn + " / " + courseEn, "কিস্তির পরিমাণ / Installment: " + plainMoney(amount) + " BDT",
+				"তারিখ / Due date: " + dueOn, "মোট বাকি / Still due on the course: " + plainMoney(stillDue) + " BDT",
+				"খুলুন / Open: " + link);
+		return new RenderedEmail(titleBn + " · " + titleEn + ": " + courseEn,
+				frame(ctx, "৳" + plainMoney(amount) + " · " + courseBn, html.toString()), text);
+	}
+
+	/**
+	 * The notice that an online course's classes are locked because an installment is unpaid (contracts section 7). They open again once
+	 * it is paid. {@code stillDue} is what the course still owes.
+	 */
+	public static RenderedEmail courseLocked(MailContext ctx, MailRecipient who, String courseBn, String courseEn, String stillDue) {
+		String first = who == null ? null : who.firstName();
+		String greet = first == null ? "" : esc(first) + ", ";
+		String link = ctx.site("/my-courses");
+		String titleBn = "কোর্সের ক্লাস বন্ধ হয়েছে";
+		String titleEn = "Course access locked";
+		String bodyBn = "একটি কিস্তি পরিশোধ না হওয়ায় কোর্সের ক্লাসগুলো এখন বন্ধ। পরিশোধ করলে আবার খুলে যাবে।";
+		String bodyEn = "your course classes are locked because an installment is unpaid. They open again once it is paid.";
+		StringBuilder html = new StringBuilder();
+		html.append(hero(titleBn, titleEn));
+		html.append(para(greet + bodyBn, greet + bodyEn));
+		html.append(facts(new java.util.ArrayList<>(List.of(
+				new String[] { "কোর্স", "Course", esc(courseBn) + "<br><span style=\"color:" + MUTED + ";font-size:13px\">" + esc(courseEn) + "</span>" },
+				new String[] { "মোট বাকি", "Still due on the course", money(stillDue) + " BDT" }))));
+		html.append(button("কিস্তি পরিশোধ করুন", "Pay the installment", link));
+		String text = text(titleBn + " / " + titleEn, greet + bodyBn + " / " + greet + bodyEn,
+				"কোর্স / Course: " + courseBn + " / " + courseEn, "মোট বাকি / Still due on the course: " + plainMoney(stillDue) + " BDT",
+				"খুলুন / Open: " + link);
+		return new RenderedEmail(titleBn + " · " + titleEn + ": " + courseEn,
+				frame(ctx, titleBn + " · " + courseBn, html.toString()), text);
+	}
+
+	/**
 	 * The receipt of one approved monthly fee at an offline admission (plan section 7): the amount, how and when it was paid, the
 	 * receipt number and what is still owed. There is no attachment; the link opens the student's admission page.
 	 */

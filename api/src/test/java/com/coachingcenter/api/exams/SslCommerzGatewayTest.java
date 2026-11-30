@@ -101,6 +101,31 @@ class SslCommerzGatewayTest {
 	}
 
 	@Test
+	void anExamCheckoutFilesItsCallbacksAndCategoryAsBefore() {
+		responseBody.set("""
+				{"status":"SUCCESS","GatewayPageURL":"https://payments.example/pay"}
+				""");
+		gateway.start(checkout());
+		assertThat(sessionBody.get()).contains("product_category=exam");
+		assertThat(sessionBody.get()).doesNotContain("course-orders");
+	}
+
+	@Test
+	void aCourseCheckoutCallsBackOnTheCourseRoutesAndFilesItUnderCourse() {
+		responseBody.set("""
+				{"status":"SUCCESS","GatewayPageURL":"https://payments.example/pay"}
+				""");
+		gateway.start(new LiveExamPaymentGateway.Checkout(TRAN, AMOUNT, "BDT", "Course", "Student", "s@example.com",
+				"01700000000", "/api/v1/course-orders", "course"));
+		String sent = sessionBody.get();
+		String base = URLEncoder.encode("https://callback.test/api/v1/course-orders/" + TRAN, StandardCharsets.UTF_8);
+		assertThat(sent).contains("ipn_url=" + base + URLEncoder.encode("/ipn", StandardCharsets.UTF_8));
+		assertThat(sent).contains("success_url=" + base + URLEncoder.encode("/return?status=success", StandardCharsets.UTF_8));
+		assertThat(sent).contains("product_category=course");
+		assertThat(sent).doesNotContain("live-exam-orders");
+	}
+
+	@Test
 	void rejectedSessionLogsTheClassAndNotTheBody() {
 		responseBody.set("""
 				{"status":"FAILED","failedreason":"%s https://payments.example/secret","GatewayPageURL":""}

@@ -14,7 +14,6 @@ public class CatalogPermissionContributor implements PermissionContributor {
 	@Override
 	public void contribute(PermissionRegistry registry) {
 		registry.grant(Role.STUDENT, Permissions.CATALOG_BROWSE, PermissionScope.ANY);
-		registry.grant(Role.STUDENT, Permissions.CONTENT_READ, PermissionScope.OWN);
 	}
 
 }

@@ -7,6 +7,8 @@ const common = {
   },
   nav: {
     dashboard: "Dashboard",
+    courses: "Courses",
+    myCourses: "My courses",
     myBatches: "My offline batches",
     home: "Home",
     myExams: "My orders",
@@ -75,6 +77,9 @@ const common = {
     STUDENT: "Student",
   },
   staffNav: {
+    courses: "Courses",
+    courseCategories: "Course categories",
+    courseInstructors: "Course teachers",
     announcements: "Announcements",
     noticeBoard: "Notice board",
     reviews: "Reviews",
@@ -189,6 +194,8 @@ const common = {
     drop: "Drag the file here, or",
     replace: "Replace file",
     notPdf: "This file is not a PDF. Choose a PDF file.",
+    notImage: "This file is not a photo. Choose a JPEG, PNG or WebP image.",
+    chooseImage: "Choose an image",
     notPdfOrImage: "This file is not a PDF or a photo. Choose a PDF, JPEG, PNG or WebP file.",
     pdfOrImage: "Choose a PDF file, or a photo of the paper",
     readFailed: "This file could not be read. Save it on your phone, then choose it again.",
@@ -296,6 +303,7 @@ const common = {
     label: "Sections",
   },
   quickSearch: {
+    courses: "Courses",
     open: "Search",
     label: "Quick search",
     placeholder: "Find a student or package (/)",
@@ -321,6 +329,7 @@ const common = {
         EXAM: "This exam",
         ROSTER: "Roster",
         MANUAL: "Given by admin",
+        COURSE: "Course",
       },
       selectExam: "Select this exam",
       selectedCount: "{count} exams selected",
