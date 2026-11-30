@@ -573,3 +573,33 @@ Rollback (both together; the old website calls the removed instructor pay routes
 - **API:** stop `coaching-api`, copy `api.jar.before-acc-20261127-215556` over `api.jar`, start it. The `acc_` tables stay; the old jar
   ignores them and reads the untouched old payment tables. Entries recorded in Accounting after the release do not show in the old pages.
 - **Website:** stop `coaching-web`, move `/opt/coaching-web` aside, put `/opt/coaching-web.before-20261127-215804` back, start it.
+
+## Online courses, step A (dark release), 30 November 2026 (Dhaka)
+
+API and website, three migrations (Flyway 107.2 to 112), **courses switched off**. Release code `1d0f1e85` (`demo/client-review`,
+the merge of `lms/integration`, pushed). Released by the agent on Shahriar's go, 06:33 to 06:34 Dhaka. Plan:
+[../../courses/release-plan.md](../../courses/release-plan.md). Step B (switch on) has **not** run.
+
+- **Gates:** G1 to G5 passed. Shahriar set aside G6 (live email, to be fixed later) and the iPhone check of G7. G8 (client's
+  YouTube channel) is not confirmed; it matters from step B.
+- **Before:** 0 sittings in progress, 0 exam orders started in 15 minutes. Preflight 1 failed of 21: "IllegalStateException since
+  the last start", all 27 of them exam mail send failures (Brevo).
+- **Rehearsal** with the release jar on a local copy of the pre-release dump: 107.2 to 112, counts and money totals identical;
+  course data made; the live jar `api-ca7f97ae.jar` started on 112 with 0 errors and answered every check; then the release jar
+  again. Copy deleted.
+- **Jar:** `F:/cc-releases/api-1d0f1e85.jar`, SHA-256 `a5b7d7d5f06620fe0d5a234e2b68bce818410930a35d706c7e50d6d05b1bb9e9`. Stopped
+  00:33:02 UTC, started in 17.9 s, "Successfully applied 3 migrations", 0 errors. `COURSES_ENABLED=false` added to the env file.
+- **Website:** `web-1d0f1e85-off.tgz` (SHA-256 `c4e7af84…373d`), build `e8ljbRo2Xyp5YKm2L4ZCo`. Dry run passed; up after 1 s.
+  Previous release: `/opt/coaching-web.before-20261130-003335`. For step B: `web-1d0f1e85-on.tgz` (`c015b59a…bd70`), build
+  `t3UTRguVmYa1pkZxj7vgn`, same commit.
+- **Backups** (stamp `20261130-003040`): `/var/backups/coaching/coaching-pre-courses-20261130-003040.dump` (652 entries,
+  `16f9d64e…270b`), `api.jar.before-courses-20261130-003040` and `coaching-api.env.before-courses-20261130-003040`; dump and env
+  also in `F:/cc-releases/backup-pre-courses-20261130-003040/`. PC file mirror current (303 files).
+- **Checks after:** home, `/admission` (linked from home), `/exams`, admin login 200; `/courses` and `/books` 404;
+  `/api/v1/lms/courses` 404; exam access, Finance and Payment records 401 without a sign-in; PDF worker 1,321,391 bytes; counts
+  and money totals identical to before; 0 API and web errors, 0 5xx; preflight 0 failed.
+- **Open (signed in, Shahriar):** plan step A5, including one real 10 BDT exam payment. Live email is still refused by Brevo.
+
+Rollback (both together; the database stays at 112):
+- **API:** stop `coaching-api`, copy `api.jar.before-courses-20261130-003040` over `api.jar`, start it.
+- **Website:** stop `coaching-web`, move `/opt/coaching-web` aside, put `/opt/coaching-web.before-20261130-003335` back, start it.

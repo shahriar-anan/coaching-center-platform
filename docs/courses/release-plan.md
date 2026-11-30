@@ -1,6 +1,6 @@
 # Online courses: release plan
 
-Written 30 Nov 2026 (05:45 Dhaka) from a read-only check of the live server. **Nothing here has been run.** Each release step needs
+Written 30 Nov 2026 (05:45 Dhaka) from a read-only check of the live server. **Step A ran 30 Nov 06:33 Dhaka** (record in `docs/exam-site/reports/client-review-deploy.md`); step B has not. Each release step needs
 Shahriar's go. Replaces section 16 of [course-feature-plan.md](course-feature-plan.md).
 
 ## 1. Live state (checked 30 Nov, 05:38 Dhaka)
@@ -56,10 +56,10 @@ Step B follows step A in the same session once the checks of A4 and A5 pass.
 | G3 | If code changed after gate 3: affected tests; one full API and web run on the release commit | Claude | **Done 30 Nov** (report); repeat only if code changes |
 | G4 | **Rollback rehearsal** on a copy of the newest production dump: new jar migrates, courses on, create a course and a course exam grant, then the **live jar** `api-ca7f97ae.jar` starts on that database, student exam list, sign-in, Finance and Payment records answer 200 with 0 errors; then the new jar again | Claude | **Passed 30 Nov** (`orchestration/browser-check/g4-g5-rehearsal.md`); repeat if `api/` changes |
 | G5 | Migration rehearsal (browser-check B10) repeated with the **release jar** on the newest dump | Claude | **Passed 30 Nov** on the dump of 29 Nov; repeat if `api/` changes |
-| G6 | Mail delivering (section 1.1) | Shahriar | Broken |
-| G7 | Shahriar's look at the screens on the test site, and one class video on a real iPhone | Shahriar | |
+| G6 | Mail delivering (section 1.1) | Shahriar | Set aside (Shahriar, 30 Nov: later); still broken |
+| G7 | Shahriar's look at the screens on the test site, and one class video on a real iPhone | Shahriar | iPhone check set aside (Shahriar, 30 Nov) |
 | G8 | Client confirms the YouTube channel: embedding on, not monetised | Shahriar | Open |
-| G9 | Go for merge, push and release | Shahriar | |
+| G9 | Go for merge, push and release | Shahriar | Given 30 Nov |
 
 Every gate is green before step A (Shahriar, 30 Nov).
 
