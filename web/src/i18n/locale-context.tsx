@@ -64,7 +64,8 @@ export function translate(
   );
 }
 
-const DEFAULT_LOCALE: Locale = "bn";
+/** English unless the visitor picked Bangla with the language switch (2 Dec 2026: English by default for students and staff). */
+export const DEFAULT_LOCALE: Locale = "en";
 
 /** The choice made in this tab; read back from storage on a fresh load. */
 let chosen: Locale | null = null;
@@ -91,7 +92,7 @@ export function LocaleProvider({
   initialLocale,
 }: {
   children: ReactNode;
-  /** Fixes the locale (tests, previews). Otherwise Bangla, or the stored choice. */
+  /** Fixes the locale (tests, previews). Otherwise English, or the stored choice. */
   initialLocale?: Locale;
 }) {
   // The server and the first client render both use the default, so hydration matches;

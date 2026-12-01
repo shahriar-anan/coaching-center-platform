@@ -22,7 +22,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!==
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      lang="bn"
+      lang="en"
       className="h-full antialiased"
       suppressHydrationWarning
     >
