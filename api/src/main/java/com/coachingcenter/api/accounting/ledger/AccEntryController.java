@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -75,6 +76,14 @@ public class AccEntryController {
 	public List<Entry> voidEntry(@PathVariable UUID id, @RequestBody VoidRequest body) {
 		require(permissions);
 		return entries.voidEntry(id, body);
+	}
+
+	/** Deletes the entry for good, and its paired entry too when asked. Answers 204. */
+	@DeleteMapping("/entries/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void delete(@PathVariable UUID id, @RequestParam(defaultValue = "false") boolean alsoDeletePaired) {
+		require(permissions);
+		entries.delete(id, alsoDeletePaired);
 	}
 
 }

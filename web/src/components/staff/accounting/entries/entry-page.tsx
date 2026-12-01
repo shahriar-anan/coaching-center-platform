@@ -18,9 +18,10 @@ import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { useAccounts } from "@/lib/api/accounting/accounts";
 import { useGroupTypes } from "@/lib/api/accounting/account-types";
-import { useEditEntry, useEntry, useVoidEntry, type EntryEditBody } from "@/lib/api/accounting/entries";
+import { useRouter } from "next/navigation";
+import { useDeleteEntry, useEditEntry, useEntry, useVoidEntry, type EntryEditBody } from "@/lib/api/accounting/entries";
 import { useGroups } from "@/lib/api/accounting/groups";
-import type { AccType, EntryDetail, Group } from "@/lib/api/accounting/types";
+import type { AccType, Entry, EntryDetail, Group } from "@/lib/api/accounting/types";
 import { dhakaToday } from "@/components/staff/offline/offline-model";
 import { ACCOUNTING_HOME, AccountingFrame } from "../accounting-frame";
 import { accountLabel, countedAmount, money, parseAmount, parseQuantity, pickName, unitWithCount, writeErrorText } from "../accounting-model";
@@ -56,6 +57,8 @@ function EntryBody({ entry, group, locale }: { entry: EntryDetail; group: Group 
   const accounts = useAccounts(true);
   const [editing, setEditing] = useState(false);
   const [voiding, setVoiding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const router = useRouter();
   const active = entry.status === "ACTIVE";
   const accountName = entry.accountName ? accountLabel({ name: entry.accountName, kind: (accounts.data ?? []).find((a) => a.id === entry.accountId)?.kind ?? null }, locale, t) : "—";
   const counted = entry.quantity != null && entry.unitPrice != null;
@@ -100,6 +103,9 @@ function EntryBody({ entry, group, locale }: { entry: EntryDetail; group: Group 
             {t("accounting.entry.void")}
           </Button>
         ) : null}
+        <Button variant="ghost" onClick={() => setDeleting(true)}>
+          {t("accounting.entry.delete")}
+        </Button>
         {entry.kind !== "CHARGE" ? (
           <Button variant="secondary" href={`${ACCOUNTING_HOME}/entries/${entry.id}/voucher`}>
             {t("accounting.entry.voucher")}
@@ -167,15 +173,23 @@ function EntryBody({ entry, group, locale }: { entry: EntryDetail; group: Group 
 
       {editing && group ? <EntryEditForm entry={entry} group={group} onClose={() => setEditing(false)} /> : null}
       {voiding ? <VoidForm entry={entry} onClose={() => setVoiding(false)} /> : null}
+      {deleting ? (
+        <DeleteEntryForm
+          entry={entry}
+          paired={entry.paired}
+          onClose={() => setDeleting(false)}
+          onDeleted={() => router.replace(entry.payeeId ? `${ACCOUNTING_HOME}/payees/${entry.payeeId}` : `${ACCOUNTING_HOME}/entries`)}
+        />
+      ) : null}
     </div>
   );
 }
 
 /**
  * Edit (accounting-plan 4.5): the same fields as the form, filled in, and a reason. A moved class payment can change only its date,
- * amount, account, reference and note. Kind, group and payee never change.
+ * amount, account, reference and note. Kind, group and payee never change. Also opened from each row of a payee's entries table.
  */
-function EntryEditForm({ entry, group, onClose }: { entry: EntryDetail; group: Group; onClose: () => void }) {
+export function EntryEditForm({ entry, group, onClose }: { entry: Entry; group: Group; onClose: () => void }) {
   const { t, locale } = useLocale();
   const { toast } = useToast();
   const edit = useEditEntry();
@@ -357,6 +371,53 @@ function EntryEditForm({ entry, group, onClose }: { entry: EntryDetail; group: G
           </Button>
         </div>
       </form>
+    </Dialog>
+  );
+}
+
+/**
+ * Delete: removes the entry for good, with its corrections. When the entry was saved together with another (a charge and its payment),
+ * a switch, ticked by default, deletes that one too. Also opened from each row of a payee's entries table.
+ */
+export function DeleteEntryForm({ entry, paired, onClose, onDeleted }: { entry: Entry; paired: Entry | null; onClose: () => void; onDeleted?: () => void }) {
+  const { t } = useLocale();
+  const { toast } = useToast();
+  const deleteEntry = useDeleteEntry();
+  const [alsoPaired, setAlsoPaired] = useState(true);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  async function confirm() {
+    setFormError(null);
+    try {
+      await deleteEntry.mutateAsync({ id: entry.id, alsoDeletePaired: Boolean(paired) && alsoPaired });
+      toast({ title: t("accounting.entry.deletedToast"), tone: "ok" });
+      onClose();
+      onDeleted?.();
+    } catch (error) {
+      setFormError(writeErrorText(error, t));
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={t("accounting.entry.deleteTitle", { no: entry.no })}>
+      <div className="grid gap-4">
+        <p className="text-body text-muted">{t("accounting.entry.deleteBody")}</p>
+        {paired ? (
+          <div className="grid gap-1">
+            <Switch showLabel checked={alsoPaired} onCheckedChange={setAlsoPaired} label={t("accounting.entry.alsoDeletePaired")} />
+            <p className="text-meta text-muted">{t("accounting.entry.alsoDeletePairedHint", { no: paired.no })}</p>
+          </div>
+        ) : null}
+        {formError ? <p role="alert" className="text-meta text-danger">{formError}</p> : null}
+        <div className="sticky bottom-0 flex justify-end gap-2 bg-card pt-2">
+          <Button variant="ghost" onClick={onClose}>
+            {t("accounting.common.cancel")}
+          </Button>
+          <Button variant="danger" loading={deleteEntry.isPending} onClick={() => void confirm()}>
+            {t("accounting.entry.delete")}
+          </Button>
+        </div>
+      </div>
     </Dialog>
   );
 }

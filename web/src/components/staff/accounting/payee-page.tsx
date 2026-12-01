@@ -23,6 +23,7 @@ import { ACCOUNTING_HOME, AccountingFrame } from "./accounting-frame";
 import { BalanceText } from "./balance-text";
 import { PayeeForm } from "./payees/payee-form";
 import { QuickAddButton } from "./entries/quick-add";
+import { DeleteEntryForm, EntryEditForm } from "./entries/entry-page";
 import { accountLabel, money, pickName, unitWithCount, writeErrorText } from "./accounting-model";
 
 /** The effect of an entry on the balance: a charge adds (a deduction is stored negative), a payment takes away, a voided entry does nothing. */
@@ -172,7 +173,7 @@ function PayeeBody({ payee, group }: { payee: Payee; group: Group | null }) {
       />
 
       {tab === "entries" ? (
-        <EntriesTab payee={payee} entries={entries} />
+        <EntriesTab payee={payee} group={group} entries={entries} />
       ) : (
         <section className="grid gap-4 rounded-card border border-border bg-card p-4">
           <dl className="grid gap-3 sm:grid-cols-2">
@@ -241,16 +242,23 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** The payee's entries, newest first, with the balance after each. The balance column is shown only when every entry is loaded. */
+/**
+ * The payee's entries, newest first, with the balance after each. The balance column is shown only when every entry is loaded. Each
+ * row's number opens the entry; an active row has an Edit button that opens the entry's edit form here.
+ */
 function EntriesTab({
   payee,
+  group,
   entries,
 }: {
   payee: Payee;
+  group: Group | null;
   entries: UseQueryResult<EntryPage>;
 }) {
   const { t, locale } = useLocale();
   const { formatDate } = useFormat();
+  const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
+  const [deletingEntry, setDeletingEntry] = useState<Entry | null>(null);
   const items = entries.data?.items ?? [];
   const complete = (entries.data?.total ?? 0) <= items.length;
   const balances = runningBalances(payee.balance, items);
@@ -260,7 +268,11 @@ function EntriesTab({
   }
   const columns: Column<Entry>[] = [
     { key: "date", header: t("accounting.entries.columns.date"), mobileLabel: t("accounting.entries.columns.date"), cell: (row) => formatDate(row.date) },
-    { key: "no", header: t("accounting.entries.columns.no"), mobileLabel: t("accounting.entries.columns.no"), cell: (row) => `#${row.no}` },
+    { key: "no", header: t("accounting.entries.columns.no"), mobileLabel: t("accounting.entries.columns.no"), cell: (row) => (
+        <Link href={`${ACCOUNTING_HOME}/entries/${row.id}`} className="text-text underline-offset-4 hover:underline">
+          #{row.no}
+        </Link>
+      ) },
     {
       key: "kind",
       header: t("accounting.entries.columns.kind"),
@@ -303,15 +315,43 @@ function EntriesTab({
         return complete && index >= 0 ? money(balances[index], locale) : "—";
       },
     },
+    {
+      key: "edit",
+      header: <span className="sr-only">{t("accounting.common.edit")}</span>,
+      mobileLabel: t("accounting.common.edit"),
+      align: "end",
+      cell: (row) => (
+        <div className="flex justify-end gap-2">
+          {row.status === "ACTIVE" && group ? (
+            <Button variant="secondary" size="sm" onClick={() => setEditingEntry(row)}>
+              {t("accounting.common.edit")}
+            </Button>
+          ) : null}
+          <Button variant="ghost" size="sm" onClick={() => setDeletingEntry(row)}>
+            {t("accounting.entry.delete")}
+          </Button>
+        </div>
+      ),
+    },
   ];
   return (
-    <Table
-      columns={columns}
-      rows={items}
-      rowKey={(row) => row.id}
-      loading={entries.isPending}
-      empty={<EmptyState title={t("accounting.payee.noEntries")} />}
-    />
+    <>
+      <Table
+        columns={columns}
+        rows={items}
+        rowKey={(row) => row.id}
+        loading={entries.isPending}
+        empty={<EmptyState title={t("accounting.payee.noEntries")} />}
+      />
+      {editingEntry && group ? <EntryEditForm entry={editingEntry} group={group} onClose={() => setEditingEntry(null)} /> : null}
+      {deletingEntry ? (
+        <DeleteEntryForm
+          entry={deletingEntry}
+          paired={items.find((item) => item.id !== deletingEntry.id && (item.id === deletingEntry.pairedEntryId || item.pairedEntryId === deletingEntry.id)) ?? null}
+          onClose={() => setDeletingEntry(null)}
+        />
+      ) : null}
+    </>
   );
 }
 

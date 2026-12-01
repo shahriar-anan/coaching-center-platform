@@ -86,6 +86,8 @@ class AccAccessIT extends PostgresIntegrationTest {
 				{ "GET", base + "/entries/" + id },
 				{ "PATCH", base + "/entries/" + id },
 				{ "POST", base + "/entries/" + id + "/void" },
+				{ "DELETE", base + "/entries/" + id },
+				{ "DELETE", base + "/entries/" + id + "?alsoDeletePaired=true" },
 		};
 		for (String[] route : routes) {
 			int status = send(route[0], route[1], systemAdmin);
@@ -100,6 +102,7 @@ class AccAccessIT extends PostgresIntegrationTest {
 		var request = switch (method) {
 			case "GET" -> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url);
 			case "PATCH" -> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch(url);
+			case "DELETE" -> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(url);
 			default -> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(url);
 		};
 		request.header("Authorization", "Bearer " + token).contentType("application/json").content("{}");

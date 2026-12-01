@@ -42,7 +42,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Entries of the ledger (plan 4.4): a charge, a payment, a spending and an income. Every input goes through AccRules; the amount is
- * worked out for a counted type; "paid now" adds the payment in the same save, pointing at its charge. Nothing is deleted.
+ * worked out for a counted type; "paid now" adds the payment in the same save, pointing at its charge. A void keeps the entry; a
+ * delete removes it for good (Master Admin's choice, 2 Dec 2026).
  */
 @Service
 public class AccEntryService {
@@ -56,6 +57,8 @@ public class AccEntryService {
 	public static final String EDITED = "ACC_ENTRY_EDITED";
 
 	public static final String VOIDED = "ACC_ENTRY_VOIDED";
+
+	public static final String DELETED = "ACC_ENTRY_DELETED";
 
 	/** Most lines one "many" save may hold (plan 4.4). */
 	static final int MAX_LINES = 200;
@@ -448,6 +451,63 @@ public class AccEntryService {
 			}, voided);
 		}
 		return toVoid.stream().map(this::view).toList();
+	}
+
+	/**
+	 * Deletes an entry for good, active or voided, with its corrections; with {@code alsoDeletePaired} its paired entry goes too. A pair
+	 * left behind loses its link to the deleted entry. Deleting a moved-over class payment sets its class back from Paid to Scheduled when
+	 * no other active class payment points at it, as a void does. Each deleted entry is copied in full into the audit log's metadata.
+	 */
+	@Transactional
+	public void delete(UUID id, boolean alsoDeletePaired) {
+		lockRow(id);
+		List<UUID> toDelete = new ArrayList<>();
+		toDelete.add(id);
+		if (alsoDeletePaired) {
+			jdbc.query("""
+					select id from acc_entries
+					where id = (select paired_entry_id from acc_entries where id = ?) or paired_entry_id = ?
+					""", rs -> {
+						UUID pair = rs.getObject("id", UUID.class);
+						if (!toDelete.contains(pair)) {
+							toDelete.add(pair);
+						}
+					}, id, id);
+		}
+		List<UUID> classes = new ArrayList<>();
+		for (UUID deleted : toDelete) {
+			jdbc.query("select kind, legacy_source, legacy_class_id from acc_entries where id = ? for update", rs -> {
+				if (AccRules.PAYMENT.equals(rs.getString("kind")) && "CLASS".equals(rs.getString("legacy_source"))
+						&& rs.getObject("legacy_class_id", UUID.class) != null) {
+					classes.add(rs.getObject("legacy_class_id", UUID.class));
+				}
+			}, deleted);
+		}
+		// A full copy of each entry (names, money, who recorded it, its corrections) goes in the audit log, so a deleted entry stays traceable.
+		Map<UUID, String> copies = new LinkedHashMap<>();
+		for (UUID deleted : toDelete) {
+			EntryDetail detail = get(deleted);
+			Map<String, Object> copy = new LinkedHashMap<>();
+			copy.put("entry", detail.entry());
+			copy.put("edits", detail.edits());
+			copy.put("deletedWithPair", toDelete.size() > 1);
+			copies.put(deleted, json.writeValueAsString(copy));
+		}
+		UUID actor = actorId();
+		Timestamp now = Timestamp.from(clock.instant());
+		for (UUID deleted : toDelete) {
+			// Any entry still pointing at this one (its pair, when the pair stays) is unlinked first.
+			jdbc.update("update acc_entries set paired_entry_id = null, version = version + 1, updated_at = ? where paired_entry_id = ?",
+					now, deleted);
+		}
+		for (UUID deleted : toDelete) {
+			jdbc.update("delete from acc_entry_edits where entry_id = ?", deleted);
+			jdbc.update("delete from acc_entries where id = ?", deleted);
+			audit.record(DELETED, ENTITY, deleted, copies.get(deleted));
+		}
+		for (UUID classId : classes) {
+			unlockClass(classId, actor, now);
+		}
 	}
 
 	/** Sets the class of a moved-over class payment back to Scheduled when no other active class payment points at it. */

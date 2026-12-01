@@ -79,6 +79,10 @@ class LedgerTestApi {
 		return send(MockMvcRequestBuilders.patch(url), token, body);
 	}
 
+	ResultActions delete(String url, String token) throws Exception {
+		return send(MockMvcRequestBuilders.delete(url), token, null);
+	}
+
 	private ResultActions send(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request, String token,
 			String body) throws Exception {
 		request.header("Authorization", "Bearer " + token);

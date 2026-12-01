@@ -348,6 +348,12 @@ const accounting = {
     alsoVoidPairedHint: "Payment #{no} is still active. Ticked, it is voided too.",
     corrected: "Corrected on {date}",
     corrections: "Corrections",
+    delete: "Delete",
+    deleteTitle: "Delete #{no}?",
+    deleteBody: "The entry is removed for good, with its corrections. Balances, totals and reports change at once. This cannot be undone. To keep a record of it, void it instead.",
+    alsoDeletePaired: "Also delete the paired entry?",
+    alsoDeletePairedHint: "#{no} was saved together with this one. Ticked, it is deleted too.",
+    deletedToast: "Entry deleted",
     editTitle: "Edit #{no}",
     legacyPriceHint: "Moved from the old pages with a typed amount. Leave empty to keep the amount, or enter a price.",
     fields: {

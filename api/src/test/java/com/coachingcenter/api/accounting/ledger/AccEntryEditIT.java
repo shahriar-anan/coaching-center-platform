@@ -249,6 +249,118 @@ class AccEntryEditIT extends PostgresIntegrationTest {
 		api.respond(api.post(url(unknown) + "/void", master, "{\"reason\":\"x\"}"), 404);
 	}
 
+	// ---- delete (2 Dec 2026) ----------------------------------------------------------------------------------------------------
+
+	@Test
+	void deleteRemovesTheEntryAndItsCorrections_andKeepsAFullCopyInTheAuditLog() throws Exception {
+		UUID payees = group("PAYEES", "EXPENSE");
+		UUID payee = data.payee(payees);
+		UUID type = data.type(payees, "AMOUNT");
+		UUID entry = data.charge(payee, type, "500.00", today);
+		api.respond(api.patch(url(entry), master, patch(type, "650", "Typo in the bill", 0)), 200);
+
+		api.respond(api.delete(url(entry), master), 204);
+
+		api.respond(api.get(url(entry), master), 404);
+		assertThat(jdbc.queryForObject("select count(*) from acc_entries where id = ?", Long.class, entry)).isZero();
+		assertThat(jdbc.queryForObject("select count(*) from acc_entry_edits where entry_id = ?", Long.class, entry)).isZero();
+		JsonNode balance = api.respond(api.get("/api/v1/accounting/payees/" + payee, master), 200);
+		assertThat(balance.get("balance").asText()).as("a deleted entry leaves the balance").isEqualTo("0.00");
+
+		String metadata = jdbc.queryForObject("""
+				select metadata::text from audit_log where action = 'ACC_ENTRY_DELETED' and entity_type = 'ACC_ENTRY' and entity_id = ?
+				""", String.class, entry);
+		JsonNode copy = json.readTree(metadata);
+		assertThat(copy.get("entry").get("amount").asText()).isEqualTo("650.00");
+		assertThat(copy.get("entry").get("kind").asText()).isEqualTo("CHARGE");
+		assertThat(copy.get("entry").get("payeeId").asText()).isEqualTo(payee.toString());
+		assertThat(copy.get("entry").get("payeeName").asText()).isNotBlank();
+		assertThat(copy.get("entry").get("date").asText()).isEqualTo(today.toString());
+		assertThat(copy.get("edits").size()).as("the correction is kept in the copy").isEqualTo(1);
+		assertThat(copy.get("edits").get(0).get("reason").asText()).isEqualTo("Typo in the bill");
+		assertThat(copy.get("deletedWithPair").asBoolean()).isFalse();
+		UUID actor = jdbc.queryForObject("select actor_user_id from audit_log where action = 'ACC_ENTRY_DELETED' and entity_id = ?",
+				UUID.class, entry);
+		assertThat(actor).as("who deleted it").isNotNull();
+	}
+
+	@Test
+	void deletingACharge_deletesItsPaymentToo_onlyWhenAsked() throws Exception {
+		UUID payees = group("PAYEES", "EXPENSE");
+		UUID payee = data.payee(payees);
+		UUID type = data.type(payees, "AMOUNT");
+		UUID cash = data.account("CASH");
+
+		// Asked: the charge and the payment saved with it both go, each with its own copy in the audit log.
+		JsonNode both = api.respond(api.post(ENTRIES, master, json("kind", "CHARGE", "groupId", payees, "payeeId", payee, "typeId", type,
+				"date", today, "amount", "400", "paidNow", raw(json("accountId", cash)))), 201);
+		UUID charge = UUID.fromString(both.get(0).get("id").asText());
+		UUID payment = UUID.fromString(both.get(1).get("id").asText());
+		api.respond(api.delete(url(charge) + "?alsoDeletePaired=true", master), 204);
+		assertThat(jdbc.queryForObject("select count(*) from acc_entries where id in (?, ?)", Long.class, charge, payment)).isZero();
+		assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'ACC_ENTRY_DELETED' and entity_id in (?, ?)",
+				Long.class, charge, payment)).isEqualTo(2L);
+
+		// Not asked: the payment stays, unlinked from the deleted charge, and still counts.
+		JsonNode both2 = api.respond(api.post(ENTRIES, master, json("kind", "CHARGE", "groupId", payees, "payeeId", payee, "typeId", type,
+				"date", today, "amount", "90", "paidNow", raw(json("accountId", cash)))), 201);
+		UUID charge2 = UUID.fromString(both2.get(0).get("id").asText());
+		UUID payment2 = UUID.fromString(both2.get(1).get("id").asText());
+		api.respond(api.delete(url(charge2), master), 204);
+		JsonNode left = api.respond(api.get(url(payment2), master), 200);
+		assertThat(left.get("status").asText()).isEqualTo("ACTIVE");
+		assertThat(LedgerTestApi.isNull(left, "pairedEntryId")).as("the link to the deleted charge is cleared").isTrue();
+		JsonNode balance = api.respond(api.get("/api/v1/accounting/payees/" + payee, master), 200);
+		assertThat(balance.get("balance").asText()).as("the payment alone is an advance").isEqualTo("-90.00");
+
+		// Deleting a payment with its pair reaches back to the charge it points at.
+		JsonNode both3 = api.respond(api.post(ENTRIES, master, json("kind", "CHARGE", "groupId", payees, "payeeId", payee, "typeId", type,
+				"date", today, "amount", "70", "paidNow", raw(json("accountId", cash)))), 201);
+		UUID charge3 = UUID.fromString(both3.get(0).get("id").asText());
+		UUID payment3 = UUID.fromString(both3.get(1).get("id").asText());
+		api.respond(api.delete(url(payment3) + "?alsoDeletePaired=true", master), 204);
+		assertThat(jdbc.queryForObject("select count(*) from acc_entries where id in (?, ?)", Long.class, charge3, payment3)).isZero();
+	}
+
+	@Test
+	void aVoidedEntryCanBeDeleted() throws Exception {
+		UUID payees = group("PAYEES", "EXPENSE");
+		UUID payee = data.payee(payees);
+		UUID type = data.type(payees, "AMOUNT");
+		UUID entry = data.charge(payee, type, "100.00", today);
+		api.respond(api.post(url(entry) + "/void", master, "{\"reason\":\"Entered twice\"}"), 200);
+
+		api.respond(api.delete(url(entry), master), 204);
+
+		api.respond(api.get(url(entry), master), 404);
+		String metadata = jdbc.queryForObject("select metadata::text from audit_log where action = 'ACC_ENTRY_DELETED' and entity_id = ?",
+				String.class, entry);
+		assertThat(json.readTree(metadata).get("entry").get("voidReason").asText()).isEqualTo("Entered twice");
+	}
+
+	@Test
+	void deletingAClassPaymentSetsItsClassBackOnlyWhenNoOtherActivePaymentRemains() throws Exception {
+		UUID batch = batch(master);
+		UUID classId = insertClass(batch, "PAID");
+		UUID payee = data.payee(AccIds.GROUP_OFFLINE_INSTRUCTORS);
+		UUID cash = data.account("CASH");
+		UUID first = legacyPayment(AccIds.GROUP_OFFLINE_INSTRUCTORS, payee, cash, classId, "200.00");
+		UUID second = legacyPayment(AccIds.GROUP_OFFLINE_INSTRUCTORS, payee, cash, classId, "100.00");
+
+		api.respond(api.delete(url(first), master), 204);
+		assertThat(classStatus(classId)).as("another active payment still points at the class").isEqualTo("PAID");
+
+		api.respond(api.delete(url(second), master), 204);
+		assertThat(classStatus(classId)).as("the class can be edited again").isEqualTo("SCHEDULED");
+	}
+
+	@Test
+	void deletingAnUnknownEntryIsNotFound_andWritesNothingToTheAuditLog() throws Exception {
+		UUID unknown = UUID.randomUUID();
+		api.respond(api.delete(url(unknown), master), 404);
+		assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_id = ?", Long.class, unknown)).isZero();
+	}
+
 	// ---- the web's edit form (review fixes, 28 Nov) ---------------------------------------------------------------------------
 
 	@Test

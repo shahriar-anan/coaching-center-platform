@@ -357,11 +357,17 @@ public class AuditRecorder {
 	}
 
 	public void record(String action, String entityType, UUID entityId) {
+		record(action, entityType, entityId, null);
+	}
+
+	/** As {@link #record(String, String, UUID)}, with a JSON object kept in the metadata column (such as a copy of a deleted row). */
+	public void record(String action, String entityType, UUID entityId, String metadataJson) {
 		AuditLog row = new AuditLog();
 		row.setActorUserId(actorId());
 		row.setAction(action);
 		row.setEntityType(entityType);
 		row.setEntityId(entityId);
+		row.setMetadata(metadataJson);
 		row.setCreatedAt(Instant.now());
 		auditLogs.save(row);
 	}

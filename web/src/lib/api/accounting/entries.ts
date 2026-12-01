@@ -82,6 +82,13 @@ export function useVoidEntry() {
   );
 }
 
+/** Deletes an entry for good, its corrections with it. With `alsoDeletePaired`, the charge or payment paired with it goes too. */
+export function useDeleteEntry() {
+  return useAccountingWrite<{ id: string; alsoDeletePaired: boolean }, void>(({ id, alsoDeletePaired }) =>
+    apiRequest<void>(`/api/v1/accounting/entries/${id}?alsoDeletePaired=${alsoDeletePaired}`, { method: "DELETE" }),
+  );
+}
+
 /** Downloads the entries of the filters as CSV (at most 20,000 rows, else the API refuses). The file name comes from the answer. */
 export async function downloadAccountingEntriesCsv(filters: EntryFilters): Promise<void> {
   const { blob, fileName } = await apiFile(`/api/v1/accounting/entries.csv${queryString(filters)}`);
