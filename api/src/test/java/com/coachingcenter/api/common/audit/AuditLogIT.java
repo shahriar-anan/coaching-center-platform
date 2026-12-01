@@ -617,7 +617,7 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"GET /api/v1/accounting/entries/{id}",
 			// ACC-L: edit and void of an entry (L4).
 			"PATCH /api/v1/accounting/entries/{id}",
-			"POST /api/v1/accounting/entries/{id}/void");
+			"POST /api/v1/accounting/entries/{id}/void", "DELETE /api/v1/accounting/entries/{id}");
 
 	@Autowired
 	private MockMvc mockMvc;
