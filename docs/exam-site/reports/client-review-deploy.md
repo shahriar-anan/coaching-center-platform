@@ -634,3 +634,46 @@ Website only, 06:55 Dhaka, on Shahriar's go. Code `0523fed6`: a number field hol
   (IPN 200, return 302), one active enrolment, enrolment and payment notices, course archived 06:50. No receipt mail was queued
   (the rule skips a student without a verified email). Not seen by the agent: Finance and Payment records on screen. No office
   payment, void or refund recorded.
+
+## Accounting row actions and delete, English by default, 2 December 2026 (Dhaka)
+
+API and website, **no migration** (Flyway stays 112), no env change. Release code `26c2cc79` (`demo/client-review`, pushed; commits
+`a17ec208` English default, `74f54ba1` row Edit/Delete and delete entries, `26c2cc79` route list in `AuditLogIT`). Released by the agent on
+Shahriar's go, 02:29 to 02:30 Dhaka (20:29 to 20:30 UTC, 1 Dec). Plan:
+[../plans/accounting-delete-english-release-plan.md](../plans/accounting-delete-english-release-plan.md).
+
+- **Ships:** Edit and Delete buttons on each row of a person's entries (the entry number links to the entry page); Delete on the entry page;
+  `DELETE /api/v1/accounting/entries/{id}?alsoDeletePaired=` (Master Admin only): removes the entry and its corrections, optionally its
+  pair, unlinks a pair left behind, sets an old class back to Scheduled when its last active class payment goes. Every deleted entry is
+  copied in full (entry, corrections, whether deleted with its pair) into `audit_log.metadata` (`ACC_ENTRY_DELETED`). English is the default
+  language for students and staff (`DEFAULT_LOCALE` and `<html lang>`); a stored choice of Bangla is kept.
+- **Tests:** targeted API 31/31 on a fresh database. Full API suite on a fresh database: 1,675 run, 3 failures. `AuditLogIT` was mine (the
+  hard-coded route list lacked the new route): fixed, 3/3. `StaffAssignmentWatcherIT` and `LmsNoticesIT` pass alone (3/3; 11/11 twice on
+  this code and once on the live code `1d0f1e85`) and failed only when sharing a JVM with other classes, so they are order-dependent flakes in
+  code this release does not touch. A second full run was not made. Web: full suite 2,387/2,387, typecheck clean, lint 3 errors (all in
+  files unchanged: `enrolments/page.tsx`, `roster-tab.tsx`, `my-exams-page.tsx`), release build and checks passed.
+- **Before:** 0 sittings in progress, 0 exam or course orders started in 15 minutes. Live state re-checked first: jar `a5b7d7d5…` (the 30 Nov
+  release), web build `alHIemV…`, Flyway 112, 0 failed, 0 API errors in 24 h, 0 `ACC_ENTRY_DELETED` rows.
+- **Backups** (stamp `20261201-202803`): `/var/backups/coaching/coaching-pre-accdel-20261201-202803.dump` (771 entries, `a3698f61…f7a6`),
+  `api.jar.before-accdel-20261201-202803` (`a5b7d7d5…`) and `coaching-api.env.before-accdel-20261201-202803` (`8b7ab483…`) on the box; dump
+  and env also in `F:\cc-releases\backup-pre-accdel-20261201-202803\` (SHA-256 checked).
+- **Jar:** `F:\cc-releases\api-26c2cc79.jar`, SHA-256 `dc60435807729c071b1ac2a0a77d6315720fb4a76f1d0d9a18c235c8776694d5` (112 migrations, the
+  same as the live jar). Stopped 20:29:00 UTC, "Successfully validated 112 migrations", none applied, started in 25.6 s, 0 errors.
+- **Website:** `F:\cc-releases\web-26c2cc79.tgz` (SHA-256 `4055d6a4…0964`), build `bP2zKT_kGr51wXk4DhkW4`, built with
+  `OFFLINE_ADMISSION=1 COURSES=1` (courses are on in production). Dry run passed; swapped 20:29:48 UTC, up after 1 s. Previous release:
+  `/opt/coaching-web.before-20261201-202948`.
+- **Checks after (agent):** home, `/admission` (not the not-found page; home links to it and to `/courses`), `/courses`, `/exams`, admin login
+  200; `/books` 404; `<html lang="en">` on both hosts; accounting list and delete routes 401 without a sign-in; PDF worker 1,321,391 bytes;
+  live preflight 0 failed; 0 API errors, 0 web errors, 0 5xx; every baseline count and sum (users, grants, exam and course orders, offline fee
+  payments, accounting entries by kind and status, audit rows) identical to before.
+- **Not checked by the agent** (needs the Master Admin sign-in): Edit and Delete on screen, the delete smoke test (plan section 6: a test
+  person in Suppliers, a 1 BDT charge paid now, edit to 2, delete with the pair, archive the person), English in a private window, Finance
+  on screen.
+- **Mail:** still refused by Brevo (set aside), unchanged.
+
+Rollback (both together; the new website calls a route the old jar lacks):
+- **API:** stop `coaching-api`, copy `api.jar.before-accdel-20261201-202803` over `api.jar`, start it. No schema change.
+- **Website:** `deploy-web.ps1 -Package F:\cc-releases\web-0523fed6-on.tgz`, or stop `coaching-web`, put
+  `/opt/coaching-web.before-20261201-202948` back, start it.
+- **Language only:** web rollback alone; the API stays.
+- An entry deleted by mistake is **not** brought back by a rollback: enter it again from its audit copy.
