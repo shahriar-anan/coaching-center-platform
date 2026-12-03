@@ -6,10 +6,10 @@ Read this first if you are a new orchestrator session. Then README.md (how) and 
 
 | Phase | State |
 |---|---|
-| Plan and briefs | Written 4 Dec, in the main checkout as untracked files under `docs/dec-work/`. **Waiting for Shahriar's go.** |
-| Setup (worktrees, `dec/integration`) | Not started |
+| Plan and briefs | Written 4 Dec; committed on `dec/integration` as 8f737d39. Go given 4 Dec. |
+| Setup (worktrees, `dec/integration`) | Done 4 Dec: dec-int and dec-a..f, `.env` copied, `node_modules` junctions. |
 | Part 2 diagnosis (production, read-only) | Not started |
-| Agents A–F | Not started |
+| Agents A–F | Launched 4 Dec (Haiku 5.5, background). Waiting for their reports. |
 | Merges | – |
 | T1 full API suite, T2 full web suite | – |
 | T4 hand checks, T5 Shahriar's check | – |
@@ -46,3 +46,4 @@ Read this first if you are a new orchestrator session. Then README.md (how) and 
 ## Log
 
 - 4 Dec: plan extended to six parts; agent briefs A–F, README and runner (`tools/dec-mvn.ps1`, copied from the accounting runner, agents A–F and INT, databases `cc_test_dec_<x>`, one slot) written. Waiting for go.
+- 4 Dec: go given. `dec/integration` made from 7bebda28 (+8f737d39 plan); worktrees dec-a..f created; agents A–F launched in the background.
