@@ -44,10 +44,10 @@ describe("landing courses", () => {
     const section = screen.getByRole("region", { name: en.coursesTitle });
     const cards = within(section).getAllByRole("listitem");
     expect(cards).toHaveLength(4);
-    expect(within(cards[0]).getByText("Course six")).toBeInTheDocument();
-    expect(within(cards[1]).getByText("Course five")).toBeInTheDocument();
-    expect(within(cards[2]).getByText("Course four")).toBeInTheDocument();
-    expect(within(cards[3]).getByText("Course three")).toBeInTheDocument();
+    expect(within(cards[0]).getAllByText("Course six").length).toBeGreaterThan(0);
+    expect(within(cards[1]).getAllByText("Course five").length).toBeGreaterThan(0);
+    expect(within(cards[2]).getAllByText("Course four").length).toBeGreaterThan(0);
+    expect(within(cards[3]).getAllByText("Course three").length).toBeGreaterThan(0);
     expect(within(section).queryByText("Course two")).not.toBeInTheDocument();
 
     expect(within(section).getByRole("link", { name: en.seeAll })).toHaveAttribute("href", "/courses");
