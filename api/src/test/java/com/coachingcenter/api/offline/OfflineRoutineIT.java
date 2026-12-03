@@ -510,6 +510,9 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 		assertThat(first.get("startsAt").asText()).isEqualTo("15:45");
 		JsonNode penal = findRow(routine, "2026-12-05", "Penal Code");
 		assertThat(penal.get("topic").asText()).isEqualTo("Lecture-01");
+		// 4 Dec: this PDF draws the 19 December date at the bottom of its two-row block; both rows of the block are 19 December.
+		assertThat(findRow(routine, "2026-12-19", "Penal Code").get("topic").asText()).isEqualTo("Lecture-10");
+		assertThat(findRow(routine, "2026-12-18", "Penal Code").get("topic").asText()).isEqualTo("Lecture-09");
 	}
 
 	@Test

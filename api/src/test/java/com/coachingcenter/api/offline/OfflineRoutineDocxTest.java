@@ -37,6 +37,37 @@ class OfflineRoutineDocxTest {
 		assertThat(first.topic()).isEqualTo("Lecture-01");
 	}
 
+	/**
+	 * 4 Dec 2026: the same routine as a PDF and as a Word file gives the same rows. The PDF draws the 19 December date at the bottom of its
+	 * two-row block, below both lines; the reader used to give it to the second row and left "Penal Code, Lecture-10" under 18 December.
+	 */
+	@Test
+	void theDecemberPdfAndTheDecemberWordFileGiveTheSameRows() throws IOException {
+		List<OfflineRoutineReader.RawRow> fromPdf = OfflineRoutineReader.read(resource(DECEMBER_PDF)).rows();
+		List<OfflineRoutineReader.RawRow> fromWord = OfflineRoutineReader.read(OfflineRoutineDocx.toPdf(resource(DECEMBER_DOCX), "BJS Foundation"))
+			.rows();
+
+		assertThat(cells(fromPdf)).containsExactlyElementsOf(cells(fromWord));
+	}
+
+	@Test
+	void aDateCellAtTheBottomOfItsBlockGivesTheDateToEveryRowOfTheBlock() throws IOException {
+		List<OfflineRoutineReader.RawRow> rows = OfflineRoutineReader.read(resource(DECEMBER_PDF)).rows();
+
+		assertThat(topicsOn(rows, "18-12-2026")).containsExactly("Penal Code Lecture-09", "Limitation Act Lecture-06");
+		assertThat(topicsOn(rows, "19-12-2026")).containsExactly("Penal Code Lecture-10", "Limitation Act Lecture-06");
+		assertThat(topicsOn(rows, "05-12-2026")).containsExactly("Limitation Act Lecture-01", "Penal Code Lecture-01");
+		assertThat(topicsOn(rows, "30-12-2026")).hasSize(1);
+	}
+
+	private static List<String> cells(List<OfflineRoutineReader.RawRow> rows) {
+		return rows.stream().map(row -> String.join(" | ", row.date(), row.day(), row.subject(), row.topic(), row.time())).toList();
+	}
+
+	private static List<String> topicsOn(List<OfflineRoutineReader.RawRow> rows, String date) {
+		return rows.stream().filter(row -> date.equals(row.date())).map(row -> row.subject() + " " + row.topic()).toList();
+	}
+
 	@Test
 	void aWordFileIsRecognisedByItsContentAndAnOldDocByItsMagicBytes() throws IOException {
 		assertThat(OfflineRoutineDocx.isDocx(resource(DECEMBER_DOCX))).isTrue();
