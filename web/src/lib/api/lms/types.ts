@@ -397,6 +397,8 @@ export interface LmsOrderRequest {
   purpose: LmsOrderPurpose;
   /** INSTALMENT at checkout: the option picked. Paying a later part needs none. */
   optionId?: string | null;
+  /** The mobile number typed at checkout when the account has none (4 Dec). Sent only then. */
+  phone?: string;
 }
 
 /** The order made; the browser goes to `redirectUrl` (the SSLCommerz gateway page). */

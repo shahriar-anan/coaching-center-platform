@@ -24,9 +24,13 @@ export interface PaymentStatus {
 
 /**
  * What an order is for: one exam, one package, or the exams of a bundle (plan 8). `receiptEmail` is the address typed for the
- * receipt (Phase 4B). It is sent only when filled in, so a skipped field sends nothing.
+ * receipt (Phase 4B). `phone` is the mobile number typed on the sheet when the account has none (4 Dec). Each is sent only when
+ * filled in, so a skipped field sends nothing.
  */
-export type PurchaseTarget = ({ examId: string } | { moduleId: string } | { examIds: string[] }) & { receiptEmail?: string };
+export type PurchaseTarget = ({ examId: string } | { moduleId: string } | { examIds: string[] }) & {
+  receiptEmail?: string;
+  phone?: string;
+};
 
 export const purchaseKeys = {
   all: ["purchase"] as const,
@@ -46,10 +50,14 @@ export function useStartOrder() {
 export function useBundleOrder() {
   return useMutation({
     retry: false,
-    mutationFn: ({ examIds, receiptEmail }: { examIds: string[]; receiptEmail?: string }) =>
+    mutationFn: ({ examIds, receiptEmail, phone }: { examIds: string[]; receiptEmail?: string; phone?: string }) =>
       apiRequest<OrderView>("/api/v1/live-exam-orders", {
         method: "POST",
-        body: receiptEmail ? { examIds, receiptEmail } : { examIds },
+        body: {
+          examIds,
+          ...(receiptEmail ? { receiptEmail } : {}),
+          ...(phone ? { phone } : {}),
+        },
       }),
   });
 }

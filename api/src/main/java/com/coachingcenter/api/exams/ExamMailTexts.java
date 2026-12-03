@@ -444,7 +444,8 @@ class ExamMailTexts {
 		String name = profiles.findById(student.getId()).map(StudentProfile::getFullName).orElse("-");
 		String email = student.getEmail() == null ? "-" : student.getEmail();
 		String channel = order.getPaymentChannel() == null ? "-" : order.getPaymentChannel();
-		RenderedEmail mail = EmailTemplates.purchaseNotice(context, name, student.getPhone(), email, titles.bn(), titles.en(),
+		String phone = student.getPhone() == null || student.getPhone().isBlank() ? "—" : student.getPhone();
+		RenderedEmail mail = EmailTemplates.purchaseNotice(context, name, phone, email, titles.bn(), titles.en(),
 				order.getAmount().toPlainString(), channel, order.getTranId(), TIME.format(order.getUpdatedAt()));
 		return new Prepared(admin.getEmail(), mail.subject(), mail.text(), mail.html());
 	}

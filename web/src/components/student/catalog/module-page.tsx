@@ -105,7 +105,6 @@ function ModulePageContent({ door, moduleId }: { door: Door; moduleId: string })
   const type = doorType(door);
   const signedIn = session.status === "authenticated";
   const isStudent = signedIn && session.user.role === "STUDENT";
-  const phoneRequired = isStudent && Boolean(session.user.phoneRequired);
 
   const tree = useCategoryTree(type);
   const moduleQuery = usePublicModule(moduleId, signedIn);
@@ -208,13 +207,6 @@ function ModulePageContent({ door, moduleId }: { door: Door; moduleId: string })
   function buyAction(fullWidth: boolean) {
     if (!signedIn) {
       return <Button fullWidth={fullWidth} href={loginHref}>{t("catalog.buyModule")}</Button>;
-    }
-    if (phoneRequired || moduleAccess.blockedReason === "PHONE_REQUIRED") {
-      return (
-        <Button fullWidth={fullWidth} href={`/set-phone?next=${encodeURIComponent(modulePath(door, moduleId))}`}>
-          {t("catalog.exam.addPhone")}
-        </Button>
-      );
     }
     if (isStudent) {
       return (

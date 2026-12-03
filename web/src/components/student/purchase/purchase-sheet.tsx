@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ApiError } from "@/lib/api/errors";
 import {
@@ -18,8 +17,10 @@ import { PackageCover, coverSrc } from "@/components/ui/package/package-cover";
 import { IncludedList } from "@/components/student/catalog/included-list";
 import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
+import { Field } from "@/components/ui/field";
+import { TextInput } from "@/components/ui/text-input";
 import { ReceiptEmailField } from "@/components/student/purchase/receipt-email-field";
-import { isEmail } from "@/app/(auth)/_components/validate";
+import { isEmail, isPhone, normalizePhone } from "@/app/(auth)/_components/validate";
 import { useSession } from "@/lib/auth/session-context";
 import type { PriceView } from "@/lib/api/exam/types";
 
@@ -79,7 +80,6 @@ export function remember(tranId: string, memo: OrderMemo) {
 
 type Problem =
   | { kind: "gateway"; orderId?: string }
-  | { kind: "phone" }
   | { kind: "owned" }
   | { kind: "price" }
   | { kind: "missing" }
@@ -91,8 +91,6 @@ function problemFrom(error: unknown): Problem {
   switch (error.code) {
     case "PAYMENT_GATEWAY_UNAVAILABLE":
       return { kind: "gateway", orderId: error.orderId };
-    case "PHONE_REQUIRED":
-      return { kind: "phone" };
     case "ALREADY_PURCHASED":
       return { kind: "owned" };
     case "PRICE_REQUIRED":
@@ -106,7 +104,6 @@ function problemFrom(error: unknown): Problem {
 
 const problemKey: Record<Problem["kind"], string> = {
   gateway: "purchase.errors.gateway",
-  phone: "purchase.errors.phoneRequired",
   owned: "purchase.errors.alreadyPurchased",
   price: "purchase.errors.priceRequired",
   missing: "purchase.errors.notFound",
@@ -140,7 +137,6 @@ export function PurchaseSheet({
   examMeta?: { moduleId: string; door: "mcq" | "written" };
 }) {
   const { t, locale } = useLocale();
-  const pathname = usePathname();
   const start = useStartOrder();
   const cancel = useCancelOrder();
   const invalidate = useInvalidateCatalog();
@@ -151,12 +147,18 @@ export function PurchaseSheet({
   const verified = session.status === "authenticated" && Boolean(session.user.emailVerifiedAt);
   const [receiptEmail, setReceiptEmail] = useState("");
   const [receiptError, setReceiptError] = useState<string | null>(null);
+  // The payment gateway needs a mobile number (4 Dec): it is asked here only when the account has none, and then saved to it.
+  const accountHasPhone = session.status === "authenticated" && (session.user.hasPhone ?? Boolean(session.user.phone));
+  const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   function close(next: boolean) {
     if (!next) {
       setProblem(null);
       setReceiptEmail("");
       setReceiptError(null);
+      setPhone("");
+      setPhoneError(null);
       start.reset();
     }
     onOpenChange(next);
@@ -165,6 +167,11 @@ export function PurchaseSheet({
   function receiptFieldError(message: string) {
     setReceiptError(message);
     document.getElementById("receipt-email")?.focus();
+  }
+
+  function phoneFieldError(message: string) {
+    setPhoneError(message);
+    document.getElementById("purchase-phone")?.focus();
   }
 
   async function pay() {
@@ -176,9 +183,17 @@ export function PurchaseSheet({
       return;
     }
     setReceiptError(null);
+    // The mobile number is checked the same way when the account has none, so a bad one sends no request either.
+    const typedPhone = normalizePhone(phone);
+    if (!accountHasPhone && !isPhone(typedPhone)) {
+      phoneFieldError(typedPhone ? t("purchase.phone.invalid") : t("purchase.phone.required"));
+      return;
+    }
+    setPhoneError(null);
     try {
       const target = item.kind === "exam" ? { examId: item.id } : { moduleId: item.id };
-      const order = await start.mutateAsync(typed ? { ...target, receiptEmail: typed } : target);
+      const withReceipt = typed ? { ...target, receiptEmail: typed } : target;
+      const order = await start.mutateAsync(accountHasPhone ? withReceipt : { ...withReceipt, phone: typedPhone });
       if (!order.redirectUrl) {
         setProblem({ kind: "generic" });
         return;
@@ -197,6 +212,18 @@ export function PurchaseSheet({
     } catch (error) {
       if (error instanceof ApiError && error.fieldErrors?.some((detail) => detail.field === "receiptEmail")) {
         receiptFieldError(t("purchase.receipt.invalid"));
+        return;
+      }
+      if (error instanceof ApiError && error.code === "PHONE_REQUIRED") {
+        phoneFieldError(t("purchase.phone.required"));
+        return;
+      }
+      if (error instanceof ApiError && error.code === "DUPLICATE_PHONE") {
+        phoneFieldError(t("purchase.phone.duplicate"));
+        return;
+      }
+      if (error instanceof ApiError && error.code === "VALIDATION_FAILED" && !accountHasPhone) {
+        phoneFieldError(t("purchase.phone.invalid"));
         return;
       }
       const next = problemFrom(error);
@@ -288,15 +315,6 @@ export function PurchaseSheet({
             <p className={problem.kind === "cancelled" || problem.kind === "owned" ? "" : "text-danger"}>
               {t(problemKey[problem.kind])}
             </p>
-            {problem.kind === "phone" ? (
-              <Button
-                variant="secondary"
-                className="mt-2"
-                href={`/set-phone?next=${encodeURIComponent(pathname)}`}
-              >
-                {t("purchase.addPhone")}
-              </Button>
-            ) : null}
             {problem.kind === "gateway" && problem.orderId ? (
               <Button
                 variant="ghost"
@@ -320,6 +338,23 @@ export function PurchaseSheet({
           </Button>
         ) : (
           <>
+            {accountHasPhone ? null : (
+              <Field label={t("purchase.phone.label")} hint={t("purchase.phone.hint")} error={phoneError ?? undefined} required>
+                <TextInput
+                  id="purchase-phone"
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    setPhoneError(null);
+                  }}
+                  invalid={Boolean(phoneError)}
+                />
+              </Field>
+            )}
             <ReceiptEmailField
               value={receiptEmail}
               error={receiptError ?? undefined}

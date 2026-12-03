@@ -72,7 +72,6 @@ export function ExamPage({ examId }: { examId: string }) {
   const now = useServerNow(30_000);
   const signedIn = session.status === "authenticated";
   const isStudent = signedIn && session.user.role === "STUDENT";
-  const phoneRequired = isStudent && Boolean(session.user.phoneRequired);
   const [buying, setBuying] = useState(false);
   const [starting, setStarting] = useState<"live" | "retake" | null>(null);
   const [actionOffscreen, setActionOffscreen] = useState(false);
@@ -185,9 +184,8 @@ export function ExamPage({ examId }: { examId: string }) {
       primary = <Button fullWidth href={loginHref}>{buyLabel}</Button>;
     }
   } else if (isStudent && !ownsExam) {
-    if (phoneRequired || examAccess.blockedReason === "PHONE_REQUIRED") {
-      primary = <Button fullWidth href={`/set-phone?next=${encodeURIComponent(examPath(examId))}`}>{t("catalog.exam.addPhone")}</Button>;
-    } else if (ownPrice) {
+    // No phone is needed to buy (4 Dec): the payment sheet asks for one.
+    if (ownPrice) {
       primary = <Button fullWidth disabled={checkoutOff || examAccess.buyable === false} onClick={() => setBuying(true)}>{buyLabel}</Button>;
     }
   } else if (ownsExam) {

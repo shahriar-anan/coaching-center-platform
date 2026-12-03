@@ -77,7 +77,9 @@ function RegisterForm() {
         /* storage blocked: the welcome card is simply not shown */
       }
       try {
-        setCreated(await login(normalizePhone(body.phone), body.password, { redirect: false }));
+        // The phone is optional (4 Dec): without one, the account signs in with its email.
+        const identifier = normalizePhone(body.phone) || body.email.trim();
+        setCreated(await login(identifier, body.password, { redirect: false }));
       } catch {
         setCreated("manual");
       }
@@ -107,8 +109,8 @@ function RegisterForm() {
   function validate(): FieldErrors {
     const next: FieldErrors = {};
     if (!values.fullName.trim()) next.fullName = t("auth.register.fieldRequired");
-    if (!values.phone.trim()) next.phone = t("auth.register.fieldRequired");
-    else if (!isPhone(values.phone)) next.phone = t("auth.register.invalidPhone");
+    // Optional (4 Dec): an empty phone is fine; a filled one must be a valid number.
+    if (values.phone.trim() && !isPhone(values.phone)) next.phone = t("auth.register.invalidPhone");
     if (!values.email.trim()) next.email = t("auth.register.fieldRequired");
     else if (!isEmail(values.email)) next.email = t("auth.register.invalidEmail");
     if (!values.password) next.password = t("auth.register.fieldRequired");
@@ -174,7 +176,6 @@ function RegisterForm() {
             label={t("auth.register.phone")}
             hint={isPhone(values.phone) ? t("auth.register.phoneOk") : t("auth.register.phoneHelp")}
             error={errors.phone}
-            required
           >
             <TextInput
               id="register-phone"
