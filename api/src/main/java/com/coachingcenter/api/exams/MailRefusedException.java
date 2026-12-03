@@ -16,7 +16,7 @@ public final class MailRefusedException extends RuntimeException {
 	private static final Pattern ENHANCED_CODE = Pattern.compile("\\b(4\\d\\d|5\\d\\d) \\d\\.\\d\\.\\d");
 
 	private static final Pattern STOP_TEXT = Pattern.compile(
-			"quota|limit|rate|authori[sz]|\\bIP\\b|connect|timed out|unknownhost|AuthenticationFailedException",
+			"quota|limit|\brate\b|authori[sz]|\\bIP\\b|connect|timed out|unknownhost|AuthenticationFailedException",
 			Pattern.CASE_INSENSITIVE);
 
 	private final String smtpCode;
