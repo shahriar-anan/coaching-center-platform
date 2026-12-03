@@ -6,7 +6,10 @@
 - Type-check (`npx tsc --noEmit -p .`) and eslint on the file: clean. Not run as tests.
 - Note: the first draft called `lost()` from a mount/item effect and eslint `react-hooks/set-state-in-effect` rejected it; the reset now sits in the teardown cleanup.
 
-## Step 2: stable callback in learn-page (pending)
+## Step 2: stable callback in learn-page (done)
+
+- `web/src/components/lms/student/learn-page.tsx` (`LearnBody`): `refreshRef` holds the latest `refresh` (updated in an effect); `onProgress = useCallback(() => void refreshRef.current(), [])` is passed to `Stage`. Hooks sit before any return.
+- Type-check and eslint on both course files: clean.
 
 ## Step 3: teardown test (pending)
 

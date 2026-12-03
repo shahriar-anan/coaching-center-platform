@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -94,6 +94,12 @@ export function LearnPage({ itemId }: { itemId: string }) {
 function LearnBody({ data }: { data: LmsItemDetail }) {
   const { t, locale } = useLocale();
   const refresh = useLmsRefresh();
+  // useLmsRefresh returns a new function on every render: the player gets one stable callback that calls the latest one.
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
+  const onProgress = useCallback(() => void refreshRef.current(), []);
   const [qaOpen, setQaOpen] = useState(false);
   const item = data.item;
   const all = data.sections.flatMap((section) => section.items);
@@ -144,7 +150,7 @@ function LearnBody({ data }: { data: LmsItemDetail }) {
           <div className="grid min-w-0 gap-3">
             <div className={PLAYER_CAP}>
               {open ? (
-                <Stage data={data} nextTitle={next ? pickTitle(next, locale) : null} onProgress={() => void refresh()} />
+                <Stage data={data} nextTitle={next ? pickTitle(next, locale) : null} onProgress={onProgress} />
               ) : (
                 <LockedStage data={data} />
               )}
