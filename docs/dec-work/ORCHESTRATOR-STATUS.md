@@ -48,3 +48,4 @@ Read this first if you are a new orchestrator session. Then README.md (how) and 
 - 4 Dec: plan extended to six parts; agent briefs A–F, README and runner (`tools/dec-mvn.ps1`, copied from the accounting runner, agents A–F and INT, databases `cc_test_dec_<x>`, one slot) written. Waiting for go.
 - 4 Dec: go given. `dec/integration` made from 7bebda28 (+8f737d39 plan); worktrees dec-a..f created; agents A–F launched in the background.
 - 4 Dec: Part 2 diagnosis done read-only on symam-vps (probe, two query scripts, scratchpad). Told agent B to add the 525 / AuthenticationFailedException stop rule.
+- 4 Dec: agent F finished (5509f8b3, 05c19981, 3aa7ce5c). Diff reviewed: only the brief's files. Merged into dec/integration as f800db23; `tsc --noEmit` clean. Test written, not run. Browser check of the landing page is part of T4.
