@@ -677,3 +677,62 @@ Rollback (both together; the new website calls a route the old jar lacks):
   `/opt/coaching-web.before-20261201-202948` back, start it.
 - **Language only:** web rollback alone; the API stays.
 - An entry deleted by mistake is **not** brought back by a rollback: enter it again from its audit copy.
+
+## December work: routine upload, stale mail, leaderboard CSV, course video, optional phone, landing courses, 4 December 2026 (Dhaka)
+
+API and website, **no migration** (Flyway stays 112), no env change. Release code `940d25fe` (`demo/client-review`, pushed; the merge of
+`dec/integration`, built by six agents in separate worktrees, see [../../dec-work/](../../dec-work/)). Released by the agent on Shahriar's go,
+04:11 to 04:13 Dhaka (22:11 to 22:13 UTC, 3 Dec). Plan: [../../dec-work/RELEASE-PLAN.md](../../dec-work/RELEASE-PLAN.md).
+
+- **Ships:**
+  - Course video no longer goes black after the first progress report (the player was destroyed on the page refresh); watch progress counts
+    again past the first 15 seconds.
+  - "Our courses" on the landing page after the packages (the 4 newest published courses; hides with none).
+  - Phone optional for students: no phone page after Google sign-in, exams start without a phone, the phone is asked only at payment (exam,
+    package, bundle, course) and saved to the account; optional on the email register form; the video name strip shows the student code when
+    there is no phone.
+  - Leaderboard CSV for Master Admin and System Admin (`GET /api/v1/live-exams/{id}/leaderboard.csv`, audited as `LIVE_EXAM_LEADERBOARD_EXPORTED`).
+  - Offline routine upload: Instructor column optional, "Lecture" read as Topics, Word (.docx) files accepted (drawn as a plain PDF), the PDF
+    reader gives each date to the rows inside the block its table rules enclose (the December PDF had one class under the wrong date), the
+    dialog says why a file was refused. New library Apache POI.
+  - Stale mail: a pending exam mail older than 30 minutes (`app.exam-mail.max-age-minutes`, default 30, not set) is marked SKIPPED and never
+    sent; a quota, login or IP refusal stops the round and leaves the rest pending.
+- **Tests:** full API suite on a fresh database twice (1,703 run each): round 1, 2 failures (my wrong expectation in two new routine tests, fixed);
+  round 2, 1 failure, `LmsNoticesIT` (a test racing the Java and database clocks by 2.7 ms: reproduced, fixed in the test, 12 of 12 after; not
+  product code). A third full run was not made (Shahriar's call). After the PDF reader change: routine IT 16, class IT 6, matcher 3, Word unit 6,
+  reader unit 1, all pass; old and new reader compared on the five real routine PDFs (two production PDFs are the exam format and read
+  identically): only the two expected dates differ. Website: full suite 358 files, 2,408 tests, all pass; type check clean; lint 3 errors (the
+  same three unchanged files as 28 Nov); build passes. Browser check on a scratch copy of the sample database: [../../dec-work/BROWSER-CHECK-REPORT.md](../../dec-work/BROWSER-CHECK-REPORT.md).
+- **Before:** 0 sittings in progress, 0 orders in 30 minutes; live state re-checked first (jar `dc604358…`, web build `bP2zKT_kGr51wXk4DhkW4`,
+  Flyway 112, 0 failed, services active, 83 GB free, 4.6 GB RAM available). Live preflight: 1 failed, the known mail refusals (42 lines
+  "exam mail send failed … IllegalStateException" since the last start, none other).
+- **Backups** (stamp `20261203-220952`): `/var/backups/coaching/coaching-pre-dec-20261203-220952.dump` (9,174,900 bytes, 771 entries, 115 table
+  data, SHA-256 `31c42e4c…53bf`), `api.jar.before-dec-20261203-220952` (`dc604358…`) and `coaching-api.env.before-dec-20261203-220952`
+  (`8b7ab483…`) on the box; dump and env also in `F:\cc-releases\backup-pre-dec-20261203-220952\` (SHA-256 checked).
+- **Jar:** `F:\cc-releases\api-940d25fe.jar`, SHA-256 `abeca32bafec6a2c0e6b0728c42b810f9d9629e276741b8a3064e390fffb0ec4` (112 migrations, the same
+  set as the live jar; Apache POI inside). Stopped 22:11:08 UTC, "Successfully validated 112 migrations", none applied, started in 25.4 s, 0 errors.
+- **Website:** `F:\cc-releases\web-940d25fe.tgz` (SHA-256 `c6385043…cf9d`), build `QcyytCa9puney6u3Q0sxy`, built with `OFFLINE_ADMISSION=1 COURSES=1`
+  (build log `web-build-940d25fe.log`). Dry run passed; swapped 22:12:30 UTC, up after 1 s. Previous release:
+  `/opt/coaching-web.before-20261203-221230`.
+- **Checks after (agent):** both hosts 200 (admin `/` redirects to `/staff`, 200), `<html lang="en">`, the new build id served, `/courses`, `/exams`,
+  `/admission`, `/mcq`, `/written`, `/packages`, `/login`, `/register` 200, `/books` 404; PDF worker 1,321,391 bytes; leaderboard CSV, accounting and
+  Finance CSV answer 401 without a sign-in; the public course list returns the 4 courses; **the live landing page in a real browser shows "Our
+  courses" with 4 cards after the packages, desktop English and phone Bangla, no console errors**; live preflight **0 failed (21 passed)**;
+  0 API errors apart from 2 "Broken pipe" lines (a browser closing a connection, same kind as before the release), 0 5xx, 0 website errors, 0 nginx
+  5xx; **every data baseline (Flyway, users by role, students with and without a phone, exam grants, exam and course orders and sums, offline fee
+  payments, accounting entries by kind and status, exam mail by status, routines, classes, batches, audit counts, published courses and exams)
+  identical before and after (40 lines).**
+- **Not checked by the agent** (needs a sign-in or a real screen): a course video playing past a minute on a real screen; the Download button
+  and a downloaded file as Master Admin; a routine upload on the real batch; registering without a phone and the phone prompt at payment (the
+  planned 10 BDT live payment can double as this); Google sign-in with a new account. Not a checked fact: whether Brevo mail flows.
+- **Mail:** still refused by Brevo ("525 Unauthorized IP address": 88 refusals in the 24 hours before). Shahriar adds 72.62.69.214 under Brevo >
+  Security > Authorised IPs. Until then a refused mail is dropped for good after 30 minutes; there are 0 pending rows.
+- **Open data fix, his word:** "Constitution, Lecture-08" is dated 11 Nov (should be 13 Nov) in the 20th BJS Foundation Batch, the Bar Council
+  batch and the two "Anan Test" batches (old PDF reading; all Scheduled, no result sheets): edit the class date in each batch's Classes tab.
+
+Rollback (the old jar runs on the same schema; roll the API and website back **together** for the phone and CSV parts):
+- **API:** stop `coaching-api`, copy `/opt/coaching-api/api.jar.before-dec-20261203-220952` over `api.jar`, start it.
+- **Website:** `deploy-web.ps1 -Package F:\cc-releases\web-26c2cc79.tgz`, or stop `coaching-web`, put `/opt/coaching-web.before-20261203-221230` back, start it.
+- **Course video or landing only:** website alone.
+- Left behind by a rollback: a phone saved at payment stays; a student who registered without a phone cannot start an exam on the old code until
+  they add one; routines uploaded stay; the CSV route disappears with its button.
