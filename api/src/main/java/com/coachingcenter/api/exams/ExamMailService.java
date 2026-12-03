@@ -153,9 +153,7 @@ public class ExamMailService {
 	private void submitBatch(String trigger, List<UUID> ids) {
 		boolean queued = worker.submit(() -> {
 			long started = System.nanoTime();
-			for (UUID id : ids) {
-				deliverQuietly(id);
-			}
+			deliverUntilStopped(ids);
 			log.info("exam mail batch trigger={} count={} seconds={}", trigger, ids.size(),
 					String.format("%.1f", (System.nanoTime() - started) / 1_000_000_000.0));
 		});
@@ -165,18 +163,31 @@ public class ExamMailService {
 	}
 
 	private void deliver(List<UUID> ids) {
-		for (UUID id : ids) {
-			deliverQuietly(id);
+		deliverUntilStopped(ids);
+	}
+
+	/**
+	 * Sends the ids in order and stops at the first refusal that stops sending (quota, login, IP or connection). The rows not reached
+	 * stay PENDING; the age limit decides them on a later scan.
+	 */
+	private void deliverUntilStopped(List<UUID> ids) {
+		for (int index = 0; index < ids.size(); index++) {
+			ExamMailDelivery.Delivery result = deliverQuietly(ids.get(index));
+			if (result.outcome() == ExamMailDelivery.Outcome.STOP) {
+				log.warn("exam mail stopped reason={} remaining={}", result.smtpCode(), ids.size() - index - 1);
+				return;
+			}
 		}
 	}
 
-	private void deliverQuietly(UUID id) {
+	private ExamMailDelivery.Delivery deliverQuietly(UUID id) {
 		try {
-			delivery.deliverOne(id);
+			return delivery.deliverOne(id);
 		}
 		catch (RuntimeException exception) {
 			log.warn("exam mail delivery failed id={} error={} message={}", id, exception.getClass().getSimpleName(),
 					exception.getMessage());
+			return ExamMailDelivery.Delivery.of(ExamMailDelivery.Outcome.FAILED);
 		}
 	}
 

@@ -20,7 +20,7 @@ public class SmtpExamMailSender implements ExamMailSender {
 	public void send(String to, String subject, String text) {
 		SmtpEmailSender.DeliveryResult result = smtp.sendPlainNow(to, subject, text);
 		if (!result.accepted()) {
-			throw new IllegalStateException("Email was not accepted.");
+			throw new MailRefusedException(result.smtpCode(), result.providerResponse());
 		}
 	}
 
@@ -28,7 +28,7 @@ public class SmtpExamMailSender implements ExamMailSender {
 	public void send(String to, String subject, String text, String html) {
 		SmtpEmailSender.DeliveryResult result = smtp.sendRichNow(to, new RenderedEmail(subject, html, text));
 		if (!result.accepted()) {
-			throw new IllegalStateException("Email was not accepted.");
+			throw new MailRefusedException(result.smtpCode(), result.providerResponse());
 		}
 	}
 
