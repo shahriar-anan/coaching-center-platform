@@ -11,8 +11,11 @@
 - `web/src/components/lms/student/learn-page.tsx` (`LearnBody`): `refreshRef` holds the latest `refresh` (updated in an effect); `onProgress = useCallback(() => void refreshRef.current(), [])` is passed to `Stage`. Hooks sit before any return.
 - Type-check and eslint on both course files: clean.
 
-## Step 3: teardown test (pending)
+## Step 3: teardown test (done, written not run)
+
+- `web/tests/dec-a/video-player-teardown.test.tsx`: fake `window.YT.Player` and mocked `fetchPlay`/`reportProgress`; press Play, re-render with a new `onProgress`, assert `destroy` not called and no second player built; unmount, assert `destroy` called once.
+- tsc and eslint on the test file: clean. Not run.
 
 ## Needs orchestrator
 
-- none yet
+- none yet (Master Admin / Shahriar browser check: play 2 min, switch tab and back, pause/seek/full screen/end/Next; PLAN.md 4.3)
