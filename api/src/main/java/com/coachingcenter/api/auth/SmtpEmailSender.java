@@ -175,11 +175,11 @@ public class SmtpEmailSender implements EmailSender, DisposableBean {
 		try {
 			MimeMessage message = compose(to, rendered);
 			String response = sanitize(mail.send(message), secret);
-			return new DeliveryResult(true, response.isBlank() ? "accepted" : response);
+			return new DeliveryResult(true, response.isBlank() ? "accepted" : response, "none");
 		}
 		catch (Exception exception) {
 			logFailure(to, secret, exception);
-			return new DeliveryResult(false, failureSummary(secret, exception));
+			return new DeliveryResult(false, failureSummary(secret, exception), smtpCode(exception));
 		}
 	}
 
@@ -428,7 +428,8 @@ public class SmtpEmailSender implements EmailSender, DisposableBean {
 
 	}
 
-	public record DeliveryResult(boolean accepted, String providerResponse) {
+	/** The SMTP code is "none" when the mail was accepted or the failure carries no code. */
+	public record DeliveryResult(boolean accepted, String providerResponse, String smtpCode) {
 	}
 
 }
