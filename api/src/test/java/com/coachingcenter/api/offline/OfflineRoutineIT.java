@@ -525,7 +525,10 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 		JsonNode confirmed = respond(post("/api/v1/offline-routines/" + id + "/confirm", master, null), 200);
 
 		assertThat(confirmed.get("status").asText()).isEqualTo("CONFIRMED");
-		assertThat(classCount(batch)).isEqualTo(preview.get("rows").size());
+		// The 30 December "Exam" row has no time: it shows in the preview with a warning and is left out of the classes (15 Nov rule).
+		assertThat(preview.get("warnings").toString()).contains("has no readable time");
+		assertThat(classCount(batch)).isEqualTo(timedRows(preview.get("rows")));
+		assertThat(timedRows(preview.get("rows"))).isEqualTo(preview.get("rows").size() - 1L);
 		assertThat(notices(student, "BATCH_ROUTINE_UPDATED")).isEqualTo(1L);
 		byte[] copy = bytes(get("/api/v1/offline-routines/" + id + "/student.pdf").header("Authorization", "Bearer " + master));
 		assertThat(new String(copy, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
@@ -573,7 +576,7 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 		assertThat(new String(original, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
 
 		respond(post("/api/v1/offline-routines/" + id + "/confirm", master, null), 200);
-		assertThat(classCount(batch)).isEqualTo(rows.size());
+		assertThat(classCount(batch)).isEqualTo(timedRows(rows));
 	}
 
 	/** An old binary Word file (.doc) and a text file are refused with their own messages, and nothing is saved. */
@@ -772,6 +775,18 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 			names.add(name.get("name").asText() + ":" + name.get("rows").asInt());
 		}
 		return names;
+	}
+
+	/** The rows that become classes: a row with no readable time is left out of the classes. */
+	private static long timedRows(JsonNode rows) {
+		long timed = 0;
+		for (JsonNode row : rows) {
+			JsonNode startsAt = row.get("startsAt");
+			if (startsAt != null && !startsAt.isNull() && !startsAt.asText().isBlank()) {
+				timed++;
+			}
+		}
+		return timed;
 	}
 
 	private long classCount(UUID batch) {
