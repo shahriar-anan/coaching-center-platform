@@ -28,7 +28,7 @@ const home: typeof bn = {
   resume: "Continue exam",
   nudgeEmail: "Your email isn't verified yet.",
   verifyEmail: "Verify email",
-  nudgePhone: "You need a phone number to buy and take exams.",
+  nudgePhone: "Add a phone number if you like. You will be asked for one when you pay.",
   addPhone: "Add phone number",
   welcomeTitle: "Welcome to SYMAM LAW, {name}!",
   welcomeBody: "Pick MCQ or Written to browse the exams.",

@@ -27,8 +27,10 @@ export interface Me {
   status: AccountStatus;
   fullName: string;
   studentCode: string | null;
-  /** True after a Google sign-up until the student adds a phone. */
+  /** Always false now (4 Dec): a phone is asked only when paying. Kept for older pages. */
   phoneRequired?: boolean;
+  /** True when the account has a phone. The payment sheets ask for one when it is false. */
+  hasPhone?: boolean;
   /** The student's own profile picture path with a version (`/api/v1/me/photo?v=…`), or null. Students only. */
   photoUrl?: string | null;
 }

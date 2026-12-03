@@ -21,7 +21,7 @@ const KNOWN_ERRORS = [
 
 /**
  * Where the API sends the browser after Google sign-in. Success takes the refresh
- * cookie, signs the student in and routes on; a missing phone goes to set-phone.
+ * cookie, signs the student in and routes on. No phone is asked for here (4 Dec).
  * Errors come back as `?error=CODE`. Google stays off until it is configured (U10).
  */
 function GoogleReturn() {
@@ -43,10 +43,6 @@ function GoogleReturn() {
       try {
         const tokens = await api.refresh();
         const user = await acceptToken(tokens.accessToken, { redirect: false });
-        if (user.phoneRequired) {
-          router.replace(`/set-phone${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-          return;
-        }
         router.replace(destinationFor(user, next));
       } catch {
         setFailure(t("auth.google.errors.generic"));

@@ -51,3 +51,33 @@
   them. No payment caller has a transaction of its own in production, so the phone still commits before the order is written.
 - `LmsOrderRequest` keeps its three-argument constructor (a secondary constructor), so `LmsOrderIT` and `LmsOrderCallbackIT`
   are unchanged; those files are not in this brief.
+
+## Step 4: web (type-check and eslint pass; tests not run)
+
+- `lib/api/exam/types.ts`: `Me.hasPhone` added; `phoneRequired` documented as always false.
+- `login/google/page.tsx`: no redirect to set-phone after Google sign-in.
+- `set-phone/page.tsx`: the guard uses `hasPhone` (not `phoneRequired`); the field is optional; an empty submit goes on; a
+  "Skip for now" link goes to `next` or `/`; intro line says the number is optional.
+- `register/page.tsx`: phone optional (empty allowed, a filled one must be valid); without a phone the new account signs in
+  with its email.
+- `home-page.tsx`: the phone nudge shows when `!hasPhone`.
+- `exam-page.tsx`, `module-page.tsx`: the Add-phone branch removed; the normal Buy button shows.
+- `purchase-sheet.tsx`, `lib/api/exam/purchase.ts`: a mobile number field shown only when the account has none, sent as
+  `phone` with the order; PHONE_REQUIRED, DUPLICATE_PHONE and a bad number show under the field; the set-phone link is gone.
+  `PurchaseTarget` and `useBundleOrder` accept an optional `phone`.
+- `lms/student/checkout-page.tsx`, `lib/api/lms/types.ts`: the same field and errors; `phone` sent with the course order.
+- en/bn: `auth.ts` (setPhone intro/skip, optional wording), `home.ts` (nudge), `purchase.ts` (`phone.*`), `courses.ts`
+  (checkout `phone*`). No key deleted.
+- Not changed (no phone expectation breaks): `tests/pur-stu/access.test.ts` (the PHONE_REQUIRED copy key still exists),
+  `tests/student-footer/footer.test.tsx` (`/set-phone` is still a page), `tests/ws3/home-page.test.tsx` (fixture has a phone).
+- New `tests/dec-e/phone-optional.test.tsx`: the sheet field shows only without a phone and sends `phone`; empty and invalid
+  numbers stop before any request; Google sign-in with no phone goes on, not to set-phone; the set-phone page has Skip.
+
+## Needs orchestrator
+
+- `web/src/components/student/catalog/bundle-selection.tsx` (not in the brief): a bundle order has no phone field, so a
+  student with no phone gets PHONE_REQUIRED and a generic error. It needs the same field as the purchase sheet
+  (`useBundleOrder` already takes `phone`).
+- `web/src/components/student/sitting/sitting-entry.tsx` (not in the brief): still handles `PHONE_REQUIRED` from `take` with
+  an "add a phone" message. The API no longer sends it for take, so that branch is dead, not harmful.
+- `web/src/i18n/messages/en/purchase.ts` `errors.phoneRequired` (and bn) is no longer used by the sheet; left in place.
