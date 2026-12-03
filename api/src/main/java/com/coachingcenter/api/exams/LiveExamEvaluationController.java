@@ -1,10 +1,12 @@
 package com.coachingcenter.api.exams;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,9 +19,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.coachingcenter.api.auth.Role;
 import com.coachingcenter.api.auth.permission.CurrentActor;
 import com.coachingcenter.api.auth.permission.PermissionChecker;
 import com.coachingcenter.api.auth.permission.Permissions;
+import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.files.PdfViewCopies;
@@ -39,13 +43,17 @@ public class LiveExamEvaluationController {
 
 	private final PdfViewCopies viewCopies;
 
+	private final AuditRecorder audit;
+
 	public LiveExamEvaluationController(LiveExamEvaluationService evaluations, LiveExamLeaderboardService leaderboards,
-			LiveExamInstructorService examInstructors, PermissionChecker permissions, PdfViewCopies viewCopies) {
+			LiveExamInstructorService examInstructors, PermissionChecker permissions, PdfViewCopies viewCopies,
+			AuditRecorder audit) {
 		this.viewCopies = viewCopies;
 		this.evaluations = evaluations;
 		this.leaderboards = leaderboards;
 		this.examInstructors = examInstructors;
 		this.permissions = permissions;
+		this.audit = audit;
 	}
 
 	@PostMapping("/api/v1/live-exams/{id}/instructor")
@@ -164,6 +172,25 @@ public class LiveExamEvaluationController {
 			return leaderboards.board(id, actor(), false);
 		}
 		throw denied();
+	}
+
+	/**
+	 * The board as CSV, for Master Admin and System Admin only (an instructor or a student gets 403 even where the screen is
+	 * open to them). Same rows as the page. The download is recorded in the audit log by exam id.
+	 */
+	@GetMapping("/api/v1/live-exams/{id}/leaderboard.csv")
+	public ResponseEntity<byte[]> leaderboardCsv(@PathVariable UUID id) {
+		CurrentActor actor = actor();
+		if (actor.role() != Role.MASTER_ADMIN && actor.role() != Role.SYSTEM_ADMIN) {
+			throw denied();
+		}
+		LiveExamLeaderboardService.Csv csv = leaderboards.csv(id, actor);
+		audit.record(AuditRecorder.LIVE_EXAM_LEADERBOARD_EXPORTED, AuditRecorder.LIVE_EXAM_ENTITY, id);
+		return ResponseEntity.ok()
+			.contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+			.header("Content-Disposition", "attachment; filename=\"" + csv.fileName() + "\"")
+			.cacheControl(CacheControl.noCache().cachePrivate())
+			.body(csv.bytes());
 	}
 
 	/** The student's own marked PDF. {@code attempt} picks an attempt; without it, the latest released one. */

@@ -253,6 +253,9 @@ public class AuditRecorder {
 
 	public static final String LIVE_EXAM_RESULT_PUBLISH = "LIVE_EXAM_RESULT_PUBLISH";
 
+	/** A leaderboard was downloaded as CSV by a Master Admin or System Admin. Entity: LIVE_EXAM. */
+	public static final String LIVE_EXAM_LEADERBOARD_EXPORTED = "LIVE_EXAM_LEADERBOARD_EXPORTED";
+
 	public static final String LIVE_EXAM_PARTICIPANT_ENTITY = "LIVE_EXAM_PARTICIPANT";
 
 	public static final String ACCESS_GRANTED = "ACCESS_GRANTED";
