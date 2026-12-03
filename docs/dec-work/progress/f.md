@@ -13,7 +13,10 @@ Branch `dec/f-landing`, worktree `F:\cc-wt\dec-f`.
 - `landing-page.tsx`: `<LandingCourses />` after `<Featured />`, before `<Upcoming />`. Page doc comment updated (it no longer says exams only).
 - Checks: `tsc --noEmit -p .` and eslint on `landing-page.tsx` passed.
 
-## Step 3: test (pending)
+## Step 3: test (written, not run; done, committed)
+
+- `web/tests/landing/landing-courses.test.tsx`: mocks `useLmsCourses` and `@/lib/config` (`coursesEnabled` as a getter so one case can switch it off). Cases: six courses give four cards, newest first, with a "See all" link to `/courses`; no courses renders nothing; switch off renders nothing even with courses.
+- Checks: `tsc --noEmit -p .` (tsconfig includes tests) and eslint on the test file passed. Test not run (rule 3).
 
 ## Needs orchestrator
 
