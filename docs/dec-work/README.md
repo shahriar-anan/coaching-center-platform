@@ -89,7 +89,7 @@ Shahriar's word (4 Dec): everything is tested with the full API suite after the 
 | T1 | **Full API suite** on a fresh database: `powershell -NoProfile -File docs\dec-work\tools\dec-mvn.ps1 -Agent INT -Full -ResetDb` (exclusive lock, about 1,400 tests; dev servers off; needs about 3 GB free RAM) | 0 failures, 0 errors, checked from `api\target\surefire-reports` |
 | T2 | **Full web suite**: `npx vitest run`, `npx tsc --noEmit -p .`, `npm run lint`, `npm run build` | Only the failures already known on 28 Nov (the `pdf-viewer` worker test, and the course test that passes alone), and no new lint errors |
 | T3 | Fixes: each failure is traced to its part, fixed on `dec/integration` with a commit naming the part, then T1 or T2 again for the classes concerned, and T1 in full once more at the end | All green |
-| T4 | Hand checks on the dev servers started from `dec-int` against a **scratch copy** of the sample database (never the sample itself): the checks in PLAN.md 1.x, 3, 4.3, 5.3, 6.3; SSLCommerz sandbox for Part 5 | Logged here |
+| T4 | Browser check on the dev servers started from `dec-int` against a **scratch copy** of the sample database (never the sample itself): every check in [BROWSER-CHECK.md](BROWSER-CHECK.md) (environment, test data, checks per part, regression sweep), SSLCommerz sandbox for Part 5. Starts only when the round-2 API and web suites are both green | Every line a pass in `BROWSER-CHECK-REPORT.md` |
 | T5 | Shahriar's browser check | His word |
 
 Known test risks to look at first when T1 fails:
