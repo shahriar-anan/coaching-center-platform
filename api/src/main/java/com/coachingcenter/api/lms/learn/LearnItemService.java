@@ -1,5 +1,7 @@
 package com.coachingcenter.api.lms.learn;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -222,10 +224,16 @@ public class LearnItemService {
 
 	private LearnViews.Watermark watermark(UUID student) {
 		List<LearnViews.Watermark> rows = jdbc.query("""
-				select coalesce(sp.full_name, '') as name, u.phone
+				select coalesce(sp.full_name, '') as name, u.phone, coalesce(sp.student_code, '') as student_code
 				from users u left join student_profiles sp on sp.user_id = u.id where u.id = ?
-				""", (rs, rowNum) -> new LearnViews.Watermark(rs.getString("name"), rs.getString("phone")), student);
+				""", (rs, rowNum) -> new LearnViews.Watermark(rs.getString("name"), watermarkMark(rs)), student);
 		return rows.isEmpty() ? new LearnViews.Watermark("", "") : rows.get(0);
+	}
+
+	/** The second part of the watermark: the phone, or the student code when the account has no phone (4 Dec: optional). */
+	private static String watermarkMark(ResultSet rs) throws SQLException {
+		String phone = rs.getString("phone");
+		return phone == null || phone.isBlank() ? rs.getString("student_code") : phone;
 	}
 
 	/** Ranges inside the class's length, whole seconds, from pairs that are not empty; anything else is dropped. */

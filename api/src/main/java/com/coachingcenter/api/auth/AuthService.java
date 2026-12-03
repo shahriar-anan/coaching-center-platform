@@ -105,9 +105,10 @@ public class AuthService {
 
 	@Transactional
 	public User register(String fullName, String phone, String emailAddress, String password) {
-		String normalizedPhone = PhoneNumbers.normalize(phone);
+		// The phone is optional (4 Dec): an account without one stores null, never "".
+		String normalizedPhone = phone == null || phone.isBlank() ? null : PhoneNumbers.normalize(phone);
 		String normalizedEmail = normalizeEmail(emailAddress);
-		if (users.findByPhoneAndDeletedAtIsNull(normalizedPhone).isPresent()) {
+		if (normalizedPhone != null && users.findByPhoneAndDeletedAtIsNull(normalizedPhone).isPresent()) {
 			throw new ApiException(ErrorCode.DUPLICATE_PHONE, HttpStatus.CONFLICT, "Phone number is already in use.");
 		}
 		if (users.findByEmailAndDeletedAtIsNull(normalizedEmail).isPresent()) {
@@ -455,7 +456,7 @@ public class AuthService {
 		return new MeView(user.getId(), user.getPhone(), user.getEmail(), user.getEmailVerifiedAt(), user.getRole(),
 				user.getStatus(), fullName,
 				profile == null ? null : profile.getStudentCode(),
-				user.getPhone() == null || user.getPhone().isBlank(), photoUrl);
+				false, user.getPhone() != null && !user.getPhone().isBlank(), photoUrl);
 	}
 
 	private IssuedTokens issueTokens(User user, ClientType clientType, String ip, String userAgent, UUID familyId) {
@@ -605,9 +606,12 @@ public class AuthService {
 	public record IssuedTokens(String accessToken, int expiresInSeconds, String refreshToken, UUID refreshTokenId) {
 	}
 
-	/** photoUrl is the student's own picture path with a version, or null (no picture, or not a student). */
+	/**
+	 * photoUrl is the student's own picture path with a version, or null (no picture, or not a student). phoneRequired is kept
+	 * for older pages and is always false (4 Dec: a phone is asked only at payment); hasPhone tells the web whether to ask.
+	 */
 	public record MeView(UUID id, String phone, String email, Instant emailVerifiedAt, String role, String status,
-			String fullName, String studentCode, boolean phoneRequired, String photoUrl) {
+			String fullName, String studentCode, boolean phoneRequired, boolean hasPhone, String photoUrl) {
 	}
 
 }

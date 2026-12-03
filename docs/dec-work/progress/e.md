@@ -18,3 +18,13 @@
 ## Needs orchestrator
 
 - None so far.
+
+## Step 2: API, sign-up, `/me` and the video strip (done, compiles)
+
+- `auth/AuthService.register`: a null or blank phone stores null and skips the duplicate check; a given phone is checked as before.
+- `auth/AuthController.RegisterRequest`: `phone` no longer `@NotBlank`.
+- `auth/AuthService.MeView`: `boolean hasPhone` added after `phoneRequired`; `phoneRequired` is always false; the one
+  constructor call in `me` updated.
+- `lms/learn/LearnItemService.watermark`: selects `student_code`; the second part is the phone, or the student code when
+  the account has no phone (`watermarkMark`).
+- Compile: `dec-mvn.ps1 -Agent E -Goal test-compile`, exit 0.
