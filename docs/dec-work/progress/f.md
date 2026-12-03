@@ -1,0 +1,17 @@
+# Agent F progress (landing courses, PLAN.md Part 6)
+
+Branch `dec/f-landing`, worktree `F:\cc-wt\dec-f`.
+
+## Step 1: the section (done, committed)
+
+- Added `web/src/components/student/landing/courses.tsx` exporting `LandingCourses`: newest 4 published courses, Skeleton while loading, hidden when `coursesEnabled` is off or there are none, "See all" to `/courses`.
+- Added `landing.coursesTitle` and `landing.coursesSubtitle` to `en/landing.ts` and `bn/landing.ts`, next to `packageWritten`.
+- Checks: `npx tsc --noEmit -p .` passed; `npx eslint` on the changed files passed. Tests not run (rule 3).
+
+## Step 2: placement (pending)
+
+## Step 3: test (pending)
+
+## Needs orchestrator
+
+- none so far

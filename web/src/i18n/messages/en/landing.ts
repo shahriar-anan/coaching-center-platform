@@ -69,6 +69,9 @@ const landing: typeof bn = {
   packageMcq: "{count} MCQ",
   packageWritten: "{count} written",
 
+  coursesTitle: "Our courses",
+  coursesSubtitle: "Recorded classes, notes and exams in one course.",
+
   stepsTitle: "How to start",
   step1Title: "Create an account",
   step1Body: "Name, phone and email, in a few minutes.",
