@@ -1,0 +1,48 @@
+# December work: orchestrator status and resume guide
+
+Read this first if you are a new orchestrator session. Then README.md (how) and PLAN.md (what). Last updated 4 Dec 2026.
+
+## Where things stand
+
+| Phase | State |
+|---|---|
+| Plan and briefs | Written 4 Dec, in the main checkout as untracked files under `docs/dec-work/`. **Waiting for Shahriar's go.** |
+| Setup (worktrees, `dec/integration`) | Not started |
+| Part 2 diagnosis (production, read-only) | Not started |
+| Agents A–F | Not started |
+| Merges | – |
+| T1 full API suite, T2 full web suite | – |
+| T4 hand checks, T5 Shahriar's check | – |
+| Merge to `demo/client-review`, release | Needs separate go |
+
+## On the go: setup steps (in order)
+
+1. `git -C F:\coaching-center-platform worktree add F:\cc-wt\dec-int -b dec/integration demo/client-review` (from `7bebda28`).
+2. Move `docs/dec-work/` from the main checkout into `F:\cc-wt\dec-int\docs\dec-work\` (move, so the main checkout stays clean), commit on `dec/integration`: "December work: plan, agent briefs and test runner". Copy `api\.env` into `dec-int\api\`; junction `web\node_modules`.
+3. Create the six agent worktrees from `dec/integration` (README section 2), each with `api\.env` and, for web agents, the `node_modules` junction.
+4. Launch A–F in the background with the README section 4 prompt, `model: haiku`.
+5. While they work: the Part 2 diagnosis (PLAN 2.2), read-only on symam-vps through the usual ssh script pattern (memory: exam-kvm-ssh-scripts, vps-move); counts and ids only; write the result into PLAN.md 2.2 and a short note here. Do not change anything on the server.
+6. As each agent finishes: review and merge (README section 5), log below.
+7. After all six: T1 and T2 (README section 6), fix, T4, then report to Shahriar for T5.
+
+## Worktrees
+
+| Worktree | Branch | Agent |
+|---|---|---|
+| `F:\cc-wt\dec-int` | `dec/integration` | Orchestrator |
+| `F:\cc-wt\dec-a` | `dec/a-video` | A |
+| `F:\cc-wt\dec-b` | `dec/b-mail` | B |
+| `F:\cc-wt\dec-c` | `dec/c-routine` | C |
+| `F:\cc-wt\dec-d` | `dec/d-leaderboard` | D |
+| `F:\cc-wt\dec-e` | `dec/e-phone` | E |
+| `F:\cc-wt\dec-f` | `dec/f-landing` | F |
+
+## Things to remember
+
+- Shahriar's rules: plan means stop; no tests except the gates he allowed (full suites after the merge); no deploy, push or merge into `demo/client-review` without his go; never delete under `AppData\Local\Temp\claude`; dev servers on a scratch copy of the sample database only.
+- Free RAM is about 4 GB with the dev tools open: one Maven run at a time (runner `-Slots 1`); T1 needs the dev servers off.
+- Release later needs `OFFLINE_ADMISSION=1`, `COURSES=1`, API base empty, `clean package`, chunk check. Brevo still blocks the VPS IP until Shahriar adds it; after this release, mail refused for 30 minutes is dropped for good.
+
+## Log
+
+- 4 Dec: plan extended to six parts; agent briefs A–F, README and runner (`tools/dec-mvn.ps1`, copied from the accounting runner, agents A–F and INT, databases `cc_test_dec_<x>`, one slot) written. Waiting for go.
