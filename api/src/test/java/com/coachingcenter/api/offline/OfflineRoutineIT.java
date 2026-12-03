@@ -81,6 +81,8 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 	/** The December routine: no Instructor column (4 Dec 2026). */
 	private static final String DECEMBER = "fixtures/routine/20th BJS Foundation Batch- DECEMBER. - 02 Batch.pdf";
 
+	private static final String DECEMBER_WORD = "fixtures/routine/20th BJS Foundation Batch- DECEMBER. - 02 Batch.docx";
+
 	/**
 	 * The table rows of the sample, counted on its pages: page 1 has 14 (25 October to 6 November), page 2 has 21 (7 to 24 November) and
 	 * page 3 has 8 (26 November to 7 December). The header and the blank row under the last row are not classes.
@@ -551,6 +553,44 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 		assertThat(rows.get(2).get("topic").asText()).isEqualTo("Lecture-03");
 	}
 
+	/** 4 Dec 2026: a Word (.docx) routine uploads like a PDF: drawn as a PDF, kept as one, previewed and confirmed. */
+	@Test
+	void theDecemberWordFileUploadsAsAPreviewAndConfirmsAsAPdf() throws Exception {
+		UUID masterId = seed("MASTER_ADMIN", "Master");
+		String master = token(masterId);
+		UUID batch = batch(master, "2027-06-30");
+
+		JsonNode routine = upload(master, batch, "2026-12", decemberWord(), 201);
+		UUID id = id(routine);
+
+		assertThat(routine.get("status").asText()).isEqualTo("PREVIEW");
+		assertThat(routine.get("originalName").asText()).isEqualTo("20th BJS Foundation Batch- DECEMBER. - 02 Batch.pdf");
+		JsonNode rows = routine.get("rows");
+		assertThat(rows.size()).isPositive();
+		assertThat(findRow(routine, "2026-12-05", "Limitation Act").get("topic").asText()).isEqualTo("Lecture-01");
+		assertThat(count(rows, "instructorText", "")).isEqualTo(rows.size());
+		byte[] original = bytes(get("/api/v1/offline-routines/" + id + "/original.pdf").header("Authorization", "Bearer " + master));
+		assertThat(new String(original, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+
+		respond(post("/api/v1/offline-routines/" + id + "/confirm", master, null), 200);
+		assertThat(classCount(batch)).isEqualTo(rows.size());
+	}
+
+	/** An old binary Word file (.doc) and a text file are refused with their own messages, and nothing is saved. */
+	@Test
+	void anOldWordFileAndATextFileAreRefusedAndNothingIsSaved() throws Exception {
+		String master = token(seed("MASTER_ADMIN", "Master"));
+		UUID batch = batch(master, "2027-06-30");
+		byte[] oldDoc = { (byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0, (byte) 0xA1, (byte) 0xB1, 0x1A, (byte) 0xE1, 0, 0, 0, 0 };
+		MockMultipartFile old = new MockMultipartFile("file", "routine.doc", "application/msword", oldDoc);
+		MockMultipartFile text = new MockMultipartFile("file", "routine.txt", "text/plain", "Routine for November".getBytes(StandardCharsets.UTF_8));
+
+		assertThat(respond(upload(master, batch, "2026-12", old), 400).toString()).contains("This is an old Word file (.doc).");
+		assertThat(respond(upload(master, batch, "2026-12", text), 400).toString())
+			.contains("This file is not a PDF or a Word (.docx) file.");
+		assertThat(routineCount(batch)).isZero();
+	}
+
 	private JsonNode upload(String token, UUID batch, String month, MockMultipartFile file, int expected) throws Exception {
 		return respond(upload(token, batch, month, file), expected);
 	}
@@ -572,6 +612,12 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 	private MockMultipartFile december() throws IOException {
 		return new MockMultipartFile("file", "20th BJS Foundation Batch- DECEMBER. - 02 Batch.pdf", "application/pdf",
 				new ClassPathResource(DECEMBER).getInputStream().readAllBytes());
+	}
+
+	private MockMultipartFile decemberWord() throws IOException {
+		return new MockMultipartFile("file", "20th BJS Foundation Batch- DECEMBER. - 02 Batch.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				new ClassPathResource(DECEMBER_WORD).getInputStream().readAllBytes());
 	}
 
 	/**

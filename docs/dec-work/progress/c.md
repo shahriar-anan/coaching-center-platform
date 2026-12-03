@@ -22,3 +22,8 @@ Deliberate deviations from the brief (for the orchestrator to check):
 1. Row pitch is 22 points, not 16. The reader joins a line that is less than 20 points below the row above into that row (`ROW_BREAK`), so 16 would merge every row into one.
 2. The text of a cell is not cut at the column's own edges. The reader sets the column bounds at the midpoints between label centres, so each cell's text is kept between the two dividers of its column (`zoneLeft` / `zoneRight`), otherwise a long text would be read as crossing a column. The brief's widths are used for the label centres.
 3. A drawn table's Instructor cell is painted by the student copy like any PDF's, and is empty when the Word table has no Instructor column (the reader gives it no cell then).
+
+## Step 4: Word tests (done, not run)
+- New `OfflineRoutineDocxTest` (unit): the December .docx drawn and read back (row count equals the non-blank body rows of the .docx, computed in the test, not the 27 in the brief; first row 05-12-2026, Limitation Act, Lecture-01 as the brief says); `isDocx` and `isOldDoc` by content; a Bangla cell refused with the "Save it as PDF" field error; a .docx with no matching table refused with the format message.
+- `OfflineRoutineIT`: `theDecemberWordFileUploadsAsAPreviewAndConfirmsAsAPdf` (201, preview, original is a PDF, confirm) and `anOldWordFileAndATextFileAreRefusedAndNothingIsSaved` (400 with the .doc message and the text-file message, nothing saved).
+- Test-compile passed (exit 0). Not run.
