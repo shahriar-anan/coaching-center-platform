@@ -68,6 +68,9 @@ const landing = {
   packageMcq: "এমসিকিউ {count}টি",
   packageWritten: "রিটেন {count}টি",
 
+  coursesTitle: "আমাদের কোর্স",
+  coursesSubtitle: "রেকর্ড করা ক্লাস, নোট ও পরীক্ষা এক কোর্সে।",
+
   stepsTitle: "কীভাবে শুরু করবেন",
   step1Title: "অ্যাকাউন্ট খুলুন",
   step1Body: "নাম, ফোন ও ইমেইল দিয়ে কয়েক মিনিটে।",
