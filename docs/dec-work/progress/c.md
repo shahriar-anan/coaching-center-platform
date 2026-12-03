@@ -27,3 +27,11 @@ Deliberate deviations from the brief (for the orchestrator to check):
 - New `OfflineRoutineDocxTest` (unit): the December .docx drawn and read back (row count equals the non-blank body rows of the .docx, computed in the test, not the 27 in the brief; first row 05-12-2026, Limitation Act, Lecture-01 as the brief says); `isDocx` and `isOldDoc` by content; a Bangla cell refused with the "Save it as PDF" field error; a .docx with no matching table refused with the format message.
 - `OfflineRoutineIT`: `theDecemberWordFileUploadsAsAPreviewAndConfirmsAsAPdf` (201, preview, original is a PDF, confirm) and `anOldWordFileAndATextFileAreRefusedAndNothingIsSaved` (400 with the .doc message and the text-file message, nothing saved).
 - Test-compile passed (exit 0). Not run.
+
+## Step 5: web upload dialog accepts Word files (done; tsc and eslint pass)
+- `offline-batch-pay.ts`: `routineFileProblem` accepts `.pdf` (as before, %PDF- check) and `.docx` (by name or type; first bytes PK\x03\x04); `notPdf` and `tooLarge` as before. A `WORD_TYPE` constant added above it.
+- `routine-upload-dialog.tsx`: `accept` adds the .docx type and extension; doc comment updated.
+- `en/batchPay.ts` and `bn/batchPay.ts` (upload texts only): `file`, `fileHint`, `errors.file`, `errors.notPdf`.
+- `tests/batch-pay/routine-day.test.tsx`: the file input is found by its new label ("Routine (PDF or Word)"); only that expectation changed.
+- New `tests/dec-c/routine-file.test.ts`: PDF accepted, .docx accepted, .doc and .txt refused by name, 21 MB refused. Not run.
+- `npx tsc --noEmit -p .` exit 0; `npx eslint` on the changed files exit 0.

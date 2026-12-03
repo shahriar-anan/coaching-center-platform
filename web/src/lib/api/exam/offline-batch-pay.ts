@@ -320,15 +320,18 @@ export function useAddClass(batchId: string) {
 /** The routine PDF limit the API also enforces (20 MB). */
 export const ROUTINE_MAX_BYTES = 20 * 1024 * 1024;
 
+const WORD_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
 export type RoutineFileProblem = "notPdf" | "tooLarge";
 
 /**
- * Refuses a file that cannot be a routine before it is uploaded: not a PDF (by its name or type, and by its first bytes when the
- * browser can read them) or over 20 MB. The API checks again.
+ * Refuses a file that cannot be a routine before it is uploaded: not a PDF or a Word (.docx) file (by its name or type, and by its first
+ * bytes when the browser can read them: %PDF- for a PDF, PK for a .docx) or over 20 MB. The API checks again.
  */
 export async function routineFileProblem(file: File): Promise<RoutineFileProblem | null> {
-  const named = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
-  if (!named) {
+  const pdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const word = file.type === WORD_TYPE || /\.docx$/i.test(file.name);
+  if (!pdf && !word) {
     return "notPdf";
   }
   if (file.size > ROUTINE_MAX_BYTES) {
@@ -336,6 +339,10 @@ export async function routineFileProblem(file: File): Promise<RoutineFileProblem
   }
   try {
     const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+    if (!pdf) {
+      const zip = [0x50, 0x4b, 0x03, 0x04];
+      return zip.every((byte, i) => head[i] === byte) ? null : "notPdf";
+    }
     const magic = [0x25, 0x50, 0x44, 0x46, 0x2d];
     const found = [...head].some((_, start) => magic.every((byte, i) => head[start + i] === byte));
     return found ? null : "notPdf";
