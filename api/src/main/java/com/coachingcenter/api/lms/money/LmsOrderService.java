@@ -63,13 +63,14 @@ public class LmsOrderService {
 
 	/** Makes an order at the amount the rules give today, and starts the SSLCommerz session for it. */
 	public LmsOrderStarted initiate(UUID studentId, LmsOrderRequest request) {
-		phones.require(studentId);
 		admission.requireNotPending(studentId);
 		if (gateways.getIfAvailable() == null) {
 			throw unavailable();
 		}
+		// The mobile number the gateway needs: the account's own, or the one typed on the payment sheet (saved to the account).
+		String phone = phones.phoneForPayment(studentId, request.phone());
 		LmsOrderTx.Placed placed = tx.place(studentId, request);
-		return checkout(placed, studentId);
+		return checkout(placed, studentId, phone);
 	}
 
 	/** The browser's return from SSLCommerz. Without a validation id it asks SSLCommerz what happened to the order. */
@@ -99,13 +100,13 @@ public class LmsOrderService {
 		return view(order);
 	}
 
-	private LmsOrderStarted checkout(LmsOrderTx.Placed placed, UUID studentId) {
+	private LmsOrderStarted checkout(LmsOrderTx.Placed placed, UUID studentId, String phone) {
 		User user = users.findById(studentId).orElseThrow(LmsOrderQuote::notFound);
 		StudentProfile profile = profiles.findById(studentId).orElse(null);
-		String name = profile == null || profile.getFullName().isBlank() ? user.getPhone() : profile.getFullName();
+		String name = profile == null || profile.getFullName().isBlank() ? "Student" : profile.getFullName();
 		BigDecimal amount = placed.quote().amount();
 		String redirect = gateway().start(new LiveExamPaymentGateway.Checkout(placed.tranId(), amount, LmsOrderTx.BDT,
-				placed.quote().titleEn(), name, user.getEmail() == null ? "" : user.getEmail(), user.getPhone(), CALLBACK_PATH,
+				placed.quote().titleEn(), name, user.getEmail() == null ? "" : user.getEmail(), phone, CALLBACK_PATH,
 				PRODUCT_CATEGORY)).redirectUrl();
 		return new LmsOrderStarted(placed.orderId(), placed.tranId(), amount, redirect);
 	}

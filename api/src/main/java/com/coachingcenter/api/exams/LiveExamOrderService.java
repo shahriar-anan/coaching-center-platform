@@ -96,7 +96,6 @@ public class LiveExamOrderService {
 	}
 
 	public InitiateResult initiate(UUID studentId, JsonNode body) {
-		phones.require(studentId);
 		admission.requireNotPending(studentId);
 		Instant now = clock.instant();
 		// The receipt address is checked before anything is written, so an invalid one makes no order (Phase 4B).
@@ -106,6 +105,8 @@ public class LiveExamOrderService {
 		if (gateways.getIfAvailable() == null) {
 			throw unavailable();
 		}
+		// The mobile number the gateway needs: the account's own, or the one typed on the payment sheet (saved to the account).
+		String phone = phones.phoneForPayment(studentId, readPhone(body));
 		Optional<LiveExamOrder> open = findOpen(studentId, target);
 		if (open.isPresent() && open.get().getAmount().compareTo(target.amount()) != 0) {
 			// The price or discount changed since the order was opened. Its tran id would charge the old amount, so it is
@@ -116,12 +117,12 @@ public class LiveExamOrderService {
 		if (open.isPresent()) {
 			// An open order takes the address typed now: the student may have changed it or skipped it since.
 			LiveExamOrder order = tx.setReceiptEmail(open.get().getId(), receiptEmail);
-			return checkout(order, false, studentId, target.productName());
+			return checkout(order, false, studentId, target.productName(), phone);
 		}
 		if (LiveExamOrderBundle.SCOPE.equals(target.scope())) {
 			LiveExamOrderBundle.Inserted inserted = tx.insertBundle(studentId, target.moduleId(), target.examIds(),
 					target.amount(), target.listPrice(), target.discountPercent(), receiptEmail);
-			return checkout(inserted.order(), inserted.created(), studentId, target.productName());
+			return checkout(inserted.order(), inserted.created(), studentId, target.productName(), phone);
 		}
 		LiveExamOrder order;
 		try {
@@ -134,9 +135,9 @@ public class LiveExamOrderService {
 			}
 			LiveExamOrder raced = findOpen(studentId, target).orElseThrow(this::notFound);
 			order = tx.setReceiptEmail(raced.getId(), receiptEmail);
-			return checkout(order, false, studentId, target.productName());
+			return checkout(order, false, studentId, target.productName(), phone);
 		}
-		return checkout(order, true, studentId, target.productName());
+		return checkout(order, true, studentId, target.productName(), phone);
 	}
 
 	/** Cancels an open order whose amount is out of date. One the gateway paid in the meantime is kept, and the buy stops. */
@@ -148,9 +149,9 @@ public class LiveExamOrderService {
 		log.info("live exam order repriced tranId={}", order.getTranId());
 	}
 
-	private InitiateResult checkout(LiveExamOrder order, boolean created, UUID studentId, String productName) {
+	private InitiateResult checkout(LiveExamOrder order, boolean created, UUID studentId, String productName, String phone) {
 		try {
-			return new InitiateResult(created, view(order, redirect(order, studentId, productName)));
+			return new InitiateResult(created, view(order, redirect(order, studentId, productName, phone)));
 		}
 		catch (ApiException exception) {
 			if (exception.code() != ErrorCode.PAYMENT_GATEWAY_UNAVAILABLE) {
@@ -251,13 +252,13 @@ public class LiveExamOrderService {
 		return new PaymentStatus(publicStatus(order.getStatus()), productName(order));
 	}
 
-	private String redirect(LiveExamOrder order, UUID studentId, String productName) {
+	private String redirect(LiveExamOrder order, UUID studentId, String productName, String phone) {
 		User user = users.findById(studentId).orElseThrow(this::notFound);
 		StudentProfile profile = profiles.findById(studentId).orElse(null);
-		String name = profile == null || profile.getFullName().isBlank() ? user.getPhone() : profile.getFullName();
+		String name = profile == null || profile.getFullName().isBlank() ? "Student" : profile.getFullName();
 		return gateway()
 			.start(new LiveExamPaymentGateway.Checkout(order.getTranId(), order.getAmount(), LiveExamOrder.BDT,
-					productName, name, user.getEmail() == null ? "" : user.getEmail(), user.getPhone()))
+					productName, name, user.getEmail() == null ? "" : user.getEmail(), phone))
 			.redirectUrl();
 	}
 
@@ -433,6 +434,11 @@ public class LiveExamOrderService {
 					List.of(new FieldErrorDetail("receiptEmail", "The receipt email is not valid.")));
 		}
 		return email;
+	}
+
+	/** The mobile number typed on the payment sheet, or null when none was typed. Checked by {@link StudentPhoneGuard}. */
+	private static String readPhone(JsonNode body) {
+		return present(body, "phone") ? body.get("phone").asText() : null;
 	}
 
 	private static boolean present(JsonNode body, String field) {
