@@ -479,7 +479,7 @@ final class OfflineRoutineReader {
 		return null;
 	}
 
-	private static int labelOf(String text) {
+	static int labelOf(String text) {
 		String key = text.toLowerCase(Locale.ROOT).replaceAll("\\s", "");
 		return switch (key) {
 			case "date" -> DATE;
@@ -640,7 +640,7 @@ final class OfflineRoutineReader {
 		return text.replaceAll("\\s", "");
 	}
 
-	private static ApiException format() {
+	static ApiException format() {
 		return new ApiException(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST, FORMAT_MESSAGE);
 	}
 

@@ -11,3 +11,14 @@
 - `OfflineRoutineIT`: `theDecemberRoutineWithoutAnInstructorColumnIsReadAsAPreview`, `theDecemberRoutineIsConfirmedAndItsStudentCopyIsAPdf`, `aRoutineWithAnEmptyInstructorColumnUploadsWithNoInstructors` (new helpers `december()`, `tablePdf`, `cell`). Existing assertions unchanged.
 - Fixtures copied into `api/src/test/resources/fixtures/routine/` from `F:\coaching-center-platform\docs\offline-admission\` (the December PDF and .docx). The `.docx` is used in step 3.
 - Test-compile passed (exit 0). Expected values from the brief (first row 2026-12-05, Limitation Act, Lecture-01, 15:45; Penal Code row) are not checked by running.
+
+## Step 3: Word (.docx) routine upload (done, compiled)
+- `api/pom.xml`: `org.apache.poi:poi-ooxml:5.4.1` (resolved; jar present in the local repository).
+- New `OfflineRoutineDocx`: `isDocx` (zip with `word/document.xml`), `isOldDoc`, `toPdf(bytes, title)`. Reads the first table whose header has Date, Day, Subject, Topics (or Lecture) and Time through `OfflineRoutineReader.labelOf`; refuses Bangla or other characters Helvetica cannot draw with the field error on `file`; no matching table gives the reader's format message.
+- `OfflineRoutineReader`: `labelOf` and `format()` made package-visible (no logic change).
+- `OfflineRoutineService`: `pdfBytes` became `routineBytes` (PDF or .docx; old .doc and other files get their own messages); a Word file is drawn with `OfflineRoutineDocx.toPdf` and stored with `files.save` under the name with .pdf in place of .docx. `upload` javadoc updated.
+
+Deliberate deviations from the brief (for the orchestrator to check):
+1. Row pitch is 22 points, not 16. The reader joins a line that is less than 20 points below the row above into that row (`ROW_BREAK`), so 16 would merge every row into one.
+2. The text of a cell is not cut at the column's own edges. The reader sets the column bounds at the midpoints between label centres, so each cell's text is kept between the two dividers of its column (`zoneLeft` / `zoneRight`), otherwise a long text would be read as crossing a column. The brief's widths are used for the label centres.
+3. A drawn table's Instructor cell is painted by the student copy like any PDF's, and is empty when the Word table has no Instructor column (the reader gives it no cell then).
