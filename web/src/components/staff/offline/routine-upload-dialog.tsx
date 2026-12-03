@@ -9,12 +9,13 @@ import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/locale-context";
 import { routineFileProblem, useUploadRoutine } from "@/lib/api/exam/offline-batch-pay";
+import { ApiError } from "@/lib/api/errors";
 import { offlineErrorText } from "./offline-error";
 
 /**
  * Uploads a routine (plan 8.1, changed on 13 Nov 2026). Only the file is asked: the routine counts from today. Its earlier dates still
- * become classes, and a new routine replaces the classes from today onward only. A file that is not a PDF or is over 20 MB is refused here,
- * before the upload. On success the preview opens: nothing is saved to the classes until it is confirmed.
+ * become classes, and a new routine replaces the classes from today onward only. A file that is not a PDF or a Word (.docx) file, or is over
+ * 20 MB, is refused here, before the upload. On success the preview opens: nothing is saved to the classes until it is confirmed.
  */
 export function RoutineUploadDialog({
   batchId,
@@ -68,6 +69,19 @@ export function RoutineUploadDialog({
       onOpenChange(false);
       router.push(`/staff/offline-batches/${batchId}/routines/${view.id}`);
     } catch (error) {
+      // The API says why a file was refused (a Word file with Bangla in its table, an old .doc, a file with no routine table): show that
+      // reason, not only "check the fields" (4 Dec 2026).
+      if (error instanceof ApiError) {
+        const fileProblem = error.fieldErrors?.find((detail) => detail.field === "file");
+        if (fileProblem) {
+          setErrors({ file: fileProblem.message });
+          return;
+        }
+        if (error.code === "VALIDATION_FAILED" && error.message && error.message !== "Request validation failed.") {
+          setErrors({ form: error.message });
+          return;
+        }
+      }
       setErrors({ form: offlineErrorText(error, t) });
     }
   }
@@ -97,7 +111,7 @@ export function RoutineUploadDialog({
         <Field label={t("batchPay.upload.file")} hint={t("batchPay.upload.fileHint")} error={errors.file} required>
           <input
             type="file"
-            accept="application/pdf,.pdf"
+            accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx"
             className="block w-full min-w-0 text-body text-text file:mr-3 file:rounded-control file:border file:border-border-control file:bg-card file:px-3 file:py-2 file:text-label"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           />

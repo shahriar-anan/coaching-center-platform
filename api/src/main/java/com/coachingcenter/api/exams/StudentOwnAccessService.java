@@ -119,19 +119,18 @@ public class StudentOwnAccessService {
 	}
 
 	/**
-	 * Everything the public catalog needs to answer "can this student buy it" for one request: the student's access,
-	 * whether they have a phone, and whether checkout is on. Null when the student no longer exists.
+	 * Everything the public catalog needs to answer "can this student buy it" for one request: the student's access and
+	 * whether checkout is on. Null when the student no longer exists. A phone is not needed to see or start an exam (4 Dec);
+	 * the payment sheet asks for one.
 	 */
 	@Transactional(readOnly = true)
 	public Viewer viewer(UUID studentId) {
-		List<String> phones = jdbc.getJdbcOperations().queryForList(
-				"SELECT phone FROM users WHERE id = ? AND role = 'STUDENT' AND deleted_at IS NULL", String.class, studentId);
-		if (phones.isEmpty()) {
+		Integer students = jdbc.getJdbcOperations().queryForObject(
+				"SELECT COUNT(*) FROM users WHERE id = ? AND role = 'STUDENT' AND deleted_at IS NULL", Integer.class, studentId);
+		if (students == null || students == 0) {
 			return null;
 		}
-		String phone = phones.get(0);
-		return new Viewer(access, studentId, clock.instant(), phone != null && !phone.isBlank(),
-				gateways.getIfAvailable() != null);
+		return new Viewer(access, studentId, clock.instant(), gateways.getIfAvailable() != null);
 	}
 
 	/** Every row the student holds, expired ones included, each with when its access ends (A2'). */
@@ -287,15 +286,12 @@ public class StudentOwnAccessService {
 
 		private final Instant now;
 
-		private final boolean hasPhone;
-
 		private final boolean checkoutEnabled;
 
-		Viewer(LiveExamAccess access, UUID studentId, Instant now, boolean hasPhone, boolean checkoutEnabled) {
+		Viewer(LiveExamAccess access, UUID studentId, Instant now, boolean checkoutEnabled) {
 			this.access = access;
 			this.studentId = studentId;
 			this.now = now;
-			this.hasPhone = hasPhone;
 			this.checkoutEnabled = checkoutEnabled;
 		}
 
@@ -313,7 +309,6 @@ public class StudentOwnAccessService {
 			return state.granted() && !state.expired() ? state.source() : NONE;
 		}
 
-		/** Reasons the student cannot fix come before the phone, which they can. */
 		private Access access(AccessState found, BigDecimal price) {
 			String state = state(found);
 			String reason = null;
@@ -325,9 +320,6 @@ public class StudentOwnAccessService {
 			}
 			else if (!checkoutEnabled) {
 				reason = "CHECKOUT_OFF";
-			}
-			else if (!hasPhone) {
-				reason = "PHONE_REQUIRED";
 			}
 			// The longest route decides (LiveExamAccess.best). When it has run out, every route has, so its end is the one to show.
 			return new Access(state, reason == null, reason, found.endsAt());

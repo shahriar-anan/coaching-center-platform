@@ -129,6 +129,12 @@ export function VideoPlayer({
   const ended = state === 0;
 
   /* --- progress: each watched second counts once; stretches go to the API every 15 s and on pause, end and leave --- */
+  // The page passes a new onProgress on every render: keep the latest one in a ref so that a re-render does not change flush.
+  const onProgressRef = useRef(onProgress);
+  useEffect(() => {
+    onProgressRef.current = onProgress;
+  }, [onProgress]);
+
   const flush = useCallback(() => {
     if (stretch.current && stretch.current[1] > stretch.current[0]) pending.current.push([...stretch.current]);
     stretch.current = null;
@@ -136,17 +142,31 @@ export function VideoPlayer({
     lastSent.current = Date.now();
     if (!ranges.length) return;
     reportProgress(itemId, { ranges })
-      .then((result) => onProgress?.(result))
+      .then((result) => onProgressRef.current?.(result))
       .catch(() => {
         /* a lost report only loses a few seconds of the count */
       });
-  }, [itemId, onProgress]);
+  }, [itemId]);
+
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
+
+  // The player is gone while our state still says "playing": show the start cover again so Play can start it anew.
+  const lost = useCallback(() => {
+    setPhase("idle");
+    setState(-1);
+  }, []);
 
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => {
       const player = playerRef.current;
-      if (!player) return;
+      if (!player) {
+        lost();
+        return;
+      }
       const now = Math.floor(player.getCurrentTime());
       setTime(player.getCurrentTime());
       const total = player.getDuration();
@@ -160,13 +180,15 @@ export function VideoPlayer({
       if (Date.now() - lastSent.current >= REPORT_EVERY_MS) flush();
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [playing, flush]);
+  }, [playing, flush, lost]);
 
+  // Only on leaving the page or changing the item, never on a re-render: a re-render must not destroy the picture.
   useEffect(() => () => {
-    flush();
+    flushRef.current();
     playerRef.current?.destroy();
     playerRef.current = null;
-  }, [flush]);
+    lost();
+  }, [itemId, lost]);
 
   /* --- YouTube's title shows for a few seconds when playback starts: keep the top of the picture covered then --- */
   useEffect(() => {

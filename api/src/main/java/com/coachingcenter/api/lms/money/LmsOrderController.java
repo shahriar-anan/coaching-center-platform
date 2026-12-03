@@ -87,7 +87,8 @@ public class LmsOrderController {
 		UUID courseId = uuid(body, "courseId");
 		String purpose = present(body, "purpose") ? body.get("purpose").asText() : null;
 		UUID optionId = present(body, "optionId") ? uuid(body, "optionId") : null;
-		return new LmsOrderRequest(courseId, purpose, optionId);
+		String phone = present(body, "phone") ? body.get("phone").asText() : null;
+		return new LmsOrderRequest(courseId, purpose, optionId, phone);
 	}
 
 	private static UUID uuid(JsonNode body, String field) {

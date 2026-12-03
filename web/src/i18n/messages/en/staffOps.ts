@@ -189,6 +189,8 @@ const staffOps = {
     writtenNote: "Written results appear here after they are published.",
     empty: "Nobody is on the merit list yet.",
     noDate: "Date to be announced",
+    download: "Download (CSV)",
+    downloadFailed: "The file could not be downloaded. Try again.",
   },
   account: {
     title: "My account",

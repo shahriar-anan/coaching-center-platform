@@ -4,15 +4,20 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
+import { ApiError } from "@/lib/api/errors";
 import { useLmsCourse, useLmsOrder, useMyLmsPayments, useStartOrder } from "@/lib/api/lms/hooks";
 import type { LmsCourseDetail } from "@/lib/api/lms/types";
+import { useSession } from "@/lib/auth/session-context";
+import { isPhone, normalizePhone } from "@/app/(auth)/_components/validate";
 import { formatDate, formatMoney, formatNumber, pickTitle } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { Field } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
 import { coursePath, useErrorText, useLmsSignedIn } from "@/components/lms/shared/lms-common";
 import { accessLine } from "./course-page";
@@ -48,10 +53,27 @@ function Plans({ course }: { course: LmsCourseDetail }) {
   const payNow = option ? option.parts[0]?.amount ?? 0 : course.pricing.effectivePrice ?? 0;
   const list = course.pricing.price ?? 0;
   const discounted = course.pricing.discountPercent !== null && (course.pricing.effectivePrice ?? list) < list;
+  // The payment gateway needs a mobile number (4 Dec): it is asked here only when the account has none, then saved to it.
+  const { session } = useSession();
+  const accountHasPhone = session.status === "authenticated" && (session.user.hasPhone ?? Boolean(session.user.phone));
+  const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   function pay() {
+    // The number is checked the same way first when the account has none, so a bad one sends no request.
+    const typedPhone = normalizePhone(phone);
+    if (!accountHasPhone && !isPhone(typedPhone)) {
+      setPhoneError(typedPhone ? t("courses.checkout.phoneInvalid") : t("courses.checkout.phoneRequired"));
+      return;
+    }
+    setPhoneError(null);
     start.mutate(
-      { courseId: course.id, purpose: option ? "INSTALMENT" : "FULL", optionId: option?.id ?? null },
+      {
+        courseId: course.id,
+        purpose: option ? "INSTALMENT" : "FULL",
+        optionId: option?.id ?? null,
+        ...(accountHasPhone ? {} : { phone: typedPhone }),
+      },
       {
         // The gateway's own page (SSLCommerz), an absolute address.
         onSuccess: (order) => {
@@ -59,7 +81,21 @@ function Plans({ course }: { course: LmsCourseDetail }) {
           if (url.startsWith("/")) router.push(url);
           else window.location.assign(url);
         },
-        onError: (error) => toast({ title: errorText(error), tone: "danger" }),
+        onError: (error) => {
+          if (error instanceof ApiError && error.code === "PHONE_REQUIRED") {
+            setPhoneError(t("courses.checkout.phoneRequired"));
+            return;
+          }
+          if (error instanceof ApiError && error.code === "DUPLICATE_PHONE") {
+            setPhoneError(t("courses.checkout.phoneDuplicate"));
+            return;
+          }
+          if (error instanceof ApiError && error.code === "VALIDATION_FAILED" && !accountHasPhone) {
+            setPhoneError(t("courses.checkout.phoneInvalid"));
+            return;
+          }
+          toast({ title: errorText(error), tone: "danger" });
+        },
       },
     );
   }
@@ -121,6 +157,23 @@ function Plans({ course }: { course: LmsCourseDetail }) {
           <span className="text-card-title font-extrabold tabular-nums">{formatMoney(payNow, locale)}</span>
         </p>
         <p className="text-meta text-muted">{accessLine(course, t, locale)}</p>
+        {accountHasPhone ? null : (
+          <Field label={t("courses.checkout.phoneLabel")} hint={t("courses.checkout.phoneHint")} error={phoneError ?? undefined} required>
+            <TextInput
+              id="course-checkout-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(event) => {
+                setPhone(event.target.value);
+                setPhoneError(null);
+              }}
+              invalid={Boolean(phoneError)}
+            />
+          </Field>
+        )}
         <Button fullWidth loading={start.isPending} onClick={() => pay()}>
           {t("courses.checkout.pay", { amount: formatMoney(payNow, locale) ?? "" })}
         </Button>

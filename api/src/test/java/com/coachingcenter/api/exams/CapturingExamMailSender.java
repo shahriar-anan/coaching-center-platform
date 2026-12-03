@@ -12,6 +12,8 @@ public class CapturingExamMailSender implements ExamMailSender {
 
 	private int failuresLeft;
 
+	private MailRefusedException refusal;
+
 	private int attemptCount;
 
 	private boolean block;
@@ -36,6 +38,9 @@ public class CapturingExamMailSender implements ExamMailSender {
 				throw new IllegalStateException("exam mail test was interrupted");
 			}
 		}
+		if (refusal != null) {
+			throw refusal;
+		}
 		if (failuresLeft > 0) {
 			failuresLeft--;
 			throw new IllegalStateException("smtp down");
@@ -46,6 +51,7 @@ public class CapturingExamMailSender implements ExamMailSender {
 	public void clear() {
 		sent.clear();
 		failuresLeft = 0;
+		refusal = null;
 		attemptCount = 0;
 		block = false;
 		entered = new CountDownLatch(1);
@@ -54,6 +60,11 @@ public class CapturingExamMailSender implements ExamMailSender {
 
 	public void failTimes(int times) {
 		this.failuresLeft = times;
+	}
+
+	/** Every send is refused by the provider with this code and summary, as a quota or login refusal would be. */
+	public void refuseWith(String code, String summary) {
+		this.refusal = new MailRefusedException(code, summary);
 	}
 
 	public void blockNext(CountDownLatch entered, CountDownLatch release) {

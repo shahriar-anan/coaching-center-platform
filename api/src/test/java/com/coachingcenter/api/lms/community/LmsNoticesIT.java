@@ -286,6 +286,9 @@ class LmsNoticesIT extends PostgresIntegrationTest {
 		LmsItemDraft free = LmsTestData.classItem(true);
 		UUID course = support.course(master, support.draft(List.of(), free));
 		support.enrolmentActive(course, student, master);
+		// The item's live time is the database clock and the job's window ends at the Java clock. On this machine the two differ by a few
+		// milliseconds, so an item made a moment ago could be 'later than now' and be missed (seen 4 Dec: 2.7 ms). Back-date it.
+		jdbc.update("update lms_items set first_live_at = now() - interval '1 minute' where course_id = ?", course);
 		jdbc.update("delete from lms_job_runs where job = 'NEW_ITEMS'");
 		jdbc.update("insert into lms_job_runs (job, ran_at) values ('NEW_ITEMS', now() - interval '2 hours')");
 

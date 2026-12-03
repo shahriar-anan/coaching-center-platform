@@ -211,7 +211,8 @@ public class AuthController {
 		throw new ApiException(ErrorCode.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED, "Authentication is required.");
 	}
 
-	public record RegisterRequest(@NotBlank String fullName, @NotBlank String phone, @Email @NotBlank String email,
+	/** The phone is optional (4 Dec); when given it must be a valid Bangladeshi mobile number. */
+	public record RegisterRequest(@NotBlank String fullName, String phone, @Email @NotBlank String email,
 			@NotBlank @Size(min = 8, max = 72) String password) {
 	}
 

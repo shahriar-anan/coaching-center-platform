@@ -196,8 +196,8 @@ export function OfflineActivitiesTile() {
   );
 }
 
-function Nudges({ phoneRequired, emailVerified, live }: {
-  phoneRequired: boolean;
+function Nudges({ hasPhone, emailVerified, live }: {
+  hasPhone: boolean;
   emailVerified: boolean;
   live: RoutineRow | undefined;
 }) {
@@ -210,7 +210,7 @@ function Nudges({ phoneRequired, emailVerified, live }: {
   if (!emailVerified) {
     items.push({ key: "email", body: t("home.nudgeEmail"), action: t("home.verifyEmail"), href: "/account" });
   }
-  if (phoneRequired) {
+  if (!hasPhone) {
     items.push({ key: "phone", body: t("home.nudgePhone"), action: t("home.addPhone"), href: "/set-phone" });
   }
   const visible = items.filter((item) => !dismissed.includes(item.key));
@@ -258,8 +258,8 @@ function RoutineLine({ row }: { row: RoutineRow & { liveAt: string; endAt: strin
   );
 }
 
-function SignedInHome({ phoneRequired, emailVerified, name }: {
-  phoneRequired: boolean;
+function SignedInHome({ hasPhone, emailVerified, name }: {
+  hasPhone: boolean;
   emailVerified: boolean;
   name: string;
 }) {
@@ -283,7 +283,7 @@ function SignedInHome({ phoneRequired, emailVerified, name }: {
     <>
       <WelcomeCard name={name} />
       <HomeAdmissionCard />
-      <Nudges phoneRequired={phoneRequired} emailVerified={emailVerified} live={liveRow} />
+      <Nudges hasPhone={hasPhone} emailVerified={emailVerified} live={liveRow} />
 
       <ExamDoors />
       {coursesEnabled ? <MyCoursesStrip /> : null}
@@ -368,7 +368,7 @@ function StudentDashboard() {
   const user = session.user;
   return (
     <SignedInHome
-      phoneRequired={Boolean(user.phoneRequired)}
+      hasPhone={user.hasPhone ?? Boolean(user.phone)}
       emailVerified={Boolean(user.emailVerifiedAt)}
       name={user.fullName}
     />

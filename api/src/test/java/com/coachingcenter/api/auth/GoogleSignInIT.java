@@ -138,7 +138,8 @@ class GoogleSignInIT extends PostgresIntegrationTest {
 		String access = json(refreshed, "accessToken");
 		mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + access))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.phoneRequired").value(true))
+			.andExpect(jsonPath("$.phoneRequired").value(false))
+			.andExpect(jsonPath("$.hasPhone").value(false))
 			.andExpect(jsonPath("$.phone").doesNotExist())
 			.andExpect(jsonPath("$.role").value("STUDENT"));
 	}
@@ -323,21 +324,17 @@ class GoogleSignInIT extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void phoneIsRequiredBeforePurchaseOrASittingAndCanBeSetOnce() throws Exception {
+	void aPhonelessStudentCanSitButMustGiveAPhoneToPay() throws Exception {
 		UUID id = insertUser(null, uniqueEmail(), "STUDENT", "ACTIVE", null);
 		String access = jwt.issue(id, Role.STUDENT);
 		UUID exam = UUID.randomUUID();
+		// 4 Dec: no phone is needed to start or retake an exam. An unknown exam answers 404, not PHONE_REQUIRED.
 		mockMvc.perform(post("/api/v1/live-exams/" + exam + "/take").header("Authorization", "Bearer " + access))
-			.andExpect(status().isForbidden())
-			.andExpect(jsonPath("$.code").value("PHONE_REQUIRED"));
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
 		mockMvc.perform(post("/api/v1/live-exams/" + exam + "/retake").header("Authorization", "Bearer " + access))
-			.andExpect(status().isForbidden())
-			.andExpect(jsonPath("$.code").value("PHONE_REQUIRED"));
-		mockMvc.perform(post("/api/v1/live-exam-orders").header("Authorization", "Bearer " + access)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"examId\":\"" + exam + "\"}"))
-			.andExpect(status().isForbidden())
-			.andExpect(jsonPath("$.code").value("PHONE_REQUIRED"));
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
 
 		String phone = uniquePhone();
 		mockMvc.perform(post("/api/v1/me/phone").header("Authorization", "Bearer " + access)
@@ -345,7 +342,8 @@ class GoogleSignInIT extends PostgresIntegrationTest {
 			.content("{\"phone\":\"" + phone + "\"}"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.phone").value(phone))
-			.andExpect(jsonPath("$.phoneRequired").value(false));
+			.andExpect(jsonPath("$.phoneRequired").value(false))
+			.andExpect(jsonPath("$.hasPhone").value(true));
 		mockMvc.perform(post("/api/v1/me/phone").header("Authorization", "Bearer " + access)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"phone\":\"" + uniquePhone() + "\"}"))

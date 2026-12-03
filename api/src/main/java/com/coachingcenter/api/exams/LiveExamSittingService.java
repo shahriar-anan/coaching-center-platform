@@ -35,7 +35,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.coachingcenter.api.auth.StudentPhoneGuard;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.common.web.PageResponse;
@@ -86,8 +85,6 @@ public class LiveExamSittingService {
 
 	private final Clock clock;
 
-	private final StudentPhoneGuard phones;
-
 	private final StudentNoticeWriter notices;
 
 	private final LiveExamMemberships memberships;
@@ -105,7 +102,7 @@ public class LiveExamSittingService {
 			LiveExamAnswerConfirmationRepository confirmations, LiveExamQuestionPaperRepository papers,
 			LiveExamRetakeGrantRepository retakeGrants, LiveExamAccess access, LiveExamLeaderboardService leaderboards,
 			LiveExamStudentStanding standings, LocalFileStorage files, PdfCompressor pdfs, Clock clock,
-			StudentPhoneGuard phones, StudentNoticeWriter notices, LiveExamMemberships memberships,
+			StudentNoticeWriter notices, LiveExamMemberships memberships,
 			LiveExamModuleRepository modules, McqAttemptSnapshot snapshots, OfflineAdmissionGate admission,
 			PdfViewCopies viewCopies) {
 		this.viewCopies = viewCopies;
@@ -123,7 +120,6 @@ public class LiveExamSittingService {
 		this.files = files;
 		this.pdfs = pdfs;
 		this.clock = clock;
-		this.phones = phones;
 		this.notices = notices;
 		this.memberships = memberships;
 		this.modules = modules;
@@ -186,7 +182,6 @@ public class LiveExamSittingService {
 	/** The first attempt. A student with an open attempt gets it back; one with a finished attempt must use {@link #retake}. */
 	@Transactional
 	public TakeView take(UUID examId, UUID studentId, JsonNode ignored) {
-		phones.require(studentId);
 		admission.requireNotPending(studentId);
 		exams.get(examId, false, studentId);
 		return firstAttempt(lockedExam(examId), studentId);
@@ -199,7 +194,6 @@ public class LiveExamSittingService {
 	 */
 	@Transactional
 	public TakeView retake(UUID examId, UUID studentId) {
-		phones.require(studentId);
 		admission.requireNotPending(studentId);
 		exams.get(examId, false, studentId);
 		LiveExam exam = lockedExam(examId);

@@ -1,5 +1,6 @@
 package com.coachingcenter.api.offline;
 
+import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -7,7 +8,11 @@ import java.util.List;
 import java.util.Locale;
 
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.contentstream.PDFGraphicsStreamEngine;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImage;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.pdfbox.text.TextPosition;
 import org.springframework.http.HttpStatus;
@@ -18,11 +23,16 @@ import com.coachingcenter.api.common.error.ErrorCode;
 /**
  * Reads the table of a batch routine PDF with the position of every glyph (plan section 5, steps 1 and 2).
  *
- * <p>The header row (Date, Day, Subject, Instructor, Topics, Time) sets the column ranges: each column is the span between the midpoints
- * of the neighbouring header labels. Text is grouped into lines by height and into runs by gaps. A run that crosses a column boundary is
+ * <p>The header row sets the column ranges: each column is the span between the midpoints of the neighbouring header labels. The header
+ * needs Date, Day, Subject, Topics (or Lecture) and Time; the Instructor column is optional (4 Dec 2026), and a routine without it has
+ * no names to paint out. Text is grouped into lines by height and into runs by gaps. A run that crosses a column boundary is
  * a merged cell and is kept whole. A row starts at a content line (any column but Date and Day) that is not a second line of the row
  * above. A date or day belongs to the row that starts above it, and a day belongs to the nearest date of its page block; a date cell
  * that spans several rows is carried down to the rows under it.
+ *
+ * <p>Where the table has horizontal rules, a date or day belongs to the rows inside the block that the rules above and below it enclose (4 Dec
+ * 2026): a date cell that spans two rows can have its text at the top, the middle or the bottom of the block. Without such rules (none on the
+ * page, or none across the Date column) the rule above applies.
  *
  * <p>The reader also returns the geometry of each row (its cell in the Instructor column and the name boxes inside it), which the
  * student copy uses to paint the names out. It never changes or saves anything.
@@ -78,6 +88,11 @@ final class OfflineRoutineReader {
 
 	private static final float LAST_TWO_LINES = 44f;
 
+	/** A table rule is a line or a filled rectangle at most this thick, at least this long (points). */
+	private static final float RULE_THICKNESS = 1.5f;
+
+	private static final float RULE_LENGTH = 20f;
+
 	/** Text of 12 points, measured from its baseline. */
 	private static final float NAME_ASCENT = 10f;
 
@@ -86,6 +101,10 @@ final class OfflineRoutineReader {
 	private static final float NAME_PAD = 2f;
 
 	private OfflineRoutineReader() {
+	}
+
+	/** A horizontal table rule on a page: from x0 to x1 at height y (top-left origin, points). */
+	record Rule(int page, float x0, float x1, float y) {
 	}
 
 	/** A run of text in one line, with its place on the page (top-left origin, points). */
@@ -103,8 +122,8 @@ final class OfflineRoutineReader {
 
 	/**
 	 * One table row as the page shows it. {@code date} and {@code day} are carried down from the block above when the row has none.
-	 * {@code cell} is the row's Instructor cell, or null when the cell is part of a merged cell that carries other text; {@code names}
-	 * are the boxes of the text in that cell.
+	 * {@code cell} is the row's Instructor cell, or null when the cell is part of a merged cell that carries other text or when the routine
+	 * has no Instructor column; {@code names} are the boxes of the text in that cell.
 	 */
 	record RawRow(int page, String date, String day, String time, String subject, String topic, String instructor, Rect cell,
 			List<Rect> names) {
@@ -125,6 +144,7 @@ final class OfflineRoutineReader {
 	/** Reads the routine. A file that is not a PDF, or has no header row, or no rows, is refused and nothing is kept. */
 	static Parsed read(byte[] bytes) {
 		List<Glyph> glyphs = new ArrayList<>();
+		List<Rule> rules = new ArrayList<>();
 		int pages;
 		try (PDDocument document = Loader.loadPDF(bytes)) {
 			pages = document.getNumberOfPages();
@@ -145,6 +165,7 @@ final class OfflineRoutineReader {
 			stripper.setStartPage(1);
 			stripper.setEndPage(pages);
 			stripper.getText(document);
+			rules.addAll(rules(document));
 		}
 		catch (IOException | RuntimeException exception) {
 			throw format();
@@ -159,7 +180,7 @@ final class OfflineRoutineReader {
 			}
 			return new Parsed(pages, exams, true);
 		}
-		List<Row> rows = rows(runs, header);
+		List<Row> rows = rows(runs, header, rules);
 		if (rows.isEmpty()) {
 			throw format();
 		}
@@ -173,24 +194,53 @@ final class OfflineRoutineReader {
 
 		final float y;
 
-		/** The midpoints between the label centres: bounds[i] separates column i from column i + 1. */
-		final float[] bounds = new float[5];
+		/** The logical column (DATE, DAY, ...) of each label found, in position order: five or six of them. */
+		final int[] columns;
 
-		Header(int page, float y, float[] centres) {
+		/** The midpoints between the label centres: bounds[i] separates columns[i] from columns[i + 1]. */
+		final float[] bounds;
+
+		Header(int page, float y, int[] columns, float[] centres) {
 			this.page = page;
 			this.y = y;
-			for (int i = 0; i < 5; i++) {
+			this.columns = columns;
+			this.bounds = new float[columns.length - 1];
+			for (int i = 0; i < bounds.length; i++) {
 				bounds[i] = (centres[i] + centres[i + 1]) / 2;
 			}
 		}
 
+		/** The logical column of a position. */
 		int column(float x) {
 			for (int i = 0; i < bounds.length; i++) {
 				if (x < bounds[i]) {
+					return columns[i];
+				}
+			}
+			return columns[bounds.length];
+		}
+
+		boolean hasInstructor() {
+			return position(INSTRUCTOR) >= 0;
+		}
+
+		/** The left edge of the Instructor column. Only meaningful when {@link #hasInstructor()}. */
+		float instructorLeft() {
+			return bounds[position(INSTRUCTOR) - 1];
+		}
+
+		/** The right edge of the Instructor column. Only meaningful when {@link #hasInstructor()}. */
+		float instructorRight() {
+			return bounds[position(INSTRUCTOR)];
+		}
+
+		private int position(int column) {
+			for (int i = 0; i < columns.length; i++) {
+				if (columns[i] == column) {
 					return i;
 				}
 			}
-			return bounds.length;
+			return -1;
 		}
 
 		/** A run that reaches over a column boundary (a merged cell). */
@@ -406,7 +456,10 @@ final class OfflineRoutineReader {
 		return best;
 	}
 
-	/** The header line: the six labels on one line, in order. Null when no such line exists. */
+	/**
+	 * The header line: the labels Date, Day, Subject, Topics and Time on one line, in order, with Instructor when it is there too. Null when
+	 * no such line exists.
+	 */
 	private static Header header(List<Run> runs) {
 		for (Run date : runs) {
 			if (labelOf(date.text()) != DATE) {
@@ -421,39 +474,45 @@ final class OfflineRoutineReader {
 				}
 				found[label] = run;
 			}
-			boolean complete = true;
-			for (Run run : found) {
-				complete &= run != null;
-			}
-			if (!complete) {
+			if (found[DAY] == null || found[SUBJECT] == null || found[TOPICS] == null || found[TIME] == null) {
 				continue;
 			}
-			float[] centres = new float[6];
-			for (int i = 0; i < 6; i++) {
-				centres[i] = found[i].centre();
-				if (i > 0 && centres[i] <= centres[i - 1]) {
+			List<Integer> columns = new ArrayList<>();
+			for (int label = 0; label < found.length; label++) {
+				if (found[label] != null) {
+					columns.add(label);
+				}
+			}
+			// Left to right by position: the logical columns must come in the same order, and no two labels share a centre.
+			columns.sort(Comparator.comparingDouble(column -> found[column].centre()));
+			float[] centres = new float[columns.size()];
+			int[] order = new int[columns.size()];
+			for (int i = 0; i < columns.size(); i++) {
+				order[i] = columns.get(i);
+				centres[i] = found[order[i]].centre();
+				if (i > 0 && (centres[i] <= centres[i - 1] || order[i] < order[i - 1])) {
 					return null;
 				}
 			}
-			return new Header(date.page(), date.y(), centres);
+			return new Header(date.page(), date.y(), order, centres);
 		}
 		return null;
 	}
 
-	private static int labelOf(String text) {
+	static int labelOf(String text) {
 		String key = text.toLowerCase(Locale.ROOT).replaceAll("\\s", "");
 		return switch (key) {
 			case "date" -> DATE;
 			case "day" -> DAY;
 			case "subject" -> SUBJECT;
 			case "instructor" -> INSTRUCTOR;
-			case "topics", "topic" -> TOPICS;
+			case "topics", "topic", "lecture", "lectures" -> TOPICS;
 			case "time" -> TIME;
 			default -> -1;
 		};
 	}
 
-	private static List<Row> rows(List<Run> runs, Header header) {
+	private static List<Row> rows(List<Run> runs, Header header, List<Rule> rules) {
 		List<Row> rows = new ArrayList<>();
 		List<Run> dateRuns = new ArrayList<>();
 		List<Run> dayRuns = new ArrayList<>();
@@ -493,18 +552,199 @@ final class OfflineRoutineReader {
 			}
 		}
 		for (Run run : dateRuns) {
-			Row row = rowAbove(rows, run);
+			Row row = blockRow(rows, rules, run, dateRuns);
+			if (row == null) {
+				row = rowAbove(rows, run);
+			}
 			if (row != null) {
 				row.dates.add(run);
 			}
 		}
 		for (Run run : dayRuns) {
-			Row row = dayRow(rows, dateRuns, run);
+			Row row = blockRow(rows, rules, run, dayRuns);
+			if (row == null) {
+				row = dayRow(rows, dateRuns, run);
+			}
 			if (row != null) {
 				row.days.add(run);
 			}
 		}
 		return rows;
+	}
+
+	/**
+	 * The first row inside the block that the table rules around a date or day enclose: the nearest rule at or above the text and the nearest
+	 * one below it, among the rules that run across the text's column. Null when the page has no such pair of rules, when no row lies between
+	 * them, or when the block holds more than one date (or day): a table that does not draw a rule between every block would put several
+	 * dates in one block, so the caller falls back to the row above.
+	 */
+	private static Row blockRow(List<Row> rows, List<Rule> rules, Run run, List<Run> sameKind) {
+		float centre = run.centre();
+		Float above = null;
+		Float below = null;
+		for (Rule rule : rules) {
+			if (rule.page() != run.page() || rule.x0() > centre || rule.x1() < centre) {
+				continue;
+			}
+			if (rule.y() <= run.y() + ROW_SLACK) {
+				if (above == null || rule.y() > above) {
+					above = rule.y();
+				}
+			}
+			else if (below == null || rule.y() < below) {
+				below = rule.y();
+			}
+		}
+		if (above == null || below == null) {
+			return null;
+		}
+		for (Run other : sameKind) {
+			if (other != run && other.page() == run.page() && other.y() + ROW_SLACK >= above && other.y() < below) {
+				return null;
+			}
+		}
+		Row first = null;
+		for (Row row : rows) {
+			if (row.page == run.page() && row.top > above - ROW_SLACK && row.top < below && (first == null || row.top < first.top)) {
+				first = row;
+			}
+		}
+		return first;
+	}
+
+	/** The horizontal rules of every page. A page that cannot be read for its graphics gives none, and its rows use the fallback. */
+	private static List<Rule> rules(PDDocument document) {
+		List<Rule> rules = new ArrayList<>();
+		for (int index = 0; index < document.getNumberOfPages(); index++) {
+			PDPage page = document.getPage(index);
+			if (page.getRotation() != 0) {
+				continue;
+			}
+			try {
+				new RuleCollector(page, index + 1, rules).processPage(page);
+			}
+			catch (IOException | RuntimeException exception) {
+				// The page's text is still read; only the block rule is lost.
+			}
+		}
+		return rules;
+	}
+
+	/** Collects the horizontal lines and thin rectangles a page draws: Word draws a table's borders as either. */
+	private static final class RuleCollector extends PDFGraphicsStreamEngine {
+
+		private final int pageNumber;
+
+		private final float pageTop;
+
+		private final List<Rule> rules;
+
+		private final List<float[]> rectangles = new ArrayList<>();
+
+		private final List<float[]> lines = new ArrayList<>();
+
+		private Point2D current = new Point2D.Float();
+
+		RuleCollector(PDPage page, int pageNumber, List<Rule> rules) {
+			super(page);
+			this.pageNumber = pageNumber;
+			this.pageTop = page.getCropBox().getUpperRightY();
+			this.rules = rules;
+		}
+
+		@Override
+		public void appendRectangle(Point2D p0, Point2D p1, Point2D p2, Point2D p3) {
+			rectangles.add(new float[] { (float) Math.min(p0.getX(), p2.getX()), (float) Math.max(p0.getX(), p2.getX()),
+					(float) Math.min(p0.getY(), p2.getY()), (float) Math.max(p0.getY(), p2.getY()) });
+		}
+
+		@Override
+		public void moveTo(float x, float y) {
+			current = new Point2D.Float(x, y);
+		}
+
+		@Override
+		public void lineTo(float x, float y) {
+			lines.add(new float[] { (float) current.getX(), (float) current.getY(), x, y });
+			current = new Point2D.Float(x, y);
+		}
+
+		@Override
+		public void curveTo(float x1, float y1, float x2, float y2, float x3, float y3) {
+			current = new Point2D.Float(x3, y3);
+		}
+
+		@Override
+		public Point2D getCurrentPoint() {
+			return current;
+		}
+
+		@Override
+		public void closePath() {
+		}
+
+		@Override
+		public void endPath() {
+			clear();
+		}
+
+		@Override
+		public void strokePath() {
+			for (float[] line : lines) {
+				if (Math.abs(line[1] - line[3]) <= RULE_THICKNESS / 3 && Math.abs(line[0] - line[2]) >= RULE_LENGTH) {
+					add(Math.min(line[0], line[2]), Math.max(line[0], line[2]), line[1]);
+				}
+			}
+			for (float[] rectangle : rectangles) {
+				if (rectangle[1] - rectangle[0] >= RULE_LENGTH) {
+					add(rectangle[0], rectangle[1], rectangle[2]);
+					add(rectangle[0], rectangle[1], rectangle[3]);
+				}
+			}
+			clear();
+		}
+
+		@Override
+		public void fillPath(int windingRule) {
+			for (float[] rectangle : rectangles) {
+				if (rectangle[3] - rectangle[2] <= RULE_THICKNESS && rectangle[1] - rectangle[0] >= RULE_LENGTH) {
+					add(rectangle[0], rectangle[1], (rectangle[2] + rectangle[3]) / 2);
+				}
+			}
+			clear();
+		}
+
+		@Override
+		public void fillAndStrokePath(int windingRule) {
+			List<float[]> keptRectangles = new ArrayList<>(rectangles);
+			List<float[]> keptLines = new ArrayList<>(lines);
+			fillPath(windingRule);
+			rectangles.addAll(keptRectangles);
+			lines.addAll(keptLines);
+			strokePath();
+		}
+
+		@Override
+		public void clip(int windingRule) {
+		}
+
+		@Override
+		public void drawImage(PDImage image) {
+		}
+
+		@Override
+		public void shadingFill(COSName shadingName) {
+		}
+
+		private void add(float x0, float x1, float y) {
+			rules.add(new Rule(pageNumber, x0, x1, pageTop - y));
+		}
+
+		private void clear() {
+			rectangles.clear();
+			lines.clear();
+		}
+
 	}
 
 	/** The row a date or day line belongs to: the last row of its page whose first line is at or above it. */
@@ -562,8 +802,11 @@ final class OfflineRoutineReader {
 			if (!day.isEmpty()) {
 				carriedDay = day;
 			}
-			boolean merged = row.spans.stream().anyMatch(run -> run.x0() < header.bounds[3] && run.x1() > header.bounds[2]);
-			Rect cell = merged ? null : new Rect(header.bounds[2] + 1.5f, bandTop, header.bounds[3] - 1.5f, bandBottom);
+			// Without an Instructor column there is no cell to paint: the student copy leaves the row as it is.
+			boolean instructor = header.hasInstructor();
+			boolean merged = !instructor
+					|| row.spans.stream().anyMatch(run -> run.x0() < header.instructorRight() && run.x1() > header.instructorLeft());
+			Rect cell = merged ? null : new Rect(header.instructorLeft() + 1.5f, bandTop, header.instructorRight() - 1.5f, bandBottom);
 			List<Rect> names = new ArrayList<>();
 			if (!merged) {
 				for (Run run : row.instructor) {
@@ -598,7 +841,7 @@ final class OfflineRoutineReader {
 		return text.replaceAll("\\s", "");
 	}
 
-	private static ApiException format() {
+	static ApiException format() {
 		return new ApiException(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST, FORMAT_MESSAGE);
 	}
 

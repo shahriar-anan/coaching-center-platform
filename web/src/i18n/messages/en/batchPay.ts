@@ -60,8 +60,8 @@ const batchPay = {
   upload: {
     title: "Upload routine",
     titleNew: "Upload new routine",
-    file: "Routine PDF",
-    fileHint: "A PDF of at most 20 MB.",
+    file: "Routine (PDF or Word)",
+    fileHint: "A PDF or Word (.docx) file of at most 20 MB.",
     firstNote: "The routine counts from today. Earlier dates in it are added as earlier classes.",
     replaceNote:
       "The new routine counts from today: it replaces the classes from today onward. Earlier classes stay as they are, and earlier dates in it are added only when they are missing.",
@@ -74,8 +74,8 @@ const batchPay = {
     errors: {
       examTime: "Enter the exam time.",
       examMinutes: "Enter 10 to 600 minutes.",
-      file: "Choose the routine PDF.",
-      notPdf: "This is not a PDF. Save the routine as a PDF and choose it again.",
+      file: "Choose the routine PDF or Word file.",
+      notPdf: "This is not a PDF or Word (.docx) file. Save the routine as PDF or .docx and choose it again.",
       tooLarge: "This file is larger than 20 MB. Save it smaller and upload it again.",
     },
   },

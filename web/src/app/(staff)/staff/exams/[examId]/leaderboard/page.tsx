@@ -1,14 +1,22 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense, use, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pill } from "@/components/ui/pill";
 import { Table, type Column } from "@/components/ui/table";
+import { useToast } from "@/components/ui/toast";
 import { ALL_STAFF, RequireStaff } from "@/lib/auth/guards";
-import { useLeaderboard, useStaffExam, type LeaderboardRow } from "@/lib/api/exam/staff-ops";
+import { useSession } from "@/lib/auth/session-context";
+import {
+  downloadLeaderboardCsv,
+  useLeaderboard,
+  useStaffExam,
+  type LeaderboardRow,
+} from "@/lib/api/exam/staff-ops";
 import { serverNow } from "@/lib/time/clock";
 import { useFormat } from "@/lib/format/use-format";
 import { useLocale } from "@/i18n/locale-context";
@@ -38,6 +46,25 @@ function Leaderboard({ examId }: { examId: string }) {
   const format = useFormat();
   const exam = useStaffExam(examId);
   const board = useLeaderboard(examId);
+  const { toast } = useToast();
+  const { session } = useSession();
+  const [downloading, setDownloading] = useState(false);
+
+  // The CSV is for the Master Admin and the System Admin only; the API refuses everyone else (Part 3).
+  const role = session.status === "authenticated" ? session.user.role : null;
+  const canDownload = role === "MASTER_ADMIN" || role === "SYSTEM_ADMIN";
+  const hasRows = (board.data?.rows.length ?? 0) > 0;
+
+  async function download() {
+    setDownloading(true);
+    try {
+      await downloadLeaderboardCsv(examId);
+    } catch {
+      toast({ title: t("staffOps.leaderboard.downloadFailed"), tone: "danger" });
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   const title = exam.data ? format.pickTitle({ titleEn: exam.data.titleEn, titleBn: exam.data.titleBn }) : "";
 
@@ -80,6 +107,19 @@ function Leaderboard({ examId }: { examId: string }) {
           { label: t("common.staffNav.dashboard"), href: "/staff" },
           { label: title || t("staffOps.leaderboard.title") },
         ]}
+        actions={
+          canDownload ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={downloading}
+              disabled={board.isPending || !hasRows || downloading}
+              onClick={() => void download()}
+            >
+              {t("staffOps.leaderboard.download")}
+            </Button>
+          ) : undefined
+        }
       />
       <p className="text-meta text-muted">{t("staffOps.leaderboard.readOnly")}</p>
       {exam.data?.examType === "WRITTEN" ? (

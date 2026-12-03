@@ -106,8 +106,9 @@ class PublicAccessIT extends PostgresIntegrationTest {
 		UUID phoneless = seed("STUDENT");
 		String phonelessToken = token(phoneless);
 		jdbc.update("update users set phone = null where id = ?", phoneless);
-		assertAccess(moduleAccess(phonelessToken, module), "NONE", false, "PHONE_REQUIRED");
-		assertAccess(examAccess(phonelessToken, priced), "NONE", false, "PHONE_REQUIRED");
+		// 4 Dec: a phone is not needed to buy; the payment sheet asks for one, so a phoneless student can buy.
+		assertAccess(moduleAccess(phonelessToken, module), "NONE", true, null);
+		assertAccess(examAccess(phonelessToken, priced), "NONE", true, null);
 		assertAccess(examAccess(phonelessToken, unpriced), "NONE", false, "PRICE_REQUIRED");
 	}
 
