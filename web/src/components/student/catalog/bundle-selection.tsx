@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { TextInput } from "@/components/ui/text-input";
 import { ApiError } from "@/lib/api/errors";
 import { useBundleOrder } from "@/lib/api/exam/purchase";
 import { useLocale } from "@/i18n/locale-context";
@@ -9,7 +11,7 @@ import { formatMoney, formatNumber } from "@/lib/format";
 import { SelectableExamList } from "@/components/ui/purchase/selectable-exam-list";
 import { remember } from "@/components/student/purchase/purchase-sheet";
 import { ReceiptEmailField } from "@/components/student/purchase/receipt-email-field";
-import { isEmail } from "@/app/(auth)/_components/validate";
+import { isEmail, isPhone, normalizePhone } from "@/app/(auth)/_components/validate";
 import { useSession } from "@/lib/auth/session-context";
 
 export type BundleItem = {
@@ -41,6 +43,15 @@ export function BundleSelection({ items, disabled }: { items: BundleItem[]; disa
   const verified = session.status === "authenticated" && Boolean(session.user.emailVerifiedAt);
   const [receiptEmail, setReceiptEmail] = useState("");
   const [receiptError, setReceiptError] = useState<string | null>(null);
+  // The payment gateway needs a mobile number (4 Dec): asked only when the account has none, then saved to it. Same as the purchase sheet.
+  const accountHasPhone = session.status === "authenticated" && (session.user.hasPhone ?? Boolean(session.user.phone));
+  const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+
+  function phoneFieldError(message: string) {
+    setPhoneError(message);
+    document.getElementById("bundle-phone")?.focus();
+  }
 
   const rows = items.map((item) => ({
     id: item.id,
@@ -69,9 +80,19 @@ export function BundleSelection({ items, disabled }: { items: BundleItem[]; disa
       return;
     }
     setReceiptError(null);
+    const typedPhone = normalizePhone(phone);
+    if (!accountHasPhone && !isPhone(typedPhone)) {
+      phoneFieldError(typedPhone ? t("purchase.phone.invalid") : t("purchase.phone.required"));
+      return;
+    }
+    setPhoneError(null);
     try {
       const ids = chosen.map((item) => item.id);
-      const result = await order.mutateAsync({ examIds: ids, receiptEmail: typed || undefined });
+      const result = await order.mutateAsync({
+        examIds: ids,
+        receiptEmail: typed || undefined,
+        phone: accountHasPhone ? undefined : typedPhone,
+      });
       if (!result.redirectUrl) {
         setError(t("purchase.errors.generic"));
         return;
@@ -83,6 +104,14 @@ export function BundleSelection({ items, disabled }: { items: BundleItem[]; disa
       if (caught instanceof ApiError && caught.fieldErrors?.some((detail) => detail.field === "receiptEmail")) {
         setReceiptError(t("purchase.receipt.invalid"));
         document.getElementById("receipt-email")?.focus();
+        return;
+      }
+      if (caught instanceof ApiError && caught.code === "PHONE_REQUIRED") {
+        phoneFieldError(t("purchase.phone.required"));
+        return;
+      }
+      if (caught instanceof ApiError && caught.code === "DUPLICATE_PHONE") {
+        phoneFieldError(t("purchase.phone.duplicate"));
         return;
       }
       setError(
@@ -115,6 +144,23 @@ export function BundleSelection({ items, disabled }: { items: BundleItem[]; disa
           setReceiptError(null);
         }}
       />
+      {accountHasPhone ? null : (
+        <Field label={t("purchase.phone.label")} hint={t("purchase.phone.hint")} error={phoneError ?? undefined} required>
+          <TextInput
+            id="bundle-phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              setPhoneError(null);
+            }}
+            invalid={Boolean(phoneError)}
+          />
+        </Field>
+      )}
       {error ? <p role="alert" className="text-body text-danger">{error}</p> : null}
     </div>
   );
