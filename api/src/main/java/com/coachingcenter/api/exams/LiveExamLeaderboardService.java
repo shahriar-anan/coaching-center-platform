@@ -143,14 +143,14 @@ public class LiveExamLeaderboardService {
 		LiveExam exam = exams.findByIdAndDeletedAtIsNull(examId).orElseThrow(this::notFound);
 		List<LeaderboardRow> rows = board(examId, actor, true).rows();
 		Instant now = clock.instant();
-		StringBuilder csv = new StringBuilder("﻿");
-		line(csv, "Exam", titleOf(exam));
+		StringBuilder csv = new StringBuilder("\uFEFF");
+		line(csv, "Exam", text(titleOf(exam)));
 		line(csv, "Type", LiveExam.WRITTEN.equals(exam.getExamType()) ? "Written" : "MCQ");
 		line(csv, "Downloaded", DOWNLOADED.format(now.atZone(DHAKA)) + " (Dhaka time)");
 		csv.append("\r\n");
 		line(csv, "Rank", "Name", "Score", "Full marks", "Percent");
 		for (LeaderboardRow row : rows) {
-			line(csv, String.valueOf(row.rank()), row.name(), row.score().toPlainString(), String.valueOf(row.maximum()),
+			line(csv, String.valueOf(row.rank()), text(row.name()), row.score().toPlainString(), String.valueOf(row.maximum()),
 					row.percent() == null ? "" : row.percent().toPlainString());
 		}
 		String fileName = "leaderboard-" + slug(exam, examId) + "-" + FILE_DATE.format(now.atZone(DHAKA)) + ".csv";
@@ -183,12 +183,15 @@ public class LiveExamLeaderboardService {
 		csv.append("\r\n");
 	}
 
-	/** Quoted when it holds a comma, quote or line break. A cell starting with = + - @ gets a leading quote so Excel shows it as text. */
+	/** Text typed by people (a name, a title): a cell starting with = + - @ gets a leading quote so Excel shows it as text, not a formula. Numbers do not pass through here: a negative score stays -2.5. */
+	private static String text(String raw) {
+		String value = raw == null ? "" : raw;
+		return !value.isEmpty() && "=+-@".indexOf(value.charAt(0)) >= 0 ? "'" + value : value;
+	}
+
+	/** Quoted when it holds a comma, quote or line break. */
 	private static String cell(String raw) {
 		String value = raw == null ? "" : raw;
-		if (!value.isEmpty() && "=+-@".indexOf(value.charAt(0)) >= 0) {
-			value = "'" + value;
-		}
 		if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
 			return "\"" + value.replace("\"", "\"\"") + "\"";
 		}
