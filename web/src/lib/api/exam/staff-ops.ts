@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/api/client";
+import { apiFile, apiRequest } from "@/lib/api/client";
 import type { ExamType, OrderKind, OrderStatus, PageResponse } from "@/lib/api/exam/types";
 import { serverNow } from "@/lib/time/clock";
 
@@ -283,6 +283,17 @@ export function useLeaderboard(examId: string) {
       apiRequest<LeaderboardResponse>(`/api/v1/live-exams/${examId}/leaderboard`, { signal }),
     staleTime: 0,
   });
+}
+
+/** The board as a CSV file, the same rows as the page (Master Admin and System Admin only). The server names the file. */
+export async function downloadLeaderboardCsv(examId: string): Promise<void> {
+  const { blob, fileName } = await apiFile(`/api/v1/live-exams/${examId}/leaderboard.csv`);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName ?? "leaderboard.csv";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 /** Account calls. A changed phone returns `MeView`; the session is refreshed by the caller. */

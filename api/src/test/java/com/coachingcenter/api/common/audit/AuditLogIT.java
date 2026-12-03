@@ -206,6 +206,7 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"GET /api/v1/live-exam-participants/{id}/evaluated-pdf",
 			"POST /api/v1/live-exam-participants/{id}/evaluation",
 			"GET /api/v1/live-exams/{id}/leaderboard",
+			"GET /api/v1/live-exams/{id}/leaderboard.csv", // DEC-D
 			"GET /api/v1/live-exams/{id}/evaluated-pdf",
 			"GET /api/v1/live-exams/{id}/answer-pdf",
 			// NR-01 D: sitting, retake grants, per-exam instructor, participant paper

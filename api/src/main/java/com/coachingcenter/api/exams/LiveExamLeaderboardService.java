@@ -2,13 +2,18 @@ package com.coachingcenter.api.exams;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -28,6 +33,12 @@ import com.coachingcenter.api.users.StudentProfileRepository;
  */
 @Service
 public class LiveExamLeaderboardService {
+
+	private static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
+
+	private static final DateTimeFormatter DOWNLOADED = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+	private static final DateTimeFormatter FILE_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 	/** A live attempt, ranked among the board attempts posted so far while the window is open. */
 	public static final String CURRENT = "CURRENT";
@@ -121,6 +132,67 @@ public class LiveExamLeaderboardService {
 		Integer belowPass = student ? null
 				: (int) attempts.stream().filter(p -> ready(p, exam) && !Boolean.TRUE.equals(p.getPassed())).count();
 		return new Leaderboard(rows, me, belowPass);
+	}
+
+	/**
+	 * The board as CSV, for the Master Admin and the System Admin (Part 3). The rows are {@link #board} with {@code marker}
+	 * set, so they are the rows the staff page shows. UTF-8 with a byte order mark, so Excel reads the Bangla text.
+	 */
+	@Transactional(readOnly = true)
+	public Csv csv(UUID examId, CurrentActor actor) {
+		LiveExam exam = exams.findByIdAndDeletedAtIsNull(examId).orElseThrow(this::notFound);
+		List<LeaderboardRow> rows = board(examId, actor, true).rows();
+		Instant now = clock.instant();
+		StringBuilder csv = new StringBuilder("﻿");
+		line(csv, "Exam", titleOf(exam));
+		line(csv, "Type", LiveExam.WRITTEN.equals(exam.getExamType()) ? "Written" : "MCQ");
+		line(csv, "Downloaded", DOWNLOADED.format(now.atZone(DHAKA)) + " (Dhaka time)");
+		csv.append("\r\n");
+		line(csv, "Rank", "Name", "Score", "Full marks", "Percent");
+		for (LeaderboardRow row : rows) {
+			line(csv, String.valueOf(row.rank()), row.name(), row.score().toPlainString(), String.valueOf(row.maximum()),
+					row.percent() == null ? "" : row.percent().toPlainString());
+		}
+		String fileName = "leaderboard-" + slug(exam, examId) + "-" + FILE_DATE.format(now.atZone(DHAKA)) + ".csv";
+		return new Csv(fileName, csv.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
+	/** The English title, or the Bangla one when there is no English. */
+	private static String titleOf(LiveExam exam) {
+		String english = exam.getTitleEn();
+		return english == null || english.isBlank() ? Objects.toString(exam.getTitleBn(), "") : english;
+	}
+
+	/** The English title in lower case, letters and digits joined by hyphens, at most 40 characters; the exam id when that is empty. */
+	private static String slug(LiveExam exam, UUID examId) {
+		String english = exam.getTitleEn() == null ? "" : exam.getTitleEn();
+		String slug = english.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
+		if (slug.length() > 40) {
+			slug = slug.substring(0, 40).replaceAll("-+$", "");
+		}
+		return slug.isEmpty() ? examId.toString() : slug;
+	}
+
+	private static void line(StringBuilder csv, String... cells) {
+		for (int index = 0; index < cells.length; index++) {
+			if (index > 0) {
+				csv.append(',');
+			}
+			csv.append(cell(cells[index]));
+		}
+		csv.append("\r\n");
+	}
+
+	/** Quoted when it holds a comma, quote or line break. A cell starting with = + - @ gets a leading quote so Excel shows it as text. */
+	private static String cell(String raw) {
+		String value = raw == null ? "" : raw;
+		if (!value.isEmpty() && "=+-@".indexOf(value.charAt(0)) >= 0) {
+			value = "'" + value;
+		}
+		if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")) {
+			return "\"" + value.replace("\"", "\"\"") + "\"";
+		}
+		return value;
 	}
 
 	/**
@@ -240,6 +312,10 @@ public class LiveExamLeaderboardService {
 
 	/** {@code rank} is null when {@code belowPass}; {@code of} is the number of rows on the board. */
 	public record Position(String type, Integer rank, int of, boolean belowPass) {
+	}
+
+	/** The board as a CSV file: the file name and its bytes. */
+	public record Csv(String fileName, byte[] bytes) {
 	}
 
 }
