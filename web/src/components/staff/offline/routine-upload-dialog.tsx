@@ -9,6 +9,7 @@ import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/locale-context";
 import { routineFileProblem, useUploadRoutine } from "@/lib/api/exam/offline-batch-pay";
+import { ApiError } from "@/lib/api/errors";
 import { offlineErrorText } from "./offline-error";
 
 /**
@@ -68,6 +69,19 @@ export function RoutineUploadDialog({
       onOpenChange(false);
       router.push(`/staff/offline-batches/${batchId}/routines/${view.id}`);
     } catch (error) {
+      // The API says why a file was refused (a Word file with Bangla in its table, an old .doc, a file with no routine table): show that
+      // reason, not only "check the fields" (4 Dec 2026).
+      if (error instanceof ApiError) {
+        const fileProblem = error.fieldErrors?.find((detail) => detail.field === "file");
+        if (fileProblem) {
+          setErrors({ file: fileProblem.message });
+          return;
+        }
+        if (error.code === "VALIDATION_FAILED" && error.message && error.message !== "Request validation failed.") {
+          setErrors({ form: error.message });
+          return;
+        }
+      }
       setErrors({ form: offlineErrorText(error, t) });
     }
   }
