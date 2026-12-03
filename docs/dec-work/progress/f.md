@@ -8,7 +8,10 @@ Branch `dec/f-landing`, worktree `F:\cc-wt\dec-f`.
 - Added `landing.coursesTitle` and `landing.coursesSubtitle` to `en/landing.ts` and `bn/landing.ts`, next to `packageWritten`.
 - Checks: `npx tsc --noEmit -p .` passed; `npx eslint` on the changed files passed. Tests not run (rule 3).
 
-## Step 2: placement (pending)
+## Step 2: placement (done, committed)
+
+- `landing-page.tsx`: `<LandingCourses />` after `<Featured />`, before `<Upcoming />`. Page doc comment updated (it no longer says exams only).
+- Checks: `tsc --noEmit -p .` and eslint on `landing-page.tsx` passed.
 
 ## Step 3: test (pending)
 
