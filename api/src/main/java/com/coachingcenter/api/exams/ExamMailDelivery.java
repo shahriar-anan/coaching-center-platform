@@ -1,11 +1,13 @@
 package com.coachingcenter.api.exams;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,13 +26,21 @@ class ExamMailDelivery {
 
 	private final Clock clock;
 
-	ExamMailDelivery(ExamOutboundMailRepository mail, ExamMailTexts texts, ExamMailSender sender, Clock clock) {
+	private final long maxAgeMinutes;
+
+	ExamMailDelivery(ExamOutboundMailRepository mail, ExamMailTexts texts, ExamMailSender sender, Clock clock,
+			@Value("${app.exam-mail.max-age-minutes:30}") long maxAgeMinutes) {
 		this.mail = mail;
 		this.texts = texts;
 		this.sender = sender;
 		this.clock = clock;
+		this.maxAgeMinutes = maxAgeMinutes;
 	}
 
+	/**
+	 * Sends one pending mail. A mail still pending after the age limit is marked SKIPPED and never sent late (owner's rule,
+	 * 3 Dec 2026). Its key stays used, so the same mail is never queued again.
+	 */
 	@Transactional
 	public void deliverOne(UUID id) {
 		ExamOutboundMail row = mail.lockById(id).orElse(null);
@@ -38,6 +48,13 @@ class ExamMailDelivery {
 			return;
 		}
 		Instant now = clock.instant();
+		if (row.getCreatedAt().isBefore(now.minus(Duration.ofMinutes(maxAgeMinutes)))) {
+			row.setStatus(ExamOutboundMail.SKIPPED);
+			row.setUpdatedAt(now);
+			long ageMinutes = Duration.between(row.getCreatedAt(), now).toMinutes();
+			log.info("exam mail expired id={} kind={} ageMinutes={}", row.getId(), row.getKind(), ageMinutes);
+			return;
+		}
 		ExamMailTexts.Prepared prepared = texts.prepare(row, now);
 		if (prepared == null) {
 			row.setStatus(ExamOutboundMail.SKIPPED);
