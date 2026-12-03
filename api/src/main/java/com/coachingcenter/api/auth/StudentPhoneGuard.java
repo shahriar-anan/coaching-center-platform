@@ -5,7 +5,6 @@ import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.common.error.ApiException;
@@ -28,10 +27,11 @@ public class StudentPhoneGuard {
 
 	/**
 	 * The phone a payment uses. An account that has a phone uses it and ignores {@code provided}. Otherwise {@code provided}
-	 * is required, checked, refused when another account has it, and saved to the account. Runs in its own transaction, so
-	 * the phone stays saved even if the payment then fails; that is intended.
+	 * is required, checked, refused when another account has it, and saved to the account. The payment callers have no
+	 * transaction of their own, so this save commits before the order is written: the phone stays saved even if the payment
+	 * then fails, which is intended.
 	 */
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional
 	public String phoneForPayment(UUID userId, String provided) {
 		User user = users.findByIdAndDeletedAtIsNull(userId)
 			.orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED,
