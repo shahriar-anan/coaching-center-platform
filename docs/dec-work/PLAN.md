@@ -70,6 +70,14 @@ On symam-vps, read-only `psql` through the usual ssh script pattern. Counts and 
 
 Limits to say plainly in the report: production moved to symam-vps on 26 Nov with data from 25 Nov, so the old box's logs are gone; November bursts can only be seen in the table timestamps. Whether Brevo itself held mail and released it at quota reset (hypothesis 2) can only be seen in Brevo > Transactional > Logs, which the owner checks; it is not assumed.
 
+### 2.2a Diagnosis result (4 Dec, read-only on symam-vps; counts only, no addresses)
+
+- Table covers 4 Nov to 3 Dec (1,727 rows; the 25 Nov to 26 Nov gap is the lost window). **No PENDING rows now.** **No row anywhere has `updated_at` more than 30 minutes after `created_at`**, so the table shows no mail sent late, on the old box or the new. Hypothesis 1 (old PENDING rows flushed after a restart) has no support in the data we have; the old box's own logs are gone.
+- Bursts exist but are publish batches, not late sends: 14 Nov 07:00 UTC 290 mails, 15 Nov 03:00 to 07:00 UTC about 920 mails, all `EXAM_TIME` (1,562 sent in total). Exam-time mail has been off since 15 Nov. Smaller bursts of 20 to 60 an hour on 9 to 13 Nov are the same kind.
+- Whether Brevo held mail over quota and released it at the reset (hypothesis 2) cannot be seen from our side. Brevo > Transactional > Logs shows it: look for mails created long before their "sent" time around the November quota reset.
+- Since the move (27 Nov): 47 rows FAILED after three tries, all between 26 Nov and 3 Dec (receipts and reminders). 184 send failures in the API log, **all `AuthenticationFailedException`, 525 5.7.1 Unauthorized IP address**, last one 3 Dec 17:49 UTC. This is the Brevo IP block and not a code bug. `SmtpEmailSender.smtpCode` returns "none" for this exception (no return code on it), so the stop rule must also read the code from the response text (sent to agent B).
+- Conclusion: the age limit and the stop rule are still right as protection, because they remove the risk of a bulk flush when the IP is allowed, but nothing found shows that a flush happened on the new box. The November burst, if it happened, was inside Brevo.
+
 ### 2.3 Step 2: age cutoff
 
 - New property `app.exam-mail.max-age-minutes`, default 30, in `application.properties`.

@@ -8,7 +8,7 @@ Read this first if you are a new orchestrator session. Then README.md (how) and 
 |---|---|
 | Plan and briefs | Written 4 Dec; committed on `dec/integration` as 8f737d39. Go given 4 Dec. |
 | Setup (worktrees, `dec/integration`) | Done 4 Dec: dec-int and dec-a..f, `.env` copied, `node_modules` junctions. |
-| Part 2 diagnosis (production, read-only) | Not started |
+| Part 2 diagnosis (production, read-only) | Done 4 Dec, result in PLAN.md 2.2a (no late sends in the table; all failures are 525 Unauthorized IP). |
 | Agents A–F | Launched 4 Dec (Haiku 5.5, background). Waiting for their reports. |
 | Merges | – |
 | T1 full API suite, T2 full web suite | – |
@@ -47,3 +47,4 @@ Read this first if you are a new orchestrator session. Then README.md (how) and 
 
 - 4 Dec: plan extended to six parts; agent briefs A–F, README and runner (`tools/dec-mvn.ps1`, copied from the accounting runner, agents A–F and INT, databases `cc_test_dec_<x>`, one slot) written. Waiting for go.
 - 4 Dec: go given. `dec/integration` made from 7bebda28 (+8f737d39 plan); worktrees dec-a..f created; agents A–F launched in the background.
+- 4 Dec: Part 2 diagnosis done read-only on symam-vps (probe, two query scripts, scratchpad). Told agent B to add the 525 / AuthenticationFailedException stop rule.
