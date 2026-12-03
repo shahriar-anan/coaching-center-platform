@@ -43,6 +43,13 @@ const purchase: typeof bn = {
   cancelPending: "Cancel the unfinished payment",
   pendingCancelled: "The unfinished payment was cancelled. No money was taken.",
   addPhone: "Add phone number",
+  phone: {
+    label: "Mobile number",
+    hint: "The payment gateway needs a mobile number. It is saved to your account.",
+    required: "Enter your mobile number to pay.",
+    invalid: "Enter a valid mobile number.",
+    duplicate: "This number is already used by another account.",
+  },
   shared: {
     owned: "Access granted",
     viaModule: "Package",
