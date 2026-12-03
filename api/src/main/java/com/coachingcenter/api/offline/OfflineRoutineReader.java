@@ -18,8 +18,9 @@ import com.coachingcenter.api.common.error.ErrorCode;
 /**
  * Reads the table of a batch routine PDF with the position of every glyph (plan section 5, steps 1 and 2).
  *
- * <p>The header row (Date, Day, Subject, Instructor, Topics, Time) sets the column ranges: each column is the span between the midpoints
- * of the neighbouring header labels. Text is grouped into lines by height and into runs by gaps. A run that crosses a column boundary is
+ * <p>The header row sets the column ranges: each column is the span between the midpoints of the neighbouring header labels. The header
+ * needs Date, Day, Subject, Topics (or Lecture) and Time; the Instructor column is optional (4 Dec 2026), and a routine without it has
+ * no names to paint out. Text is grouped into lines by height and into runs by gaps. A run that crosses a column boundary is
  * a merged cell and is kept whole. A row starts at a content line (any column but Date and Day) that is not a second line of the row
  * above. A date or day belongs to the row that starts above it, and a day belongs to the nearest date of its page block; a date cell
  * that spans several rows is carried down to the rows under it.
@@ -103,8 +104,8 @@ final class OfflineRoutineReader {
 
 	/**
 	 * One table row as the page shows it. {@code date} and {@code day} are carried down from the block above when the row has none.
-	 * {@code cell} is the row's Instructor cell, or null when the cell is part of a merged cell that carries other text; {@code names}
-	 * are the boxes of the text in that cell.
+	 * {@code cell} is the row's Instructor cell, or null when the cell is part of a merged cell that carries other text or when the routine
+	 * has no Instructor column; {@code names} are the boxes of the text in that cell.
 	 */
 	record RawRow(int page, String date, String day, String time, String subject, String topic, String instructor, Rect cell,
 			List<Rect> names) {
@@ -173,24 +174,53 @@ final class OfflineRoutineReader {
 
 		final float y;
 
-		/** The midpoints between the label centres: bounds[i] separates column i from column i + 1. */
-		final float[] bounds = new float[5];
+		/** The logical column (DATE, DAY, ...) of each label found, in position order: five or six of them. */
+		final int[] columns;
 
-		Header(int page, float y, float[] centres) {
+		/** The midpoints between the label centres: bounds[i] separates columns[i] from columns[i + 1]. */
+		final float[] bounds;
+
+		Header(int page, float y, int[] columns, float[] centres) {
 			this.page = page;
 			this.y = y;
-			for (int i = 0; i < 5; i++) {
+			this.columns = columns;
+			this.bounds = new float[columns.length - 1];
+			for (int i = 0; i < bounds.length; i++) {
 				bounds[i] = (centres[i] + centres[i + 1]) / 2;
 			}
 		}
 
+		/** The logical column of a position. */
 		int column(float x) {
 			for (int i = 0; i < bounds.length; i++) {
 				if (x < bounds[i]) {
+					return columns[i];
+				}
+			}
+			return columns[bounds.length];
+		}
+
+		boolean hasInstructor() {
+			return position(INSTRUCTOR) >= 0;
+		}
+
+		/** The left edge of the Instructor column. Only meaningful when {@link #hasInstructor()}. */
+		float instructorLeft() {
+			return bounds[position(INSTRUCTOR) - 1];
+		}
+
+		/** The right edge of the Instructor column. Only meaningful when {@link #hasInstructor()}. */
+		float instructorRight() {
+			return bounds[position(INSTRUCTOR)];
+		}
+
+		private int position(int column) {
+			for (int i = 0; i < columns.length; i++) {
+				if (columns[i] == column) {
 					return i;
 				}
 			}
-			return bounds.length;
+			return -1;
 		}
 
 		/** A run that reaches over a column boundary (a merged cell). */
@@ -406,7 +436,10 @@ final class OfflineRoutineReader {
 		return best;
 	}
 
-	/** The header line: the six labels on one line, in order. Null when no such line exists. */
+	/**
+	 * The header line: the labels Date, Day, Subject, Topics and Time on one line, in order, with Instructor when it is there too. Null when
+	 * no such line exists.
+	 */
 	private static Header header(List<Run> runs) {
 		for (Run date : runs) {
 			if (labelOf(date.text()) != DATE) {
@@ -421,33 +454,39 @@ final class OfflineRoutineReader {
 				}
 				found[label] = run;
 			}
-			boolean complete = true;
-			for (Run run : found) {
-				complete &= run != null;
-			}
-			if (!complete) {
+			if (found[DAY] == null || found[SUBJECT] == null || found[TOPICS] == null || found[TIME] == null) {
 				continue;
 			}
-			float[] centres = new float[6];
-			for (int i = 0; i < 6; i++) {
-				centres[i] = found[i].centre();
-				if (i > 0 && centres[i] <= centres[i - 1]) {
+			List<Integer> columns = new ArrayList<>();
+			for (int label = 0; label < found.length; label++) {
+				if (found[label] != null) {
+					columns.add(label);
+				}
+			}
+			// Left to right by position: the logical columns must come in the same order, and no two labels share a centre.
+			columns.sort(Comparator.comparingDouble(column -> found[column].centre()));
+			float[] centres = new float[columns.size()];
+			int[] order = new int[columns.size()];
+			for (int i = 0; i < columns.size(); i++) {
+				order[i] = columns.get(i);
+				centres[i] = found[order[i]].centre();
+				if (i > 0 && (centres[i] <= centres[i - 1] || order[i] < order[i - 1])) {
 					return null;
 				}
 			}
-			return new Header(date.page(), date.y(), centres);
+			return new Header(date.page(), date.y(), order, centres);
 		}
 		return null;
 	}
 
-	private static int labelOf(String text) {
+	static int labelOf(String text) {
 		String key = text.toLowerCase(Locale.ROOT).replaceAll("\\s", "");
 		return switch (key) {
 			case "date" -> DATE;
 			case "day" -> DAY;
 			case "subject" -> SUBJECT;
 			case "instructor" -> INSTRUCTOR;
-			case "topics", "topic" -> TOPICS;
+			case "topics", "topic", "lecture", "lectures" -> TOPICS;
 			case "time" -> TIME;
 			default -> -1;
 		};
@@ -562,8 +601,11 @@ final class OfflineRoutineReader {
 			if (!day.isEmpty()) {
 				carriedDay = day;
 			}
-			boolean merged = row.spans.stream().anyMatch(run -> run.x0() < header.bounds[3] && run.x1() > header.bounds[2]);
-			Rect cell = merged ? null : new Rect(header.bounds[2] + 1.5f, bandTop, header.bounds[3] - 1.5f, bandBottom);
+			// Without an Instructor column there is no cell to paint: the student copy leaves the row as it is.
+			boolean instructor = header.hasInstructor();
+			boolean merged = !instructor
+					|| row.spans.stream().anyMatch(run -> run.x0() < header.instructorRight() && run.x1() > header.instructorLeft());
+			Rect cell = merged ? null : new Rect(header.instructorLeft() + 1.5f, bandTop, header.instructorRight() - 1.5f, bandBottom);
 			List<Rect> names = new ArrayList<>();
 			if (!merged) {
 				for (Run run : row.instructor) {
@@ -598,7 +640,7 @@ final class OfflineRoutineReader {
 		return text.replaceAll("\\s", "");
 	}
 
-	private static ApiException format() {
+	static ApiException format() {
 		return new ApiException(ErrorCode.VALIDATION_FAILED, HttpStatus.BAD_REQUEST, FORMAT_MESSAGE);
 	}
 

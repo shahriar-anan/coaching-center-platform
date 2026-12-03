@@ -132,10 +132,11 @@ public class OfflineRoutineService {
 	}
 
 	/**
-	 * Reads a routine PDF into a PREVIEW. A PDF without the routine's header row is refused, and nothing is saved. The original PDF is
-	 * kept for staff. There is no month to choose: the routine counts from the day it is uploaded (Dhaka). Its earlier dates are flagged
-	 * as past and still become classes; on confirm it replaces only the classes from that day onward. When the batch already has a live
-	 * routine, the preview shows the difference.
+	 * Reads a routine PDF or Word (.docx) file into a PREVIEW. A file without the routine's header row is refused, and nothing is saved.
+	 * The original is kept for staff. A Word file is drawn as a plain PDF on upload and handled as a PDF from then on; the .docx itself is
+	 * not kept (4 Dec 2026). There is no month to choose: the routine counts from the day it is uploaded (Dhaka). Its earlier dates are
+	 * flagged as past and still become classes; on confirm it replaces only the classes from that day onward. When the batch already has a
+	 * live routine, the preview shows the difference.
 	 */
 	@Transactional
 	public RoutineView upload(UUID batchId, MultipartFile file, UUID actorId) {
@@ -153,11 +154,16 @@ public class OfflineRoutineService {
 			throw state("This batch is archived, so its routine cannot be uploaded.");
 		}
 		LocalDate from = today();
-		byte[] bytes = pdfBytes(file);
+		byte[] upload = routineBytes(file);
+		boolean word = !isPdf(upload);
+		byte[] bytes = word ? OfflineRoutineDocx.toPdf(upload, batch.getNameEn()) : upload;
 		Parsed parsed = OfflineRoutineReader.read(bytes);
 		List<OfflineRoutineReader.RawRow> raw = parsed.exams() ? withExamTime(parsed.rows(), examStartsAt, examMinutes) : parsed.rows();
 		List<OfflineRoutineRow> rows = OfflineRoutineRules.build(raw, from, batch.getDefaultClassMinutes(), index());
-		LocalFileStorage.StoredFile stored = uploads.store(file, OfflineBatchService.MAX_ROUTINE_BYTES);
+		LocalFileStorage.StoredFile stored = word
+				? files.save(pdfName(file.getOriginalFilename()), PDF, new ByteArrayInputStream(bytes), bytes.length,
+						OfflineBatchService.MAX_ROUTINE_BYTES)
+				: uploads.store(file, OfflineBatchService.MAX_ROUTINE_BYTES);
 		try {
 			OfflineBatchRoutine routine = new OfflineBatchRoutine();
 			routine.setId(UUID.randomUUID());
@@ -699,9 +705,10 @@ public class OfflineRoutineService {
 		}
 	}
 
-	private static byte[] pdfBytes(MultipartFile file) {
+	/** The bytes of an uploaded routine: a PDF, or a Word (.docx) file. Refused, with a message, when it is neither. */
+	private static byte[] routineBytes(MultipartFile file) {
 		if (file == null || file.isEmpty()) {
-			throw validation(List.of(new FieldErrorDetail("file", "Choose the routine PDF.")));
+			throw validation(List.of(new FieldErrorDetail("file", "Choose the routine PDF or Word file.")));
 		}
 		if (file.getSize() > OfflineBatchService.MAX_ROUTINE_BYTES) {
 			throw new ApiException(ErrorCode.FILE_TOO_LARGE, HttpStatus.PAYLOAD_TOO_LARGE, "File is too large.");
@@ -711,13 +718,27 @@ public class OfflineRoutineService {
 			bytes = file.getBytes();
 		}
 		catch (IOException exception) {
-			throw validation(List.of(new FieldErrorDetail("file", "This file is not a PDF.")));
+			throw validation(List.of(new FieldErrorDetail("file", "This file is not a PDF or a Word (.docx) file.")));
 		}
+		if (isPdf(bytes) || OfflineRoutineDocx.isDocx(bytes)) {
+			return bytes;
+		}
+		if (OfflineRoutineDocx.isOldDoc(bytes)) {
+			throw validation(List.of(new FieldErrorDetail("file",
+					"This is an old Word file (.doc). Save it as .docx or PDF and upload it again.")));
+		}
+		throw validation(List.of(new FieldErrorDetail("file", "This file is not a PDF or a Word (.docx) file.")));
+	}
+
+	private static boolean isPdf(byte[] bytes) {
 		byte[] magic = "%PDF-".getBytes(StandardCharsets.US_ASCII);
-		if (bytes.length < magic.length || !Arrays.equals(Arrays.copyOf(bytes, magic.length), magic)) {
-			throw validation(List.of(new FieldErrorDetail("file", "This file is not a PDF.")));
-		}
-		return bytes;
+		return bytes.length >= magic.length && Arrays.equals(Arrays.copyOf(bytes, magic.length), magic);
+	}
+
+	/** The name of a drawn Word routine: the upload's name with .pdf in place of .docx. */
+	private static String pdfName(String name) {
+		String base = name == null || name.isBlank() ? "routine.docx" : name.trim();
+		return base.replaceAll("(?i)\\.docx$", "") + ".pdf";
 	}
 
 	private static String dateField(String text, List<FieldErrorDetail> problems) {

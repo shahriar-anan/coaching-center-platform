@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -25,6 +26,7 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -75,6 +77,11 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 	private static final Instant NOW = Instant.parse("2026-10-20T04:00:00Z");
 
 	private static final String SAMPLE = "fixtures/routine/20th BJS Foundation Batch- NOVEMBER.pdf";
+
+	/** The December routine: no Instructor column (4 Dec 2026). */
+	private static final String DECEMBER = "fixtures/routine/20th BJS Foundation Batch- DECEMBER. - 02 Batch.pdf";
+
+	private static final String DECEMBER_WORD = "fixtures/routine/20th BJS Foundation Batch- DECEMBER. - 02 Batch.docx";
 
 	/**
 	 * The table rows of the sample, counted on its pages: page 1 has 14 (25 October to 6 November), page 2 has 21 (7 to 24 November) and
@@ -480,6 +487,110 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 		assertThat(again.get("difference").get("unchanged").asInt()).isEqualTo(50);
 	}
 
+	/**
+	 * 4 Dec 2026: the December routine has no Instructor column (Date, Day, Subject, Lecture, Time). It uploads as a preview with no
+	 * instructor on any row, and the rows keep their date, subject and topic.
+	 */
+	@Test
+	void theDecemberRoutineWithoutAnInstructorColumnIsReadAsAPreview() throws Exception {
+		String master = token(seed("MASTER_ADMIN", "Master"));
+		UUID batch = batch(master, "2027-06-30");
+
+		JsonNode routine = upload(master, batch, "2026-12", december(), 201);
+
+		assertThat(routine.get("status").asText()).isEqualTo("PREVIEW");
+		JsonNode rows = routine.get("rows");
+		assertThat(rows.size()).isPositive();
+		assertThat(count(rows, "instructorText", "")).isEqualTo(rows.size());
+		assertThat(unmatchedNames(routine)).isEmpty();
+		JsonNode first = rows.get(0);
+		assertThat(first.get("date").asText()).isEqualTo("2026-12-05");
+		assertThat(first.get("subject").asText()).isEqualTo("Limitation Act");
+		assertThat(first.get("topic").asText()).isEqualTo("Lecture-01");
+		assertThat(first.get("startsAt").asText()).isEqualTo("15:45");
+		JsonNode penal = findRow(routine, "2026-12-05", "Penal Code");
+		assertThat(penal.get("topic").asText()).isEqualTo("Lecture-01");
+	}
+
+	@Test
+	void theDecemberRoutineIsConfirmedAndItsStudentCopyIsAPdf() throws Exception {
+		UUID masterId = seed("MASTER_ADMIN", "Master");
+		String master = token(masterId);
+		UUID batch = batch(master, "2027-06-30");
+		UUID student = seed("STUDENT", "Rahim");
+		admitted(student, masterId, batch);
+		JsonNode preview = upload(master, batch, "2026-12", december(), 201);
+		UUID id = id(preview);
+
+		JsonNode confirmed = respond(post("/api/v1/offline-routines/" + id + "/confirm", master, null), 200);
+
+		assertThat(confirmed.get("status").asText()).isEqualTo("CONFIRMED");
+		assertThat(classCount(batch)).isEqualTo(preview.get("rows").size());
+		assertThat(notices(student, "BATCH_ROUTINE_UPDATED")).isEqualTo(1L);
+		byte[] copy = bytes(get("/api/v1/offline-routines/" + id + "/student.pdf").header("Authorization", "Bearer " + master));
+		assertThat(new String(copy, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+	}
+
+	/** A routine with the Instructor column in place but no name in any of its cells: it uploads, and no row has an instructor. */
+	@Test
+	void aRoutineWithAnEmptyInstructorColumnUploadsWithNoInstructors() throws Exception {
+		String master = token(seed("MASTER_ADMIN", "Master"));
+		UUID batch = batch(master, "2027-06-30");
+		String[] labels = { "Date", "Day", "Subject", "Instructor", "Topics", "Time" };
+		float[] lefts = { 40, 160, 260, 480, 600, 740 };
+		String[][] body = {
+				{ "05-12-2026", "Saturday", "Limitation Act", "", "Lecture-01", "3.45PM- 4.45PM" },
+				{ "06-12-2026", "Sunday", "Penal Code", "", "Lecture-02", "3.45PM- 4.45PM" },
+				{ "07-12-2026", "Monday", "Contract Act", "", "Lecture-03", "5.00PM- 6.20PM" } };
+		MockMultipartFile file = new MockMultipartFile("file", "routine.pdf", "application/pdf", tablePdf(labels, lefts, body));
+
+		JsonNode routine = upload(master, batch, "2026-12", file, 201);
+
+		JsonNode rows = routine.get("rows");
+		assertThat(rows.size()).isEqualTo(body.length);
+		assertThat(count(rows, "instructorText", "")).isEqualTo(body.length);
+		assertThat(rows.get(0).get("subject").asText()).isEqualTo("Limitation Act");
+		assertThat(rows.get(2).get("topic").asText()).isEqualTo("Lecture-03");
+	}
+
+	/** 4 Dec 2026: a Word (.docx) routine uploads like a PDF: drawn as a PDF, kept as one, previewed and confirmed. */
+	@Test
+	void theDecemberWordFileUploadsAsAPreviewAndConfirmsAsAPdf() throws Exception {
+		UUID masterId = seed("MASTER_ADMIN", "Master");
+		String master = token(masterId);
+		UUID batch = batch(master, "2027-06-30");
+
+		JsonNode routine = upload(master, batch, "2026-12", decemberWord(), 201);
+		UUID id = id(routine);
+
+		assertThat(routine.get("status").asText()).isEqualTo("PREVIEW");
+		assertThat(routine.get("originalName").asText()).isEqualTo("20th BJS Foundation Batch- DECEMBER. - 02 Batch.pdf");
+		JsonNode rows = routine.get("rows");
+		assertThat(rows.size()).isPositive();
+		assertThat(findRow(routine, "2026-12-05", "Limitation Act").get("topic").asText()).isEqualTo("Lecture-01");
+		assertThat(count(rows, "instructorText", "")).isEqualTo(rows.size());
+		byte[] original = bytes(get("/api/v1/offline-routines/" + id + "/original.pdf").header("Authorization", "Bearer " + master));
+		assertThat(new String(original, 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
+
+		respond(post("/api/v1/offline-routines/" + id + "/confirm", master, null), 200);
+		assertThat(classCount(batch)).isEqualTo(rows.size());
+	}
+
+	/** An old binary Word file (.doc) and a text file are refused with their own messages, and nothing is saved. */
+	@Test
+	void anOldWordFileAndATextFileAreRefusedAndNothingIsSaved() throws Exception {
+		String master = token(seed("MASTER_ADMIN", "Master"));
+		UUID batch = batch(master, "2027-06-30");
+		byte[] oldDoc = { (byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0, (byte) 0xA1, (byte) 0xB1, 0x1A, (byte) 0xE1, 0, 0, 0, 0 };
+		MockMultipartFile old = new MockMultipartFile("file", "routine.doc", "application/msword", oldDoc);
+		MockMultipartFile text = new MockMultipartFile("file", "routine.txt", "text/plain", "Routine for November".getBytes(StandardCharsets.UTF_8));
+
+		assertThat(respond(upload(master, batch, "2026-12", old), 400).toString()).contains("This is an old Word file (.doc).");
+		assertThat(respond(upload(master, batch, "2026-12", text), 400).toString())
+			.contains("This file is not a PDF or a Word (.docx) file.");
+		assertThat(routineCount(batch)).isZero();
+	}
+
 	private JsonNode upload(String token, UUID batch, String month, MockMultipartFile file, int expected) throws Exception {
 		return respond(upload(token, batch, month, file), expected);
 	}
@@ -496,6 +607,50 @@ class OfflineRoutineIT extends PostgresIntegrationTest {
 	private MockMultipartFile sample() throws IOException {
 		return new MockMultipartFile("file", "20th BJS Foundation Batch- NOVEMBER.pdf", "application/pdf",
 				new ClassPathResource(SAMPLE).getInputStream().readAllBytes());
+	}
+
+	private MockMultipartFile december() throws IOException {
+		return new MockMultipartFile("file", "20th BJS Foundation Batch- DECEMBER. - 02 Batch.pdf", "application/pdf",
+				new ClassPathResource(DECEMBER).getInputStream().readAllBytes());
+	}
+
+	private MockMultipartFile decemberWord() throws IOException {
+		return new MockMultipartFile("file", "20th BJS Foundation Batch- DECEMBER. - 02 Batch.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				new ClassPathResource(DECEMBER_WORD).getInputStream().readAllBytes());
+	}
+
+	/**
+	 * A routine drawn as a table: the labels on one line at the given left edges, then one line per row. An empty cell is not drawn.
+	 */
+	private static byte[] tablePdf(String[] labels, float[] lefts, String[][] rows) throws IOException {
+		try (PDDocument document = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+			PDPage page = new PDPage(new PDRectangle(842, 595));
+			document.addPage(page);
+			PDType1Font font = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+			try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+				for (int column = 0; column < labels.length; column++) {
+					cell(content, font, 10, lefts[column], 540, labels[column]);
+				}
+				for (int row = 0; row < rows.length; row++) {
+					for (int column = 0; column < rows[row].length; column++) {
+						if (!rows[row][column].isEmpty()) {
+							cell(content, font, 9, lefts[column], 510 - 30f * row, rows[row][column]);
+						}
+					}
+				}
+			}
+			document.save(out);
+			return out.toByteArray();
+		}
+	}
+
+	private static void cell(PDPageContentStream content, PDType1Font font, float size, float x, float y, String text) throws IOException {
+		content.beginText();
+		content.setFont(font, size);
+		content.newLineAtOffset(x, y);
+		content.showText(text);
+		content.endText();
 	}
 
 	private ResultActions post(String url, String token, String body) throws Exception {

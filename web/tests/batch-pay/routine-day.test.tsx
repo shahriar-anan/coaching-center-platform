@@ -58,7 +58,7 @@ describe("a routine counts from the day it is uploaded", () => {
 
     expect(screen.getByText(/The new routine counts from today: it replaces the classes from today onward/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Month/)).not.toBeInTheDocument();
-    await user.upload(screen.getByLabelText(/Routine PDF/), pdf());
+    await user.upload(screen.getByLabelText(/Routine \(PDF or Word\)/), pdf());
     await user.click(screen.getByRole("button", { name: "Upload and check" }));
 
     await waitFor(() => expect(api.calls.some((call) => call.method === "POST" && call.path === UPLOAD)).toBe(true));
