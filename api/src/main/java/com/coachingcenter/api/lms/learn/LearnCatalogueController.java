@@ -27,10 +27,12 @@ public class LearnCatalogueController {
 		return catalogue.categories();
 	}
 
+	/** {@code branch=true} with a category also takes the courses of its subcategories, at any depth (V113). */
 	@GetMapping("/api/v1/lms/courses")
 	public List<LearnViews.Card> courses(@RequestParam(name = "category", required = false) String category,
-			@RequestParam(name = "q", required = false) String query) {
-		return catalogue.courses(category, query);
+			@RequestParam(name = "q", required = false) String query,
+			@RequestParam(name = "branch", defaultValue = "false") boolean branch) {
+		return catalogue.courses(category, query, branch);
 	}
 
 	@GetMapping("/api/v1/lms/courses/{id}")

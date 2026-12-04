@@ -21,7 +21,8 @@ import { Table } from "@/components/ui/table";
 import { Tabs } from "@/components/ui/tabs";
 import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
-import type { LmsCourseStatus } from "@/lib/api/lms/types";
+import type { LmsCategory, LmsCourseStatus } from "@/lib/api/lms/types";
+import { categoryPathLabel, treeRows } from "@/lib/api/lms/category-tree";
 
 const STATUS_TONE: Record<LmsCourseStatus, "ok" | "warn" | "muted"> = { PUBLISHED: "ok", DRAFT: "warn", ARCHIVED: "muted" };
 
@@ -34,8 +35,8 @@ export function CoursesListPage() {
   const courses = useStaffCourses();
   const categories = useStaffCategories();
   const categoryName = (id: string | null) => {
-    const c = categories.data?.find((x) => x.id === id);
-    return c ? pickTitle(c, locale) : t("courses.staff.noCategory");
+    const label = id ? categoryPathLabel(categories.data ?? [], id, locale) : "";
+    return label || t("courses.staff.noCategory");
   };
 
   return (
@@ -107,8 +108,8 @@ export function CoursesListPage() {
   );
 }
 
-function CreateCourse({ onClose, categories }: { onClose: () => void; categories: { id: string; titleEn: string; titleBn: string }[] }) {
-  const { t } = useLocale();
+function CreateCourse({ onClose, categories }: { onClose: () => void; categories: LmsCategory[] }) {
+  const { t, locale } = useLocale();
   const router = useRouter();
   const { toast } = useToast();
   const errorText = useErrorText();
@@ -154,8 +155,8 @@ function CreateCourse({ onClose, categories }: { onClose: () => void; categories
         <Field label={t("courses.staff.category")}>
           <Select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
             <option value="">{t("courses.staff.noCategory")}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.titleEn}</option>
+            {treeRows(categories).map(({ category }) => (
+              <option key={category.id} value={category.id}>{categoryPathLabel(categories, category.id, locale)}</option>
             ))}
           </Select>
         </Field>

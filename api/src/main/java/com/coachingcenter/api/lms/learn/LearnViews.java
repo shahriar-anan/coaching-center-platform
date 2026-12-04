@@ -121,9 +121,12 @@ public final class LearnViews {
 			boolean featured) {
 	}
 
-	/** {@code LmsCategory}. */
+	/**
+	 * {@code LmsCategory}. {@code courseCount}: published courses in it; {@code branchCourseCount}: in it and every subcategory (V113).
+	 */
 	@JsonInclude(JsonInclude.Include.ALWAYS)
-	public record Category(UUID id, String titleEn, String titleBn, int position, long courseCount) {
+	public record Category(UUID id, String titleEn, String titleBn, int position, long courseCount, UUID parentId,
+			long branchCourseCount) {
 	}
 
 	/** {@code LmsItemDetail}: the learn page of one item. */

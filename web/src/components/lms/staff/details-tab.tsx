@@ -2,6 +2,7 @@
 
 import { useLocale } from "@/i18n/locale-context";
 import { useStaffCategories } from "@/lib/api/lms/staff";
+import { categoryPathLabel, treeRows } from "@/lib/api/lms/category-tree";
 import type { LmsCourseDraft } from "@/lib/api/lms/types";
 import { pickTitle } from "@/lib/format";
 import { CourseCover } from "@/components/lms/shared/lms-common";
@@ -63,9 +64,9 @@ export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
         <Field label={t("courses.staff.category")}>
           <Select value={draft.categoryId ?? ""} disabled={readOnly} onChange={(e) => set("categoryId", e.target.value || null)}>
             <option value="">{t("courses.staff.noCategory")}</option>
-            {(categories.data ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {pickTitle(c, locale)}
+            {treeRows(categories.data ?? []).map(({ category }) => (
+              <option key={category.id} value={category.id}>
+                {categoryPathLabel(categories.data ?? [], category.id, locale)}
               </option>
             ))}
           </Select>

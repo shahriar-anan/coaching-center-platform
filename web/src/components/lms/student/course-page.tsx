@@ -4,7 +4,8 @@ import { useState } from "react";
 import { CalendarDays, Clock, Heart, MessageCircle, PlayCircle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { isNotFoundError } from "@/lib/api/errors";
-import { useCourseFavourite, useEnrolFree, useLmsCourse } from "@/lib/api/lms/hooks";
+import { categoryChain, coursesCategoryHref } from "@/lib/api/lms/category-tree";
+import { useCourseFavourite, useEnrolFree, useLmsCategories, useLmsCourse } from "@/lib/api/lms/hooks";
 import type { LmsCourseDetail, LmsItemView } from "@/lib/api/lms/types";
 import { formatDate, formatDateTime, formatDuration, formatMoney, formatNumber, pickText, pickTitle } from "@/lib/format";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -168,10 +169,14 @@ function Instructors({ course }: { course: LmsCourseDetail }) {
 export function CoursePage({ courseId }: { courseId: string }) {
   const { t, locale } = useLocale();
   const query = useLmsCourse(courseId);
+  const categories = useLmsCategories();
   const [tab, setTab] = useState<CourseTab>("contents");
+  // The course's category path, from the Courses door down, so a student can climb back to the category (V113).
+  const chain = query.data?.categoryId ? categoryChain(categories.data ?? [], query.data.categoryId) : null;
   const crumbs = [
     { label: t("catalog.home"), href: "/" },
     { label: t("courses.catalog.title"), href: "/courses" },
+    ...(chain ?? []).map((category) => ({ label: pickTitle(category, locale), href: coursesCategoryHref(category.id) })),
   ];
 
   if (query.isPending) {

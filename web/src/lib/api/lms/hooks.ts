@@ -24,7 +24,7 @@ import { useSession } from "@/lib/auth/session-context";
 export const lmsKeys = {
   all: ["lms"] as const,
   categories: ["lms", "categories"] as const,
-  courses: (category: string | null, q: string) => ["lms", "courses", category, q] as const,
+  courses: (category: string | null, q: string, branch = false) => ["lms", "courses", category, q, branch] as const,
   course: (id: string) => ["lms", "course", id] as const,
   reviews: (id: string) => ["lms", "reviews", id] as const,
   mine: ["lms", "mine"] as const,
@@ -57,14 +57,16 @@ export function useLmsCategories() {
   });
 }
 
-export function useLmsCourses(category: string | null, q: string, enabled = true) {
+/** The published courses. With `branch` and a category, the courses of its subcategories count too (V113). */
+export function useLmsCourses(category: string | null, q: string, enabled = true, branch = false) {
   const params = new URLSearchParams();
   if (category) params.set("category", category);
+  if (category && branch) params.set("branch", "true");
   if (q.trim()) params.set("q", q.trim());
   const query = params.toString();
   const viewer = useViewer();
   return useQuery({
-    queryKey: [...lmsKeys.courses(category, q.trim()), viewer.id],
+    queryKey: [...lmsKeys.courses(category, q.trim(), branch && !!category), viewer.id],
     enabled: enabled && viewer.ready,
     queryFn: () => lmsRequest<LmsCourseCard[]>(`/api/v1/lms/courses${query ? `?${query}` : ""}`),
     staleTime: 30_000,

@@ -47,21 +47,61 @@ class LmsCatalogueIT extends LearnTestSupport {
 	}
 
 	@Test
-	void categoriesCountPublishedCoursesAndLeaveOutEmptyOnes() throws Exception {
+	void categoriesCountPublishedCoursesAndKeepEmptyOnesForComingSoon() throws Exception {
 		publish(draft("Math " + tag, "গণিত", "Algebra", "বীজগণিত", BigDecimal.TEN, null, null, exams,
 				List.of(item(LmsItemKind.CLASS, true, null, "abc", 20))));
 		saved(draft("Draft " + tag, "খসড়া", "x", "x", BigDecimal.TEN, null, null, exams, List.of()), "DRAFT");
 		JsonNode categories = body(asStudent(get("/api/v1/lms/categories")));
 		JsonNode mine = null;
+		JsonNode none = null;
 		for (JsonNode category : categories) {
-			assertThat(category.get("courseCount").asLong()).isPositive();
 			if (category.get("id").asText().equals(exams.toString())) {
 				mine = category;
 			}
-			assertThat(category.get("id").asText()).isNotEqualTo(empty.toString());
+			if (category.get("id").asText().equals(empty.toString())) {
+				none = category;
+			}
 		}
 		assertThat(mine).isNotNull();
 		assertThat(mine.get("courseCount").asLong()).isEqualTo(1);
+		assertThat(mine.get("branchCourseCount").asLong()).isEqualTo(1);
+		assertThat(mine.get("parentId").isNull()).isTrue();
+		assertThat(none).isNotNull();
+		assertThat(none.get("courseCount").asLong()).isZero();
+		assertThat(none.get("branchCourseCount").asLong()).isZero();
+	}
+
+	@Test
+	void subcategoryCountsGoUpToTheParentBranchAndTheBranchFilterTakesThem() throws Exception {
+		UUID law = LmsTestData.category(jdbc, "Law " + tag, "আইন");
+		UUID bar = LmsTestData.subcategory(jdbc, law, "Bar " + tag, "বার");
+		UUID written = LmsTestData.subcategory(jdbc, bar, "Written " + tag, "লিখিত");
+		publish(draft("Own " + tag, "নিজের", "s", "s", BigDecimal.TEN, null, null, law, List.of()));
+		publish(draft("Bar course " + tag, "বার কোর্স", "s", "s", BigDecimal.TEN, null, null, bar, List.of()));
+		publish(draft("Deep course " + tag, "গভীর কোর্স", "s", "s", BigDecimal.TEN, null, null, written, List.of()));
+
+		JsonNode categories = body(asStudent(get("/api/v1/lms/categories")));
+		JsonNode lawRow = null;
+		JsonNode barRow = null;
+		for (JsonNode category : categories) {
+			if (category.get("id").asText().equals(law.toString())) {
+				lawRow = category;
+			}
+			if (category.get("id").asText().equals(bar.toString())) {
+				barRow = category;
+			}
+		}
+		assertThat(lawRow.get("courseCount").asLong()).isEqualTo(1);
+		assertThat(lawRow.get("branchCourseCount").asLong()).isEqualTo(3);
+		assertThat(barRow.get("parentId").asText()).isEqualTo(law.toString());
+		assertThat(barRow.get("branchCourseCount").asLong()).isEqualTo(2);
+
+		assertThat(titles(body(asStudent(get("/api/v1/lms/courses").param("category", law.toString()))))).containsExactly("Own " + tag);
+		List<String> branch = titles(body(asStudent(get("/api/v1/lms/courses").param("category", law.toString()).param("branch", "true"))));
+		assertThat(branch).containsExactlyInAnyOrder("Own " + tag, "Bar course " + tag, "Deep course " + tag);
+		assertThat(titles(body(asStudent(get("/api/v1/lms/courses").param("category", bar.toString()).param("branch", "true")))))
+				.containsExactlyInAnyOrder("Bar course " + tag, "Deep course " + tag);
+		assertThat(body(asStudent(get("/api/v1/lms/courses").param("category", "not-a-category").param("branch", "true")))).isEmpty();
 	}
 
 	@Test
