@@ -201,8 +201,19 @@ public class LmsChangeList {
 		if (categoryId == null) {
 			return null;
 		}
-		List<String> names = jdbc.queryForList("select title_en from lms_categories where id = ?", String.class, categoryId);
-		return names.isEmpty() ? null : names.get(0);
+		// The path from the top root down, as "Law › Bar exam" (V113 nests categories).
+		List<String> titles = new ArrayList<>();
+		java.util.Set<UUID> seen = new java.util.HashSet<>();
+		UUID current = categoryId;
+		while (current != null && seen.add(current)) {
+			List<Map<String, Object>> rows = jdbc.queryForList("select title_en, parent_id from lms_categories where id = ?", current);
+			if (rows.isEmpty()) {
+				break;
+			}
+			titles.add(0, (String) rows.get(0).get("title_en"));
+			current = (UUID) rows.get(0).get("parent_id");
+		}
+		return titles.isEmpty() ? null : String.join(" › ", titles);
 	}
 
 	private String instructorNames(List<UUID> ids) {

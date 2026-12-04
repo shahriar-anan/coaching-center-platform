@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { pickTitle, formatNumber } from "@/lib/format";
 import { useDeleteCategory, useOrderCategories, useSaveCategory, useSaveInstructor, useStaffCategories, useStaffInstructors, useInstructorAccounts } from "@/lib/api/lms/staff";
-import type { LmsInstructor } from "@/lib/api/lms/types";
+import { childrenOf, subtreeIds, treeRows } from "@/lib/api/lms/category-tree";
+import type { LmsCategory, LmsInstructor } from "@/lib/api/lms/types";
 import { assetSrc, useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
 import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,13 @@ function crumbs(t: (key: string) => string, title: string) {
   return [{ label: t("courses.staff.home"), href: "/staff" }, { label: t("courses.staff.listTitle"), href: "/staff/courses" }, { label: title }];
 }
 
-/** `/staff/courses/categories`: the course categories, in order. Deleting one is refused while a course uses it. */
+/** The editor's state: the fields, and the parent (null is the top level). `id` is there when renaming or moving. */
+type EditingCategory = { id?: string; titleEn: string; titleBn: string; parentId: string | null };
+
+/**
+ * `/staff/courses/categories`: the course categories as a tree, in order (V113). A subcategory sits under its parent. Deleting one is
+ * refused while a course uses it or while it has a subcategory.
+ */
 export function CategoriesPage() {
   const { t, locale } = useLocale();
   const role = useLmsRole();
@@ -35,15 +42,20 @@ export function CategoriesPage() {
   const remove = useDeleteCategory();
   const errorText = useErrorText();
   const { toast } = useToast();
-  const [editing, setEditing] = useState<null | { id?: string; titleEn: string; titleBn: string }>(null);
+  const [editing, setEditing] = useState<null | EditingCategory>(null);
   const canEdit = role === "MASTER_ADMIN" || role === "SYSTEM_ADMIN";
-  const rows = list.data ?? [];
-  const move = (index: number, delta: number) => {
-    const next = [...rows];
+  const all = list.data ?? [];
+  const rows = treeRows(all);
+  // The arrows move a category within its own sibling group, never across parents.
+  const siblings = (category: LmsCategory) => childrenOf(all, category.parentId ?? null);
+  const move = (category: LmsCategory, delta: number) => {
+    const group = siblings(category);
+    const index = group.findIndex((c) => c.id === category.id);
     const target = index + delta;
-    if (target < 0 || target >= next.length) return;
+    if (index < 0 || target < 0 || target >= group.length) return;
+    const next = [...group];
     [next[index], next[target]] = [next[target], next[index]];
-    order.mutate(next.map((c) => c.id));
+    order.mutate({ parentId: category.parentId ?? null, ids: next.map((c) => c.id) });
   };
 
   return (
@@ -51,7 +63,9 @@ export function CategoriesPage() {
       <PageHeader
         title={t("courses.staff.categoriesTitle")}
         breadcrumbs={crumbs(t, t("courses.staff.categoriesTitle"))}
-        actions={canEdit ? <Button onClick={() => setEditing({ titleEn: "", titleBn: "" })}>{t("courses.staff.newCategory")}</Button> : null}
+        actions={
+          canEdit ? <Button onClick={() => setEditing({ titleEn: "", titleBn: "", parentId: null })}>{t("courses.staff.newCategory")}</Button> : null
+        }
       />
       {list.isPending ? (
         <Skeleton variant="rows" count={3} />
@@ -61,47 +75,74 @@ export function CategoriesPage() {
         <EmptyState title={t("courses.staff.noCategories")} body={t("courses.staff.noCategoriesBody")} />
       ) : (
         <Table
-          rowKey={(row) => row.id}
+          rowKey={(row) => row.category.id}
           rows={rows}
           columns={[
-            { key: "order", header: "#", cell: (row) => formatNumber(row.position + 1, locale), mobileHidden: true },
-            { key: "title", header: t("courses.staff.colTitle"), cell: (row) => pickTitle(row, locale) },
-            { key: "courses", header: t("courses.staff.colCourses"), align: "end", cell: (row) => formatNumber(row.courseCount, locale) },
+            { key: "order", header: "#", cell: (row) => formatNumber(row.category.position + 1, locale), mobileHidden: true },
+            {
+              key: "title",
+              header: t("courses.staff.colTitle"),
+              cell: (row) => (
+                <span className="flex items-center gap-1" style={{ paddingInlineStart: `${row.depth * 1.25}rem` }}>
+                  {row.depth > 0 ? <span aria-hidden="true" className="text-muted">└</span> : null}
+                  {pickTitle(row.category, locale)}
+                </span>
+              ),
+            },
+            { key: "courses", header: t("courses.staff.colCourses"), align: "end", cell: (row) => formatNumber(row.category.courseCount, locale) },
             {
               key: "actions",
               header: "",
-              cell: (row) =>
-                canEdit ? (
+              cell: (row) => {
+                if (!canEdit) return null;
+                const category = row.category;
+                const group = siblings(category);
+                const hasChildren = childrenOf(all, category.id).length > 0;
+                const blocked = category.courseCount > 0 || hasChildren;
+                const reason = category.courseCount > 0 ? t("courses.errors.categoryInUse") : hasChildren ? t("courses.staff.hasSubcategories") : undefined;
+                return (
                   <span className="flex flex-wrap justify-end gap-1">
-                    <Button variant="ghost" size="sm" aria-label={t("courses.staff.moveUp")} disabled={row.position === 0} onClick={() => move(row.position, -1)}>↑</Button>
-                    <Button variant="ghost" size="sm" aria-label={t("courses.staff.moveDown")} disabled={row.position === rows.length - 1} onClick={() => move(row.position, 1)}>↓</Button>
-                    <Button variant="ghost" size="sm" onClick={() => setEditing({ id: row.id, titleEn: row.titleEn, titleBn: row.titleBn })}>{t("courses.staff.edit")}</Button>
+                    <Button variant="ghost" size="sm" aria-label={t("courses.staff.moveUp")} disabled={group[0]?.id === category.id} onClick={() => move(category, -1)}>↑</Button>
+                    <Button variant="ghost" size="sm" aria-label={t("courses.staff.moveDown")} disabled={group[group.length - 1]?.id === category.id} onClick={() => move(category, 1)}>↓</Button>
+                    <Button variant="ghost" size="sm" onClick={() => setEditing({ titleEn: "", titleBn: "", parentId: category.id })}>{t("courses.staff.newSubcategory")}</Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={row.courseCount > 0}
-                      onClick={() => remove.mutate(row.id, { onError: (error) => toast({ title: errorText(error), tone: "danger" }) })}
+                      onClick={() => setEditing({ id: category.id, titleEn: category.titleEn, titleBn: category.titleBn, parentId: category.parentId ?? null })}
+                    >
+                      {t("courses.staff.edit")}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={blocked}
+                      title={reason}
+                      onClick={() => remove.mutate(category.id, { onError: (error) => toast({ title: errorText(error), tone: "danger" }) })}
                     >
                       {t("courses.staff.remove")}
                     </Button>
                   </span>
-                ) : null,
+                );
+              },
             },
           ]}
         />
       )}
-      {editing ? <CategoryDialog initial={editing} onClose={() => setEditing(null)} /> : null}
+      {editing ? <CategoryDialog initial={editing} categories={all} onClose={() => setEditing(null)} /> : null}
     </>
   );
 }
 
-function CategoryDialog({ initial, onClose }: { initial: { id?: string; titleEn: string; titleBn: string }; onClose: () => void }) {
-  const { t } = useLocale();
+function CategoryDialog({ initial, categories, onClose }: { initial: EditingCategory; categories: LmsCategory[]; onClose: () => void }) {
+  const { t, locale } = useLocale();
   const save = useSaveCategory();
   const errorText = useErrorText();
   const { toast } = useToast();
   const [value, setValue] = useState(initial);
   const valid = value.titleEn.trim() && value.titleBn.trim();
+  // A category cannot sit under itself or under one of its own subcategories, so those are not offered as the parent.
+  const below = initial.id ? subtreeIds(categories, initial.id) : new Set<string>();
+  const parents = treeRows(categories).filter((row) => !below.has(row.category.id));
   return (
     <Dialog
       open
@@ -126,6 +167,17 @@ function CategoryDialog({ initial, onClose }: { initial: { id?: string; titleEn:
       }
     >
       <div className="grid gap-4">
+        <Field label={t("courses.staff.parentCategory")}>
+          <Select value={value.parentId ?? ""} onChange={(event) => setValue({ ...value, parentId: event.target.value || null })}>
+            <option value="">{t("courses.staff.topLevel")}</option>
+            {parents.map((row) => (
+              <option key={row.category.id} value={row.category.id}>
+                {"— ".repeat(row.depth)}
+                {pickTitle(row.category, locale)}
+              </option>
+            ))}
+          </Select>
+        </Field>
         <Field label={t("courses.staff.titleEn")} required><TextInput value={value.titleEn} onChange={(e) => setValue({ ...value, titleEn: e.target.value })} /></Field>
         <Field label={t("courses.staff.titleBn")} required><TextInput value={value.titleBn} onChange={(e) => setValue({ ...value, titleBn: e.target.value })} /></Field>
       </div>

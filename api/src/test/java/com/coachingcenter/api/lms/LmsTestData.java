@@ -39,6 +39,14 @@ public final class LmsTestData {
 		return id;
 	}
 
+	/** A category under {@code parent} (V113), at position 0 of its siblings. */
+	public static UUID subcategory(JdbcTemplate jdbc, UUID parent, String titleEn, String titleBn) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("insert into lms_categories (id, title_en, title_bn, position, parent_id) values (?, ?, ?, 0, ?)", id, titleEn, titleBn,
+				parent);
+		return id;
+	}
+
 	/** A minimal live draft: one section with the given items, a price and grace days. */
 	public static LmsCourseDraft draft(String titleEn, BigDecimal price, int graceDays, UUID categoryId, List<LmsItemDraft> items) {
 		LmsSectionDraft section = new LmsSectionDraft(UUID.randomUUID(), "Section", "সেকশন", items);

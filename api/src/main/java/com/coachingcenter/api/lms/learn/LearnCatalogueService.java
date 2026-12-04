@@ -3,16 +3,22 @@ package com.coachingcenter.api.lms.learn;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.coachingcenter.api.lms.LmsCategoryTree;
 import com.coachingcenter.api.lms.LmsCourseDraft;
 import com.coachingcenter.api.lms.LmsDrafts;
 import com.coachingcenter.api.lms.LmsEnrolmentReader.Enrolment;
@@ -39,45 +45,80 @@ public class LearnCatalogueService {
 
 	private final LmsNotices notices;
 
+	private final LmsCategoryTree tree;
+
 	public LearnCatalogueService(JdbcTemplate jdbc, LmsDrafts drafts, LearnCourseReader reader, LmsExamGrants examGrants,
-			LmsNotices notices) {
+			LmsNotices notices, LmsCategoryTree tree) {
 		this.jdbc = jdbc;
 		this.drafts = drafts;
 		this.reader = reader;
 		this.examGrants = examGrants;
 		this.notices = notices;
+		this.tree = tree;
 	}
 
-	/** Categories that have published courses, with the count, in position order. */
+	/**
+	 * Every live category, in position order (V113): an empty one stays, so the door can say "Coming soon". Each has the published
+	 * courses in it ({@code courseCount}) and in it and every subcategory ({@code branchCourseCount}).
+	 */
 	@Transactional(readOnly = true)
 	public List<LearnViews.Category> categories() {
-		Map<UUID, Long> counts = new java.util.HashMap<>();
+		Map<UUID, Long> own = new HashMap<>();
 		jdbc.query("select category_id, count(*) as n from lms_courses where status = 'PUBLISHED' and category_id is not null "
-				+ "group by category_id", (org.springframework.jdbc.core.RowCallbackHandler) rs -> counts.put(
+				+ "group by category_id", (org.springframework.jdbc.core.RowCallbackHandler) rs -> own.put(
 						rs.getObject("category_id", UUID.class), rs.getLong("n")));
+		List<CategoryRow> rows = jdbc.query("select id, title_en, title_bn, position, parent_id from lms_categories "
+				+ "where deleted_at is null order by position, title_en", (rs, rowNum) -> new CategoryRow(rs.getObject("id", UUID.class),
+						rs.getString("title_en"), rs.getString("title_bn"), rs.getInt("position"),
+						rs.getObject("parent_id", UUID.class)));
+		Map<UUID, List<UUID>> children = new HashMap<>();
+		for (CategoryRow row : rows) {
+			if (row.parentId() != null) {
+				children.computeIfAbsent(row.parentId(), key -> new ArrayList<>()).add(row.id());
+			}
+		}
 		List<LearnViews.Category> out = new ArrayList<>();
-		jdbc.query("select id, title_en, title_bn, position from lms_categories where deleted_at is null order by position, title_en",
-				(org.springframework.jdbc.core.RowCallbackHandler) rs -> {
-					UUID id = rs.getObject("id", UUID.class);
-					long count = counts.getOrDefault(id, 0L);
-					if (count > 0) {
-						out.add(new LearnViews.Category(id, rs.getString("title_en"), rs.getString("title_bn"), rs.getInt("position"),
-								count));
-					}
-				});
+		for (CategoryRow row : rows) {
+			long branch = 0;
+			for (UUID member : branchOf(row.id(), children)) {
+				branch += own.getOrDefault(member, 0L);
+			}
+			out.add(new LearnViews.Category(row.id(), row.titleEn(), row.titleBn(), row.position(), own.getOrDefault(row.id(), 0L),
+					row.parentId(), branch));
+		}
 		return out;
 	}
 
-	/** Published courses, filtered by category and by a text search over the titles and summaries (both languages). */
+	/** The category and every category under it, from the children map read once for the whole list. */
+	private static Set<UUID> branchOf(UUID id, Map<UUID, List<UUID>> children) {
+		Set<UUID> found = new LinkedHashSet<>();
+		Deque<UUID> pending = new ArrayDeque<>();
+		pending.add(id);
+		while (!pending.isEmpty()) {
+			UUID current = pending.poll();
+			if (found.add(current)) {
+				pending.addAll(children.getOrDefault(current, List.of()));
+			}
+		}
+		return found;
+	}
+
+	private record CategoryRow(UUID id, String titleEn, String titleBn, int position, UUID parentId) {
+	}
+
+	/**
+	 * Published courses, filtered by category and by a text search over the titles and summaries (both languages). With
+	 * {@code branch}, the category's subcategories count too (D4).
+	 */
 	@Transactional(readOnly = true)
-	public List<LearnViews.Card> courses(String category, String query) {
+	public List<LearnViews.Card> courses(String category, String query, boolean branch) {
 		Optional<UUID> student = LearnViewer.studentId();
 		String needle = query == null ? "" : query.toLowerCase().trim();
-		String wanted = category == null || category.isBlank() ? null : category.trim();
+		Set<UUID> wanted = wantedCategories(category, branch);
 		List<LearnViews.Card> out = new ArrayList<>();
 		for (UUID id : jdbc.queryForList("select id from lms_courses where status = 'PUBLISHED' order by created_at", UUID.class)) {
 			LmsCourseDraft draft = drafts.liveCourse(id);
-			if (wanted != null && (draft.categoryId() == null || !draft.categoryId().toString().equals(wanted))) {
+			if (wanted != null && (draft.categoryId() == null || !wanted.contains(draft.categoryId()))) {
 				continue;
 			}
 			if (!needle.isEmpty() && !searchText(draft).contains(needle)) {
@@ -86,6 +127,21 @@ public class LearnCatalogueService {
 			out.add(reader.card(id, draft, student, reader.isEnrolled(student, id)));
 		}
 		return out;
+	}
+
+	/** The categories a course filter accepts: none when there is no filter (null); an unknown id matches nothing. */
+	private Set<UUID> wantedCategories(String category, boolean branch) {
+		if (category == null || category.isBlank()) {
+			return null;
+		}
+		UUID id;
+		try {
+			id = UUID.fromString(category.trim());
+		}
+		catch (IllegalArgumentException e) {
+			return Set.of();
+		}
+		return branch ? tree.branch(id) : Set.of(id);
 	}
 
 	private static String searchText(LmsCourseDraft draft) {

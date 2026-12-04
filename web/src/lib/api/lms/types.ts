@@ -8,7 +8,7 @@ import type { PriceView, Role } from "@/lib/api/exam/types";
 
 export type LmsStaffRole = Exclude<Role, "STUDENT">;
 
-/** A course category (staff and public). */
+/** A course category (staff and public). A subcategory has the id of its parent (V113); a top-level one has null. */
 export interface LmsCategory {
   id: string;
   titleEn: string;
@@ -16,6 +16,9 @@ export interface LmsCategory {
   position: number;
   /** Published courses in it (public), or all courses (staff). */
   courseCount: number;
+  parentId: string | null;
+  /** Public only: the published courses in it and in every subcategory under it. */
+  branchCourseCount?: number;
 }
 
 /** A course instructor's display profile (D13). `userId` links a staff Instructor account, who then answers the course's Q&A. */

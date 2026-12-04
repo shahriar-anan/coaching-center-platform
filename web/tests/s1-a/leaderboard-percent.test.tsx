@@ -35,8 +35,32 @@ describe("staff leaderboard percent (D15)", () => {
         endAt: "2026-10-24T06:40:00Z",
         status: "PUBLISHED",
       },
-      [`GET /api/v1/live-exams/${EXAM}/leaderboard`]: {
-        rows: [{ name: "Rahim", rank: 1, score: 42, maximum: 50, percent: 84, passed: true }],
+      [`GET /api/v1/live-exams/${EXAM}/results-export`]: {
+        examId: EXAM,
+        titleEn: "Penal Code",
+        titleBn: "পেনাল কোড",
+        examType: "MCQ",
+        view: "live",
+        generatedAt: "2026-10-24T07:00:00Z",
+        rows: [
+          {
+            participantId: "11111111-0000-4000-8000-000000000042",
+            rank: 1,
+            name: "Rahim",
+            studentCode: "S042",
+            attemptKind: "LIVE",
+            attemptNo: 1,
+            status: "SUBMITTED",
+            tag: "PASS",
+            score: 42,
+            maximum: 50,
+            percent: 84,
+            submittedAt: "2026-10-24T06:20:00Z",
+            liveScore: null,
+            liveMaximum: null,
+            liveTag: null,
+          },
+        ],
       },
     });
     renderWithProviders(
@@ -63,8 +87,32 @@ describe("staff leaderboard percent (D15)", () => {
         endAt: "2026-10-24T06:40:00Z",
         status: "PUBLISHED",
       },
-      [`GET /api/v1/live-exams/${EXAM}/leaderboard`]: {
-        rows: [{ name: "Nazma", rank: 1, score: 0, maximum: 0, percent: null, passed: false }],
+      [`GET /api/v1/live-exams/${EXAM}/results-export`]: {
+        examId: EXAM,
+        titleEn: "Essay",
+        titleBn: "রচনা",
+        examType: "WRITTEN",
+        view: "live",
+        generatedAt: "2026-10-24T07:00:00Z",
+        rows: [
+          {
+            participantId: "11111111-0000-4000-8000-000000000043",
+            rank: 1,
+            name: "Nazma",
+            studentCode: "S043",
+            attemptKind: "LIVE",
+            attemptNo: 1,
+            status: "SUBMITTED",
+            tag: "FAIL",
+            score: 0,
+            maximum: 0,
+            percent: null,
+            submittedAt: "2026-10-24T06:20:00Z",
+            liveScore: null,
+            liveMaximum: null,
+            liveTag: null,
+          },
+        ],
       },
     });
     renderWithProviders(

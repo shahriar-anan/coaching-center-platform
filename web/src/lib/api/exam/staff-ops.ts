@@ -296,6 +296,73 @@ export async function downloadLeaderboardCsv(examId: string): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+/*
+ * Admin result lists (Master Admin and System Admin only). One view of the exam's results, as JSON for the page and as CSV or PDF
+ * for the download. The rows are the same in all three.
+ */
+export const RESULT_EXPORT_VIEWS = ["live", "retaken", "passed", "failed"] as const;
+export type ResultExportView = (typeof RESULT_EXPORT_VIEWS)[number];
+export type ResultExportTag = "PASS" | "FAIL" | "AWAITING" | "IN_PROGRESS";
+
+/** One row of `GET /api/v1/live-exams/{id}/results-export`. `rank` is set only in the live view; `score` and `percent` are null until a result is final. */
+export type ResultExportRow = {
+  participantId: string;
+  rank: number | null;
+  name: string;
+  studentCode: string;
+  attemptKind: "LIVE" | "ARCHIVED" | "RETAKE" | "PRACTICE" | string;
+  attemptNo: number;
+  status: string;
+  tag: ResultExportTag;
+  score: number | null;
+  maximum: number;
+  percent: number | null;
+  /** ISO UTC, or null when the attempt was not submitted. */
+  submittedAt: string | null;
+  liveScore: number | null;
+  liveMaximum: number | null;
+  liveTag: ResultExportTag | null;
+};
+
+export type ResultExportResponse = {
+  examId: string;
+  titleEn: string;
+  titleBn: string;
+  examType: ExamType;
+  view: ResultExportView;
+  generatedAt: string;
+  rows: ResultExportRow[];
+};
+
+export function isResultExportView(value: string): value is ResultExportView {
+  return (RESULT_EXPORT_VIEWS as readonly string[]).includes(value);
+}
+
+export function useResultExport(examId: string, view: ResultExportView) {
+  return useQuery({
+    queryKey: ["staffOps", "resultExport", examId, view],
+    queryFn: ({ signal }) =>
+      apiRequest<ResultExportResponse>(
+        `/api/v1/live-exams/${examId}/results-export?view=${encodeURIComponent(view)}`,
+        { signal },
+      ),
+    staleTime: 0,
+  });
+}
+
+/** One view as a file, the same rows as the page. The server names the file; the fallback is used only if it does not. */
+export async function downloadResultExport(examId: string, view: ResultExportView, format: "csv" | "pdf"): Promise<void> {
+  const { blob, fileName } = await apiFile(
+    `/api/v1/live-exams/${examId}/results-export.${format}?view=${encodeURIComponent(view)}`,
+  );
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName ?? `${view}.${format}`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Account calls. A changed phone returns `MeView`; the session is refreshed by the caller. */
 export function useChangePhone() {
   return useMutation({
