@@ -115,7 +115,7 @@ describe("staff leaderboard", () => {
       <Suspense fallback={null}>
         <LeaderboardPage params={resolved({ examId: EXAM })} />
       </Suspense>,
-      { user: fixtures.masterAdmin, route: `/staff/exams/${EXAM}/leaderboard` },
+      { user: fixtures.instructor, route: `/staff/exams/${EXAM}/leaderboard` },
     );
     expect((await screen.findAllByText("তারিখ পরে জানানো হবে")).length).toBeGreaterThan(0);
   });

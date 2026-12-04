@@ -1,5 +1,6 @@
 package com.coachingcenter.api.exams;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
@@ -37,6 +38,8 @@ public class LiveExamEvaluationController {
 
 	private final LiveExamLeaderboardService leaderboards;
 
+	private final LiveExamResultExportService resultExports;
+
 	private final LiveExamInstructorService examInstructors;
 
 	private final PermissionChecker permissions;
@@ -46,11 +49,12 @@ public class LiveExamEvaluationController {
 	private final AuditRecorder audit;
 
 	public LiveExamEvaluationController(LiveExamEvaluationService evaluations, LiveExamLeaderboardService leaderboards,
-			LiveExamInstructorService examInstructors, PermissionChecker permissions, PdfViewCopies viewCopies,
-			AuditRecorder audit) {
+			LiveExamResultExportService resultExports, LiveExamInstructorService examInstructors, PermissionChecker permissions,
+			PdfViewCopies viewCopies, AuditRecorder audit) {
 		this.viewCopies = viewCopies;
 		this.evaluations = evaluations;
 		this.leaderboards = leaderboards;
+		this.resultExports = resultExports;
 		this.examInstructors = examInstructors;
 		this.permissions = permissions;
 		this.audit = audit;
@@ -191,6 +195,41 @@ public class LiveExamEvaluationController {
 			.header("Content-Disposition", "attachment; filename=\"" + csv.fileName() + "\"")
 			.cacheControl(CacheControl.noCache().cachePrivate())
 			.body(csv.bytes());
+	}
+
+	/** One admin result view as JSON (Master Admin and System Admin only). {@code view}: live, retaken, passed or failed. */
+	@GetMapping("/api/v1/live-exams/{id}/results-export")
+	public LiveExamResultExportService.Export resultExport(@PathVariable UUID id,
+			@RequestParam(value = "view", required = false) String view) {
+		return resultExports.export(id, actor(), view);
+	}
+
+	@GetMapping("/api/v1/live-exams/{id}/results-export.csv")
+	public ResponseEntity<byte[]> resultExportCsv(@PathVariable UUID id,
+			@RequestParam(value = "view", required = false) String view) {
+		CurrentActor actor = actor();
+		LiveExamResultExportService.Export export = resultExports.export(id, actor, view);
+		return resultFile(id, export, resultExports.csv(export), "csv", MediaType.parseMediaType("text/csv; charset=UTF-8"));
+	}
+
+	@GetMapping("/api/v1/live-exams/{id}/results-export.pdf")
+	public ResponseEntity<byte[]> resultExportPdf(@PathVariable UUID id,
+			@RequestParam(value = "view", required = false) String view) throws IOException {
+		CurrentActor actor = actor();
+		LiveExamResultExportService.Export export = resultExports.export(id, actor, view);
+		return resultFile(id, export, resultExports.pdf(export), "pdf", MediaType.APPLICATION_PDF);
+	}
+
+	/** Audited by exam id, with the view and format in the metadata. */
+	private ResponseEntity<byte[]> resultFile(UUID id, LiveExamResultExportService.Export export,
+			LiveExamResultExportService.ExportFile file, String format, MediaType type) {
+		audit.record(AuditRecorder.LIVE_EXAM_LEADERBOARD_EXPORTED, AuditRecorder.LIVE_EXAM_ENTITY, id,
+				"{\"view\":\"" + export.view() + "\",\"format\":\"" + format + "\"}");
+		return ResponseEntity.ok()
+			.contentType(type)
+			.header("Content-Disposition", "attachment; filename=\"" + file.fileName() + "\"")
+			.cacheControl(CacheControl.noCache().cachePrivate())
+			.body(file.bytes());
 	}
 
 	/** The student's own marked PDF. {@code attempt} picks an attempt; without it, the latest released one. */
