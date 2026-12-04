@@ -21,6 +21,8 @@ import com.coachingcenter.api.lms.staff.LmsCategoryService.CategoryInput;
 import com.coachingcenter.api.lms.staff.LmsCategoryService.CategoryOrder;
 import com.coachingcenter.api.lms.staff.LmsCategoryService.CategoryView;
 
+import tools.jackson.databind.JsonNode;
+
 /** Course categories for the staff screens (contracts section 3). Reading needs LMS_READ; every change needs LMS_EDIT. */
 @RestController
 public class LmsCategoryController {
@@ -47,17 +49,18 @@ public class LmsCategoryController {
 		return categories.create(body);
 	}
 
+	/** The body may leave out {@code parentId}: then the category keeps its parent. Sent as null, it moves to the top. */
 	@PutMapping("/api/v1/staff/lms/categories/{id}")
-	public CategoryView update(@PathVariable UUID id, @RequestBody CategoryInput body) {
+	public CategoryView update(@PathVariable UUID id, @RequestBody JsonNode body) {
 		require(permissions, Permissions.LMS_EDIT);
-		return categories.update(id, body);
+		return categories.update(id, input(body), body.has("parentId"));
 	}
 
 	@PostMapping("/api/v1/staff/lms/categories/order")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void order(@RequestBody CategoryOrder body) {
 		require(permissions, Permissions.LMS_EDIT);
-		categories.reorder(body.ids());
+		categories.reorder(body.parentId(), body.ids());
 	}
 
 	@DeleteMapping("/api/v1/staff/lms/categories/{id}")
@@ -65,6 +68,27 @@ public class LmsCategoryController {
 	public void delete(@PathVariable UUID id) {
 		require(permissions, Permissions.LMS_EDIT);
 		categories.delete(id);
+	}
+
+	private static CategoryInput input(JsonNode body) {
+		return new CategoryInput(text(body, "titleEn"), text(body, "titleBn"), parent(body));
+	}
+
+	private static String text(JsonNode body, String field) {
+		return body.has(field) && !body.get(field).isNull() ? body.get(field).asText() : null;
+	}
+
+	private static UUID parent(JsonNode body) {
+		String value = text(body, "parentId");
+		if (value == null) {
+			return null;
+		}
+		try {
+			return UUID.fromString(value);
+		}
+		catch (IllegalArgumentException e) {
+			throw LmsStaffSupport.validation("parentId", "Choose a category.");
+		}
 	}
 
 }

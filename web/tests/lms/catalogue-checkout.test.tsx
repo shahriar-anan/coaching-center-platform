@@ -1,7 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/messages/en/courses";
-import { CourseCatalogPage } from "@/components/lms/student/catalog-page";
+import { CoursesDoorPage } from "@/components/lms/student/courses-door-page";
+import { CourseCategoryPage } from "@/components/lms/student/course-category-page";
 import { CheckoutPage } from "@/components/lms/student/checkout-page";
 import type { LmsCategory, LmsCourseDetail } from "@/lib/api/lms/types";
 import { fixtures, renderWithProviders } from "../helpers";
@@ -29,16 +30,20 @@ function startOf(template: string): RegExp {
 
 beforeEach(() => {
   start.mutate.mockReset();
-  data.categories = [{ id: "cat1", titleEn: "Science", titleBn: "বিজ্ঞান", position: 0, courseCount: 1 }];
+  data.categories = [{ id: "cat1", titleEn: "Science", titleBn: "বিজ্ঞান", position: 0, courseCount: 1, parentId: null }];
   data.courses = [courseCard()];
   data.detail = courseDetail();
 });
 
-describe("course catalogue (plan section 10)", () => {
-  it("lists the published courses under their category", () => {
-    renderWithProviders(<CourseCatalogPage />, { locale: "en" });
-    expect(screen.getAllByText("Course one").length).toBeGreaterThan(0);
+describe("course catalogue (plan section 10, V113 doors)", () => {
+  it("the Courses door lists its top-level categories", () => {
+    renderWithProviders(<CoursesDoorPage />, { locale: "en" });
     expect(screen.getAllByText("Science").length).toBeGreaterThan(0);
+  });
+
+  it("a category lists its published courses", () => {
+    renderWithProviders(<CourseCategoryPage categoryId="cat1" />, { locale: "en" });
+    expect(screen.getAllByText("Course one").length).toBeGreaterThan(0);
   });
 });
 

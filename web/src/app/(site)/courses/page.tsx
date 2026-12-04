@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { CourseCatalogPage } from "@/components/lms/student/catalog-page";
+import { CoursesDoorPage } from "@/components/lms/student/courses-door-page";
 
 export const metadata: Metadata = { title: "Courses" };
 
 export default function Courses() {
-  return <CourseCatalogPage />;
+  return <CoursesDoorPage />;
 }
