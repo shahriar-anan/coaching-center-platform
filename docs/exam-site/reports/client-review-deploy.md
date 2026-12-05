@@ -736,3 +736,46 @@ Rollback (the old jar runs on the same schema; roll the API and website back **t
 - **Course video or landing only:** website alone.
 - Left behind by a rollback: a phone saved at payment stays; a student who registered without a phone cannot start an exam on the old code until
   they add one; routines uploaded stay; the CSV route disappears with its button.
+
+## Course subcategories and admin result lists with CSV and PDF, 5 December 2026 (Dhaka)
+
+API and website, **migration V113** (Flyway 112 → 113), no env change. Release code `874ac8fd` (`demo/client-review`, the merge of
+`test/courses-exports`, which merged `feat/course-subcategories` `65d5cd9f` and `feat/admin-result-exports` `9e2fb74d`). Released by the agent on
+Shahriar's go, 06:09 to 06:11 Dhaka (00:09 to 00:11 UTC). Plan: [../../merge-test/RELEASE-PLAN.md](../../merge-test/RELEASE-PLAN.md).
+
+- **Ships:**
+  - Course categories nest at any depth. `/courses` is a door with search and category cards; `/courses/c/[id]` has breadcrumbs,
+    subcategory cards, All / Free / Enrolled and "include subcategories"; course page breadcrumbs show the path. The staff course
+    categories screen is a tree with a parent picker; a cycle, deleting a parent and deleting a category with courses are refused (409).
+  - Empty course categories now show "Coming soon" to students (before, hidden).
+  - Staff leaderboard for Master Admin and System Admin: Live board (ranked, Pass/Fail), Retaken, Passed, Failed; each downloads as CSV or
+    PDF (Noto Sans Bengali embedded); audited as `LIVE_EXAM_LEADERBOARD_EXPORTED` with view and format. Instructors keep the merit list, no
+    download. Student leaderboard unchanged; the old `leaderboard.csv` route kept.
+- **Tests:** full API suite on a fresh database: 1,725 run, 0 failures (one run). Website: full suite 361 files, 2,437 tests, all pass; type
+  check clean; lint 7 errors, all in files this release does not touch; production build passes. Browser check (headless Chrome, scratch
+  copy of the sample): [../../merge-test/BROWSER-CHECK-REPORT.md](../../merge-test/BROWSER-CHECK-REPORT.md). Not run: OpenAPI type check, a
+  Bangla pass of the new pages, Shahriar's real-screen pass.
+- **Before:** live state re-checked (jar `abeca32b…`, build `QcyytCa9puney6u3Q0sxy`, Flyway 112, 0 failed, services active, 82 GB free, 6.3 GB
+  RAM available); 0 sittings in progress and 0 orders in the last 5 minutes at the swap; live preflight 0 failed.
+- **Backups** (stamp `20261205-000848`): `/var/backups/coaching/coaching-pre-v113-20261205-000848.dump` (9,514,955 bytes, 771 entries, 115
+  table data, SHA-256 `baa983c0…`), `api.jar.before-v113-20261205-000848` (`abeca32b…`), `/etc/coaching-api.env.before-v113-20261205-000848`
+  (`8b7ab483…`); dump and env also in `F:\cc-releases\backup-pre-v113-20261205-000848\` (SHA-256 checked).
+- **Jar:** `F:\cc-releases\api-874ac8fd.jar`, SHA-256 `9dd0c572f9423b358f33fb44dd377823e99b5af8f439f91cb3bacd3c2062fc08` (113 migrations).
+  Stopped 00:09:45 UTC, "Successfully validated 113 migrations", 1 applied (V113 `lms category parent`, success), started in 30.2 s, 0 errors.
+- **Website:** `F:\cc-releases\web-874ac8fd.tgz` (SHA-256 `b91bfe57…dfb308`), build `LNTuj3775L7ydpP_mhAcY`, built with
+  `OFFLINE_ADMISSION=1 COURSES=1`; dry run passed; swapped 00:10:30 UTC, up after 1 s. Previous release: `/opt/coaching-web.before-20261205-001030`.
+- **Checks after (agent):** `/`, `/courses`, `/exams`, `/admission`, `/mcq`, `/written`, `/packages`, `/login`, `/register` and admin `/login`
+  200; `<html lang="en">`; new build id served; `results-export` (JSON, CSV, PDF) and `leaderboard.csv` answer 401 without a sign-in; public
+  categories 3 (all top level), courses 4, a category page 200 and `branch=true` answers; PDF worker 1,321,391 bytes; Flyway 113, 0 failed;
+  **row counts of every table and content hashes of 32 money, grant, enrolment and course tables identical before and after** (only the jar,
+  build and Flyway lines differ); live preflight 0 failed; 0 API errors, 0 website errors, 0 nginx 5xx since the release (the one 5xx in the
+  log is from 4 Dec 11:55 UTC); 6 PDFBox "fallback font" warnings at start, the same kind as before (44 in the previous 7 days).
+- **Visible change to tidy (Shahriar's call, after the release):** `Dev Course Category` (1 unpublished course) now shows to students as
+  "Coming soon". Rename or delete it on the staff screen (move its course first).
+- **Not checked by the agent** (needs a sign-in or a real screen): the leaderboard tabs and a CSV and PDF on a real exam as Master Admin, an
+  instructor without buttons, `/courses` in Bangla and on a phone, the staff tree and a refused delete's message text.
+
+Rollback (the old jar runs on V113; it never reads `parent_id`):
+- **API:** stop `coaching-api`, copy `/opt/coaching-api/api.jar.before-v113-20261205-000848` over `api.jar`, start it.
+- **Website:** `deploy-web.ps1 -Package F:\cc-releases\web-940d25fe.tgz`, or put `/opt/coaching-web.before-20261205-001030` back.
+- Roll both back together (the new website calls routes the old API lacks). Subcategories made after the release show flat on the old website.
