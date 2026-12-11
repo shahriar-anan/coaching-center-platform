@@ -40,7 +40,7 @@ function categoryCountText(node: CategoryNode, { t, locale }: Pick<ReturnType<ty
 function CategoryCard({ door, node }: { door: Door; node: CategoryNode }) {
   const { t, locale } = useLocale();
   return (
-    <Card href={categoryPath(door, node.id)}>
+    <Card href={categoryPath(door, node.id)} className="h-full">
       <p className="text-card-title font-bold">{pickTitle(node, locale)}</p>
       <p className="text-body text-muted">{categoryCountText(node, { t, locale })}</p>
     </Card>
@@ -80,9 +80,9 @@ export function DoorPage({ door, categoryId }: { door: Door; categoryId?: string
           door={door}
           categories={
             roots.length ? (
-              <div className="grid gap-3">
+              <div className="grid gap-3 md:grid-cols-2">
                 {roots.map((node, index) => (
-                  <Reveal key={node.id} index={index}>
+                  <Reveal key={node.id} index={index} className="h-full">
                     <CategoryCard door={door} node={node} />
                   </Reveal>
                 ))}

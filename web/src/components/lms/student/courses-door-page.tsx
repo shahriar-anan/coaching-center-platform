@@ -90,9 +90,9 @@ function CoursesDoor() {
         ) : (
           <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
             <CategoryList roots={roots} />
-            <section aria-label={t("courses.catalog.categories")} className="grid gap-3">
+            <section aria-label={t("courses.catalog.categories")} className="grid gap-3 md:grid-cols-2">
               {roots.map((category, index) => (
-                <Reveal key={category.id} index={index}>
+                <Reveal key={category.id} index={index} className="h-full">
                   <CategoryCard category={category} all={all} />
                 </Reveal>
               ))}
@@ -114,11 +114,6 @@ function CategoryList({ roots }: { roots: LmsCategory[] }) {
   return (
     <nav aria-label={t("catalog.list.categories")} className="hidden lg:block">
       <ul className="grid gap-1">
-        <li>
-          <Link href="/courses" aria-current="true" className={cn(linkClass, "font-bold text-text", fx.rowBarOn)}>
-            {t("catalog.list.all")}
-          </Link>
-        </li>
         {roots.map((category) => (
           <li key={category.id}>
             <Link href={coursesCategoryHref(category.id)} className={cn(linkClass, "text-muted fx:hover:text-text", fx.rowBar, fx.tint)}>
@@ -141,7 +136,7 @@ export function CategoryCard({ category, all }: { category: LmsCategory; all: Lm
     courses === 1 ? t("courses.catalog.countOne") : courses > 1 ? t("courses.catalog.count", { count: formatNumber(courses, locale) }) : null,
   ].filter((part): part is string => part !== null);
   return (
-    <Card href={coursesCategoryHref(category.id)}>
+    <Card href={coursesCategoryHref(category.id)} className="h-full">
       <p className="text-card-title font-bold">{pickTitle(category, locale)}</p>
       <p className="text-body text-muted">{parts.length ? parts.join(" · ") : t("courses.catalog.comingSoon")}</p>
     </Card>
