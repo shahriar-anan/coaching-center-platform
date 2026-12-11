@@ -12,8 +12,8 @@ A new orchestrator session reads this first, then README.md (how), PLAN.md (what
 | Wave 1: U1 foundations | Done 11 Dec by the orchestrator (21bd301b..33b7823c). Build passed; CSS 114,924 bytes; `fx:` rules after the card shadow; `data-calm` in the CSS. |
 | Wave 2: U2a, U2b, U2c, then Review 1 | Merged 11 Dec, with two follow-ups (disabled star, dialog close animation). Build passed; CSS 126,738 bytes. Review 1 became this build check (Shahriar: no stops). |
 | Wave 3: U3, U4a, U5, then U4b, U4c, then Review 2 | All merged 11 Dec, with follow-ups: admin sidebar keeps its own hover and bar; packages phone gap; results score unwrapped; leaderboard podium stripes via a new Table `rowClassName`. Build passed; CSS 132,607 bytes. |
-| Wave 4: U6a, U6b, checks, then Review 3 | U6b and U6a running. |
-| Tests (19 class-checking files) | Only when Shahriar says |
+| Wave 4: U6a, U6b, checks, then Review 3 | Merged 11 Dec. Final checks 12 Dec: `tsc` clean; eslint only the 3 older problems; full web suite 362 files / 2,446 tests pass; production build passes, CSS 131,471 bytes (baseline 109,295). **Waiting for Shahriar's UI check (Review 3).** |
+| Tests | Run 12 Dec at Shahriar's word (all waves, then the suite). The 19 class-checking files passed unchanged; the paper tests passed unchanged. Updated: landing/site-menu, landing/coming-soon, lms/course-subcategories, student-footer/footer. New: tests/ui-overhaul/overhaul.test.tsx. |
 | Merge into `demo/client-review`, release | Needs a separate go |
 
 ## Decisions (fill in as answered)
@@ -92,3 +92,10 @@ When launching U3, U4a, U4b or U4c, copy the answers that agent needs to the top
 - 11 Dec: Shahriar: do not stop between steps or waves. Reviews 1 and 2 become orchestrator build checks; implement everything, then run the web suite and the needed tests, and report so he can check the UI (Review 3 is his check at the end).
 - 11 Dec: wave 2 and U4c merged. U3, U4a and U5 launched.
 - 11 Dec: wave 3 merged and built. Known, not ours: eslint error in my-exams-page.tsx:42 (setState in effect) exists at d519cedf.
+- 12 Dec: all waves merged, suite green, build green. Not browser-checked by anyone. Agent worktrees `F:\cc-wt\ui-u2a..u6b` still exist (remove only on Shahriar's word).
+
+## To look at it (Shahriar)
+1. Stop other dev servers on 3000 and 8092 first (the dev API accepts browser calls from port 3000 only).
+2. API on 8092 per memory dev-server-start (sample DB, SEED_DEV=false, COURSES_ENABLED=true).
+3. In `F:\cc-wt\ui-overhaul\web`: `$env:NEXT_PUBLIC_COURSES="1"; $env:NEXT_PUBLIC_OFFLINE_ADMISSION="1"; npx next dev --webpack -p 3000`. The worktree already has the env files and the node_modules link. If a route 404s: stop, delete `web\.next\dev`, start again.
+4. The pdf worker test needs `node scripts/copy-pdfjs-assets.mjs` first (npm run dev does it).
