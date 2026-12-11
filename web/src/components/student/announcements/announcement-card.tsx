@@ -4,6 +4,8 @@ import { useId, useState } from "react";
 import { Megaphone } from "lucide-react";
 import { announcementText, isLongBody, previewBody } from "@/app/(site)/notices/_components/announcement";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 import { useMyAnnouncements, type AnnouncementKind, type MyAnnouncement } from "@/lib/api/exam/announcements";
 import { formatDate } from "@/lib/format";
@@ -73,7 +75,7 @@ function AnnouncementItem({ announcement }: { announcement: MyAnnouncement }) {
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
-          className="justify-self-start font-semibold text-accent underline underline-offset-4"
+          className={cn("justify-self-start font-semibold text-accent underline underline-offset-4", fx.transition, fx.tint, fx.press)}
         >
           {expanded ? t("announcements.readLess") : t("announcements.readMore")}
         </button>
