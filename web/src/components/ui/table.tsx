@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export type Column<T> = {
@@ -70,7 +71,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, loading, empty }: 
                 onClick={clickable ? () => onRowClick?.(row) : undefined}
                 className={cn(
                   "border-b border-border-control/60 last:border-0 even:bg-bg hover:bg-accent/10",
-                  clickable && "cursor-pointer",
+                  clickable && cn("cursor-pointer", fx.transition, fx.tint, fx.rowBar),
                 )}
               >
                 {columns.map((col) => (
@@ -98,7 +99,7 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, loading, empty }: 
             onClick={clickable ? () => onRowClick?.(row) : undefined}
             className={cn(
               "grid gap-2 rounded-card border border-border bg-card p-4",
-              clickable && "cursor-pointer active:bg-bg",
+              clickable && cn("cursor-pointer active:bg-bg", fx.transition, fx.press, fx.borderAccent),
             )}
           >
             {columns.filter((col) => !col.mobileHidden).map((col) => (

@@ -45,8 +45,8 @@ export function SearchInput({
   }, [draft, value, onChange]);
 
   return (
-    <div className={cn("relative", className)}>
-      <Search aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" />
+    <div className={cn("group relative", className)}>
+      <Search aria-hidden="true" className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted fx-transition fx:group-focus-within:text-text-accent" />
       <TextInput
         id={id}
         type="search"

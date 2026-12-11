@@ -35,8 +35,8 @@ export function Field({ label, hint, error, required, reserveHint, children }: F
     : children;
 
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-label font-medium text-text">
+    <div className="group grid gap-1.5">
+      <label htmlFor={id} className="text-label font-medium text-text fx-transition fx:group-focus-within:text-text-accent">
         {label}
         {required ? (
           <span className="ms-1 text-muted" aria-hidden="true">

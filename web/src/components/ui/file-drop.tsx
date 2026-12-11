@@ -121,8 +121,9 @@ export function FileDrop({
         onDrop={onDrop}
         className={cn(
           // One column that can shrink, so a long file name is cut short rather than pushing the box wider than the card.
-          "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-card border-2 border-dashed bg-card p-5 transition-colors duration-150",
+          "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-card border-2 border-dashed bg-card p-5 transition-colors fx-transition duration-150",
           dragging ? "border-accent" : "border-border-control hover:border-accent",
+          dragging && "fx:border-accent fx:bg-accent/10",
           shownError && "border-danger",
         )}
       >
