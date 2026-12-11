@@ -152,11 +152,9 @@ export function ResultsHub() {
                     <div className="flex flex-wrap items-center gap-2">
                       {tab === "results" ? (
                         <Pill tone={row.passed ? "ok" : "muted"}>
-                          <span className="inline-flex min-w-12 items-center justify-center rounded-full bg-accent/10 px-2 py-1 text-label font-semibold text-text-accent">
-                            {isMissing(row.score)
-                              ? t("result.stat.none")
-                              : t("result.stat.score", { score: n(row.score), maximum: n(row.maximum) })}
-                          </span>
+                          {isMissing(row.score)
+                            ? t("result.stat.none")
+                            : t("result.stat.score", { score: n(row.score), maximum: n(row.maximum) })}
                           {" · "}
                           {row.passed ? t("result.outcome.passed") : t("result.outcome.failed")}
                         </Pill>
