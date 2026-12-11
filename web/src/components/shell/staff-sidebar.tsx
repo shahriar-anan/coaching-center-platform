@@ -5,14 +5,17 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Logo } from "@/components/shell/logo";
 import { activeNavFor, groupStaffNav, type StaffNavChild, type StaffNavItem, type StaffNavKey } from "@/components/shell/staff-nav";
 import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 
-const ROW =
-  "relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label text-sidebar-text transition-colors hover:bg-sidebar-hover";
+const ROW = cn(
+  "group relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label text-sidebar-text fx-transition hover:bg-sidebar-hover",
+  fx.tint,
+);
 const CURRENT = "bg-sidebar-active font-semibold text-sidebar-on-active hover:bg-sidebar-active";
 
 /** The bar on the left edge of the current item. Colour alone does not mark it, so screen readers also get `aria-current`. */
@@ -46,7 +49,7 @@ function NavEntry({
   const body = (
     <>
       {current ? <CurrentBar /> : null}
-      <Icon aria-hidden="true" className="size-5 shrink-0" />
+      <Icon aria-hidden="true" className="size-5 shrink-0 fx-transition fx:group-hover:translate-x-0.5" />
       {/* A long label (such as "Staff and online instructor pay") wraps onto a second line instead of being cut off. */}
       <span className={cn("min-w-0 flex-1 py-1.5 text-start leading-snug break-words line-clamp-2", collapsed && "sr-only")}>{label}</span>
       {badge}
@@ -62,7 +65,7 @@ function NavEntry({
           aria-expanded={open}
           aria-controls={listId}
           onClick={onToggle}
-          className={cn(ROW, current && (currentChild ? "font-semibold text-sidebar-on-active" : CURRENT))}
+          className={cn(ROW, current && fx.rowBarOn, current && (currentChild ? "font-semibold text-sidebar-on-active" : CURRENT))}
         >
           {body}
           <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
@@ -101,7 +104,7 @@ function NavEntry({
       onClick={onNavigate}
       aria-current={current ? "page" : undefined}
       title={collapsed ? label : undefined}
-      className={cn(ROW, collapsed && "justify-center px-0", current && CURRENT)}
+      className={cn(ROW, collapsed && "justify-center px-0", current && CURRENT, current && fx.rowBarOn)}
     >
       {body}
     </Link>
@@ -180,11 +183,11 @@ export function StaffNavList({
                 count > 0 ? (
                   collapsed ? (
                     <>
-                      <span aria-hidden="true" className="absolute end-2 top-2 size-2.5 rounded-full bg-warn-fill" />
+                      <span key={count} aria-hidden="true" className="absolute end-2 top-2 size-2.5 rounded-full bg-warn-fill fx:animate-pop" />
                       <span className="sr-only">{countLabel}</span>
                     </>
                   ) : (
-                    <span className="min-w-6 rounded-full bg-warn-fill px-2 text-center text-pill font-bold tabular-nums text-on-warn">
+                    <span key={count} className="min-w-6 rounded-full bg-warn-fill px-2 text-center text-pill font-bold tabular-nums text-on-warn fx:animate-pop">
                       <span aria-hidden="true">{shown}</span>
                       <span className="sr-only">{countLabel}</span>
                     </span>
