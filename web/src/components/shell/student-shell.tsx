@@ -29,6 +29,7 @@ import { Drawer } from "@/components/ui/drawer";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { UnsavedChangesDialog } from "@/components/shell/unsaved-changes-dialog";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { admissionRedirect, isLockedOut } from "@/lib/admission/gate";
 import { useMyAdmissions } from "@/lib/api/exam/my-admission";
 
@@ -128,6 +129,15 @@ const LEARN_PATH = /^\/courses\/[^/]+\/learn\/[^/]+\/?$/;
 
 /** The category pages (`/mcq/c/<id>`, `/written/c/<id>`): from desktop width up the subcategories sit beside the exam list. */
 const CATEGORY_PATH = /^\/(mcq|written)\/c\//;
+
+/** The list pages (packages, courses, MCQ, Written and exams): from desktop width up they take the 1024 px column. */
+const LIST_PATH = /^\/(packages|courses|mcq|written|exams)\/?$/;
+
+/** A course category page (`/courses/c/<id>`): the same 1024 px column from desktop width up as the list pages. */
+const COURSE_CATEGORY_PATH = /^\/courses\/c\//;
+
+/** The sign-in pages: from desktop width up they take the 1024 px column, for the two-column layout (U4c). */
+const AUTH_PATH = /^\/(login|register|forgot-password|reset-password|activate|code|set-phone)(\/|$)/;
 
 function hidesTabBar(pathname: string): boolean {
   return SITTING_PATH.test(pathname);
@@ -279,16 +289,19 @@ function TabBar() {
                 prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-0.5 text-pill font-medium",
+                  "flex h-full flex-col items-center justify-center gap-0.5 text-pill font-medium fx-transition",
+                  fx.press,
                   active ? "text-text-accent" : "text-muted",
                 )}
               >
-                <span className="relative inline-flex">
+                {/* The current tab's icon sits in a pill: a second cue beside the colour. */}
+                <span className={cn("relative inline-flex", active && "rounded-full px-4 py-1 fx:bg-accent/15 fx:animate-grow-in")}>
                   <Icon aria-hidden="true" className={cn("size-5", active && "text-accent")} />
                   {tab.key === "notices" && unreadCount > 0 ? (
                     <span
+                      key={unreadCount}
                       aria-hidden="true"
-                      className="absolute -end-2 -top-1.5 flex min-w-4 items-center justify-center rounded-full bg-warn-fill px-1 text-pill text-on-warn tabular-nums"
+                      className="absolute -end-2 -top-1.5 flex min-w-4 items-center justify-center rounded-full bg-warn-fill px-1 text-pill text-on-warn tabular-nums fx:animate-pop"
                     >
                       {formatNumber(unreadCount, locale)}
                     </span>
@@ -428,6 +441,8 @@ export function StudentShell({ children }: { children: ReactNode }) {
   const wide = pathname === "/";
   const coursePage = COURSE_PAGE_PATH.test(pathname);
   const roomy = !wide && !DETAIL_PATH.test(pathname) && !coursePage;
+  // From desktop width up these pages' inner column is 1024 px, not 768 px (D1, U3).
+  const wideList = LIST_PATH.test(pathname) || COURSE_CATEGORY_PATH.test(pathname) || CATEGORY_PATH.test(pathname) || AUTH_PATH.test(pathname);
   const column = wide ? "max-w-6xl" : roomy ? "max-w-5xl" : "max-w-[760px]";
   // The top bar needs the wider header from large width up; the content column stays 760 px on detail pages.
   // The landing page's eight links need a wider bar than the content column, so its header takes the full 1280 px.
@@ -539,7 +554,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
         )}
       >
         {/* Lists and cards sit in a centred 768 px column; the sitting paper keeps the full frame. */}
-        {roomy && !theatre && !SITTING_PATH.test(pathname) ? <div className={cn("mx-auto w-full max-w-3xl", CATEGORY_PATH.test(pathname) && "lg:max-w-5xl")}>{content}</div> : content}
+        {roomy && !theatre && !SITTING_PATH.test(pathname) ? <div className={cn("mx-auto w-full max-w-3xl", wideList && "lg:max-w-5xl")}>{content}</div> : content}
       </main>
       {footer !== "none" ? <SiteFooter tabBarInset={showTabs} /> : null}
       </div>
