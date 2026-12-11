@@ -165,7 +165,7 @@ export function PackagesPage() {
 
       <div className="mt-5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
         <CategoryList roots={roots} current={filter.categoryId} onPick={(categoryId) => update({ ...filter, categoryId })} />
-        <div className="mt-5 grid gap-5 lg:mt-0">
+        <div className="grid gap-5">
           {packages.isPending ? (
             <Skeleton variant="card" count={4} />
           ) : packages.isError && !packages.data ? (
