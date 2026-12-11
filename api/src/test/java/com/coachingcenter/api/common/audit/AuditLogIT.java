@@ -511,6 +511,7 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"PUT /api/v1/staff/reviews/{id}/featured",
 			// LMS-S: online courses, staff authoring (S1: categories, instructors, uploads)
 			"GET /api/v1/staff/lms/categories",
+			"GET /api/v1/staff/lms/categories/{id}",
 			"POST /api/v1/staff/lms/categories",
 			"PUT /api/v1/staff/lms/categories/{id}",
 			"DELETE /api/v1/staff/lms/categories/{id}",
