@@ -103,7 +103,7 @@ function Breakdown({ counts, total }: { counts: StarCounts; total: number }) {
 function Comment({ review }: { review: PublicReview }) {
   const { t, locale } = useLocale();
   return (
-    <article className="grid gap-2 rounded-card border border-border bg-card p-4">
+    <article className="grid gap-2 rounded-card border border-border bg-card p-4 fx-transition fx:hover:shadow-elev-2">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Avatar src={review.photoUrl ? apiUrl(review.photoUrl) : null} name={review.name} size={36} />
         <span className="font-semibold text-text">{review.name}</span>
