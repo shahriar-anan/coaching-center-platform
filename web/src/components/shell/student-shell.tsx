@@ -18,8 +18,8 @@ import {
 } from "@/components/shell/student-sidebar";
 import { SiteFooter, type FooterVariant } from "@/components/shell/site-footer";
 import { LocaleMenuItem, LocalePill, ThemeMenuItem, ThemePill } from "@/components/shell/pills";
-import { SiteMenu, SiteNavDropdown, useSiteNav } from "@/components/shell/site-menu";
-import { navBar, navBarOn } from "@/components/shell/nav-panels";
+import { SiteMenu, useSiteNav } from "@/components/shell/site-menu";
+import { CoursesPanel, ExamsPanel, navBar, navBarOn } from "@/components/shell/nav-panels";
 import { NoticeBell } from "@/components/student/notice-bell";
 import { ProfileAvatar } from "@/components/student/profile-avatar";
 import { formatNumber } from "@/lib/format";
@@ -350,13 +350,21 @@ function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
       <ul className="flex items-center gap-4 whitespace-nowrap text-label font-semibold text-muted">
         {items.map((item) => {
           if ("types" in item) {
+            const active = item.types.some((type) => isActive(pathname, type.href));
             return (
               <li key={item.label}>
-                <SiteNavDropdown label={item.label} types={item.types} onOpenChange={onOpenChange} />
+                <ExamsPanel label={item.label} active={active} onOpenChange={onOpenChange} />
               </li>
             );
           }
           const active = isActive(pathname, item.href);
+          if (item.href === "/courses") {
+            return (
+              <li key={item.label}>
+                <CoursesPanel label={item.label} active={active} onOpenChange={onOpenChange} />
+              </li>
+            );
+          }
           return (
             <li key={item.label}>
               <Link
@@ -426,13 +434,17 @@ export function StudentShell({ children }: { children: ReactNode }) {
   // With the side menu showing, the header fills the column beside it, so its toggle sits at the menu's edge.
   const theatre = LEARN_PATH.test(pathname);
   const sidebarApplies = student && !EXAM_PATH.test(pathname) && !coursePage && !theatre && !pending && !wide;
+  // The link row (WideNav) shows on the landing page, and for visitors on every other page but the paper (D5, from xl up).
+  const wideNav = wide || (!signedIn && !sitting);
   const headerColumn = student && !wide
     ? sidebarApplies
       ? "max-w-none"
       : "max-w-[760px] lg:max-w-5xl"
     : wide
       ? "max-w-7xl"
-      : column;
+      : wideNav
+        ? cn(column, "xl:max-w-7xl")
+        : column;
   const footer = footerVariant(pathname);
   // The side menu is for signed-in students outside the exam pages, from desktop width up. On the server and on the
   // first render the menu is expanded; the browser then reads the stored choice, as the staff menu does.
@@ -496,8 +508,8 @@ export function StudentShell({ children }: { children: ReactNode }) {
             />
           ) : null}
           {/* The side menu carries the logo from desktop width up, so the header shows it only where there is no menu. */}
-          <Logo phoneMark className={cn(wide && "xl:shrink-0", sidebarApplies && "lg:hidden", drawerApplies && "max-lg:me-auto")} />
-          {wide ? <WideNav onOpenChange={header.pin} /> : null}
+          <Logo phoneMark className={cn(wideNav && "xl:shrink-0", sidebarApplies && "lg:hidden", drawerApplies && "max-lg:me-auto")} />
+          {wideNav ? <WideNav onOpenChange={header.pin} /> : null}
           {student && !pending && !wide ? <StudentLinks className={sidebarApplies ? "lg:hidden" : undefined} /> : null}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {signedIn && session.user.role === "STUDENT" ? <NoticeBell /> : null}

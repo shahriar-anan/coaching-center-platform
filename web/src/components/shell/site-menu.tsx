@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ChevronDown } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { LocaleMenuItem, ThemeMenuItem } from "@/components/shell/pills";
 import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
@@ -49,33 +48,6 @@ function SiteMenuLink({ label, href }: NavLink) {
         {label}
       </Link>
     </DropdownMenu.Item>
-  );
-}
-
-/** The Exam entry in the desktop bar: a button that opens the two exam types. It looks like the other links. */
-export function SiteNavDropdown({
-  label,
-  types,
-  onOpenChange,
-}: {
-  label: string;
-  types: NavLink[];
-  onOpenChange: (open: boolean) => void;
-}) {
-  return (
-    <DropdownMenu.Root onOpenChange={onOpenChange}>
-      <DropdownMenu.Trigger className="inline-flex items-center gap-1 hover:text-text data-[state=open]:text-text">
-        {label}
-        <ChevronDown aria-hidden="true" className="size-4" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content align="start" sideOffset={6} className={MENU_PANEL}>
-          {types.map((type) => (
-            <SiteMenuLink key={type.href} {...type} />
-          ))}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
   );
 }
 
