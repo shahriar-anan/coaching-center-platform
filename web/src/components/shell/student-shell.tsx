@@ -18,16 +18,18 @@ import {
 } from "@/components/shell/student-sidebar";
 import { SiteFooter, type FooterVariant } from "@/components/shell/site-footer";
 import { LocaleMenuItem, LocalePill, ThemeMenuItem, ThemePill } from "@/components/shell/pills";
-import { SiteMenu, SiteNavDropdown, useSiteNav } from "@/components/shell/site-menu";
+import { SiteMenu, useSiteNav } from "@/components/shell/site-menu";
+import { CoursesPanel, ExamsPanel, navBar, navBarOn } from "@/components/shell/nav-panels";
 import { NoticeBell } from "@/components/student/notice-bell";
 import { ProfileAvatar } from "@/components/student/profile-avatar";
 import { formatNumber } from "@/lib/format";
 import { useUnreadCount } from "@/lib/api/exam/notices";
 import { IconButton } from "@/components/ui/icon-button";
-import { Dialog } from "@/components/ui/dialog";
+import { Drawer } from "@/components/ui/drawer";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { UnsavedChangesDialog } from "@/components/shell/unsaved-changes-dialog";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { admissionRedirect, isLockedOut } from "@/lib/admission/gate";
 import { useMyAdmissions } from "@/lib/api/exam/my-admission";
 
@@ -62,21 +64,25 @@ const EXAM_PATH = /^\/(exam|mcq|written)(\/|$)/;
 /** Scrolling down this far (px) hides the header; scrolling back up a few px shows it again. */
 const HIDE_AFTER = 64;
 const SCROLL_STEP = 6;
+/** Past this many px (of scroll) the header shows its shadow. */
+const SCROLLED_AFTER = 4;
 
 /**
  * Hides the header while the page scrolls down and shows it as soon as the page scrolls up, as most sites do. Near the
  * top it always shows. `reveal` shows it again, for keyboard focus moving into the header. `pin` keeps it shown while
- * a menu in the header is open.
+ * a menu in the header is open. `scrolled` is true once the page has moved, so the header can show its shadow.
  */
 function useHeaderHidden() {
   const [hidden, setHidden] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     let frame = 0;
     function decide() {
       frame = 0;
       const y = window.scrollY;
+      setScrolled(y > SCROLLED_AFTER);
       if (y < HIDE_AFTER) {
         setHidden(false);
         last = y;
@@ -103,6 +109,7 @@ function useHeaderHidden() {
   }, []);
   return {
     hidden: hidden && !pinned,
+    scrolled,
     reveal: () => setHidden(false),
     pin: (open: boolean) => {
       setPinned(open);
@@ -122,6 +129,15 @@ const LEARN_PATH = /^\/courses\/[^/]+\/learn\/[^/]+\/?$/;
 
 /** The category pages (`/mcq/c/<id>`, `/written/c/<id>`): from desktop width up the subcategories sit beside the exam list. */
 const CATEGORY_PATH = /^\/(mcq|written)\/c\//;
+
+/** The list pages (packages, courses, MCQ, Written and exams): from desktop width up they take the 1024 px column. */
+const LIST_PATH = /^\/(packages|courses|mcq|written|exams)\/?$/;
+
+/** A course category page (`/courses/c/<id>`): the same 1024 px column from desktop width up as the list pages. */
+const COURSE_CATEGORY_PATH = /^\/courses\/c\//;
+
+/** The sign-in pages: from desktop width up they take the 1024 px column, for the two-column layout (U4c). */
+const AUTH_PATH = /^\/(login|register|forgot-password|reset-password|activate|code|set-phone)(\/|$)/;
 
 function hidesTabBar(pathname: string): boolean {
   return SITTING_PATH.test(pathname);
@@ -273,16 +289,19 @@ function TabBar() {
                 prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-0.5 text-pill font-medium",
+                  "flex h-full flex-col items-center justify-center gap-0.5 text-pill font-medium fx-transition",
+                  fx.press,
                   active ? "text-text-accent" : "text-muted",
                 )}
               >
-                <span className="relative inline-flex">
+                {/* The current tab's icon sits in a pill: a second cue beside the colour. */}
+                <span className={cn("relative inline-flex", active && "rounded-full px-4 py-1 fx:bg-accent/15 fx:animate-grow-in")}>
                   <Icon aria-hidden="true" className={cn("size-5", active && "text-accent")} />
                   {tab.key === "notices" && unreadCount > 0 ? (
                     <span
+                      key={unreadCount}
                       aria-hidden="true"
-                      className="absolute -end-2 -top-1.5 flex min-w-4 items-center justify-center rounded-full bg-warn-fill px-1 text-pill text-on-warn tabular-nums"
+                      className="absolute -end-2 -top-1.5 flex min-w-4 items-center justify-center rounded-full bg-warn-fill px-1 text-pill text-on-warn tabular-nums fx:animate-pop"
                     >
                       {formatNumber(unreadCount, locale)}
                     </span>
@@ -318,7 +337,7 @@ function StudentLinks({ className }: { className?: string }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-3 hover:bg-bg hover:text-text",
-                  active ? "text-text" : "text-muted",
+                  active ? navBarOn : cn("text-muted", navBar),
                 )}
               >
                 {t(`common.nav.${link.key}`)}
@@ -337,21 +356,41 @@ function StudentLinks({ className }: { className?: string }) {
  */
 function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const { t } = useLocale();
+  const pathname = usePathname() ?? "/";
   const items = useSiteNav();
   return (
     <nav aria-label={t("landing.navLabel")} className="hidden min-w-0 flex-1 justify-center xl:flex">
       <ul className="flex items-center gap-4 whitespace-nowrap text-label font-semibold text-muted">
-        {items.map((item) => (
-          <li key={item.label}>
-            {"types" in item ? (
-              <SiteNavDropdown label={item.label} types={item.types} onOpenChange={onOpenChange} />
-            ) : (
-              <Link href={item.href} prefetch={false} className="hover:text-text">
+        {items.map((item) => {
+          if ("types" in item) {
+            const active = item.types.some((type) => isActive(pathname, type.href));
+            return (
+              <li key={item.label}>
+                <ExamsPanel label={item.label} active={active} onOpenChange={onOpenChange} />
+              </li>
+            );
+          }
+          const active = isActive(pathname, item.href);
+          if (item.href === "/courses") {
+            return (
+              <li key={item.label}>
+                <CoursesPanel label={item.label} active={active} onOpenChange={onOpenChange} />
+              </li>
+            );
+          }
+          return (
+            <li key={item.label}>
+              <Link
+                href={item.href}
+                prefetch={false}
+                aria-current={active ? "page" : undefined}
+                className={active ? navBarOn : navBar}
+              >
                 {item.label}
               </Link>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
@@ -402,19 +441,25 @@ export function StudentShell({ children }: { children: ReactNode }) {
   const wide = pathname === "/";
   const coursePage = COURSE_PAGE_PATH.test(pathname);
   const roomy = !wide && !DETAIL_PATH.test(pathname) && !coursePage;
+  // From desktop width up these pages' inner column is 1024 px, not 768 px (D1, U3).
+  const wideList = LIST_PATH.test(pathname) || COURSE_CATEGORY_PATH.test(pathname) || CATEGORY_PATH.test(pathname) || AUTH_PATH.test(pathname);
   const column = wide ? "max-w-6xl" : roomy ? "max-w-5xl" : "max-w-[760px]";
   // The top bar needs the wider header from large width up; the content column stays 760 px on detail pages.
   // The landing page's eight links need a wider bar than the content column, so its header takes the full 1280 px.
   // With the side menu showing, the header fills the column beside it, so its toggle sits at the menu's edge.
   const theatre = LEARN_PATH.test(pathname);
   const sidebarApplies = student && !EXAM_PATH.test(pathname) && !coursePage && !theatre && !pending && !wide;
+  // The link row (WideNav) shows on the landing page, and for visitors on every other page but the paper (D5, from xl up).
+  const wideNav = wide || (!signedIn && !sitting);
   const headerColumn = student && !wide
     ? sidebarApplies
       ? "max-w-none"
       : "max-w-[760px] lg:max-w-5xl"
     : wide
       ? "max-w-7xl"
-      : column;
+      : wideNav
+        ? cn(column, "xl:max-w-7xl")
+        : column;
   const footer = footerVariant(pathname);
   // The side menu is for signed-in students outside the exam pages, from desktop width up. On the server and on the
   // first render the menu is expanded; the browser then reads the stored choice, as the staff menu does.
@@ -424,6 +469,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
   // whose own site menu is there, nor on the paper.
   const drawerApplies = student && !pending && !wide && !SITTING_PATH.test(pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // The header stays shown while the drawer is open, as it does for the other menus.
+  function openDrawer(open: boolean) {
+    setDrawerOpen(open);
+    header.pin(open);
+  }
 
   return (
     <div
@@ -441,19 +491,20 @@ export function StudentShell({ children }: { children: ReactNode }) {
       </a>
       {sidebarApplies ? <StudentSidebar collapsed={collapsed} /> : null}
       {drawerApplies ? (
-        <Dialog open={drawerOpen} onOpenChange={setDrawerOpen} title={t("common.nav.menu")}>
+        <Drawer side="start" open={drawerOpen} onOpenChange={openDrawer} title={t("common.nav.menu")}>
           <nav aria-label={t("common.nav.main")} className="-mx-2">
-            <StudentNavList onNavigate={() => setDrawerOpen(false)} />
+            <StudentNavList onNavigate={() => openDrawer(false)} />
           </nav>
-        </Dialog>
+        </Drawer>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
       <OfflineBanner />
       <header
         onFocus={header.reveal}
         className={cn(
-          "sticky top-0 z-20 border-b border-border-control bg-card/95 backdrop-blur transition-transform duration-200 motion-reduce:transition-none",
+          "sticky top-0 z-20 border-b border-border-control bg-card/95 backdrop-blur fx-transition duration-200 motion-reduce:transition-none",
           header.hidden && "-translate-y-full",
+          header.scrolled && "fx:shadow-elev-1",
         )}
       >
         <div className={cn("mx-auto flex h-16 w-full items-center justify-between gap-2 px-4 max-[379px]:px-3", headerColumn)}>
@@ -472,13 +523,13 @@ export function StudentShell({ children }: { children: ReactNode }) {
               label={t("common.nav.openMenu")}
               icon={<Menu aria-hidden="true" className="size-5" />}
               aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => openDrawer(true)}
               className="shrink-0 lg:hidden"
             />
           ) : null}
           {/* The side menu carries the logo from desktop width up, so the header shows it only where there is no menu. */}
-          <Logo phoneMark className={cn(wide && "xl:shrink-0", sidebarApplies && "lg:hidden", drawerApplies && "max-lg:me-auto")} />
-          {wide ? <WideNav onOpenChange={header.pin} /> : null}
+          <Logo phoneMark className={cn(wideNav && "xl:shrink-0", sidebarApplies && "lg:hidden", drawerApplies && "max-lg:me-auto")} />
+          {wideNav ? <WideNav onOpenChange={header.pin} /> : null}
           {student && !pending && !wide ? <StudentLinks className={sidebarApplies ? "lg:hidden" : undefined} /> : null}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {signedIn && session.user.role === "STUDENT" ? <NoticeBell /> : null}
@@ -503,7 +554,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
         )}
       >
         {/* Lists and cards sit in a centred 768 px column; the sitting paper keeps the full frame. */}
-        {roomy && !theatre && !SITTING_PATH.test(pathname) ? <div className={cn("mx-auto w-full max-w-3xl", CATEGORY_PATH.test(pathname) && "lg:max-w-5xl")}>{content}</div> : content}
+        {roomy && !theatre && !SITTING_PATH.test(pathname) ? <div className={cn("mx-auto w-full max-w-3xl", wideList && "lg:max-w-5xl")}>{content}</div> : content}
       </main>
       {footer !== "none" ? <SiteFooter tabBarInset={showTabs} /> : null}
       </div>

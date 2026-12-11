@@ -137,23 +137,24 @@ export function StudentNavList({ collapsed = false, onNavigate }: { collapsed?: 
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? label : undefined}
                     className={cn(
-                      "flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label transition-colors hover:bg-bg hover:text-text",
+                      "group flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label fx-transition hover:bg-bg hover:text-text",
                       collapsed && "justify-center px-0",
                       active ? "bg-bg font-semibold text-text" : "text-muted",
                     )}
                   >
                     {/* The bar on the left edge marks the current page, so colour is not the only cue. */}
                     {active ? <span aria-hidden="true" className="absolute inset-y-2 start-0 w-1 rounded-full bg-accent" /> : null}
-                    <Icon aria-hidden="true" className={cn("size-5 shrink-0", active && "text-text-accent")} />
-                    <span className={cn("min-w-0 flex-1 truncate text-start", collapsed && "sr-only")}>{label}</span>
+                    <Icon aria-hidden="true" className={cn("size-5 shrink-0 fx-transition fx:group-hover:translate-x-0.5", active && "text-text-accent")} />
+                    {/* The label stays in the tree when collapsed (sr-only), so it can fade out rather than vanish. */}
+                    <span className={cn("min-w-0 flex-1 truncate text-start fx-transition", collapsed && "sr-only opacity-0")}>{label}</span>
                     {count > 0 && !collapsed ? (
-                      <span className="rounded-full bg-warn-fill px-2 py-0.5 text-pill font-semibold text-on-warn tabular-nums">
+                      <span key={count} className="rounded-full bg-warn-fill px-2 py-0.5 text-pill font-semibold text-on-warn tabular-nums fx:animate-pop">
                         {formatNumber(count, locale)}
                         <span className="sr-only">{t("common.unreadNotices", { count: formatNumber(count, locale) })}</span>
                       </span>
                     ) : null}
                     {count > 0 && collapsed ? (
-                      <span aria-hidden="true" className="absolute end-2 top-2 size-2.5 rounded-full bg-warn-fill" />
+                      <span key={count} aria-hidden="true" className="absolute end-2 top-2 size-2.5 rounded-full bg-warn-fill fx:animate-pop" />
                     ) : null}
                   </Link>
                 </li>

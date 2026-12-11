@@ -4,6 +4,8 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Languages, Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { useLocale } from "@/i18n/locale-context";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 function subscribeTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -54,7 +56,10 @@ export function LocalePill() {
       type="button"
       onClick={toggle}
       aria-label={label}
-      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border-control bg-card px-3 text-label font-semibold text-text hover:bg-bg max-[379px]:px-2.5"
+      className={cn(
+        "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border-control bg-card px-3 text-label font-semibold text-text fx-transition hover:bg-bg max-[379px]:px-2.5",
+        fx.pressIcon,
+      )}
     >
       <Languages aria-hidden="true" className="size-4 max-[379px]:hidden" />
       <span>{short}</span>
@@ -65,15 +70,20 @@ export function LocalePill() {
 /** The light and dark switch. */
 export function ThemePill() {
   const { dark, toggle, label } = useThemeSwitch();
+  const Icon = dark ? Sun : Moon;
   return (
     <button
       type="button"
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border-control bg-card text-text hover:bg-bg"
+      className={cn(
+        "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border-control bg-card text-text hover:bg-bg fx-transition",
+        fx.pressIcon,
+      )}
     >
-      {dark ? <Sun aria-hidden="true" className="size-4" /> : <Moon aria-hidden="true" className="size-4" />}
+      {/* Keyed by theme, so the icon plays its quick grow after each switch. */}
+      <Icon key={dark ? "dark" : "light"} aria-hidden="true" className="size-4 fx-transition fx:animate-grow-in" />
     </button>
   );
 }
