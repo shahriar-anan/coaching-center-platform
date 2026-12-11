@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { PlayCircle } from "lucide-react";
+import { ArrowRight, PlayCircle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDuration, formatNumber, pickText, pickTitle } from "@/lib/format";
 import type { LmsCourseCard } from "@/lib/api/lms/types";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Pill } from "@/components/ui/pill";
 import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
@@ -17,20 +19,27 @@ export function CourseCard({ course }: { course: LmsCourseCard }) {
   const title = pickTitle(course, locale);
   const summary = pickText({ ...course }, "summary", locale);
   const teachers = course.instructors.map((i) => (locale === "bn" ? i.nameBn : i.nameEn)).join(", ");
+  const isFree = priceLabel(course.pricing).kind === "free";
   return (
     <Link
       href={coursePath(course.id)}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent"
+      className={cn(
+        "group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card fx-transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent",
+        fx.liftCard,
+        fx.borderAccent,
+        fx.press,
+      )}
     >
       <div className="relative">
         <CourseCover src={course.coverUrl} title={title} className="rounded-none" />
         <div className="absolute start-3 top-3 flex flex-wrap gap-1.5">
           {course.enrolled ? <Pill tone="ok">✓ {t("courses.card.enrolled")}</Pill> : null}
           {course.popular ? <Pill tone="warn">{t("courses.card.popular")}</Pill> : null}
+          {isFree ? <Pill tone="ok">{t("catalog.price.free")}</Pill> : null}
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-        <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent">{title}</p>
+        <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent fx-transition fx:group-hover:text-text-accent">{title}</p>
         {teachers ? (
           <p className="flex min-w-0 items-center gap-2 text-meta text-muted">
             {course.instructors.some((i) => i.photoUrl) ? (
@@ -61,6 +70,10 @@ export function CourseCard({ course }: { course: LmsCourseCard }) {
             <PriceLine label={priceLabel(course.pricing)} endOnOwnLine />
           </span>
         </div>
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-3 text-meta font-semibold text-text-accent">
+        <span>{t("catalog.card.details")}</span>
+        <ArrowRight aria-hidden="true" className={cn("size-4 shrink-0", fx.arrowSlide)} />
       </div>
     </Link>
   );

@@ -226,6 +226,13 @@ const catalog = {
     until: "{date} পর্যন্ত",
     listLabel: "তালিকা মূল্য",
   },
+  card: {
+    details: "বিস্তারিত দেখুন",
+  },
+  list: {
+    categories: "ক্যাটাগরি",
+    all: "সব",
+  },
   popular: {
     badge: "জনপ্রিয়",
     title: "জনপ্রিয়",
