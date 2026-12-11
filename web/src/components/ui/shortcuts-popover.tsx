@@ -2,6 +2,8 @@
 
 import * as Popover from "@radix-ui/react-popover";
 import { Keyboard } from "lucide-react";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 
 export type Shortcut = {
@@ -17,11 +19,14 @@ export function ShortcutsPopover({ shortcuts, showLabel = false }: { shortcuts: 
     <Popover.Root>
       <Popover.Trigger
         aria-label={t("common.shortcuts.open")}
-        className={
+        className={cn(
           showLabel
             ? "inline-flex min-h-10 items-center gap-2 rounded-control border border-border-control bg-card px-3 text-label text-text outline-none hover:bg-bg focus-visible:outline-accent"
-            : "inline-flex size-10 items-center justify-center rounded-control text-muted outline-none hover:bg-bg focus-visible:outline-accent"
-        }
+            : "inline-flex size-10 items-center justify-center rounded-control text-muted outline-none hover:bg-bg focus-visible:outline-accent",
+          fx.transition,
+          fx.tint,
+          fx.pressIcon,
+        )}
       >
         <Keyboard aria-hidden="true" className="size-4" />
         {showLabel ? <span>{t("common.shortcuts.label")}</span> : null}
@@ -30,7 +35,10 @@ export function ShortcutsPopover({ shortcuts, showLabel = false }: { shortcuts: 
         <Popover.Content
           align="end"
           sideOffset={6}
-          className="z-50 grid w-72 gap-3 rounded-card border border-border bg-card p-4 shadow-lg"
+          className={cn(
+            "z-50 grid w-72 gap-3 rounded-card border border-border bg-card p-4 shadow-lg",
+            "fx:data-[state=open]:animate-slide-down fx:data-[state=closed]:animate-fade-out",
+          )}
         >
           <h2 className="text-label font-semibold text-text">{t("common.shortcuts.title")}</h2>
           <ul className="grid gap-2">
