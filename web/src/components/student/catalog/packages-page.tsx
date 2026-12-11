@@ -86,7 +86,7 @@ function CategoryList({
                 onClick={() => onPick(entry.id)}
                 className={cn(
                   "flex min-h-11 w-full items-center rounded-control px-4 text-start text-body fx-transition",
-                  on ? cn("font-bold text-text", fx.rowBarOn) : cn("text-muted hover:text-text", fx.rowBar, fx.tint),
+                  on ? cn("font-bold text-text", fx.rowBarOn) : cn("text-muted fx:hover:text-text", fx.rowBar, fx.tint),
                 )}
               >
                 {entry.label}

@@ -121,7 +121,7 @@ function CategoryList({ roots }: { roots: LmsCategory[] }) {
         </li>
         {roots.map((category) => (
           <li key={category.id}>
-            <Link href={coursesCategoryHref(category.id)} className={cn(linkClass, "text-muted hover:text-text", fx.rowBar, fx.tint)}>
+            <Link href={coursesCategoryHref(category.id)} className={cn(linkClass, "text-muted fx:hover:text-text", fx.rowBar, fx.tint)}>
               {pickTitle(category, locale)}
             </Link>
           </li>
