@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
+import { Check } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -120,10 +122,13 @@ export function PayPeoplePage() {
             aria-pressed={role === option.value}
             onClick={() => setRole(option.value)}
             className={cn(
-              "min-h-10 rounded-control border px-3 text-label",
+              "inline-flex min-h-10 items-center gap-1.5 rounded-control border px-3 text-label fx-transition",
               role === option.value ? "border-accent bg-accent/10 text-text" : "border-border text-muted hover:bg-bg",
+              fx.press,
+              role !== option.value && fx.tint,
             )}
           >
+            {role === option.value ? <Check aria-hidden="true" className="size-4" /> : null}
             {option.label}
           </button>
         ))}
@@ -132,10 +137,13 @@ export function PayPeoplePage() {
           aria-pressed={owing}
           onClick={() => setOwing((value) => !value)}
           className={cn(
-            "min-h-10 rounded-control border px-3 text-label",
+            "inline-flex min-h-10 items-center gap-1.5 rounded-control border px-3 text-label fx-transition",
             owing ? "border-accent bg-accent/10 text-text" : "border-border text-muted hover:bg-bg",
+            fx.press,
+            !owing && fx.tint,
           )}
         >
+          {owing ? <Check aria-hidden="true" className="size-4" /> : null}
           {t("staffPay.people.owingOnly")}
         </button>
       </div>

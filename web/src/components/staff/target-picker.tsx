@@ -7,6 +7,7 @@ import { useCategoryTree, type CategoryTreeNode } from "@/lib/api/exam/staff-cat
 import { useTargetSearch, type TargetKind, type TargetRow } from "@/lib/api/exam/target-search";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { ErrorState } from "@/components/ui/error-state";
 import { Field } from "@/components/ui/field";
 import { Pill } from "@/components/ui/pill";
@@ -350,9 +351,11 @@ export function TargetPicker(props: TargetPickerProps) {
                       onFocus={() => setActive(index)}
                       onKeyDown={(event) => moveFocus(event, index)}
                       className={cn(
-                        "flex min-h-11 w-full items-center justify-between gap-3 border-b border-border px-4 py-2 text-start transition-colors last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
+                        "flex min-h-11 w-full items-center justify-between gap-3 border-b border-border px-4 py-2 text-start fx-transition last:border-b-0 hover:bg-bg focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
                         multi ? "gap-3" : "aria-checked:bg-accent/10",
                         held && "cursor-default opacity-80 hover:bg-card",
+                        !held && fx.tint,
+                        !held && fx.rowBar,
                       )}
                     >
                       {multi ? (

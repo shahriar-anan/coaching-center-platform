@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/file/avatar";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Pill, type PillTone } from "@/components/ui/pill";
 import { Stars } from "@/components/ui/stars";
 import { useLocale } from "@/i18n/locale-context";
@@ -87,7 +89,7 @@ export function ReviewRow({
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((open) => !open)}
-              className="justify-self-start rounded-control text-meta font-medium text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+              className={cn("justify-self-start rounded-control text-meta font-medium text-accent-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent fx-transition", fx.tint, fx.press)}
             >
               {expanded ? t("staffReviews.row.collapse") : t("staffReviews.row.expand")}
             </button>
