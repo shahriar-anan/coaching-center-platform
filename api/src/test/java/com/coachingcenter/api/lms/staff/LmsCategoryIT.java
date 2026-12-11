@@ -275,15 +275,16 @@ class LmsCategoryIT extends PostgresIntegrationTest {
 	@Test
 	void aParentWithALiveSubcategoryCannotBeDeletedUntilItIsGone() throws Exception {
 		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		Staff master = staff(jdbc(), passwords, mockMvc, "MASTER_ADMIN");
 		String parent = create(system, "Has kids " + UUID.randomUUID(), "সন্তান");
 		String child = createUnder(system, "Kid " + UUID.randomUUID(), "সন্তান", parent);
 
-		mockMvc.perform(delete(BASE + "/" + parent).header("Authorization", system.bearer()))
+		mockMvc.perform(delete(BASE + "/" + parent).header("Authorization", master.bearer()))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.message").value("courses.errors.categoryHasChildren"));
 
-		mockMvc.perform(delete(BASE + "/" + child).header("Authorization", system.bearer())).andExpect(status().isNoContent());
-		mockMvc.perform(delete(BASE + "/" + parent).header("Authorization", system.bearer())).andExpect(status().isNoContent());
+		mockMvc.perform(delete(BASE + "/" + child).header("Authorization", master.bearer())).andExpect(status().isNoContent());
+		mockMvc.perform(delete(BASE + "/" + parent).header("Authorization", master.bearer())).andExpect(status().isNoContent());
 	}
 
 	@Test
