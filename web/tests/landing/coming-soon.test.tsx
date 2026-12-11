@@ -25,7 +25,7 @@ describe("landing menu: coming-soon pages", () => {
     expect(screen.getByRole("heading", { name: "Coming soon" })).toBeInTheDocument();
   });
 
-  it("each of the four menu items on the landing page has its own page", async () => {
+  it("the four pages are off the landing menu until the client decides on them", async () => {
     mockApi({});
     renderWithProviders(
       <StudentShell>
@@ -34,8 +34,8 @@ describe("landing menu: coming-soon pages", () => {
       { route: "/" },
     );
     const menu = await screen.findByRole("navigation", { name: "মূল মেনু" });
-    const hrefs = PAGES.map((page) => within(menu).getByRole("link", { name: page.bn }).getAttribute("href"));
-    expect(hrefs).toEqual(PAGES.map((page) => page.href));
-    expect(new Set(hrefs).size).toBe(4);
+    for (const page of PAGES) {
+      expect(within(menu).queryByRole("link", { name: page.bn })).not.toBeInTheDocument();
+    }
   });
 });

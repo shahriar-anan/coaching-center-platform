@@ -48,9 +48,10 @@ beforeEach(() => {
 describe("Courses door (like the exam door)", () => {
   it("shows the top-level categories with their counts, and Coming soon for an empty one", () => {
     renderWithProviders(<CoursesDoorPage />, { locale: "en" });
-    expect(screen.getByText("Law")).toBeInTheDocument();
+    // The names also appear in the category list beside the cards (from desktop width), so each shows more than once.
+    expect(screen.getAllByText("Law").length).toBeGreaterThan(0);
     expect(screen.getByText("1 subcategory · 3 courses")).toBeInTheDocument();
-    expect(screen.getByText("Maths")).toBeInTheDocument();
+    expect(screen.getAllByText("Maths").length).toBeGreaterThan(0);
     expect(screen.getByText(en.catalog.comingSoon)).toBeInTheDocument();
   });
 
