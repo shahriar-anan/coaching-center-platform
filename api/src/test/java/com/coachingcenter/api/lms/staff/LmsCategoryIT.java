@@ -119,7 +119,7 @@ class LmsCategoryIT extends PostgresIntegrationTest {
 
 	@Test
 	void deleteIsRefusedWhileALiveDraftUsesTheCategory() throws Exception {
-		Staff master = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		Staff master = staff(jdbc(), passwords, mockMvc, "MASTER_ADMIN");
 		String id = create(master, "Used live " + UUID.randomUUID(), "ব্যবহৃত");
 		LmsTestData.course(jdbc(), master.id(), LmsTestData.draft("Course", java.math.BigDecimal.ZERO, 3, UUID.fromString(id),
 				List.of()), "DRAFT");
@@ -131,7 +131,7 @@ class LmsCategoryIT extends PostgresIntegrationTest {
 
 	@Test
 	void deleteIsRefusedWhileAStagedRevisionUsesTheCategory() throws Exception {
-		Staff master = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		Staff master = staff(jdbc(), passwords, mockMvc, "MASTER_ADMIN");
 		String id = create(master, "Used staged " + UUID.randomUUID(), "স্টেজড");
 		UUID course = LmsTestData.course(jdbc(), master.id(), LmsTestData.draft("Published", java.math.BigDecimal.ZERO, 3, null,
 				List.of()), "PUBLISHED");
@@ -146,16 +146,26 @@ class LmsCategoryIT extends PostgresIntegrationTest {
 
 	@Test
 	void deleteOfAnUnusedCategorySoftDeletesIt() throws Exception {
-		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
-		String id = create(system, "Unused " + UUID.randomUUID(), "অব্যবহৃত");
+		Staff master = staff(jdbc(), passwords, mockMvc, "MASTER_ADMIN");
+		String id = create(master, "Unused " + UUID.randomUUID(), "অব্যবহৃত");
 
-		mockMvc.perform(delete(BASE + "/" + id).header("Authorization", system.bearer()))
+		mockMvc.perform(delete(BASE + "/" + id).header("Authorization", master.bearer()))
 			.andExpect(status().isNoContent());
 
-		assertThat(ids(mockMvc.perform(get(BASE).header("Authorization", system.bearer())).andReturn())).doesNotContain(id);
+		assertThat(ids(mockMvc.perform(get(BASE).header("Authorization", master.bearer())).andReturn())).doesNotContain(id);
 		Integer rows = jdbc().queryForObject("select count(*) from lms_categories where id = ?", Integer.class, UUID.fromString(id));
 		assertThat(rows).isEqualTo(1);
 		assertThat(audit("LMS_CATEGORY_DELETED", id)).isEqualTo(1);
+	}
+
+	@Test
+	void theSystemAdminCanChangeButNotDeleteACategory() throws Exception {
+		Staff system = staff(jdbc(), passwords, mockMvc, "SYSTEM_ADMIN");
+		String id = create(system, "Kept " + UUID.randomUUID(), "রাখা");
+
+		mockMvc.perform(delete(BASE + "/" + id).header("Authorization", system.bearer()))
+			.andExpect(status().isForbidden());
+		mockMvc.perform(get(BASE + "/" + id).header("Authorization", system.bearer())).andExpect(status().isOk());
 	}
 
 	@Test

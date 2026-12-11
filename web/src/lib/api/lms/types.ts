@@ -16,6 +16,8 @@ export interface LmsCategory {
   position: number;
   /** Published courses in it (public), or all courses (staff). */
   courseCount: number;
+  /** Staff only: the published courses in it (drives the Published / Draft label). */
+  publishedCourseCount?: number;
   parentId: string | null;
   /** Public only: the published courses in it and in every subcategory under it. */
   branchCourseCount?: number;

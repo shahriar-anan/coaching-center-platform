@@ -85,13 +85,22 @@ export function useStaffCategories() {
   return useQuery({ queryKey: staffLmsKeys.categories, queryFn: () => lmsRequest<LmsCategory[]>(`${BASE}/categories`) });
 }
 
+/** One category, for its edit page. Disabled until an id is given. */
+export function useStaffCategory(id: string | undefined) {
+  return useQuery({
+    queryKey: [...staffLmsKeys.categories, "one", id] as const,
+    enabled: !!id,
+    queryFn: () => lmsRequest<LmsCategory>(`${BASE}/categories/${id}`),
+  });
+}
+
 /** Creates or renames a category. `parentId` is always sent: null is the top level, so a save never leaves the parent to chance (V113). */
 export function useSaveCategory() {
   return useLmsMutation((input: { id?: string; titleEn: string; titleBn: string; parentId: string | null }) => {
     const { id, ...body } = input;
     return id
-      ? lmsRequest<null>(`${BASE}/categories/${id}`, { method: "PUT", body })
-      : lmsRequest<null>(`${BASE}/categories`, { method: "POST", body });
+      ? lmsRequest<LmsCategory>(`${BASE}/categories/${id}`, { method: "PUT", body })
+      : lmsRequest<LmsCategory>(`${BASE}/categories`, { method: "POST", body });
   });
 }
 

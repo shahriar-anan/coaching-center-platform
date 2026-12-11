@@ -1,5 +1,5 @@
-import { CategoriesPage } from "@/components/lms/staff/catalogue-admin-pages";
+import { CourseCategoriesPage } from "@/components/lms/staff/course-category-tree";
 
 export default function StaffCourseCategories() {
-  return <CategoriesPage />;
+  return <CourseCategoriesPage />;
 }

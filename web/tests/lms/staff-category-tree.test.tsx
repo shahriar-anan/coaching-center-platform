@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/i18n/messages/en/courses";
-import { CategoriesPage } from "@/components/lms/staff/catalogue-admin-pages";
+import { CourseCategoriesPage } from "@/components/lms/staff/course-category-tree";
 import { CoursesListPage } from "@/components/lms/staff/courses-list-page";
 import type { LmsCategory, LmsStaffCourseRow } from "@/lib/api/lms/types";
 import { fixtures, renderWithProviders } from "../helpers";
@@ -30,6 +30,7 @@ const cat = (over: Partial<LmsCategory> & Pick<LmsCategory, "id" | "titleEn">): 
   titleBn: over.titleEn,
   position: 0,
   courseCount: 0,
+  publishedCourseCount: 0,
   parentId: null,
   ...over,
 });
@@ -41,59 +42,48 @@ beforeEach(() => {
   state.categories = [
     cat({ id: "law", titleEn: "Law", position: 0, courseCount: 0 }),
     cat({ id: "bar", titleEn: "Bar exam", position: 0, parentId: "law" }),
-    cat({ id: "written", titleEn: "Written", position: 0, parentId: "bar", courseCount: 1 }),
+    cat({ id: "written", titleEn: "Written", position: 0, parentId: "bar", courseCount: 1, publishedCourseCount: 1 }),
     cat({ id: "maths", titleEn: "Maths", position: 1 }),
   ];
 });
 
+/** The row of one category: its own title link and its buttons, not the rows of the categories under it. */
 function rowOf(title: string): HTMLElement {
-  return screen.getAllByRole("row").find((row) => within(row).queryByText(title, { exact: false }) !== null) as HTMLElement;
+  return screen.getByRole("link", { name: title }).parentElement as HTMLElement;
 }
 
 describe("staff course categories as a tree (V113)", () => {
   it("lists a subcategory under its parent, in tree order", () => {
-    renderWithProviders(<CategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
-    const titles = screen.getAllByRole("row").slice(1).map((row) => row.textContent ?? "");
-    expect(titles[0]).toContain("Law");
-    expect(titles[1]).toContain("Bar exam");
-    expect(titles[2]).toContain("Written");
-    expect(titles[3]).toContain("Maths");
+    renderWithProviders(<CourseCategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
+    const names = screen
+      .getAllByRole("link")
+      .map((link) => link.textContent)
+      .filter((text) => ["Law", "Bar exam", "Written", "Maths"].includes(text ?? ""));
+    expect(names).toEqual(["Law", "Bar exam", "Written", "Maths"]);
   });
 
   it("moves only within the siblings of the same parent", () => {
-    renderWithProviders(<CategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
+    renderWithProviders(<CourseCategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
     // Bar exam is the only child of Law, so both arrows are off.
     const bar = rowOf("Bar exam");
     expect(within(bar).getByRole("button", { name: en.staff.moveUp })).toBeDisabled();
     expect(within(bar).getByRole("button", { name: en.staff.moveDown })).toBeDisabled();
     // Maths is the second top-level category: moving it up swaps it with Law, and sends the top level as null.
     fireEvent.click(within(rowOf("Maths")).getByRole("button", { name: en.staff.moveUp }));
-    expect(state.order).toHaveBeenLastCalledWith({ parentId: null, ids: ["maths", "law"] });
+    expect(state.order).toHaveBeenLastCalledWith({ parentId: null, ids: ["maths", "law"] }, expect.anything());
   });
 
-  it("refuses to delete a category with subcategories", () => {
-    renderWithProviders(<CategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
+  it("refuses to delete a category with subcategories or courses, and allows an empty one", () => {
+    renderWithProviders(<CourseCategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
     expect(within(rowOf("Law")).getByRole("button", { name: en.staff.remove })).toBeDisabled();
     expect(within(rowOf("Written")).getByRole("button", { name: en.staff.remove })).toBeDisabled();
     expect(within(rowOf("Maths")).getByRole("button", { name: en.staff.remove })).toBeEnabled();
   });
 
-  it("offers as the parent only categories that are not the category or under it", () => {
-    renderWithProviders(<CategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
-    fireEvent.click(within(rowOf("Law")).getByRole("button", { name: en.staff.edit }));
-    const parent = screen.getByRole("combobox");
-    expect(within(parent).getAllByRole("option").map((option) => option.textContent)).toEqual([en.staff.topLevel, "Maths"]);
-  });
-
-  it("saves a new subcategory with its parent", () => {
-    renderWithProviders(<CategoriesPage />, { user: fixtures.masterAdmin, locale: "en" });
-    fireEvent.click(within(rowOf("Maths")).getByRole("button", { name: en.staff.newSubcategory }));
-    const parent = screen.getByRole("combobox") as HTMLSelectElement;
-    expect(parent.value).toBe("maths");
-    fireEvent.change(screen.getAllByRole("textbox")[0], { target: { value: "Sub" } });
-    fireEvent.change(screen.getAllByRole("textbox")[1], { target: { value: "উপ" } });
-    fireEvent.click(screen.getByRole("button", { name: en.staff.save }));
-    expect(state.save).toHaveBeenLastCalledWith({ titleEn: "Sub", titleBn: "উপ", parentId: "maths" }, expect.anything());
+  it("hides Delete from the System Admin, who keeps the arrows", () => {
+    renderWithProviders(<CourseCategoriesPage />, { user: fixtures.systemAdmin, locale: "en" });
+    expect(within(rowOf("Maths")).queryByRole("button", { name: en.staff.remove })).toBeNull();
+    expect(within(rowOf("Maths")).getByRole("button", { name: en.staff.moveUp })).toBeEnabled();
   });
 });
 

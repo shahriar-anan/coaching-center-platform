@@ -42,6 +42,12 @@ public class LmsCategoryController {
 		return categories.list();
 	}
 
+	@GetMapping("/api/v1/staff/lms/categories/{id}")
+	public CategoryView get(@PathVariable UUID id) {
+		require(permissions, Permissions.LMS_READ);
+		return categories.get(id);
+	}
+
 	@PostMapping("/api/v1/staff/lms/categories")
 	@ResponseStatus(HttpStatus.CREATED)
 	public CategoryView create(@RequestBody CategoryInput body) {
@@ -63,10 +69,11 @@ public class LmsCategoryController {
 		categories.reorder(body.parentId(), body.ids());
 	}
 
+	/** Deleting is the Master Admin's alone (LMS_PUBLISH), as deleting a course is; the System Admin may create, rename and move. */
 	@DeleteMapping("/api/v1/staff/lms/categories/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable UUID id) {
-		require(permissions, Permissions.LMS_EDIT);
+		require(permissions, Permissions.LMS_PUBLISH);
 		categories.delete(id);
 	}
 

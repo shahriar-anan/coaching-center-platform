@@ -29,7 +29,8 @@ public class LmsCategoryService {
 
 	private static final String VIEW_SQL = """
 			select c.id, c.title_en, c.title_bn, c.position, c.parent_id,
-			       (select count(*) from lms_courses k where k.category_id = c.id) as course_count
+			       (select count(*) from lms_courses k where k.category_id = c.id) as course_count,
+			       (select count(*) from lms_courses k where k.category_id = c.id and k.status = 'PUBLISHED') as published_course_count
 			from lms_categories c
 			""";
 
@@ -169,6 +170,12 @@ public class LmsCategoryService {
 		return next == null ? 0 : next;
 	}
 
+	/** One live category, for the edit page. A missing or deleted category is not found. */
+	@Transactional(readOnly = true)
+	public CategoryView get(UUID id) {
+		return find(id);
+	}
+
 	private CategoryView find(UUID id) {
 		List<CategoryView> rows = jdbc.query(VIEW_SQL + " where c.id = ? and c.deleted_at is null", LmsCategoryService::row, id);
 		if (rows.isEmpty()) {
@@ -179,7 +186,8 @@ public class LmsCategoryService {
 
 	private static CategoryView row(ResultSet rs, int rowNum) throws SQLException {
 		return new CategoryView(rs.getObject("id", UUID.class), rs.getString("title_en"), rs.getString("title_bn"),
-				rs.getInt("position"), rs.getInt("course_count"), rs.getObject("parent_id", UUID.class));
+				rs.getInt("position"), rs.getInt("course_count"), rs.getInt("published_course_count"),
+				rs.getObject("parent_id", UUID.class));
 	}
 
 	/** A title is required: a blank one refuses the save with the preview's message. */
@@ -201,7 +209,8 @@ public class LmsCategoryService {
 
 	/** A category as the staff list and the course editor read it (types.ts {@code LmsCategory}). A top-level one sends {@code parentId: null}. */
 	@JsonInclude(JsonInclude.Include.ALWAYS)
-	public record CategoryView(UUID id, String titleEn, String titleBn, int position, int courseCount, UUID parentId) {
+	public record CategoryView(UUID id, String titleEn, String titleBn, int position, int courseCount,
+			int publishedCourseCount, UUID parentId) {
 	}
 
 	/** The body of create and update. A null {@code parentId} is a top-level category. */
