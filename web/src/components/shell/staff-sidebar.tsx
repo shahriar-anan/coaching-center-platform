@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/components/ui/cn";
-import { fx } from "@/components/ui/fx";
 import { Logo } from "@/components/shell/logo";
 import { activeNavFor, groupStaffNav, type StaffNavChild, type StaffNavItem, type StaffNavKey } from "@/components/shell/staff-nav";
 import { useLocale } from "@/i18n/locale-context";
