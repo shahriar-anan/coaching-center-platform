@@ -62,21 +62,25 @@ const EXAM_PATH = /^\/(exam|mcq|written)(\/|$)/;
 /** Scrolling down this far (px) hides the header; scrolling back up a few px shows it again. */
 const HIDE_AFTER = 64;
 const SCROLL_STEP = 6;
+/** Past this many px (of scroll) the header shows its shadow. */
+const SCROLLED_AFTER = 4;
 
 /**
  * Hides the header while the page scrolls down and shows it as soon as the page scrolls up, as most sites do. Near the
  * top it always shows. `reveal` shows it again, for keyboard focus moving into the header. `pin` keeps it shown while
- * a menu in the header is open.
+ * a menu in the header is open. `scrolled` is true once the page has moved, so the header can show its shadow.
  */
 function useHeaderHidden() {
   const [hidden, setHidden] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     let frame = 0;
     function decide() {
       frame = 0;
       const y = window.scrollY;
+      setScrolled(y > SCROLLED_AFTER);
       if (y < HIDE_AFTER) {
         setHidden(false);
         last = y;
@@ -103,6 +107,7 @@ function useHeaderHidden() {
   }, []);
   return {
     hidden: hidden && !pinned,
+    scrolled,
     reveal: () => setHidden(false),
     pin: (open: boolean) => {
       setPinned(open);
@@ -452,8 +457,9 @@ export function StudentShell({ children }: { children: ReactNode }) {
       <header
         onFocus={header.reveal}
         className={cn(
-          "sticky top-0 z-20 border-b border-border-control bg-card/95 backdrop-blur transition-transform duration-200 motion-reduce:transition-none",
+          "sticky top-0 z-20 border-b border-border-control bg-card/95 backdrop-blur fx-transition duration-200 motion-reduce:transition-none",
           header.hidden && "-translate-y-full",
+          header.scrolled && "fx:shadow-elev-1",
         )}
       >
         <div className={cn("mx-auto flex h-16 w-full items-center justify-between gap-2 px-4 max-[379px]:px-3", headerColumn)}>
