@@ -2,7 +2,6 @@
 
 import { useLocale } from "@/i18n/locale-context";
 import { useStaffCategories } from "@/lib/api/lms/staff";
-import { categoryPathLabel, treeRows } from "@/lib/api/lms/category-tree";
 import type { LmsCourseDraft } from "@/lib/api/lms/types";
 import { pickTitle } from "@/lib/format";
 import { CourseCover } from "@/components/lms/shared/lms-common";
@@ -10,11 +9,11 @@ import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { TextInput } from "@/components/ui/text-input";
 import type { DraftProps } from "./course-editor";
+import { CourseCategoryPicker } from "@/components/lms/staff/course-category-picker";
 
 const MAX_IMAGE = 5 * 1024 * 1024;
 
@@ -62,14 +61,12 @@ export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
           <Textarea rows={2} maxLength={300} value={draft.summaryBn} disabled={readOnly} onChange={(e) => set("summaryBn", e.target.value)} />
         </Field>
         <Field label={t("courses.staff.category")}>
-          <Select value={draft.categoryId ?? ""} disabled={readOnly} onChange={(e) => set("categoryId", e.target.value || null)}>
-            <option value="">{t("courses.staff.noCategory")}</option>
-            {treeRows(categories.data ?? []).map(({ category }) => (
-              <option key={category.id} value={category.id}>
-                {categoryPathLabel(categories.data ?? [], category.id, locale)}
-              </option>
-            ))}
-          </Select>
+          <CourseCategoryPicker
+            categories={categories.data ?? []}
+            value={draft.categoryId ?? null}
+            disabled={readOnly}
+            onChange={(id) => set("categoryId", id)}
+          />
         </Field>
         <Field label={t("courses.staff.whatsapp")} hint={t("courses.staff.whatsappHint")}>
           <TextInput

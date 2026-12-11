@@ -763,6 +763,7 @@ const courses = {
     subcategoriesTitle: "উপবিভাগ",
     noSubcategories: "এখনো কোনো উপবিভাগ নেই।",
     subcategoryAdded: "উপবিভাগ যোগ হয়েছে",
+    chooseSubcategory: "একটি উপবিভাগ বেছে নিন",
     newInstructor: "নতুন শিক্ষক",
     editInstructor: "শিক্ষক সম্পাদনা",
     instructorsTitle: "কোর্সের শিক্ষক",

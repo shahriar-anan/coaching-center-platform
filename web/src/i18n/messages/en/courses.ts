@@ -760,6 +760,7 @@ const courses: typeof bn = {
     subcategoriesTitle: "Subcategories",
     noSubcategories: "No subcategories yet.",
     subcategoryAdded: "Subcategory added",
+    chooseSubcategory: "Choose a subcategory",
     newInstructor: "New teacher",
     editInstructor: "Edit teacher",
     instructorsTitle: "Course teachers",

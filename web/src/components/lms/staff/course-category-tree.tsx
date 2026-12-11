@@ -113,19 +113,15 @@ function Row({ all, category, depth, query, collapsed, onToggle, onMove, canEdit
               {t("courses.staff.edit")}
             </Button>
             {canDelete ? (
-              <Button
-                variant="danger"
-                size="sm"
-                disabled={blockedReason !== null}
-                title={blockedReason ?? undefined}
-                onClick={() => setConfirmDelete(true)}
-              >
-                {t("courses.staff.remove")}
-              </Button>
+              // The reason shows as a tooltip on hover, not as text: disabled buttons do not always show their own tooltip, so the wrapper carries it.
+              <span title={blockedReason ?? undefined} className="inline-flex">
+                <Button variant="danger" size="sm" disabled={blockedReason !== null} onClick={() => setConfirmDelete(true)}>
+                  {t("courses.staff.remove")}
+                </Button>
+              </span>
             ) : null}
           </span>
         ) : null}
-        {canDelete && blockedReason ? <span className="text-meta text-muted">{blockedReason}</span> : null}
       </div>
 
       {canDelete ? (

@@ -22,7 +22,8 @@ import { Tabs } from "@/components/ui/tabs";
 import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
 import type { LmsCategory, LmsCourseStatus } from "@/lib/api/lms/types";
-import { categoryPathLabel, treeRows } from "@/lib/api/lms/category-tree";
+import { categoryPathLabel } from "@/lib/api/lms/category-tree";
+import { CourseCategoryPicker } from "@/components/lms/staff/course-category-picker";
 
 const STATUS_TONE: Record<LmsCourseStatus, "ok" | "warn" | "muted"> = { PUBLISHED: "ok", DRAFT: "warn", ARCHIVED: "muted" };
 
@@ -109,7 +110,7 @@ export function CoursesListPage() {
 }
 
 function CreateCourse({ onClose, categories }: { onClose: () => void; categories: LmsCategory[] }) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
   const router = useRouter();
   const { toast } = useToast();
   const errorText = useErrorText();
@@ -153,12 +154,7 @@ function CreateCourse({ onClose, categories }: { onClose: () => void; categories
           <TextInput value={titleBn} onChange={(event) => setTitleBn(event.target.value)} />
         </Field>
         <Field label={t("courses.staff.category")}>
-          <Select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-            <option value="">{t("courses.staff.noCategory")}</option>
-            {treeRows(categories).map(({ category }) => (
-              <option key={category.id} value={category.id}>{categoryPathLabel(categories, category.id, locale)}</option>
-            ))}
-          </Select>
+          <CourseCategoryPicker categories={categories} value={categoryId || null} onChange={(id) => setCategoryId(id ?? "")} />
         </Field>
       </div>
     </Dialog>
