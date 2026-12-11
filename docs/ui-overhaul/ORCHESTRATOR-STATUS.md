@@ -89,3 +89,4 @@ When launching U3, U4a, U4b or U4c, copy the answers that agent needs to the top
 - 11 Dec: plan revision 1 written (single agent). Revision 2 the same day: 15 corrections from a code check, and the work split into waves and agent briefs U1–U6b for lower-powered agents. Waiting for the go.
 - 11 Dec: go given by Shahriar: commit, all recommendations (D1a, D2a, D3a, D4a, D5b, D7a), start the agents on Haiku 5.5 with high effort.
 - 11 Dec: wave 1 done by the orchestrator. The paper on preview and result review is marked with `data-calm` directly on its `<section>` (no extra wrapper). Wave 2 agents launched.
+- 11 Dec: Shahriar: do not stop between steps or waves. Reviews 1 and 2 become orchestrator build checks; implement everything, then run the web suite and the needed tests, and report so he can check the UI (Review 3 is his check at the end).
