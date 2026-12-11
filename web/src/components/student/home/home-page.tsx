@@ -11,9 +11,12 @@ import { useServerNow } from "@/lib/time/clock";
 import { Button } from "@/components/ui/button";
 import { BookOpen, ClipboardCheck, ListChecks, PenLine, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Countdown } from "@/components/ui/countdown";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pill } from "@/components/ui/pill";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { coursesEnabled, offlineAdmissionEnabled, staffHref } from "@/lib/config";
 import { MyCoursesStrip } from "@/components/lms/student/my-courses-page";
@@ -51,7 +54,7 @@ function WelcomeCard({ name }: { name: string }) {
   }, []);
   if (!show) return null;
   return (
-    <section aria-label={t("home.welcomeTitle", { name })} className="mb-4 grid gap-2 rounded-card border border-ok bg-card p-4">
+    <section aria-label={t("home.welcomeTitle", { name })} className="mb-4 grid gap-2 rounded-card border border-ok border-s-4 border-s-accent bg-card p-4">
       <p className="font-bold">{t("home.welcomeTitle", { name })}</p>
       <p className="text-body text-muted">{t("home.welcomeBody")}</p>
       <div>
@@ -97,9 +100,13 @@ function DoorLink({ href, icon, title, sub }: { href: string; icon: keyof typeof
   return (
     <Link
       href={href}
-      className="group block rounded-card border border-border bg-card p-7 text-center transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--card-shadow)]"
+      className={cn(
+        "group block rounded-card border border-border bg-card p-7 text-center fx-transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--card-shadow)]",
+        fx.liftCard,
+        fx.press,
+      )}
     >
-      <span aria-hidden="true" className={`mx-auto mb-3 flex size-16 items-center justify-center rounded-2xl transition-transform group-hover:scale-105 ${tone}`}>
+      <span aria-hidden="true" className={`mx-auto mb-3 flex size-16 items-center justify-center rounded-2xl fx-transition group-hover:scale-105 fx:group-hover:scale-108 ${tone}`}>
         <Icon className="size-8" strokeWidth={1.75} />
       </span>
       <span className="block text-title font-bold">{title}</span>
@@ -140,15 +147,17 @@ function ExamDoors() {
 function ShopDoors() {
   const { t } = useLocale();
   return (
-    <section aria-labelledby="shop-doors" className="mt-8 border-t border-border pt-6">
-      <h2 id="shop-doors" className="mb-3 text-card-title font-bold">
-        {t("home.shopTitle")}
-      </h2>
-      <div className="grid grid-cols-2 gap-3">
-        <DoorLink href="/my-modules" icon="orders" title={t("home.doorOrdersTitle")} sub={t("home.doorOrdersSub")} />
-        <DoorLink href="/packages" icon="packages" title={t("home.doorPackagesTitle")} sub={t("home.doorPackagesSub")} />
-      </div>
-    </section>
+    <Reveal>
+      <section aria-labelledby="shop-doors" className="mt-8 border-t border-border pt-6">
+        <h2 id="shop-doors" className="mb-3 text-card-title font-bold">
+          {t("home.shopTitle")}
+        </h2>
+        <div className="grid grid-cols-2 gap-3">
+          <DoorLink href="/my-modules" icon="orders" title={t("home.doorOrdersTitle")} sub={t("home.doorOrdersSub")} />
+          <DoorLink href="/packages" icon="packages" title={t("home.doorPackagesTitle")} sub={t("home.doorPackagesSub")} />
+        </div>
+      </section>
+    </Reveal>
   );
 }
 
@@ -184,15 +193,17 @@ export function OfflineActivitiesTile() {
   const offers = batches.isPending ? "…" : open > 0 ? t("publicAdmission.tile.openCount", { count: open }) : t("publicAdmission.tile.none");
 
   return (
-    <section aria-labelledby="offline-activities" className="mt-8 border-t border-border pt-6">
-      <h2 id="offline-activities" className="mb-3 text-card-title font-bold">
-        {t("publicAdmission.tile.title")}
-      </h2>
-      <div className="grid grid-cols-2 gap-3">
-        <DoorLink href="/offline-activities?tab=mine" icon="myBatches" title={t("publicAdmission.tile.mineTitle")} sub={mine} />
-        <DoorLink href="/offline-activities?tab=offers" icon="batchOffers" title={t("publicAdmission.tile.onOffer")} sub={offers} />
-      </div>
-    </section>
+    <Reveal>
+      <section aria-labelledby="offline-activities" className="mt-8 border-t border-border pt-6">
+        <h2 id="offline-activities" className="mb-3 text-card-title font-bold">
+          {t("publicAdmission.tile.title")}
+        </h2>
+        <div className="grid grid-cols-2 gap-3">
+          <DoorLink href="/offline-activities?tab=mine" icon="myBatches" title={t("publicAdmission.tile.mineTitle")} sub={mine} />
+          <DoorLink href="/offline-activities?tab=offers" icon="batchOffers" title={t("publicAdmission.tile.onOffer")} sub={offers} />
+        </div>
+      </section>
+    </Reveal>
   );
 }
 
@@ -218,7 +229,7 @@ function Nudges({ hasPhone, emailVerified, live }: {
   return (
     <section aria-label={t("home.nudgeLabel")} className="mb-4 grid gap-2">
       {visible.map((item) => (
-        <div key={item.key} className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-warn bg-card p-3">
+        <div key={item.key} className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-warn border-s-4 border-s-accent bg-card p-3">
           <p className="text-body">{item.body}</p>
           <div className="flex items-center gap-2">
             <Link href={item.href} className="text-label font-bold text-accent underline">{item.action}</Link>
@@ -300,6 +311,7 @@ function SignedInHome({ hasPhone, emailVerified, name }: {
           <p className="text-muted">{t("home.noUpcoming")}</p>
         ) : isLive(next, now) ? (
           <Card href={examPath(next.id)}>
+            <span aria-hidden="true" className="inline-block size-2 rounded-full bg-accent fx:animate-pulse" />
             <Pill tone="warn" pulse>{t("home.liveNow")}</Pill>
             <p className="mt-1 font-bold">{pickTitle(next, locale)}</p>
             <p className="mt-1 text-body font-semibold text-text-accent">{t("home.sitNow")} ›</p>

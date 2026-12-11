@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { Card } from "@/components/ui/card";
@@ -47,6 +50,12 @@ export function ResultSummary({
   meritHref?: string | null;
   meritLabel?: string;
 }) {
+  // The score bar grows from nothing on first view: it starts scaled to 0 and is shown on the next frame.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setShown(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
   return (
     <Card padding="lg" className="grid gap-5">
       <div className="flex items-start justify-between gap-4">
@@ -67,7 +76,11 @@ export function ResultSummary({
         <div className="grid gap-2">
           <div className="relative h-2.5 rounded-full bg-border">
             <div
-              className={cn("h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none", fills[verdict])}
+              className={cn(
+                "h-full origin-left rounded-full transition-[width] duration-500 motion-reduce:transition-none fx-transition",
+                fills[verdict],
+                !shown && "fx:scale-x-0",
+              )}
               style={{ width: `${percent}%` }}
             />
             {passPercent !== null ? (

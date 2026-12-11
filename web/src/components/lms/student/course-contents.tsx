@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, ChevronDown, ClipboardCheck, FileText, Lock, PlayCircle, Radio } from "lucide-react";
+import { CheckCircle2, ChevronDown, ClipboardCheck, FileText, Lock, Play, PlayCircle, Radio } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, formatDuration, formatNumber, pickTitle } from "@/lib/format";
 import type { LmsItemView, LmsSectionView } from "@/lib/api/lms/types";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { coursePath, learnPath } from "@/components/lms/shared/lms-common";
 
 const KIND_ICON = { CLASS: PlayCircle, EXAM: ClipboardCheck, MATERIAL: FileText } as const;
@@ -73,7 +74,10 @@ function ItemRow({ courseId, item, current, compact }: { courseId: string; item:
         <Icon className="size-5" />
       </span>
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className={cn("line-clamp-2 text-body font-semibold", !open && "text-muted")}>{pickTitle(item, locale)}</span>
+        <span className={cn("line-clamp-2 text-body font-semibold", !open && "text-muted")}>
+          {current ? <Play aria-hidden="true" className="me-1.5 inline-block size-4 align-[-2px] text-text-accent" /> : null}
+          {pickTitle(item, locale)}
+        </span>
         {compact ? null : <ItemMeta item={item} />}
         {open && item.kind === "CLASS" && item.watchedPercent > 0 && !item.done ? (
           <span className="mt-1 block h-1 overflow-hidden rounded-full bg-border">
@@ -89,11 +93,17 @@ function ItemRow({ courseId, item, current, compact }: { courseId: string; item:
   const rowClass = cn(
     "flex min-h-14 items-center gap-3 px-3 py-2.5",
     current && "bg-accent/10",
+    // The current lesson keeps its bar on; the other rows show it on hover.
+    current ? fx.rowBarOn : undefined,
   );
   // A locked paid item leads to buying the course; a later item is not a link (the learn page explains it when opened from a link).
   const href = item.state === "BUY" ? `${coursePath(courseId)}/checkout` : open || item.state === "OVERDUE" || item.state === "SIGN_IN" ? learnPath(courseId, item.id) : null;
   return href ? (
-    <Link href={href} aria-current={current ? "page" : undefined} className={cn(rowClass, "transition hover:bg-bg")}>
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      className={cn(rowClass, "group fx-transition hover:bg-bg", fx.tint, !current && fx.rowBar)}
+    >
       {body}
     </Link>
   ) : (

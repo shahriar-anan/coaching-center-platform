@@ -88,7 +88,7 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
   if (enrolment && enrolment.status !== "REVOKED") {
     const ended = enrolment.status === "ENDED";
     return (
-      <section aria-label={t("courses.page.yourCourse")} className="grid gap-4 rounded-card border border-border bg-card p-5">
+      <section aria-label={t("courses.page.yourCourse")} className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2">
         <EnrolmentStatusLine enrolment={enrolment} />
         <CourseProgress done={enrolment.progress.done} total={enrolment.progress.total} />
         {next && !ended && enrolment.status !== "LOCKED" ? (
@@ -104,7 +104,7 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
   }
 
   return (
-    <section aria-label={t("courses.page.buy")} className="grid gap-4 rounded-card border border-border bg-card p-5">
+    <section aria-label={t("courses.page.buy")} className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2">
       <div className="grid gap-1">
         <span className="text-meta font-semibold uppercase tracking-wide text-muted">{free ? t("courses.page.freeCourse") : t("courses.page.fullCourse")}</span>
         <PriceLine label={priceLabel(course.pricing)} size="detail" />
@@ -146,7 +146,7 @@ function Instructors({ course }: { course: LmsCourseDetail }) {
         const name = locale === "bn" ? person.nameBn : person.nameEn;
         const bio = locale === "bn" ? person.bioBn : person.bioEn;
         return (
-          <li key={person.id} className="flex gap-3 rounded-card border border-border bg-card p-3">
+          <li key={person.id} className="flex gap-3 rounded-card border border-border bg-card p-3 fx-transition fx:hover:shadow-elev-2">
             {person.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={assetSrc(person.photoUrl)} alt="" className="size-14 shrink-0 rounded-full object-cover" />

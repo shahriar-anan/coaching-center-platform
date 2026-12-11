@@ -272,7 +272,7 @@ export function ExamPage({ examId }: { examId: string }) {
           </header>
         }
         card={
-          <section ref={actionRef} aria-label={title} className="grid gap-4 rounded-card border border-border bg-card p-5">
+          <section ref={actionRef} aria-label={title} className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2">
             {ownsExam && label.kind !== "free" ? null : (
               <div className="grid gap-1">
                 <span className="text-meta font-semibold uppercase tracking-wide text-muted">{t("catalog.exam.price")}</span>

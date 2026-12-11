@@ -8,6 +8,7 @@ import { useSession } from "@/lib/auth/session-context";
 import { useLocale } from "@/i18n/locale-context";
 import { cn } from "@/components/ui/cn";
 import { useToast } from "@/components/ui/toast";
+import { fx } from "@/components/ui/fx";
 
 /**
  * The favourite mark on an exam row, a package card or the package or exam detail (plan S3.3). A signed-in student gets a toggle
@@ -44,12 +45,16 @@ export function FavouriteButton({
   return null;
 }
 
-const CORNER =
-  "absolute end-2 top-2 z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted transition-colors hover:text-text-accent";
+const CORNER = cn(
+  "absolute end-2 top-2 z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted fx-transition hover:text-text-accent",
+  fx.pressIcon,
+);
 
 /** The inline mark: a normal flex item, so nothing covers the row's text. The z-index keeps it above a row's stretched link. */
-const INLINE =
-  "relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted transition-colors hover:text-text-accent";
+const INLINE = cn(
+  "relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted fx-transition hover:text-text-accent",
+  fx.pressIcon,
+);
 
 function VisitorMark({ next, className }: { next: string; className?: string }) {
   const { t } = useLocale();
@@ -81,7 +86,7 @@ function StudentToggle({ kind, id, initial, className }: { kind: FavouriteKind; 
       onClick={toggle}
       className={cn(className, on && "text-text-accent")}
     >
-      <Star aria-hidden="true" className={cn("size-5", on && "fill-current")} />
+      <Star key={String(on)} aria-hidden="true" className={cn("size-5", on && "fill-current", "fx:animate-pop")} />
       <span className="sr-only">{t("catalog.favourite.label")}</span>
     </button>
   );
