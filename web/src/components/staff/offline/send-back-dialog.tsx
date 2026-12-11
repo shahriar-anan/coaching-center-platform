@@ -6,6 +6,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
+import { Check } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 
 /** The one-tap reasons (plan 6.3, principle 6). Each adds its sentence to the reason the student reads. */
@@ -101,10 +103,14 @@ export function SendBackDialog({
                 aria-pressed={on}
                 onClick={() => toggle(reason.key, t(reason.textKey))}
                 className={cn(
-                  "min-h-10 rounded-full border px-3.5 text-meta transition-colors",
+                  "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-meta fx-transition",
                   on ? "border-accent bg-accent/15 text-accent-text" : "border-border-control bg-card text-text hover:bg-bg",
+                  fx.press,
+                  // The tint is for the reasons not chosen; the chosen one keeps its fill.
+                  !on && fx.tint,
                 )}
               >
+                {on ? <Check aria-hidden="true" className="size-4" /> : null}
                 {t(reason.labelKey)}
               </button>
             );

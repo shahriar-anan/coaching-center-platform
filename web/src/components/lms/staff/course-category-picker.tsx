@@ -6,6 +6,8 @@ import { categoryChain, categoryPathLabel, childrenOf, treeRows } from "@/lib/ap
 import type { LmsCategory } from "@/lib/api/lms/types";
 import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 type Props = {
   categories: LmsCategory[];
@@ -61,7 +63,7 @@ export function CourseCategoryPicker({ categories, value, onChange, disabled = f
                     onChange(category.id);
                     setQuery("");
                   }}
-                  className="w-full px-3 py-2 text-start text-text hover:bg-bg focus-visible:bg-bg disabled:opacity-60"
+                  className={cn("w-full px-3 py-2 text-start text-text fx-transition hover:bg-bg focus-visible:bg-bg disabled:opacity-60", !disabled && fx.tint, !disabled && fx.rowBar)}
                 >
                   {categoryPathLabel(categories, category.id, locale)}
                 </button>

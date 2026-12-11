@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { CheckCircle2, Circle, CircleAlert } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 export type SectionState = "done" | "todo" | "error";
 
@@ -64,7 +65,7 @@ export function SectionBlock({
             aria-expanded={open}
             aria-controls={bodyId}
             onClick={() => setOpen((value) => !value)}
-            className="min-h-11 rounded-control px-3 text-label text-action outline-none hover:bg-bg focus-visible:outline-accent md:hidden"
+            className={cn("min-h-11 rounded-control px-3 text-label text-action outline-none fx-transition hover:bg-bg focus-visible:outline-accent md:hidden", fx.tint, fx.press)}
           >
             {open ? t("staffCatalog.sections.fold") : t("staffCatalog.sections.unfold")}
           </button>

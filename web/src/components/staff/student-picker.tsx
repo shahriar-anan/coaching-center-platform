@@ -8,6 +8,8 @@ import { useFormat } from "@/lib/format/use-format";
 import { apiRequest } from "@/lib/api/client";
 import type { PageResponse } from "@/lib/api/exam/types";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { SearchInput } from "@/components/ui/search-input";
 
 /** A student as the staff students list shows them. The code, phone and email are what an admin recognises. */
@@ -134,7 +136,7 @@ export function StudentList({
             onClick={() => onRemove(student.id)}
             disabled={busy}
             aria-label={t("staffAdmin.enrol.remove", { name: student.fullName })}
-            className="grid size-11 shrink-0 place-items-center rounded-control text-muted hover:bg-bg hover:text-text disabled:opacity-50"
+            className={cn("grid size-11 shrink-0 place-items-center rounded-control text-muted fx-transition hover:bg-bg hover:text-text disabled:opacity-50", !busy && fx.tint, fx.pressIcon)}
           >
             <X aria-hidden="true" className="size-4" />
           </button>

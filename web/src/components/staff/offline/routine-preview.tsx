@@ -3,6 +3,8 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -663,7 +665,11 @@ function EditableText({
           closing.current = false;
           setDraft(value);
         }}
-        className="min-h-9 max-w-full truncate rounded-control px-1 text-start hover:bg-bg disabled:cursor-default disabled:hover:bg-transparent"
+        className={cn(
+          "min-h-9 max-w-full truncate rounded-control px-1 text-start fx-transition hover:bg-bg disabled:cursor-default disabled:hover:bg-transparent",
+          !disabled && fx.tint,
+          !disabled && fx.press,
+        )}
       >
         {display}
       </button>
