@@ -8,9 +8,9 @@ A new orchestrator session reads this first, then README.md (how), PLAN.md (what
 |---|---|
 | Plan, revision 2, with agent briefs | Written and committed 11 Dec. **Go given 11 Dec**: all recommendations, agents on Haiku 5.5 at high effort. |
 | Decisions | All answered 11 Dec (recommendations). D6: left out. |
-| Wave 0: setup, "before" screenshots | – |
-| Wave 1: U1 foundations | – |
-| Wave 2: U2a, U2b, U2c, then Review 1 | – |
+| Wave 0: setup, "before" screenshots | 11 Dec: `node_modules` junction and env files; baseline build of `d519cedf` passed, CSS 109,295 bytes. Screenshots not taken (no browser tool in the session). |
+| Wave 1: U1 foundations | Done 11 Dec by the orchestrator (21bd301b..33b7823c). Build passed; CSS 114,924 bytes; `fx:` rules after the card shadow; `data-calm` in the CSS. |
+| Wave 2: U2a, U2b, U2c, then Review 1 | Agents launched 11 Dec (Haiku 5.5, high effort). |
 | Wave 3: U3, U4a, U5, then U4b, U4c, then Review 2 | – |
 | Wave 4: U6a, U6b, checks, then Review 3 | – |
 | Tests (19 class-checking files) | Only when Shahriar says |
@@ -88,3 +88,4 @@ When launching U3, U4a, U4b or U4c, copy the answers that agent needs to the top
 
 - 11 Dec: plan revision 1 written (single agent). Revision 2 the same day: 15 corrections from a code check, and the work split into waves and agent briefs U1–U6b for lower-powered agents. Waiting for the go.
 - 11 Dec: go given by Shahriar: commit, all recommendations (D1a, D2a, D3a, D4a, D5b, D7a), start the agents on Haiku 5.5 with high effort.
+- 11 Dec: wave 1 done by the orchestrator. The paper on preview and result review is marked with `data-calm` directly on its `<section>` (no extra wrapper). Wave 2 agents launched.
