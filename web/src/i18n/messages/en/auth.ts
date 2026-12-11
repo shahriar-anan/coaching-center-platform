@@ -155,7 +155,7 @@ const auth = {
     back: "Back to log in",
   },
   split: {
-    point1: "Live MCQ and written exams with instant results",
+    point1: "Live MCQ and written exams, with MCQ results at once",
     point2: "Packages and courses built for BJS and Bar Council",
     point3: "See where you stand on the merit list",
   },
