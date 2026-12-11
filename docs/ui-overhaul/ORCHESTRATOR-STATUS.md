@@ -10,8 +10,8 @@ A new orchestrator session reads this first, then README.md (how), PLAN.md (what
 | Decisions | All answered 11 Dec (recommendations). D6: left out. |
 | Wave 0: setup, "before" screenshots | 11 Dec: `node_modules` junction and env files; baseline build of `d519cedf` passed, CSS 109,295 bytes. Screenshots not taken (no browser tool in the session). |
 | Wave 1: U1 foundations | Done 11 Dec by the orchestrator (21bd301b..33b7823c). Build passed; CSS 114,924 bytes; `fx:` rules after the card shadow; `data-calm` in the CSS. |
-| Wave 2: U2a, U2b, U2c, then Review 1 | Agents launched 11 Dec (Haiku 5.5, high effort). |
-| Wave 3: U3, U4a, U5, then U4b, U4c, then Review 2 | – |
+| Wave 2: U2a, U2b, U2c, then Review 1 | Merged 11 Dec, with two follow-ups (disabled star, dialog close animation). Build passed; CSS 126,738 bytes. Review 1 became this build check (Shahriar: no stops). |
+| Wave 3: U3, U4a, U5, then U4b, U4c, then Review 2 | U4c merged early (it needed nothing from U2c), with a wording fix. U3, U4a and U5 launched 11 Dec; U4b follows when one finishes. |
 | Wave 4: U6a, U6b, checks, then Review 3 | – |
 | Tests (19 class-checking files) | Only when Shahriar says |
 | Merge into `demo/client-review`, release | Needs a separate go |
@@ -90,3 +90,4 @@ When launching U3, U4a, U4b or U4c, copy the answers that agent needs to the top
 - 11 Dec: go given by Shahriar: commit, all recommendations (D1a, D2a, D3a, D4a, D5b, D7a), start the agents on Haiku 5.5 with high effort.
 - 11 Dec: wave 1 done by the orchestrator. The paper on preview and result review is marked with `data-calm` directly on its `<section>` (no extra wrapper). Wave 2 agents launched.
 - 11 Dec: Shahriar: do not stop between steps or waves. Reviews 1 and 2 become orchestrator build checks; implement everything, then run the web suite and the needed tests, and report so he can check the UI (Review 3 is his check at the end).
+- 11 Dec: wave 2 and U4c merged. U3, U4a and U5 launched.
