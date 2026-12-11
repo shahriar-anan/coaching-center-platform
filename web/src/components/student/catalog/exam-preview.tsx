@@ -99,7 +99,8 @@ export function ExamPreview({ examId }: { examId: string }) {
           </Button>
         </header>
 
-        <section className="grid min-w-0 grid-cols-1 gap-4">
+        {/* The paper looks as it does on the sitting page: data-calm keeps the UI overhaul's effects off it. */}
+        <section data-calm="" className="grid min-w-0 grid-cols-1 gap-4">
           <h2 className="text-section font-bold">{t("catalog.preview.questionPaper")}</h2>
           {data.examType === "WRITTEN" ? (
             data.hasPaper ? (
