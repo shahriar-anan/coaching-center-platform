@@ -25,7 +25,7 @@ export function Numbers() {
     { icon: Users, colour: "text-danger", label: t("landing.statsStudents"), figure: counts.students },
     { icon: GraduationCap, colour: "text-[#3DAFFD]", label: t("landing.statsMentors"), figure: counts.mentors },
     { icon: Download, colour: "text-ok", label: t("landing.statsApp"), figure: null },
-    { icon: BookOpen, colour: "text-accent", label: t("landing.statsMaterials"), figure: 1000 },
+    { icon: BookOpen, colour: "text-text-accent", label: t("landing.statsMaterials"), figure: 1000 },
   ];
   return (
     <section aria-label={t("landing.statsLabel")} className="my-10 px-3 md:px-20">
