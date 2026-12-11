@@ -25,7 +25,7 @@ import { ProfileAvatar } from "@/components/student/profile-avatar";
 import { formatNumber } from "@/lib/format";
 import { useUnreadCount } from "@/lib/api/exam/notices";
 import { IconButton } from "@/components/ui/icon-button";
-import { Dialog } from "@/components/ui/dialog";
+import { Drawer } from "@/components/ui/drawer";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { UnsavedChangesDialog } from "@/components/shell/unsaved-changes-dialog";
 import { cn } from "@/components/ui/cn";
@@ -454,6 +454,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
   // whose own site menu is there, nor on the paper.
   const drawerApplies = student && !pending && !wide && !SITTING_PATH.test(pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // The header stays shown while the drawer is open, as it does for the other menus.
+  function openDrawer(open: boolean) {
+    setDrawerOpen(open);
+    header.pin(open);
+  }
 
   return (
     <div
@@ -471,11 +476,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
       </a>
       {sidebarApplies ? <StudentSidebar collapsed={collapsed} /> : null}
       {drawerApplies ? (
-        <Dialog open={drawerOpen} onOpenChange={setDrawerOpen} title={t("common.nav.menu")}>
+        <Drawer side="start" open={drawerOpen} onOpenChange={openDrawer} title={t("common.nav.menu")}>
           <nav aria-label={t("common.nav.main")} className="-mx-2">
-            <StudentNavList onNavigate={() => setDrawerOpen(false)} />
+            <StudentNavList onNavigate={() => openDrawer(false)} />
           </nav>
-        </Dialog>
+        </Drawer>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
       <OfflineBanner />
@@ -503,7 +508,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
               label={t("common.nav.openMenu")}
               icon={<Menu aria-hidden="true" className="size-5" />}
               aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => openDrawer(true)}
               className="shrink-0 lg:hidden"
             />
           ) : null}
