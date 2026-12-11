@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 import type { NoticePhoto } from "@/lib/api/exam/site-notices";
 import { apiUrl } from "@/lib/config";
@@ -51,7 +52,11 @@ export function NoticePhotos({
           type="button"
           onClick={() => setIndex((shown + 1) % total)}
           aria-label={t("notices.board.photos.next")}
-          className="absolute inset-0 h-full w-full bg-muted/35 transition-colors hover:bg-muted/45 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+          className={cn(
+            "absolute inset-0 h-full w-full bg-muted/35 fx-transition hover:bg-muted/45 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent",
+            "fx:hover:opacity-90",
+            fx.press,
+          )}
         />
       ) : null}
       {total > 1 ? (

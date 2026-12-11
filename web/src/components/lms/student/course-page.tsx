@@ -12,6 +12,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
+import { fx } from "@/components/ui/fx";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -58,7 +59,11 @@ function FavouriteToggle({ course }: { course: LmsCourseDetail }) {
       aria-pressed={on}
       aria-label={on ? t("courses.page.unfavourite") : t("courses.page.favourite")}
       onClick={() => favourite.mutate(!on)}
-      className="absolute end-0 top-0 flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted transition hover:text-accent"
+      className={cn(
+        "absolute end-0 top-0 flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted fx-transition hover:text-accent",
+        fx.tint,
+        fx.pressIcon,
+      )}
     >
       <Heart aria-hidden="true" className={cn("size-5", on && "fill-accent text-accent")} />
     </button>

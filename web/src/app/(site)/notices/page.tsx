@@ -21,6 +21,7 @@ import { formatDateTime, formatNumber, pickTitle } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { examPath, modulePath } from "@/components/student/catalog/catalog-helpers";
 import { DoorActions } from "@/components/student/catalog/door-actions";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -179,7 +180,7 @@ function AnnouncementRow({ notice, onOpen }: { notice: Notice; onOpen: (notice: 
           <span className={CHIP}>{scope}</span>
           {body ? <p className="line-clamp-2 whitespace-pre-line text-body text-muted">{body}</p> : null}
           {/* The button covers the card (a stretched hit area), so a tap anywhere opens the full announcement. */}
-          <button type="button" onClick={show} className={cn(ACTION, "w-fit after:absolute after:inset-0 after:content-['']")}>
+          <button type="button" onClick={show} className={cn(ACTION, "w-fit after:absolute after:inset-0 after:content-['']", fx.transition, fx.tint, fx.press)}>
             {t("notices.readAnnouncement")}
             <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
           </button>
@@ -331,7 +332,7 @@ function NoticeRow({ notice, tab, onOpen }: { notice: Notice; tab: NoticeGroup; 
               <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
             </Link>
           ) : unread ? (
-            <button type="button" onClick={() => onOpen(notice)} className={ACTION}>
+            <button type="button" onClick={() => onOpen(notice)} className={cn(ACTION, fx.transition, fx.tint, fx.press)}>
               {t("notices.markRead")}
             </button>
           ) : null}

@@ -11,6 +11,8 @@ import {
   type OfflinePayment,
 } from "@/lib/api/exam/account";
 import { isMissing, optionalDate } from "@/lib/api/missing";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Pill } from "@/components/ui/pill";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -154,7 +156,11 @@ function PaymentSummary({ payment, itemTitle }: { payment: OfflinePayment; itemT
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex min-h-9 w-fit items-center rounded-control border border-border px-3 text-meta font-semibold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className={cn(
+              "inline-flex min-h-9 w-fit items-center rounded-control border border-border px-3 text-meta font-semibold text-text fx-transition hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              fx.tint,
+              fx.press,
+            )}
           >
             {t("account.payments.offline.viewPayments")}
           </button>

@@ -236,7 +236,7 @@ function Nudges({ hasPhone, emailVerified, live }: {
             <button
               type="button"
               aria-label={t("home.dismiss")}
-              className="min-h-11 min-w-11 text-muted"
+              className={cn("min-h-11 min-w-11 rounded-full text-muted fx-transition", fx.tint, fx.pressIcon)}
               onClick={() => {
                 const next = [...dismissed, item.key];
                 setDismissed(next);

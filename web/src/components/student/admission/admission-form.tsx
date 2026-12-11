@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
+import { fx } from "@/components/ui/fx";
 import { TextInput } from "@/components/ui/text-input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocale } from "@/i18n/locale-context";
@@ -192,11 +194,14 @@ export function AdmissionFormView({
                 aria-pressed={selected}
                 onClick={() => update("gender", option.value)}
                 className={cn(
-                  "min-h-14 rounded-control border px-4 text-body font-medium transition-colors",
+                  "inline-flex min-h-14 items-center justify-center gap-1.5 rounded-control border px-4 text-body font-medium fx-transition",
                   selected ? "border-accent bg-accent/10 text-text" : "border-border-control bg-field text-text hover:border-muted",
                   error && !selected && "border-danger",
+                  !selected && fx.tint,
+                  fx.press,
                 )}
               >
+                {selected ? <Check aria-hidden="true" className="size-4" /> : null}
                 {option.label}
               </button>
             );

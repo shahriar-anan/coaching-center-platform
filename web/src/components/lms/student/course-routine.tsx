@@ -9,6 +9,7 @@ import type { LmsCourseDetail, LmsItemView, LmsRoutineRow } from "@/lib/api/lms/
 import { formatDate, formatTime, pickTitle } from "@/lib/format";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
+import { fx } from "@/components/ui/fx";
 import { IconButton } from "@/components/ui/icon-button";
 import { useServerNow } from "@/lib/time/clock";
 import { Pill, type PillTone } from "@/components/ui/pill";
@@ -158,7 +159,12 @@ export function CourseRoutine({ course }: { course: LmsCourseDetail }) {
               type="button"
               onClick={() => setShowEarlier((v) => !v)}
               aria-expanded={showEarlier}
-              className="inline-flex min-h-10 items-center gap-1.5 justify-self-start text-label font-semibold text-text-accent"
+              className={cn(
+                "inline-flex min-h-10 items-center gap-1.5 justify-self-start text-label font-semibold text-text-accent",
+                fx.transition,
+                fx.tint,
+                fx.press,
+              )}
             >
               <ChevronDown aria-hidden="true" className={cn("size-4 transition", showEarlier && "rotate-180")} />
               {showEarlier
