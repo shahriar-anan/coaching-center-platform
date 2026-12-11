@@ -8,6 +8,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { useLmsCourses } from "@/lib/api/lms/hooks";
 import { ErrorState } from "@/components/ui/error-state";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ComingSoonCard } from "@/components/student/catalog/category-exams";
 import { CourseCard } from "./course-card";
@@ -75,11 +76,19 @@ function CategoryCoursesList({ categoryId, hasChildren }: { categoryId: string; 
           <EmptyState title={emptyText.title} body={emptyText.body} />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
-            {rows.map((course) => (
-              <li key={course.id} className="min-w-0">
-                <CourseCard course={course} />
-              </li>
-            ))}
+            {rows.map((course, index) => {
+              const item = <CourseCard course={course} />;
+              // A list of more than 60 is not revealed on scroll: one observer per item would be too many.
+              return rows.length <= 60 ? (
+                <Reveal key={course.id} as="li" index={index} className="min-w-0">
+                  {item}
+                </Reveal>
+              ) : (
+                <li key={course.id} className="min-w-0">
+                  {item}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

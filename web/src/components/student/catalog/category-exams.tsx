@@ -6,6 +6,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pill } from "@/components/ui/pill";
 import { doorType, type Door } from "./catalog-helpers";
@@ -95,11 +96,19 @@ function CategoryExamsList({ categoryId, door, hasChildren }: { categoryId: stri
         ) : (
           // Two cards per row from lg, one below it (the same gap both ways), so the list needs less scrolling on a desktop.
           <ul className="grid gap-2 lg:grid-cols-2">
-            {rows.map((exam) => (
-              <li key={exam.id} className="min-w-0">
-                <CatalogExamRow exam={exam} />
-              </li>
-            ))}
+            {rows.map((exam, index) => {
+              const item = <CatalogExamRow exam={exam} />;
+              // A list of more than 60 is not revealed on scroll: one observer per item would be too many.
+              return rows.length <= 60 ? (
+                <Reveal key={exam.id} as="li" index={index} className="min-w-0">
+                  {item}
+                </Reveal>
+              ) : (
+                <li key={exam.id} className="min-w-0">
+                  {item}
+                </li>
+              );
+            })}
           </ul>
         )}
 

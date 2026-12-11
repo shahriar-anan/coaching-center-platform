@@ -103,7 +103,7 @@ export function MyExamsPage() {
   if (access.isPending) {
     return (
       <>
-        <PageHeader title={t("catalog.myExams.title")} breadcrumbs={crumbs} />
+        <PageHeader title={t("catalog.myExams.title")} breadcrumbs={crumbs} band />
         <Skeleton variant="card" count={3} />
       </>
     );
@@ -111,7 +111,7 @@ export function MyExamsPage() {
   if (access.isError && !access.data) {
     return (
       <>
-        <PageHeader title={t("catalog.myExams.title")} breadcrumbs={crumbs} />
+        <PageHeader title={t("catalog.myExams.title")} breadcrumbs={crumbs} band />
         <ErrorState error={access.error} onRetry={() => void access.refetch()} />
       </>
     );
@@ -140,6 +140,7 @@ export function MyExamsPage() {
       <PageHeader
         title={t("catalog.myExams.title")}
         breadcrumbs={crumbs}
+        band
         actions={<Link href="/account/payments" prefetch={false} className="font-semibold text-accent underline underline-offset-4">{t("account.payments.link")}</Link>}
       />
       <Tabs
