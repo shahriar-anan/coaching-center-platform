@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDate, formatTime, pickTitle } from "@/lib/format";
 import type { ExamType, PackageRef, PriceView, Titled } from "@/lib/api/exam/types";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Pill } from "@/components/ui/pill";
 import { examPath, phaseStatus } from "./catalog-helpers";
 import { FavouriteButton } from "./favourite-button";
@@ -64,6 +66,13 @@ export interface ExamRowFields extends Titled {
   favourite?: boolean | null;
 }
 
+/** The thin stripe at the start edge of a catalog row, by the exam's phase. A phase with no entry gets no stripe. */
+const PHASE_STRIPE: Record<string, string> = {
+  LIVE: "bg-accent",
+  UPCOMING: "bg-border",
+  UNANNOUNCED: "bg-border",
+};
+
 /**
  * One exam in an exam list (NR-01, S2.2, S3 and S14.2), in three zones. The top row has the type, the popular marker and the window
  * status, with the Wish List mark last. The middle has the title (up to two lines) and the date on one line. The bottom row, under a
@@ -78,8 +87,16 @@ export function CatalogExamRow({ exam }: { exam: ExamRowFields }) {
     ? `${formatDate(exam.liveAt, locale, { year: "auto" })} · ${formatTime(exam.liveAt, locale)}`
     : t("catalog.dateTbd");
   const href = examPath(exam.id);
+  const stripe = PHASE_STRIPE[exam.phase ?? ""];
   return (
-    <div className="group relative flex min-h-14 min-w-0 flex-col rounded-card border border-border bg-card px-4 py-3 transition-colors hover:border-accent hover:bg-text/[0.06]">
+    <div
+      className={cn(
+        "group relative flex min-h-14 min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card pe-4 ps-5 py-3 fx-transition hover:border-accent hover:bg-text/[0.06]",
+        fx.liftCard,
+        fx.press,
+      )}
+    >
+      {stripe ? <span aria-hidden="true" className={cn("absolute inset-y-0 start-0 w-1", stripe)} /> : null}
       <div className="flex min-w-0 items-center gap-2">
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-meta text-muted">
           <TypePill type={exam.examType} />

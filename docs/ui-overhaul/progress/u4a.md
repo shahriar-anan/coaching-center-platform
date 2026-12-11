@@ -10,7 +10,8 @@
 
 ## Done
 - Step 1: package, product and course cards: lift, press and accent border on the link; the cover frame zooms (`fx.zoomFrame` in `package-cover.tsx` and `CourseCover`, `fx.zoomImage` on the image and the drawn placeholder); title turns accent on hover; Free badge on a free package or course cover (reuses `catalog.price.free`); details footer bar inside the link with `catalog.card.details` (commit acfd241f)
-- Step 2: admission batch card: the same lift, press and border; title hover; fee line is now `text-card-title`; details bar (this commit)
+- Step 2: admission batch card: the same lift, press and border; title hover; fee line is now `text-card-title`; details bar (commit 8191281e)
+- Step 3: catalog exam rows (`CatalogExamRow` in `exam-row.tsx`): start stripe by phase (LIVE accent; UPCOMING and UNANNOUNCED border colour; ENDED and PRACTICE none), `overflow-hidden`, padding `ps-5 pe-4` (the start pad is 4 px more), `fx-transition` in place of `transition-colors`, lift and press (this commit)
 
 ## Not done / doubts
 - D3b: not built (D3a was chosen). Needs orchestrator: D3b
@@ -18,7 +19,8 @@
 - Package and course price lines: the amount inside `PriceLine` is `text-body` (16 px), smaller than `text-card-title` (17 px). Changing it needs `price-line.tsx`, which I do not own.
 - Batch cover (`batch-parts.tsx`) has no zoom: the file is not mine. The brief says zoom only with an image.
 - `catalog.card.free` was not added: `catalog.price.free` already says Free / বিনামূল্যে, so it is reused.
-- Pill already draws a pulsing dot when `pulse` is set (the LIVE phase does), so the brief's extra dot in step 3 would double it. I plan to rely on `pulse` and not add a second dot.
+- Pill already draws a pulsing dot when `pulse` is set (the LIVE phase does), so the brief's extra dot in step 3 would double it. I relied on `pulse` and did not add a second dot.
+- Step 3 stripes: `owned-card.tsx` and `my-exams-page.tsx` show access (lifetime, until, expired), not a status, so they get no stripe. `ExamRow` and `PackageExamCard` in `exam-row.tsx` carry no status either. The student `ExamStatusPill` in `status-pill.tsx` has no caller, so `status-pill.tsx` is unchanged. ENDED phases get no stripe (the window closed, which is not "passed or done").
 
 ## Needs orchestrator
 - D3b (see above)
