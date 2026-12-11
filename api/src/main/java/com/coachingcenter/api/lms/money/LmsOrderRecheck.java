@@ -42,10 +42,13 @@ class LmsOrderRecheck {
 
 	private final ConcurrentHashMap<String, Integer> attempts = new ConcurrentHashMap<>();
 
-	LmsOrderRecheck(JdbcTemplate jdbc, LmsOrderTx tx, ObjectProvider<LiveExamPaymentGateway> gateways, LmsSwitch lmsSwitch,
-			Clock clock) {
+	private final LmsPackageOrderTx packageTx;
+
+	LmsOrderRecheck(JdbcTemplate jdbc, LmsOrderTx tx, LmsPackageOrderTx packageTx, ObjectProvider<LiveExamPaymentGateway> gateways,
+			LmsSwitch lmsSwitch, Clock clock) {
 		this.jdbc = jdbc;
 		this.tx = tx;
+		this.packageTx = packageTx;
 		this.gateways = gateways;
 		this.lmsSwitch = lmsSwitch;
 		this.clock = clock;
@@ -67,9 +70,18 @@ class LmsOrderRecheck {
 		List<Pending> pending = jdbc.query("""
 				select tran_id, amount from lms_orders
 				where status = 'INITIATED' and created_at between ? and ?
-				""", (rs, rowNum) -> new Pending(rs.getString("tran_id"), rs.getBigDecimal("amount")),
+				""", (rs, rowNum) -> new Pending(rs.getString("tran_id"), rs.getBigDecimal("amount"), false),
 				Timestamp.from(now.minus(Duration.ofHours(24))), Timestamp.from(now.minus(Duration.ofMinutes(10))));
 		for (Pending order : pending) {
+			consider(gateway, order);
+		}
+		// Package orders: the same rule, their own table and paid step.
+		List<Pending> packages = jdbc.query("""
+				select tran_id, amount from lms_package_orders
+				where status = 'INITIATED' and created_at between ? and ?
+				""", (rs, rowNum) -> new Pending(rs.getString("tran_id"), rs.getBigDecimal("amount"), true),
+				Timestamp.from(now.minus(Duration.ofHours(24))), Timestamp.from(now.minus(Duration.ofMinutes(10))));
+		for (Pending order : packages) {
 			consider(gateway, order);
 		}
 	}
@@ -86,11 +98,11 @@ class LmsOrderRecheck {
 				}
 				case NONE -> attempts.merge(tranId, 1, Integer::sum);
 				case FAILED -> {
-					tx.mark(tranId, "FAILED");
+					mark(order, "FAILED");
 					attempts.remove(tranId);
 				}
 				case CANCELLED -> {
-					tx.mark(tranId, "CANCELLED");
+					mark(order, "CANCELLED");
 					attempts.remove(tranId);
 				}
 				case PAID -> confirm(gateway, order, lookup.valId());
@@ -106,11 +118,25 @@ class LmsOrderRecheck {
 		if (verification.outcome() == LiveExamPaymentGateway.Verification.Outcome.UNREACHABLE) {
 			return;
 		}
-		tx.complete(order.tranId(), verification);
+		if (order.isPackage()) {
+			packageTx.complete(order.tranId(), verification);
+		}
+		else {
+			tx.complete(order.tranId(), verification);
+		}
 		attempts.remove(order.tranId());
 	}
 
-	private record Pending(String tranId, BigDecimal amount) {
+	private void mark(Pending order, String status) {
+		if (order.isPackage()) {
+			packageTx.mark(order.tranId(), status);
+		}
+		else {
+			tx.mark(order.tranId(), status);
+		}
+	}
+
+	private record Pending(String tranId, BigDecimal amount, boolean isPackage) {
 	}
 
 }

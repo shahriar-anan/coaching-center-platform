@@ -158,6 +158,8 @@ const tabBarVars = {
 } as CSSProperties;
 
 function isActive(pathname: string, href: string): boolean {
+  // A course package page lives under /courses but belongs to Packages in the menu.
+  if (pathname.startsWith("/courses/packages/")) return href === "/packages";
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 

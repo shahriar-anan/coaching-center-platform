@@ -67,6 +67,10 @@ const landing: typeof bn = {
   upcomingView: "View exam",
 
   packagesTitle: "Our packages",
+  packagesSubtitleCourse: "Several courses together, for less than buying each.",
+  packagesKindLabel: "Show packages",
+  packagesExam: "Exam packages",
+  packagesCourse: "Course packages",
   packagesSubtitle: "Several exams in one package.",
   packageDetails: "Details",
   packageMcq: "{count} MCQ",

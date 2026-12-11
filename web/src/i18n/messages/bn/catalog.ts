@@ -30,6 +30,10 @@ const catalog = {
   countCategories: "{n}টি ক্যাটাগরি",
   tabCategories: "ক্যাটাগরি",
   packages: {
+    kindLabel: "প্যাকেজের ধরন",
+    kindExam: "পরীক্ষার প্যাকেজ",
+    kindCourse: "কোর্স প্যাকেজ",
+    courseEmptyBody: "অন্য ক্যাটাগরি বা শব্দ দিয়ে আবার খুঁজে দেখুন।",
     title: "প্যাকেজ",
     category: "ক্যাটাগরি",
     allCategories: "সব ক্যাটাগরি",

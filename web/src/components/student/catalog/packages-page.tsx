@@ -22,7 +22,10 @@ import { coverSrc } from "@/components/ui/package/package-cover";
 import { PageHeader } from "@/components/ui/page-header";
 import { Reveal } from "@/components/ui/reveal";
 import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
+import { coursesEnabled } from "@/lib/config";
+import { CoursePackagesBrowse, type CoursePackageFilter } from "@/components/lms/student/course-packages-browse";
 import { Skeleton } from "@/components/ui/skeleton";
 import { firstLine, modulePath, typeDoor, type Door } from "./catalog-helpers";
 import { TypeFilter } from "./type-filter";
@@ -132,9 +135,44 @@ export function PackagesPage() {
   const title = t("catalog.packages.title");
   const breadcrumbs = [{ label: t("catalog.home"), href: "/" }, { label: title }];
 
+  // Exam packages or course packages (?kind=course). The switch shows only while courses are on; a switch clears the filters.
+  const kind = coursesEnabled && searchParams.get("kind") === "course" ? "course" : "exam";
+  const setKind = (next: string) => router.replace(next === "course" ? `${pathname}?kind=course` : pathname, { scroll: false });
+  const courseFilter: CoursePackageFilter = { categoryId: searchParams.get("category"), q: searchParams.get("q") ?? "" };
+  const updateCourse = (next: CoursePackageFilter) => {
+    const params = new URLSearchParams({ kind: "course" });
+    if (next.categoryId) params.set("category", next.categoryId);
+    if (next.q) params.set("q", next.q);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+  const kindSwitch = coursesEnabled ? (
+    <div className="mb-4">
+      <SegmentedControl
+        ariaLabel={t("catalog.packages.kindLabel")}
+        value={kind}
+        onChange={setKind}
+        options={[
+          { value: "exam", label: t("catalog.packages.kindExam") },
+          { value: "course", label: t("catalog.packages.kindCourse") },
+        ]}
+      />
+    </div>
+  ) : null;
+
+  if (kind === "course") {
+    return (
+      <>
+        <PageHeader title={title} breadcrumbs={breadcrumbs} band />
+        {kindSwitch}
+        <CoursePackagesBrowse filter={courseFilter} onChange={updateCourse} />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader title={title} breadcrumbs={breadcrumbs} band />
+      {kindSwitch}
 
       <div className="grid gap-3">
         <SearchInput

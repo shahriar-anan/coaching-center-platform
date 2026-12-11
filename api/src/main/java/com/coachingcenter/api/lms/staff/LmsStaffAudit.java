@@ -46,6 +46,20 @@ final class LmsStaffAudit {
 
 	static final String COURSE_DELETED = "LMS_COURSE_DELETED";
 
+	static final String PACKAGE = "LMS_PACKAGE";
+
+	static final String PACKAGE_CREATED = "LMS_PACKAGE_CREATED";
+
+	static final String PACKAGE_UPDATED = "LMS_PACKAGE_UPDATED";
+
+	static final String PACKAGE_PUBLISHED = "LMS_PACKAGE_PUBLISHED";
+
+	static final String PACKAGE_UNPUBLISHED = "LMS_PACKAGE_UNPUBLISHED";
+
+	static final String PACKAGE_DELETED = "LMS_PACKAGE_DELETED";
+
+	static final String PACKAGE_ORDER_CHANGED = "LMS_PACKAGE_ORDER_CHANGED";
+
 	private LmsStaffAudit() {
 	}
 

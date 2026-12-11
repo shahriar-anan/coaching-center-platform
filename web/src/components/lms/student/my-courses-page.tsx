@@ -15,6 +15,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CourseCover, coursePath, learnPath } from "@/components/lms/shared/lms-common";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
+import { coursePackagePath } from "./course-package-card";
 
 /** `/my-courses`: each course the student has, with progress, the next step and any money due (plan section 10). */
 export function MyCoursesPage() {
@@ -49,6 +50,11 @@ export function MyCoursesList() {
                 <Link href={coursePath(row.course.id)} className="text-card-title font-bold leading-snug hover:text-text-accent">
                   {pickTitle(row.course, locale)}
                 </Link>
+                {row.fromPackage ? (
+                  <Link href={coursePackagePath(row.fromPackage.id)} className="w-fit text-meta font-medium text-text-accent underline-offset-2 hover:underline">
+                    {t("courses.packages.fromPackage", { title: pickTitle(row.fromPackage, locale) })}
+                  </Link>
+                ) : null}
                 <EnrolmentStatusLine enrolment={row.enrolment} />
                 <CourseProgress done={row.enrolment.progress.done} total={row.enrolment.progress.total} />
                 <div className="flex flex-wrap gap-2">

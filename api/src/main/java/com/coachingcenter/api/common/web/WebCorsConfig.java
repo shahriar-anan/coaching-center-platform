@@ -38,6 +38,14 @@ public class WebCorsConfig implements WebMvcConfigurer {
 			.allowedOriginPatterns("*")
 			.allowedMethods("POST")
 			.allowCredentials(false);
+		registry.addMapping("/api/v1/course-package-orders/*/return")
+			.allowedOriginPatterns("*")
+			.allowedMethods("GET", "POST")
+			.allowCredentials(false);
+		registry.addMapping("/api/v1/course-package-orders/*/ipn")
+			.allowedOriginPatterns("*")
+			.allowedMethods("POST")
+			.allowCredentials(false);
 		registry.addMapping("/api/**")
 			.allowedOrigins(origins.toArray(String[]::new))
 			.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")

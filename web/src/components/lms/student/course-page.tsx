@@ -32,6 +32,7 @@ import { CourseContents } from "./course-contents";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
 import { CourseReviews } from "./course-reviews";
 import { CourseRoutine } from "./course-routine";
+import { CoursePackagesBlock } from "./course-package-card";
 
 type CourseTab = "contents" | "about" | "routine" | "reviews";
 
@@ -271,6 +272,8 @@ export function CoursePage({ courseId }: { courseId: string }) {
               </div>
             </SectionCard>
           ) : null}
+
+          {enrolled ? null : <CoursePackagesBlock courseId={course.id} />}
 
           <Tabs tabs={tabs} value={tab} onChange={(value) => setTab(value as CourseTab)} ariaLabel={t("courses.page.tabsLabel")} wrap />
 

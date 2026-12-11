@@ -130,7 +130,9 @@ public class LmsCategoryService {
 				select count(*) from lms_courses
 				where category_id = ? or staged_draft->>'categoryId' = ?
 				""", Integer.class, id, id.toString());
-		if (used != null && used > 0) {
+		Integer packaged = jdbc.queryForObject("select count(*) from lms_packages where category_id = ? and deleted_at is null",
+				Integer.class, id);
+		if ((used != null && used > 0) || (packaged != null && packaged > 0)) {
 			throw LmsErrors.refuse("categoryInUse");
 		}
 		jdbc.update("update lms_categories set deleted_at = now(), updated_at = now() where id = ?", id);

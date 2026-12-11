@@ -66,6 +66,10 @@ const landing = {
   upcomingView: "এক্সাম দেখুন",
 
   packagesTitle: "আমাদের প্যাকেজ",
+  packagesSubtitleCourse: "কয়েকটি কোর্স একসাথে, আলাদা কেনার চেয়ে কম দামে।",
+  packagesKindLabel: "প্যাকেজ দেখান",
+  packagesExam: "পরীক্ষার প্যাকেজ",
+  packagesCourse: "কোর্স প্যাকেজ",
   packagesSubtitle: "এক প্যাকেজে একাধিক পরীক্ষা।",
   packageDetails: "বিস্তারিত",
   packageMcq: "এমসিকিউ {count}টি",

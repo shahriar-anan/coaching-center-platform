@@ -11,6 +11,8 @@ import type {
   LmsOrderRequest,
   LmsOrderResult,
   LmsOrderStarted,
+  LmsPackage,
+  LmsPackageOrderResult,
   LmsPayment,
   LmsPlay,
   LmsProgressReport,
@@ -32,6 +34,9 @@ export const lmsKeys = {
   questions: (id: string) => ["lms", "questions", id] as const,
   order: (tran: string) => ["lms", "order", tran] as const,
   payments: ["lms", "payments"] as const,
+  packages: (category: string | null, course: string | null) => ["lms", "packages", category, course] as const,
+  pack: (id: string) => ["lms", "package", id] as const,
+  packageOrder: (tran: string) => ["lms", "package-order", tran] as const,
 };
 
 /**
@@ -198,5 +203,44 @@ export function useMyLmsPayments(enabled = true) {
     queryKey: [...lmsKeys.payments, viewer.id],
     enabled: enabled && viewer.ready,
     queryFn: () => lmsRequest<LmsPayment[]>("/api/v1/me/lms/payments"),
+  });
+}
+
+/** Course packages on show. `category` takes its subcategories too; `course` keeps the packages holding that course. */
+export function useLmsPackages(filter: { category?: string | null; course?: string | null } = {}, enabled = true) {
+  const params = new URLSearchParams();
+  if (filter.category) params.set("category", filter.category);
+  if (filter.course) params.set("course", filter.course);
+  const query = params.toString();
+  const viewer = useViewer();
+  return useQuery({
+    queryKey: [...lmsKeys.packages(filter.category ?? null, filter.course ?? null), viewer.id],
+    enabled: enabled && viewer.ready,
+    queryFn: () => lmsRequest<LmsPackage[]>(`/api/v1/lms/packages${query ? `?${query}` : ""}`),
+  });
+}
+
+export function useLmsPackage(id: string) {
+  const viewer = useViewer();
+  return useQuery({
+    queryKey: [...lmsKeys.pack(id), viewer.id],
+    enabled: Boolean(id) && viewer.ready,
+    queryFn: () => lmsRequest<LmsPackage>(`/api/v1/lms/packages/${id}`),
+  });
+}
+
+export function useStartPackageOrder() {
+  return useMutation({
+    mutationFn: (request: { packageId: string; phone?: string }) =>
+      lmsRequest<LmsOrderStarted>("/api/v1/lms/package-orders", { method: "POST", body: request }),
+  });
+}
+
+export function useLmsPackageOrder(tranId: string) {
+  const viewer = useViewer();
+  return useQuery({
+    queryKey: [...lmsKeys.packageOrder(tranId), viewer.id],
+    enabled: Boolean(tranId) && viewer.ready,
+    queryFn: () => lmsRequest<LmsPackageOrderResult>(`/api/v1/lms/package-orders/${tranId}`),
   });
 }

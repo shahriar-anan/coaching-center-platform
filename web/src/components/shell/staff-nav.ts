@@ -2,6 +2,7 @@ import {
   Activity,
   Banknote,
   BookOpen,
+  Boxes,
   Calculator,
   CalendarClock,
   ClipboardCheck,
@@ -63,14 +64,18 @@ export type StaffNavKey =
   | "courses"
   | "courseCategories"
   | "courseInstructors"
+  | "coursePackages"
   | "accounting"
   | "finance"
   | "paymentRecords";
 
-/** The sidebar groups, in the order they show. Group names are in `common.staffNavGroup`. */
-export type StaffNavGroup = "overview" | "catalog" | "exams" | "people" | "money" | "offline" | "admin";
+/**
+ * The sidebar groups, in the order they show. Group names are in `common.staffNavGroup`. Exams and Courses each have their own
+ * group (12 Dec 2026); the Courses group hides while the courses switch is off (staff-sidebar.tsx).
+ */
+export type StaffNavGroup = "overview" | "exams" | "courses" | "people" | "money" | "offline" | "admin";
 
-export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "catalog", "exams", "people", "money", "offline", "admin"];
+export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "exams", "courses", "people", "money", "offline", "admin"];
 
 export type StaffNavAccess = Partial<Record<Exclude<Role, "STUDENT">, "full" | "read" | "assigned">>;
 
@@ -112,36 +117,14 @@ export const STAFF_NAV: StaffNavItem[] = [
   },
   {
     key: "categories",
-    group: "catalog",
+    group: "exams",
     href: "/staff/categories",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Tags,
   },
-  // Online courses (stage U): hidden in the sidebar while the courses switch is off (staff-sidebar.tsx).
-  {
-    key: "courses",
-    group: "catalog",
-    href: "/staff/courses",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "full" },
-    icon: BookOpen,
-  },
-  {
-    key: "courseCategories",
-    group: "catalog",
-    href: "/staff/courses/categories",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: Tags,
-  },
-  {
-    key: "courseInstructors",
-    group: "catalog",
-    href: "/staff/courses/instructors",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: UserCheck,
-  },
   {
     key: "modules",
-    group: "catalog",
+    group: "exams",
     href: "/staff/modules",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Package,
@@ -152,7 +135,7 @@ export const STAFF_NAV: StaffNavItem[] = [
   },
   {
     key: "exams",
-    group: "catalog",
+    group: "exams",
     href: "/staff/exams",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "assigned" },
     icon: ClipboardList,
@@ -177,18 +160,18 @@ export const STAFF_NAV: StaffNavItem[] = [
     icon: ClipboardCheck,
   },
   {
+    key: "retakeRequests",
+    group: "exams",
+    href: "/staff/retake-requests",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: RotateCcw,
+  },
+  {
     key: "announcements",
     group: "exams",
     href: "/staff/announcements",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Megaphone,
-  },
-  {
-    key: "noticeBoard",
-    group: "exams",
-    href: "/staff/notice-board",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: Newspaper,
   },
   {
     key: "reviews",
@@ -198,11 +181,32 @@ export const STAFF_NAV: StaffNavItem[] = [
     icon: MessageSquareQuote,
   },
   {
-    key: "retakeRequests",
-    group: "exams",
-    href: "/staff/retake-requests",
+    key: "courses",
+    group: "courses",
+    href: "/staff/courses",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "full" },
+    icon: BookOpen,
+  },
+  {
+    key: "courseCategories",
+    group: "courses",
+    href: "/staff/courses/categories",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: RotateCcw,
+    icon: Tags,
+  },
+  {
+    key: "coursePackages",
+    group: "courses",
+    href: "/staff/courses/packages",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Boxes,
+  },
+  {
+    key: "courseInstructors",
+    group: "courses",
+    href: "/staff/courses/instructors",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: UserCheck,
   },
   {
     key: "students",
@@ -299,6 +303,13 @@ export const STAFF_NAV: StaffNavItem[] = [
     href: "/staff/homepage-video",
     access: { MASTER_ADMIN: "full" },
     icon: Clapperboard,
+  },
+  {
+    key: "noticeBoard",
+    group: "admin",
+    href: "/staff/notice-board",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Newspaper,
   },
   {
     key: "myPay",

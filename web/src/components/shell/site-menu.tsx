@@ -54,6 +54,8 @@ export function useSiteNav(): SiteNavItem[] {
 
 /** Same rule as the shell's: the page or a page under it is the current one. */
 function isActive(pathname: string, href: string): boolean {
+  // A course package page lives under /courses but belongs to Packages in the menu.
+  if (pathname.startsWith("/courses/packages/")) return href === "/packages";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

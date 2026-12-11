@@ -12,6 +12,7 @@ import type {
   LmsGrantRequest,
   LmsGrantResult,
   LmsInstructor,
+  LmsPackageInput,
   LmsPayment,
   LmsRecordPayment,
   LmsReview,
@@ -20,6 +21,8 @@ import type {
   LmsStaffEnrolment,
   LmsStaffEnrolmentRow,
   LmsStaffInstructorAccount,
+  LmsStaffPackage,
+  LmsStaffPackageCourse,
   LmsStaffQuestion,
   LmsStudentEnrolment,
   LmsStudentHit,
@@ -43,6 +46,8 @@ export const staffLmsKeys = {
   questions: (id: string) => ["lms", "staff", "questions", id] as const,
   reviews: (id: string) => ["lms", "staff", "reviews", id] as const,
   announcements: (id: string) => ["lms", "staff", "announcements", id] as const,
+  packages: ["lms", "staff", "packages"] as const,
+  packageOptions: ["lms", "staff", "packages", "course-options"] as const,
 };
 
 /** A mutation that refreshes every course query when it succeeds. Staff edits touch the student views too. */
@@ -253,4 +258,49 @@ export function usePostAnnouncement(courseId: string) {
   return useLmsMutation((input: Omit<LmsAnnouncement, "id" | "createdAt">) =>
     lmsRequest<null>(`${BASE}/courses/${courseId}/announcements`, { method: "POST", body: input }),
   );
+}
+
+/* ------------------------------------------------------------------ course packages */
+
+export function useStaffPackages() {
+  return useQuery({ queryKey: staffLmsKeys.packages, queryFn: () => lmsRequest<LmsStaffPackage[]>(`${BASE}/packages`) });
+}
+
+export function useStaffPackage(id: string | undefined) {
+  return useQuery({
+    queryKey: [...staffLmsKeys.packages, "one", id] as const,
+    enabled: !!id,
+    queryFn: () => lmsRequest<LmsStaffPackage>(`${BASE}/packages/${id}`),
+  });
+}
+
+/** Paid, published courses: the ones a package may hold. */
+export function usePackageCourseOptions() {
+  return useQuery({
+    queryKey: staffLmsKeys.packageOptions,
+    queryFn: () => lmsRequest<LmsStaffPackageCourse[]>(`${BASE}/packages/course-options`),
+  });
+}
+
+export function useSavePackage() {
+  return useLmsMutation((input: LmsPackageInput & { id?: string }) => {
+    const { id, ...body } = input;
+    return id
+      ? lmsRequest<LmsStaffPackage>(`${BASE}/packages/${id}`, { method: "PUT", body })
+      : lmsRequest<LmsStaffPackage>(`${BASE}/packages`, { method: "POST", body });
+  });
+}
+
+export function usePackageAction() {
+  return useLmsMutation((input: { id: string; action: "publish" | "unpublish" }) =>
+    lmsRequest<LmsStaffPackage>(`${BASE}/packages/${input.id}/${input.action}`, { method: "POST" }),
+  );
+}
+
+export function useDeletePackage() {
+  return useLmsMutation((id: string) => lmsRequest<null>(`${BASE}/packages/${id}`, { method: "DELETE" }));
+}
+
+export function useOrderPackages() {
+  return useLmsMutation((ids: string[]) => lmsRequest<null>(`${BASE}/packages/order`, { method: "POST", body: { ids } }));
 }

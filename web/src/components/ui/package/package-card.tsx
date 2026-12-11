@@ -30,6 +30,7 @@ export function PackageCard({
   pricing,
   footer,
   highlightDiscount = false,
+  countLabel,
 }: {
   href: string;
   cover: string | null;
@@ -43,6 +44,8 @@ export function PackageCard({
   footer?: ReactNode;
   /** Marks a package on discount with a gold edge and a "% off" tag on the cover, as the homepage's package section does. */
   highlightDiscount?: boolean;
+  /** Replaces the exam count, for a course package ("3 courses"). */
+  countLabel?: string;
 }) {
   const { t, locale } = useLocale();
   const label = priceLabel(pricingOf(pricing, price));
@@ -81,7 +84,7 @@ export function PackageCard({
         {/* Wraps instead of squeezing: on a narrow card the price (with its discount and end date) drops under the count. */}
         <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3 text-meta">
           <span className="min-w-0 tabular-nums text-muted">
-            {t("common.purchase.shared.examCount", { count: formatNumber(examCount, locale) })}
+            {countLabel ?? t("common.purchase.shared.examCount", { count: formatNumber(examCount, locale) })}
           </span>
           <span className="min-w-0 max-w-full text-end">
             <PriceLine label={label} endOnOwnLine />
