@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/i18n/locale-context";
 import { offlineAdmissionEnabled } from "@/lib/config";
@@ -22,7 +23,7 @@ export function AdmissionBatchesPage() {
   }
   return (
     <div className="grid gap-5">
-      <PageHeader title={t("publicAdmission.list.title")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("publicAdmission.list.title") }]} />
+      <PageHeader title={t("publicAdmission.list.title")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("publicAdmission.list.title") }]} band />
       <p className="text-body text-muted">{t("publicAdmission.list.lead")}</p>
       {batches.isPending ? (
         <Skeleton variant="card" count={3} />
@@ -32,10 +33,10 @@ export function AdmissionBatchesPage() {
         <EmptyState title={t("publicAdmission.list.empty")} body={t("publicAdmission.list.emptyBody")} />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {(batches.data ?? []).map((batch) => (
-            <li key={batch.id} className="min-w-0">
+          {(batches.data ?? []).map((batch, index) => (
+            <Reveal key={batch.id} as="li" index={index} className="min-w-0">
               <BatchCard batch={batch} />
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}

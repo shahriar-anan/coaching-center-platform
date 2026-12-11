@@ -2,6 +2,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
+import { segmentClasses, segmentGroupClasses } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney, formatNumber, pickTitle } from "@/lib/format";
 import { useCategoryTree, type ExamType } from "@/lib/api/exam/catalog";
@@ -24,7 +26,7 @@ export function HeroCategories() {
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Link
           href="/mcq"
-          className="block rounded-card border border-border bg-card p-5 text-center transition hover:-translate-y-0.5 hover:border-accent"
+          className={cn("group block rounded-card border border-border bg-card p-5 text-center fx-transition hover:-translate-y-0.5 hover:border-accent", fx.liftCard, fx.press)}
         >
           <DoorIcon kind="mcq" />
           <span className="mt-1 block text-title font-bold">{t("home.doorMcqTitle")}</span>
@@ -32,7 +34,7 @@ export function HeroCategories() {
         </Link>
         <Link
           href="/written"
-          className="block rounded-card border border-border bg-card p-5 text-center transition hover:-translate-y-0.5 hover:border-accent"
+          className={cn("group block rounded-card border border-border bg-card p-5 text-center fx-transition hover:-translate-y-0.5 hover:border-accent", fx.liftCard, fx.press)}
         >
           <DoorIcon kind="written" />
           <span className="mt-1 block text-title font-bold">{t("home.doorWrittenTitle")}</span>
@@ -54,11 +56,7 @@ function TypeSwitch({ value, onChange }: { value: ExamType; onChange: (next: Exa
   const { t } = useLocale();
   const options: ExamType[] = ["MCQ", "WRITTEN"];
   return (
-    <div
-      role="group"
-      aria-label={t("landing.typeSwitchLabel")}
-      className="inline-flex gap-1 rounded-full border border-border bg-card p-1"
-    >
+    <div role="group" aria-label={t("landing.typeSwitchLabel")} className={segmentGroupClasses}>
       {options.map((option) => {
         const active = option === value;
         return (
@@ -67,10 +65,7 @@ function TypeSwitch({ value, onChange }: { value: ExamType; onChange: (next: Exa
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option)}
-            className={cn(
-              "min-h-11 rounded-full px-6 text-label font-bold transition-colors duration-150",
-              active ? "bg-accent text-on-accent" : "text-muted hover:text-text",
-            )}
+            className={segmentClasses(active)}
           >
             {t(landingTypeKey(option))}
           </button>

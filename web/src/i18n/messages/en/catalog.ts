@@ -228,6 +228,13 @@ const catalog: typeof bn = {
     until: "until {date}",
     listLabel: "List price",
   },
+  card: {
+    details: "View details",
+  },
+  list: {
+    categories: "Categories",
+    all: "All",
+  },
   popular: {
     badge: "Popular",
     title: "Popular",

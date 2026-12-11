@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CourseCover, coursePath, learnPath } from "@/components/lms/shared/lms-common";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
@@ -30,7 +31,7 @@ export function MyCoursesList() {
   const rows = query.data ?? [];
   return (
     <>
-      <PageHeader title={t("courses.myCourses")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("courses.myCourses") }]} />
+      <PageHeader title={t("courses.myCourses")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("courses.myCourses") }]} band />
       {query.isPending ? (
         <Skeleton variant="card" count={2} />
       ) : query.isError ? (
@@ -39,8 +40,8 @@ export function MyCoursesList() {
         <EmptyState title={t("courses.mine.none")} body={t("courses.mine.noneBody")} action={<Button href="/courses">{t("courses.mine.browse")}</Button>} />
       ) : (
         <ul className="grid gap-5">
-          {rows.map((row) => (
-            <li key={row.course.id} className="grid gap-4 rounded-card border border-border bg-card p-4 md:grid-cols-[220px_minmax(0,1fr)]">
+          {rows.map((row, index) => (
+            <Reveal key={row.course.id} as="li" index={index} className="grid gap-4 rounded-card border border-border bg-card p-4 md:grid-cols-[220px_minmax(0,1fr)]">
               <Link href={coursePath(row.course.id)} className="block min-w-0">
                 <CourseCover src={row.course.coverUrl} title={pickTitle(row.course, locale)} className="rounded-control" />
               </Link>
@@ -69,7 +70,7 @@ export function MyCoursesList() {
                 ) : null}
                 <EnrolmentPanel courseId={row.course.id} enrolment={row.enrolment} />
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}

@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DoorDiscovery } from "./door-discovery";
 import { CategoryExams, ComingSoonCard } from "./category-exams";
@@ -56,7 +57,7 @@ export function DoorPage({ door, categoryId }: { door: Door; categoryId?: string
   if (tree.isPending) {
     return (
       <>
-        <PageHeader title={doorTitle} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: doorLabel }]} />
+        <PageHeader title={doorTitle} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: doorLabel }]} band />
         <Skeleton variant="card" count={3} />
       </>
     );
@@ -64,7 +65,7 @@ export function DoorPage({ door, categoryId }: { door: Door; categoryId?: string
   if (tree.isError && !tree.data) {
     return (
       <>
-        <PageHeader title={doorTitle} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: doorLabel }]} />
+        <PageHeader title={doorTitle} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: doorLabel }]} band />
         <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />
       </>
     );
@@ -74,14 +75,16 @@ export function DoorPage({ door, categoryId }: { door: Door; categoryId?: string
   if (!categoryId) {
     return (
       <>
-        <PageHeader title={doorTitle} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: doorLabel }]} />
+        <PageHeader title={doorTitle} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: doorLabel }]} band />
         <DoorDiscovery
           door={door}
           categories={
             roots.length ? (
               <div className="grid gap-3">
-                {roots.map((node) => (
-                  <CategoryCard key={node.id} door={door} node={node} />
+                {roots.map((node, index) => (
+                  <Reveal key={node.id} index={index}>
+                    <CategoryCard door={door} node={node} />
+                  </Reveal>
                 ))}
               </div>
             ) : (

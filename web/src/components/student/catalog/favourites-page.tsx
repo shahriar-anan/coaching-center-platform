@@ -6,6 +6,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import { CatalogExamRow } from "./exam-row";
@@ -34,7 +35,7 @@ export function FavouritesPage() {
   if (favourites.isPending) {
     return (
       <>
-        <PageHeader title={t("catalog.favourites.title")} breadcrumbs={crumbs} />
+        <PageHeader title={t("catalog.favourites.title")} breadcrumbs={crumbs} band />
         <Skeleton variant="card" count={3} />
       </>
     );
@@ -42,7 +43,7 @@ export function FavouritesPage() {
   if (favourites.isError && !favourites.data) {
     return (
       <>
-        <PageHeader title={t("catalog.favourites.title")} breadcrumbs={crumbs} />
+        <PageHeader title={t("catalog.favourites.title")} breadcrumbs={crumbs} band />
         <ErrorState error={favourites.error} onRetry={() => void favourites.refetch()} />
       </>
     );
@@ -50,7 +51,7 @@ export function FavouritesPage() {
 
   return (
     <>
-      <PageHeader title={t("catalog.favourites.title")} breadcrumbs={crumbs} />
+      <PageHeader title={t("catalog.favourites.title")} breadcrumbs={crumbs} band />
       <Tabs
         ariaLabel={t("catalog.favourites.title")}
         tabs={[
@@ -68,10 +69,10 @@ export function FavouritesPage() {
             <EmptyState title={t("catalog.favourites.emptyExams")} body={t("catalog.favourites.emptyExamsBody")} />
           ) : (
             <ul className="grid gap-2">
-              {exams.map((exam) => (
-                <li key={exam.id}>
+              {exams.map((exam, index) => (
+                <Reveal key={exam.id} as="li" index={index}>
                   <CatalogExamRow exam={exam} />
-                </li>
+                </Reveal>
               ))}
             </ul>
           )
@@ -80,10 +81,10 @@ export function FavouritesPage() {
             <EmptyState title={t("catalog.favourites.emptyCourses")} body={t("catalog.favourites.emptyCoursesBody")} />
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
-              {courses.map((course) => (
-                <li key={course.id}>
+              {courses.map((course, index) => (
+                <Reveal key={course.id} as="li" index={index}>
                   <CourseCard course={course} />
-                </li>
+                </Reveal>
               ))}
             </ul>
           )
@@ -91,15 +92,15 @@ export function FavouritesPage() {
           <EmptyState title={t("catalog.favourites.emptyPackages")} body={t("catalog.favourites.emptyPackagesBody")} />
         ) : (
           <ul className="grid gap-2">
-            {packages.map((pkg) => (
-              <li key={pkg.id}>
+            {packages.map((pkg, index) => (
+              <Reveal key={pkg.id} as="li" index={index}>
                 <PackageLinkCard
                   href={modulePath("mcq", pkg.id)}
                   pkg={pkg}
                   fallback={{ id: pkg.id, titleEn: pkg.titleEn, titleBn: pkg.titleBn }}
                   popular={pkg.popular}
                 />
-              </li>
+              </Reveal>
             ))}
           </ul>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber, pickTitle } from "@/lib/format";
 import { childrenOf, coursesCategoryHref } from "@/lib/api/lms/category-tree";
@@ -8,9 +9,12 @@ import { useLmsCategories, useLmsCourses } from "@/lib/api/lms/hooks";
 import type { LmsCategory } from "@/lib/api/lms/types";
 import { useListParams } from "@/lib/url/list-params";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { fx } from "@/components/ui/fx";
 import { PageHeader } from "@/components/ui/page-header";
+import { Reveal } from "@/components/ui/reveal";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ComingSoonCard } from "@/components/student/catalog/category-exams";
@@ -40,7 +44,7 @@ function CoursesDoor() {
 
   return (
     <>
-      <PageHeader title={t("courses.catalog.title")} breadcrumbs={crumbs} />
+      <PageHeader title={t("courses.catalog.title")} breadcrumbs={crumbs} band />
       <p className="-mt-2 mb-4 text-body text-muted">{t("courses.catalog.lead")}</p>
 
       <div className="mb-5 grid gap-5">
@@ -59,11 +63,19 @@ function CoursesDoor() {
               <EmptyState title={t("courses.catalog.empty")} body={t("courses.catalog.emptyBody")} />
             ) : (
               <ul className="grid gap-4 sm:grid-cols-2">
-                {(results.data ?? []).map((course) => (
-                  <li key={course.id} className="min-w-0">
-                    <CourseCard course={course} />
-                  </li>
-                ))}
+                {(results.data ?? []).map((course, index, list) => {
+                  const item = <CourseCard course={course} />;
+                  // A list of more than 60 is not revealed on scroll: one observer per item would be too many.
+                  return list.length <= 60 ? (
+                    <Reveal key={course.id} as="li" index={index} className="min-w-0">
+                      {item}
+                    </Reveal>
+                  ) : (
+                    <li key={course.id} className="min-w-0">
+                      {item}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -76,14 +88,46 @@ function CoursesDoor() {
         ) : roots.length === 0 ? (
           <ComingSoonCard />
         ) : (
-          <section aria-label={t("courses.catalog.categories")} className="grid gap-3">
-            {roots.map((category) => (
-              <CategoryCard key={category.id} category={category} all={all} />
-            ))}
-          </section>
+          <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+            <CategoryList roots={roots} />
+            <section aria-label={t("courses.catalog.categories")} className="grid gap-3">
+              {roots.map((category, index) => (
+                <Reveal key={category.id} index={index}>
+                  <CategoryCard category={category} all={all} />
+                </Reveal>
+              ))}
+            </section>
+          </div>
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * The top-level course categories as a list beside the cards, from lg up. The courses page itself is "All", so that entry is the
+ * current one, and each category links to its own page.
+ */
+function CategoryList({ roots }: { roots: LmsCategory[] }) {
+  const { t, locale } = useLocale();
+  const linkClass = "flex min-h-11 w-full items-center rounded-control px-4 text-start text-body fx-transition";
+  return (
+    <nav aria-label={t("catalog.list.categories")} className="hidden lg:block">
+      <ul className="grid gap-1">
+        <li>
+          <Link href="/courses" aria-current="true" className={cn(linkClass, "font-bold text-text", fx.rowBarOn)}>
+            {t("catalog.list.all")}
+          </Link>
+        </li>
+        {roots.map((category) => (
+          <li key={category.id}>
+            <Link href={coursesCategoryHref(category.id)} className={cn(linkClass, "text-muted fx:hover:text-text", fx.rowBar, fx.tint)}>
+              {pickTitle(category, locale)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
