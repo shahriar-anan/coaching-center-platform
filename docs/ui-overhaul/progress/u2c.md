@@ -7,7 +7,9 @@
 - Step 5: Skeleton: shimmer constant (fx only) added to the three placeholders beside pulse. (commit ae2753ba)
 - Step 6: EmptyState: the icon sits in a round accent tile (inside the existing text-muted wrapper, so no class is removed). ErrorState and NotFoundState draw no icon, so they are unchanged. No caller passes `icon` to EmptyState yet. (commit pending)
 - Step 7: PageHeader: optional `band` prop (default false) that adds the tinted band classes with cn; title and breadcrumbs unchanged. (commit 857ba89e)
-- Step 8: Breadcrumbs: link hover to accent with underline, fx-transition. (commit pending)
+- Step 8: Breadcrumbs: link hover to accent with underline, fx-transition. (commit see git log)
+- Step 9: StickyActionBar: the shadow, blur and translucent card go under `max-md:` (phones only), because on desktop the bar is inline and `md:bg-transparent`. (commit pending)
+- Step 10: OfflineBanner: fx:animate-slide-down. (commit pending)
 ## Not done / doubts
 - Dialog close button: `hover:bg-bg` (existing) and `fx:hover:bg-accent/10` (fx.tint) both set hover background; the one that wins depends on CSS order. To check in the browser.
 - Dialog content on phones: `fx:max-sm:animate-rise-in` and `fx:data-[state=closed]:animate-fade-out` both set `animation`; the closed state should win by CSS order. To check in the browser.
