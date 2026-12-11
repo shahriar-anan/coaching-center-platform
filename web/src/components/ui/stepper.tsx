@@ -35,6 +35,7 @@ export function Stepper({
   orientation?: "vertical" | "horizontal";
 }) {
   const horizontal = orientation === "horizontal";
+  const current = steps.findIndex((step) => step.state === "info");
   return (
     <ol
       data-orientation={orientation}
@@ -56,10 +57,12 @@ export function Stepper({
             className={cn("flex min-w-0 items-start gap-3", horizontal && "min-w-40")}
           >
             <span
+              key={index === current ? current : undefined}
               aria-hidden="true"
               className={cn(
                 "inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-pill",
                 TONE[step.state],
+                index === current && "fx:animate-pop",
               )}
             >
               {step.state === "done" ? <Icon className="size-4" /> : <span>{index + 1}</span>}

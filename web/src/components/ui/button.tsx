@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -12,6 +13,8 @@ type SharedProps = {
   size?: ButtonSize;
   loading?: boolean;
   fullWidth?: boolean;
+  /** An icon after the label; it nudges forward when the button is hovered. */
+  trailingIcon?: ReactNode;
   className?: string;
   children?: ReactNode;
 };
@@ -27,7 +30,7 @@ export type LinkButtonProps = SharedProps & {
 };
 
 const base =
-  "relative inline-flex items-center justify-center gap-2 rounded-control text-label transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60";
+  "relative inline-flex items-center justify-center gap-2 rounded-control text-label fx-transition duration-150 disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60 fx:disabled:translate-y-0 fx:disabled:shadow-none fx:aria-disabled:translate-y-0";
 
 const sizes: Record<ButtonSize, string> = {
   sm: "min-h-10 px-4",
@@ -36,10 +39,10 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-action text-on-action hover:opacity-90 active:opacity-80",
-  secondary: "border border-border-control bg-card text-text hover:bg-bg active:bg-border",
-  ghost: "text-text hover:bg-bg active:bg-border",
-  danger: "text-danger hover:underline underline-offset-4 active:opacity-80",
+  primary: cn("bg-action text-on-action hover:opacity-90 active:opacity-80 fx:shadow-elev-1", fx.liftButton, fx.press),
+  secondary: cn("border border-border-control bg-card text-text hover:bg-bg active:bg-border", fx.borderAccent, fx.tint, fx.press),
+  ghost: cn("text-text hover:bg-bg active:bg-border", fx.tint, fx.press),
+  danger: cn("text-danger hover:underline underline-offset-4 active:opacity-80 fx:hover:bg-danger/10", fx.press),
 };
 
 function omit<T extends object, K extends keyof T>(source: T, keys: K[]): Omit<T, K> {
@@ -65,8 +68,13 @@ function Spinner() {
  * Pass `href` to render a link with the same look.
  */
 export function Button(props: ButtonProps | LinkButtonProps) {
-  const { variant = "primary", size = "md", loading = false, fullWidth = false, className, children } = props;
-  const classes = cn(base, sizes[size], variants[variant], fullWidth && "w-full", className);
+  const { variant = "primary", size = "md", loading = false, fullWidth = false, trailingIcon, className, children } = props;
+  const trailing = trailingIcon ? (
+    <span aria-hidden="true" className={fx.arrowSlide}>
+      {trailingIcon}
+    </span>
+  ) : null;
+  const classes = cn(base, sizes[size], variants[variant], fullWidth && "w-full", trailing && "group", className);
 
   if (props.href !== undefined) {
     return (
@@ -76,13 +84,16 @@ export function Button(props: ButtonProps | LinkButtonProps) {
         className={classes}
         aria-disabled={loading || undefined}
       >
-        <span className={cn("inline-flex items-center justify-center gap-2", loading && "invisible")}>{children}</span>
+        <span className={cn("inline-flex items-center justify-center gap-2", loading && "invisible")}>
+          {children}
+          {trailing}
+        </span>
         {loading ? <Spinner /> : null}
       </Link>
     );
   }
 
-  const rest = omit(props, ["variant", "size", "loading", "fullWidth", "className", "children", "href"]);
+  const rest = omit(props, ["variant", "size", "loading", "fullWidth", "trailingIcon", "className", "children", "href"]);
   return (
     <button
       type="button"
@@ -91,7 +102,10 @@ export function Button(props: ButtonProps | LinkButtonProps) {
       aria-busy={loading || undefined}
       className={classes}
     >
-      <span className={cn("inline-flex items-center justify-center gap-2", loading && "invisible")}>{children}</span>
+      <span className={cn("inline-flex items-center justify-center gap-2", loading && "invisible")}>
+        {children}
+        {trailing}
+      </span>
       {loading ? <Spinner /> : null}
     </button>
   );

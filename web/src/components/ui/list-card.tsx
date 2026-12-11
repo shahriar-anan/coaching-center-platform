@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 /**
  * One bordered card that holds a list: the rows sit under each other with a thin divider, instead of one bordered card per
@@ -27,11 +28,15 @@ export function ListRow({ href, children, trailing }: { href: string; children: 
       <Link
         href={href}
         prefetch
-        className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-text/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        className={cn(
+          "group flex min-h-14 items-center gap-3 px-4 py-3 fx-transition hover:bg-text/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+          fx.rowBar,
+          fx.press,
+        )}
       >
         <span className="min-w-0 flex-1">{children}</span>
         {trailing ? <span className="shrink-0 text-end">{trailing}</span> : null}
-        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
+        <ChevronRight aria-hidden="true" className={cn("size-4 shrink-0 text-muted", fx.arrowSlide)} />
       </Link>
     </li>
   );

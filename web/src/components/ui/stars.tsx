@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 /** The filled star uses the accent colour; the empty one is an outline in the muted text colour. */
 const FILLED = "fill-accent text-accent";
@@ -59,7 +60,11 @@ export function StarInput({
           aria-label={labelFor(n)}
           disabled={disabled}
           onClick={() => onChange(n)}
-          className="inline-flex size-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+          className={cn(
+            "inline-flex size-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60",
+            "fx-transition fx:hover:scale-110",
+            fx.pressIcon,
+          )}
         >
           <Star aria-hidden="true" className={cn("size-7", value !== null && n <= value ? FILLED : EMPTY)} />
         </button>
