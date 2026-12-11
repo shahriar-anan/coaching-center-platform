@@ -20,7 +20,9 @@ import { useMyLiveExamAccess } from "@/lib/api/exam/catalog";
 import { useListParams } from "@/lib/url/list-params";
 import { formatDate, formatDateTime, formatMoney, formatNumber, pickTitle } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { Card } from "@/components/ui/card";
+import { fx } from "@/components/ui/fx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -376,7 +378,7 @@ function PaymentsView() {
           <button
             type="button"
             onClick={() => setParams({ status: "PENDING", page: 0, order: "" })}
-            className="grid gap-0.5 p-3 text-center hover:bg-bg"
+            className={cn("grid gap-0.5 p-3 text-center hover:bg-bg", fx.transition, fx.press)}
           >
             <span className="text-section font-bold tabular-nums">{formatNumber(summary.data.pendingCount, locale)}</span>
             <span className="text-meta text-accent-text underline underline-offset-4">{t("account.payments.summary.pending")}</span>
