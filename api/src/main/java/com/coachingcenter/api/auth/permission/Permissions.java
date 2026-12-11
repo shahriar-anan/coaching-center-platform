@@ -26,6 +26,9 @@ public final class Permissions {
 	/** The Master Admin's configuration status page: names and yes or no only. */
 	public static final String SYSTEM_STATUS_READ = "SYSTEM_STATUS_READ";
 
+	/** Site-wide settings such as the homepage video (Master Admin only, 12 Dec 2026). */
+	public static final String SITE_SETTINGS = "SITE_SETTINGS";
+
 	public static final String BOOK_READ = "BOOK_READ";
 
 	public static final String BOOK_MANAGE = "BOOK_MANAGE";

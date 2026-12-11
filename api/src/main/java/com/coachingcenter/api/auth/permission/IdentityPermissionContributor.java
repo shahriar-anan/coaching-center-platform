@@ -16,6 +16,7 @@ public class IdentityPermissionContributor implements PermissionContributor {
 		registry.grant(Role.MASTER_ADMIN, Permissions.ADMIN_MANAGE, PermissionScope.ANY);
 		registry.grant(Role.MASTER_ADMIN, Permissions.AUDIT_READ, PermissionScope.ANY);
 			registry.grant(Role.MASTER_ADMIN, Permissions.SYSTEM_STATUS_READ, PermissionScope.ANY);
+		registry.grant(Role.MASTER_ADMIN, Permissions.SITE_SETTINGS, PermissionScope.ANY);
 		registry.grant(Role.MASTER_ADMIN, Permissions.STUDENT_STATUS, PermissionScope.ANY);
 		// System Admin suspends and restores students only; instructor status stays with the Master Admin.
 		registry.grant(Role.SYSTEM_ADMIN, Permissions.STUDENT_STATUS, PermissionScope.ANY);
