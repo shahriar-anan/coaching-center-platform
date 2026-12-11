@@ -70,29 +70,38 @@ function NavEntry({
           {body}
           <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
         </button>
-        {open ? (
-          <ul id={listId} className="mt-1 grid gap-1">
-            {item.children.map((child) => {
-              const selected = currentChild === child.key;
-              return (
-                <li key={child.key}>
-                  <Link
-                    href={child.href}
-                    prefetch
-                    onClick={onNavigate}
-                    aria-current={selected ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-control ps-11 pe-3 text-label text-sidebar-text transition-colors hover:bg-sidebar-hover",
-                      selected && "bg-sidebar-active font-semibold text-sidebar-on-active hover:bg-sidebar-active",
-                    )}
-                  >
-                    {t(`common.staffNav.${child.key}`)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
+        {/* The list always renders, so it can animate open and shut; `inert` keeps the closed links out of the tab order. */}
+        <div
+          className={cn(
+            "grid fx-transition fx:transition-[grid-template-rows,opacity] duration-200",
+            open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+          inert={!open}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <ul id={listId} className="mt-1 grid gap-1">
+              {item.children.map((child) => {
+                const selected = currentChild === child.key;
+                return (
+                  <li key={child.key}>
+                    <Link
+                      href={child.href}
+                      prefetch
+                      onClick={onNavigate}
+                      aria-current={selected ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-11 items-center rounded-control ps-11 pe-3 text-label text-sidebar-text transition-colors hover:bg-sidebar-hover",
+                        selected && "bg-sidebar-active font-semibold text-sidebar-on-active hover:bg-sidebar-active",
+                      )}
+                    >
+                      {t(`common.staffNav.${child.key}`)}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
       </>
     );
   }
