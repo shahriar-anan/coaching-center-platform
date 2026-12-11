@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { staffHref } from "@/lib/config";
 import { useHomepageVideo } from "@/lib/api/site/homepage-video";
@@ -30,7 +30,7 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
   return (
     <section
       aria-labelledby="landing-hero"
-      className="relative overflow-hidden bg-band bg-[linear-gradient(135deg,color-mix(in_oklab,var(--band)_88%,black)_0%,var(--band)_45%,color-mix(in_oklab,var(--band)_82%,#3b6cc4)_100%)] px-4 pb-32 pt-10 text-on-band md:pb-36 md:pt-14"
+      className="relative overflow-hidden bg-band bg-[linear-gradient(135deg,color-mix(in_oklab,var(--band)_88%,black)_0%,var(--band)_45%,color-mix(in_oklab,var(--band)_82%,#3b6cc4)_100%)] px-4 pb-40 pt-10 text-on-band md:pb-52 md:pt-14"
     >
       {/* A soft gold light behind the photo. Decorative. */}
       <span
@@ -55,9 +55,12 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
 
           <Link
             href={next.href}
-            className="mt-7 inline-flex min-h-11 items-center font-bold underline decoration-accent decoration-2 underline-offset-[6px] hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group mt-9 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent py-2 pe-2 ps-7 text-body font-bold text-on-accent shadow-elev-3 ring-4 ring-accent/20 fx-transition duration-200 hover:ring-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
             {next.label}
+            <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-on-accent/15">
+              <ArrowRight className="size-[18px] fx-transition duration-200 fx:group-hover:translate-x-0.5 rtl:rotate-180" />
+            </span>
           </Link>
         </div>
 

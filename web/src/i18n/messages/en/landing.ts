@@ -146,6 +146,25 @@ const landing: typeof bn = {
   courseViewPaid: "Paid",
   coursesEmptyFree: "No free courses yet.",
   coursesEmptyPaid: "No paid courses yet.",
+  // Offline admission on the homepage (12 Dec).
+  offlineTitle: "Learn in the classroom, in an offline batch",
+  offlineLead: "Prefer to study face to face? Our offline batches meet at the centre with instructors, and your routine, fees and results stay in your account online.",
+  offlineOfferRoutine: "Classes on a set routine",
+  offlineOfferRoutineBody: "Every class and exam is on the batch routine, which you can open at any time.",
+  offlineOfferFee: "Pay the fee in instalments",
+  offlineOfferFeeBody: "Pay the course fee in parts and get a receipt for every payment.",
+  offlineOfferExams: "Online exams come with it",
+  offlineOfferExamsBody: "The exams and packages that come with your batch open in your account.",
+  offlineOfferResults: "Results after every exam",
+  offlineOfferResultsBody: "See your marks and where you stand on the merit list.",
+  offlineStepsTitle: "How admission works",
+  offlineStep1: "Choose a batch and fill in the admission form.",
+  offlineStep2: "The office reviews your form and emails you the decision.",
+  offlineStep3: "Once admitted, find everything under Offline activities.",
+  offlineBatchesTitle: "Batches",
+  offlineNone: "No batch is taking admissions right now. Check back soon.",
+  offlineSeeAll: "See all batches",
+  offlineApplyFor: "Apply for {batch}",
 };
 
 export default landing;

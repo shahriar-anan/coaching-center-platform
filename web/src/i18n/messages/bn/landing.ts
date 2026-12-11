@@ -145,6 +145,25 @@ const landing = {
   courseViewPaid: "পেইড",
   coursesEmptyFree: "এখনো কোনো ফ্রি কোর্স নেই।",
   coursesEmptyPaid: "এখনো কোনো পেইড কোর্স নেই।",
+  // হোমপেজে অফলাইন ভর্তি (১২ ডিসেম্বর)।
+  offlineTitle: "ক্লাসরুমে পড়ুন, অফলাইন ব্যাচে",
+  offlineLead: "সামনাসামনি ক্লাস করতে চান? আমাদের অফলাইন ব্যাচের ক্লাস হয় সেন্টারে, ইন্সট্রাক্টরের সঙ্গে। আর রুটিন, ফি ও ফলাফল সব থাকে আপনার অ্যাকাউন্টে।",
+  offlineOfferRoutine: "নির্দিষ্ট রুটিনে ক্লাস",
+  offlineOfferRoutineBody: "প্রতিটি ক্লাস ও পরীক্ষা ব্যাচের রুটিনে থাকে, যখন খুশি দেখে নিতে পারবেন।",
+  offlineOfferFee: "কিস্তিতে ফি",
+  offlineOfferFeeBody: "কোর্স ফি কয়েক কিস্তিতে দিন, প্রতিটি পেমেন্টের রসিদ পাবেন।",
+  offlineOfferExams: "সঙ্গে অনলাইন পরীক্ষা",
+  offlineOfferExamsBody: "ব্যাচের সঙ্গে যেসব পরীক্ষা ও প্যাকেজ থাকে, সেগুলো আপনার অ্যাকাউন্টে খুলে যাবে।",
+  offlineOfferResults: "প্রতিটি পরীক্ষার পর ফলাফল",
+  offlineOfferResultsBody: "নিজের নম্বর আর মেধাতালিকায় অবস্থান দেখে নিন।",
+  offlineStepsTitle: "ভর্তি যেভাবে হয়",
+  offlineStep1: "একটি ব্যাচ বেছে নিয়ে ভর্তি ফরম পূরণ করুন।",
+  offlineStep2: "দপ্তর আপনার ফরম দেখে সিদ্ধান্ত ইমেইলে জানাবে।",
+  offlineStep3: "ভর্তি হয়ে গেলে সবকিছু পাবেন অফলাইন কার্যক্রমে।",
+  offlineBatchesTitle: "ব্যাচসমূহ",
+  offlineNone: "এখন কোনো ব্যাচে ভর্তি চলছে না। কিছুদিন পর আবার দেখুন।",
+  offlineSeeAll: "সব ব্যাচ দেখুন",
+  offlineApplyFor: "{batch}-এ আবেদন করুন",
 };
 
 export default landing;
