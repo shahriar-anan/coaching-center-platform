@@ -49,9 +49,10 @@ export function useLmsRefresh() {
   return () => client.invalidateQueries({ queryKey: lmsKeys.all });
 }
 
-export function useLmsCategories() {
+export function useLmsCategories(enabled = true) {
   return useQuery({
     queryKey: lmsKeys.categories,
+    enabled,
     queryFn: () => lmsRequest<LmsCategory[]>("/api/v1/lms/categories"),
     staleTime: 60_000,
   });

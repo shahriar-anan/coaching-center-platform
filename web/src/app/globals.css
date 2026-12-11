@@ -2,6 +2,16 @@
 
 /* Self-hosted fonts (WS9 F8): the same families, weights and subsets as before, from web/src/app/fonts. */
 /* Kalpurush is the Bangla face of the old site (it sets it for all text); the file is the one the old site loads. */
+/* Plus Jakarta Sans (SIL Open Font License), Latin only: the homepage's English display face for headings and figures (12 Dec 2026).
+   Bangla letters fall through to the Bangla faces. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: "Kalpurush";
   font-style: normal;
@@ -120,6 +130,7 @@
   --color-warn-fill: var(--warn-fill);
   --color-danger: var(--danger);
   --color-band: var(--band);
+  --color-inset: var(--inset);
   --color-on-band: var(--on-band);
   --color-sidebar: var(--sidebar);
   --color-sidebar-text: var(--sidebar-text);
@@ -142,6 +153,8 @@
   --font-site: var(--font-inter), var(--font-bengali), var(--font-hind), system-ui, sans-serif;
   --font-bn: var(--font-bengali), var(--font-hind), system-ui, sans-serif;
   --font-latin: var(--font-inter), system-ui, sans-serif;
+  /* The homepage's display face: Plus Jakarta Sans for Latin letters, the Bangla faces for Bangla. */
+  --font-display: "Plus Jakarta Sans", var(--font-bengali), var(--font-hind), system-ui, sans-serif;
   --font-sans: var(--font-site);
 }
 
@@ -265,6 +278,20 @@ html:lang(bn) {
 :root,
 [data-surface="site"] {
   --bg: #e3e8f0;
+  /* The homepage's lighter sections: a diagonal light from bright white at the top start through a cool blue to a warm hint of
+     the gold at the foot end, with a gold glow in the top end corner. It keeps a clear edge against the tinted sections. */
+  --section-wash:
+    radial-gradient(45% 60% at 100% 0%, rgb(200 150 46 / 0.14), transparent 70%),
+    radial-gradient(40% 50% at 0% 100%, rgb(59 108 196 / 0.07), transparent 70%),
+    linear-gradient(155deg, #ffffff 0%, #f3f6fb 40%, #e9eff8 72%, #f6ecd6 100%);
+  /* The homepage's tinted sections: the page colour, a touch lighter at the top end and a touch deeper at the foot start,
+     with a soft navy light low on the start side and a faint gold one high on the end side. */
+  --section-wash-alt:
+    radial-gradient(45% 55% at 0% 100%, rgb(20 33 61 / 0.08), transparent 70%),
+    radial-gradient(35% 45% at 100% 10%, rgb(200 150 46 / 0.08), transparent 70%),
+    linear-gradient(200deg, #edf1f7 0%, #e3e8f0 50%, #dbe2ed 100%);
+  /* Rows and cards that sit inside a lighter section: white here, the page colour in the dark theme. */
+  --inset: #ffffff;
   --card: #ffffff;
   --card-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 8px rgb(15 23 42 / 0.05);
   --text: #0f172a;
@@ -342,6 +369,13 @@ html:lang(bn) {
   :root:not([data-theme="light"]) [data-surface="site"] {
     --bg: #0e1424;
     --card: #172038;
+    --section-wash:
+      radial-gradient(45% 60% at 100% 0%, rgb(224 178 84 / 0.07), transparent 70%),
+      linear-gradient(155deg, #1a2440 0%, #172038 55%, #141c32 100%);
+    --section-wash-alt:
+      radial-gradient(45% 55% at 0% 100%, rgb(59 108 196 / 0.08), transparent 70%),
+      linear-gradient(200deg, #111a2e 0%, #0e1424 60%, #0c1220 100%);
+    --inset: #0e1424;
     --text: #eef0f6;
     --muted: #a3abc0;
     --accent: #e0b254;
@@ -421,6 +455,13 @@ html:lang(bn) {
 :root[data-theme="dark"] [data-surface="site"] {
   --bg: #0e1424;
   --card: #172038;
+  --section-wash:
+    radial-gradient(45% 60% at 100% 0%, rgb(224 178 84 / 0.07), transparent 70%),
+    linear-gradient(155deg, #1a2440 0%, #172038 55%, #141c32 100%);
+  --section-wash-alt:
+    radial-gradient(45% 55% at 0% 100%, rgb(59 108 196 / 0.08), transparent 70%),
+    linear-gradient(200deg, #111a2e 0%, #0e1424 60%, #0c1220 100%);
+  --inset: #0e1424;
   --text: #eef0f6;
   --muted: #a3abc0;
   --accent: #e0b254;

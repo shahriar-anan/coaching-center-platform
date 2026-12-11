@@ -27,6 +27,8 @@ const catalog: typeof bn = {
   countWritten: "{n} written",
   countModules: "{n} packages",
   countExams: "{n} exams",
+  countModuleOne: "{n} package",
+  countExamOne: "{n} exam",
   countCategories: "{n} categories",
   tabCategories: "Categories",
   packages: {

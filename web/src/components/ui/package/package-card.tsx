@@ -29,6 +29,7 @@ export function PackageCard({
   price,
   pricing,
   footer,
+  highlightDiscount = false,
 }: {
   href: string;
   cover: string | null;
@@ -40,16 +41,20 @@ export function PackageCard({
   /** The package's `pricing` object, which carries the discount. Falls back to the bare `price` when absent. */
   pricing?: PriceView | null;
   footer?: ReactNode;
+  /** Marks a package on discount with a gold edge and a "% off" tag on the cover, as the homepage's package section does. */
+  highlightDiscount?: boolean;
 }) {
   const { t, locale } = useLocale();
   const label = priceLabel(pricingOf(pricing, price));
   const isFree = label.kind === "free" || price === 0;
+  const offer = highlightDiscount && label.kind === "discounted" ? label.percent : null;
   return (
     <Link
       href={href}
       prefetch
       className={cn(
-        "group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card fx-transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent",
+        "group flex h-full min-w-0 flex-col overflow-hidden rounded-card bg-card fx-transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent",
+        offer !== null ? "border-2 border-accent shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_18%,transparent)]" : "border border-border",
         fx.liftCard,
         fx.borderAccent,
         fx.press,
@@ -61,6 +66,11 @@ export function PackageCard({
           <div className="absolute start-3 top-3">
             <Pill tone="ok">{t("catalog.price.free")}</Pill>
           </div>
+        ) : null}
+        {offer !== null ? (
+          <span className="absolute end-3 top-3 rounded-full bg-accent px-3 py-1 text-pill font-extrabold text-band shadow-elev-2">
+            {t("catalog.price.discount", { percent: formatNumber(offer, locale) })}
+          </span>
         ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">

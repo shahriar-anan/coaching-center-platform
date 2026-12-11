@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { examPath } from "@/components/student/catalog/catalog-helpers";
 import { priceLabel, pricingOf } from "@/components/student/catalog/price-view";
@@ -56,7 +55,7 @@ function ExamPrice({ exam }: { exam: UpcomingExam }) {
     return <span className="text-label font-bold">{t("catalog.price.free")}</span>;
   }
   if (label.kind === "moduleOnly") {
-    return <span className="text-meta text-on-band/80">{t("catalog.price.moduleOnly")}</span>;
+    return <span className="text-meta text-muted">{t("catalog.price.moduleOnly")}</span>;
   }
   const amount = label.kind === "price" ? label.amount : label.kind === "discounted" ? label.effective : null;
   return (
@@ -67,9 +66,8 @@ function ExamPrice({ exam }: { exam: UpcomingExam }) {
 }
 
 /**
- * The soonest exam as a navy card: a date block, the relative day, the time, the type, the title, the package, the price and a
- * button to the exam. On a phone it is compact, with the date block beside the text; from md the date block is large and the card
- * roomier. The button is gold, because the site's button colour is the band colour itself.
+ * The soonest exam, opened out at the top of the list: a gold rail at the start, the date, the relative day, the type and time,
+ * the title, the package, the price and a button to the exam. The date sits beside the text on every width.
  */
 function Spotlight({ exam, liveAt, now }: { exam: UpcomingExam; liveAt: string; now: number }) {
   const { t, locale } = useLocale();
@@ -86,79 +84,72 @@ function Spotlight({ exam, liveAt, now }: { exam: UpcomingExam; liveAt: string; 
   }
 
   return (
-    <div className="flex gap-4 rounded-card bg-band p-4 text-on-band md:items-center md:gap-6 md:p-8">
-      <div className="grid h-fit w-16 shrink-0 place-items-center rounded-control bg-accent py-2 text-center text-band md:w-28 md:rounded-card md:py-4">
-        <span className="text-2xl font-extrabold leading-none tabular-nums md:text-4xl">{date.day}</span>
-        <span className="mt-1 text-pill font-bold md:mt-2 md:text-label">
+    <div className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-4 border-s-4 border-accent bg-accent/5 p-5 md:grid-cols-[6rem_1fr_auto] md:items-center md:gap-x-8 md:p-6">
+      <div className="grid w-16 text-center md:w-24">
+        <span className="font-display text-[30px] font-extrabold leading-none tabular-nums md:text-[40px]">{date.day}</span>
+        <span className="mt-1 text-label font-bold text-text-accent">
           <MonthText month={date.month} />
         </span>
-        <span className="hidden text-meta tabular-nums md:block">{date.year}</span>
+        <span className="text-meta tabular-nums text-muted">{date.year}</span>
       </div>
-      <div className="grid min-w-0 flex-1 gap-1.5 md:gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {/* The pill keeps its own colours, so it sits on a card-coloured chip that reads in both themes. */}
-          <span className="inline-flex rounded-full bg-card">
-            <TypePill type={exam.examType} />
-          </span>
-          {relative ? <span className="text-label font-bold text-accent">{relative}</span> : null}
+      <div className="grid min-w-0 gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta">
+          {relative ? <span className="font-bold text-text-accent">{relative}</span> : null}
+          <TypePill type={exam.examType} />
+          <span className="tabular-nums text-muted">{formatTime(liveAt, locale)}</span>
         </div>
-        <h3 className="text-card-title font-bold leading-snug md:text-title">{pickTitle(exam, locale)}</h3>
-        {packageName ? <p className="line-clamp-1 text-meta text-on-band/80 md:text-body">{packageName}</p> : null}
-        <p className="text-meta tabular-nums text-on-band/80 md:text-body">{formatTime(liveAt, locale)}</p>
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 md:gap-3 md:pt-2">
-          <ExamPrice exam={exam} />
-          <Link
-            href={examPath(exam.id)}
-            prefetch
-            className="inline-flex min-h-11 items-center rounded-control bg-accent px-4 text-label font-bold text-band md:px-5 transition-opacity hover:opacity-90"
-          >
-            {t("landing.upcomingView")}
-          </Link>
-        </div>
+        <h3 className="text-card-title font-extrabold leading-snug md:text-lg">{pickTitle(exam, locale)}</h3>
+        {packageName ? <p className="line-clamp-1 text-meta text-muted md:text-body">{packageName}</p> : null}
+      </div>
+      <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 md:col-span-1 md:grid md:justify-items-end">
+        <ExamPrice exam={exam} />
+        <Link
+          href={examPath(exam.id)}
+          prefetch
+          className="inline-flex min-h-11 items-center rounded-control bg-action px-5 text-label font-bold text-on-action fx-transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          {t("landing.upcomingView")}
+        </Link>
       </div>
     </div>
   );
 }
 
-/** The day over the month, in a small tinted chip at the start of a list row. */
-function DateChip({ iso }: { iso: string }) {
-  const { locale } = useLocale();
-  const { day, month } = dateParts(iso, locale);
-  return (
-    <span className="grid w-14 shrink-0 place-items-center rounded-control bg-accent/15 py-1.5 text-accent-text md:w-16">
-      <span className="text-card-title font-extrabold leading-none tabular-nums">{day}</span>
-      <span className="mt-1 block max-w-full truncate text-pill font-bold">
-        <MonthText month={month} />
-      </span>
-    </span>
-  );
-}
-
-/** One of the next exams in the list: the date chip, the type and time, the title, and a chevron, all in one link. */
+/** One later exam in the list: the day and month, the type and time, the title, and a chevron, all in one link. */
 function NextRow({ exam }: { exam: UpcomingExam }) {
   const { locale } = useLocale();
+  const date = exam.liveAt ? dateParts(exam.liveAt, locale) : null;
   return (
     <Link
       href={examPath(exam.id)}
       prefetch
-      className="group flex min-h-11 items-center gap-3 rounded-card border border-border bg-card p-3 transition-colors hover:border-accent md:gap-4 md:p-4"
+      className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-5 px-5 py-4 fx-transition hover:bg-bg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:grid-cols-[6rem_1fr_auto] md:gap-x-8 md:px-7"
     >
-      {exam.liveAt ? <DateChip iso={exam.liveAt} /> : null}
-      <span className="min-w-0 flex-1">
-        <span className="mb-1 flex flex-wrap items-center gap-2 text-meta text-muted">
+      <span className="grid w-16 text-center md:w-24">
+        {date ? (
+          <>
+            <span className="text-2xl font-extrabold leading-none tabular-nums">{date.day}</span>
+            <span className="mt-1 text-meta font-bold text-muted">
+              <MonthText month={date.month} />
+            </span>
+          </>
+        ) : null}
+      </span>
+      <span className="grid min-w-0 gap-1">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted">
           <TypePill type={exam.examType} />
           {exam.liveAt ? <span className="tabular-nums">{formatTime(exam.liveAt, locale)}</span> : null}
         </span>
-        <span className="line-clamp-1 block font-bold group-hover:text-text-accent">{pickTitle(exam, locale)}</span>
+        <span className="line-clamp-1 font-bold group-hover:text-text-accent">{pickTitle(exam, locale)}</span>
       </span>
-      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted" />
+      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted fx-transition fx:group-hover:translate-x-0.5" />
     </Link>
   );
 }
 
 /**
- * The next live exams across both types, three in all: the soonest as a spotlight, and the next two beside it as a list (stacked on
- * phones).
+ * The next live exams across both types, three in all, as one ruled list like a court's cause list: the soonest opened out at the
+ * top, the next two under it.
  * Hidden when there are none.
  */
 export function Upcoming() {
@@ -171,7 +162,7 @@ export function Upcoming() {
 
   if (mcq.isPending || written.isPending) {
     return (
-      <Section id="landing-upcoming" title={title} subtitle={subtitle} center tone="surface">
+      <Section id="landing-upcoming" title={title} subtitle={subtitle}>
         <Skeleton variant="card" count={2} />
       </Section>
     );
@@ -180,11 +171,11 @@ export function Upcoming() {
   if (!spotlight || !spotlight.liveAt) return null;
 
   return (
-    <Section id="landing-upcoming" title={title} subtitle={subtitle} center tone="surface">
-      <div className={cn("grid gap-6", rest.length > 0 && "lg:grid-cols-2 lg:items-start")}>
+    <Section id="landing-upcoming" title={title} subtitle={subtitle}>
+      <div className="overflow-hidden rounded-card border border-border bg-card">
         <Spotlight exam={spotlight} liveAt={spotlight.liveAt} now={now} />
         {rest.length > 0 ? (
-          <ul className="grid content-start gap-3">
+          <ul className="divide-y divide-border border-t border-border">
             {rest.map((exam) => (
               <li key={`${exam.examType}-${exam.id}`}>
                 <NextRow exam={exam} />

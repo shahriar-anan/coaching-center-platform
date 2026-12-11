@@ -32,19 +32,20 @@ function NavProbe() {
   );
 }
 
-describe("the landing menu's Admission item follows the offline switch (plan Q6)", () => {
+describe("the landing menu's Admission form item follows the offline switch (navbar list of 12 Dec)", () => {
   beforeEach(() => {
     flags.offline = true;
   });
 
-  it("goes to the batch cards while the offline switch is on", () => {
+  it("links the Admission form to the batch cards while the offline switch is on", () => {
     renderWithProviders(<NavProbe />, { locale: "en" });
     expect(screen.getByRole("link", { name: "Admission form" })).toHaveAttribute("href", "/admission");
+    expect(screen.getByRole("link", { name: "Packages" })).toHaveAttribute("href", "/packages");
   });
 
-  it("goes back to the register page while the offline switch is off", () => {
+  it("leaves it out while the offline switch is off", () => {
     flags.offline = false;
     renderWithProviders(<NavProbe />, { locale: "en" });
-    expect(screen.getByRole("link", { name: "Admission form" })).toHaveAttribute("href", "/register");
+    expect(screen.queryByRole("link", { name: "Admission form" })).toBeNull();
   });
 });

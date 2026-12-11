@@ -91,11 +91,11 @@ describe("course category page", () => {
     expect(screen.getAllByText("Free course").length).toBeGreaterThan(0);
   });
 
-  it("the Courses page's category list starts with the first category, not an All entry", () => {
+  it("the Courses page shows the top-level categories as cards only, with no side list beside them", () => {
     renderWithProviders(<CoursesDoorPage />, { locale: "en" });
-    const list = screen.getByRole("navigation", { name: "Categories" });
-    expect(within(list).queryByText("All")).not.toBeInTheDocument();
-    expect(within(list).getAllByRole("link")[0]).toHaveTextContent("Law");
+    expect(screen.queryByRole("navigation", { name: "Categories" })).not.toBeInTheDocument();
+    const cards = screen.getByRole("region", { name: en.catalog.categories });
+    expect(within(cards).getAllByRole("link")[0]).toHaveTextContent("Law");
   });
 
   it("says so for an unknown category", () => {

@@ -5,15 +5,18 @@ import { StudentShell } from "@/components/shell/student-shell";
 import { mockApi, renderWithProviders } from "../helpers";
 
 /**
- * The entries of the main menu, in order. Exam is two exam types, so no entry is "Exam" itself. Publications, Blog, Media and
- * Resources are off the menu until the client decides what they become.
+ * The entries of the main menu, in order (the client's list of 12 Dec). Exam is two exam types, so no entry is "Exam" itself;
+ * Notices and Blog sit under Extra. The suite runs with the offline switch on, so the Admission form is there. Materials and
+ * Blog open a coming-soon page; Publications, Media and Resources are off the menu.
  */
 const ENTRIES = [
-  { label: "Admission form", href: "/admission" },
   { label: "MCQ", href: "/mcq" },
   { label: "Written", href: "/written" },
   { label: "Packages", href: "/packages" },
+  { label: "Admission form", href: "/admission" },
+  { label: "Materials", href: "/materials" },
   { label: "Notices", href: "/notice-board" },
+  { label: "Blog", href: "/blog" },
 ];
 
 function renderVisitor(route = "/") {
@@ -38,13 +41,14 @@ describe("main menu", () => {
     window.localStorage.removeItem("theme");
   });
 
-  it("the phone Menu opens a drawer that lists the entries, with Exam split into MCQ and Written", async () => {
+  it("the phone Menu opens a drawer that lists the entries, with Exam split into MCQ and Written and an Extra group", async () => {
     renderVisitor();
     const drawer = await openDrawer();
     const nav = within(drawer).getByRole("navigation", { name: "Main menu" });
     expect(within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual(
       ENTRIES.map((entry) => [entry.label, entry.href]),
     );
+    expect(within(nav).getByText("Extra")).toBeInTheDocument();
   });
 
   it("the drawer starts with log in and sign up, and ends with the language and theme switches", async () => {

@@ -9,7 +9,12 @@ const PAGES: { key: ComingSoonKey; href: string; bn: string; en: string }[] = [
   { key: "blog", href: "/blog", bn: "ব্লগ", en: "Blog" },
   { key: "media", href: "/media", bn: "মিডিয়া", en: "Media" },
   { key: "resources", href: "/resources", bn: "রিসোর্স", en: "Resources" },
+  { key: "materials", href: "/materials", bn: "ম্যাটেরিয়ালস", en: "Materials" },
 ];
+
+/** Of the five, only Materials and Blog are on the menu; the other three are off it until the client decides (D2). */
+const ON_MENU = PAGES.filter((page) => page.key === "materials" || page.key === "blog");
+const OFF_MENU = PAGES.filter((page) => !ON_MENU.includes(page));
 
 describe("landing menu: coming-soon pages", () => {
   it.each(PAGES)("$key shows its own title, a coming-soon message and a way home", ({ key, bn }) => {
@@ -25,7 +30,7 @@ describe("landing menu: coming-soon pages", () => {
     expect(screen.getByRole("heading", { name: "Coming soon" })).toBeInTheDocument();
   });
 
-  it("the four pages are off the landing menu until the client decides on them", async () => {
+  it("Materials and Blog are on the landing menu, each with its own page; the other three are not", async () => {
     mockApi({});
     renderWithProviders(
       <StudentShell>
@@ -34,7 +39,9 @@ describe("landing menu: coming-soon pages", () => {
       { route: "/" },
     );
     const menu = await screen.findByRole("navigation", { name: "মূল মেনু" });
-    for (const page of PAGES) {
+    const hrefs = ON_MENU.map((page) => within(menu).getByRole("link", { name: page.bn }).getAttribute("href"));
+    expect(hrefs).toEqual(ON_MENU.map((page) => page.href));
+    for (const page of OFF_MENU) {
       expect(within(menu).queryByRole("link", { name: page.bn })).not.toBeInTheDocument();
     }
   });

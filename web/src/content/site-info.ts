@@ -35,6 +35,9 @@ export const socials = {
  * `kind` decides the link: MCQ and written batches open the exam site;
  * the others are offline and are only listed (see the landing page plan, Q2).
  */
+/** The homepage help band's Facebook button: a Facebook search for the school's name, as Shahriar asked on 12 Dec 2026. */
+export const facebookFind = "https://www.facebook.com/search/top?q=symam%20law-%20%E0%A6%B8%E0%A6%BE%E0%A6%87%E0%A6%AE%E0%A6%BE%E0%A6%AE%20%E0%A6%B2%27";
+
 export const batches = {
   bjs: [
     { name: "BJS Foundation Batch", kind: "foundation" },

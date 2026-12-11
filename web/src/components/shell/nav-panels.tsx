@@ -166,3 +166,35 @@ export function CoursesPanel({
     </HeaderPanel>
   );
 }
+
+/**
+ * The Extra entry in the desktop header: a small panel with the pages that do not need a place of their own in the bar (Notices,
+ * Blog). Each link closes the panel as it is followed.
+ */
+export function ExtraPanel({
+  label,
+  links,
+  active,
+  onOpenChange,
+}: {
+  label: string;
+  links: { label: string; href: string }[];
+  active: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <HeaderPanel label={label} active={active} width="w-[min(14rem,calc(100vw-2rem))]" onOpenChange={onOpenChange}>
+      <ul className="grid gap-1">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Popover.Close asChild>
+              <Link href={link.href} prefetch={false} className={cn(menuItem, fx.rowBar)}>
+                {link.label}
+              </Link>
+            </Popover.Close>
+          </li>
+        ))}
+      </ul>
+    </HeaderPanel>
+  );
+}

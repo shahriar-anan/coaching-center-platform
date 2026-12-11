@@ -28,6 +28,7 @@ import {
   UserPlus,
   Users,
   Wallet,
+  Clapperboard,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/api/exam/types";
@@ -53,6 +54,7 @@ export type StaffNavKey =
   | "reviews"
   | "retakeRequests"
   | "systemStatus"
+  | "homepageVideo"
   | "staffPay"
   | "myPay"
   | "admissions"
@@ -290,6 +292,13 @@ export const STAFF_NAV: StaffNavItem[] = [
     href: "/staff/system-status",
     access: { MASTER_ADMIN: "full" },
     icon: Activity,
+  },
+  {
+    key: "homepageVideo",
+    group: "admin",
+    href: "/staff/homepage-video",
+    access: { MASTER_ADMIN: "full" },
+    icon: Clapperboard,
   },
   {
     key: "myPay",

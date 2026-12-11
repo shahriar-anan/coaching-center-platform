@@ -85,6 +85,7 @@ const common = {
     reviews: "Reviews",
     retakeRequests: "Retake requests",
     systemStatus: "System status",
+    homepageVideo: "Homepage video",
     orders: "Pending orders",
     dashboard: "Dashboard",
     categories: "Categories",

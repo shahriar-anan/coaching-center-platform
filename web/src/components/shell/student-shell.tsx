@@ -19,7 +19,7 @@ import {
 import { SiteFooter, type FooterVariant } from "@/components/shell/site-footer";
 import { LocaleMenuItem, LocalePill, ThemeMenuItem, ThemePill } from "@/components/shell/pills";
 import { SiteMenu, useSiteNav } from "@/components/shell/site-menu";
-import { CoursesPanel, ExamsPanel, navBar, navBarOn } from "@/components/shell/nav-panels";
+import { CoursesPanel, ExamsPanel, ExtraPanel, navBar, navBarOn } from "@/components/shell/nav-panels";
 import { NoticeBell } from "@/components/student/notice-bell";
 import { ProfileAvatar } from "@/components/student/profile-avatar";
 import { formatNumber } from "@/lib/format";
@@ -360,8 +360,16 @@ function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const items = useSiteNav();
   return (
     <nav aria-label={t("landing.navLabel")} className="hidden min-w-0 flex-1 justify-center xl:flex">
-      <ul className="flex items-center gap-4 whitespace-nowrap text-label font-semibold text-muted">
+      <ul className="flex items-center gap-8 whitespace-nowrap text-body font-bold text-muted">
         {items.map((item) => {
+          if ("extra" in item) {
+            const active = item.extra.some((link) => isActive(pathname, link.href));
+            return (
+              <li key={item.label}>
+                <ExtraPanel label={item.label} links={item.extra} active={active} onOpenChange={onOpenChange} />
+              </li>
+            );
+          }
           if ("types" in item) {
             const active = item.types.some((type) => isActive(pathname, type.href));
             return (

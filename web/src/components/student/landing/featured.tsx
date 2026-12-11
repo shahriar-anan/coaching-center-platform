@@ -8,34 +8,37 @@ import { pickText, pickTitle } from "@/lib/format";
 import { firstLine } from "@/components/student/catalog/catalog-helpers";
 import { useLocale } from "@/i18n/locale-context";
 import { featuredModules } from "@/components/student/landing/landing-data";
-import { Section } from "@/components/student/landing/section";
+import { SEE_ALL_LINK, Section } from "@/components/student/landing/section";
 
-/** The featured packages (modules) as the old site's package cards, each with its cover, summary and price. */
+/**
+ * The featured packages (modules) as package cards, each with its cover, summary and price: up to two rows of four on a wide
+ * screen. A package on discount gets a gold edge and a "% off" tag so it stands out.
+ */
 export function Featured() {
   const { t, locale } = useLocale();
   const { data, isPending } = useCategoryTree(null);
   const title = t("landing.packagesTitle");
   const subtitle = t("landing.packagesSubtitle");
   const action = (
-    <Link href="/packages" className="text-label font-semibold text-text-accent underline underline-offset-4">
+    <Link href="/packages" className={SEE_ALL_LINK}>
       {t("landing.seeAll")}
     </Link>
   );
 
   if (isPending) {
     return (
-      <Section id="landing-packages" title={title} subtitle={subtitle} action={action} center>
-        <Skeleton variant="card" count={3} />
+      <Section id="landing-packages" title={title} subtitle={subtitle} action={action}>
+        <Skeleton variant="card" count={2} />
       </Section>
     );
   }
-  const cards = featuredModules(data ?? [], featuredModuleIds, 4);
+  const cards = featuredModules(data ?? [], featuredModuleIds, 8);
   if (cards.length === 0) return null;
 
-  // On phones the cards stack down the page, one under another, so nothing scrolls sideways. From md the cards form a grid.
+  // One column on phones, two from 640 px, four from 1024 px; the cards start at the left edge, under the heading.
   return (
-    <Section id="landing-packages" title={title} subtitle={subtitle} action={action} center>
-      <ul className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(15rem,21rem))] md:justify-center md:gap-5">
+    <Section id="landing-packages" title={title} subtitle={subtitle} action={action}>
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {
           const type = card.mcq && card.mcq > 0 ? "MCQ" : "WRITTEN";
           const examCount = (card.mcq ?? 0) + (card.written ?? 0);
@@ -51,6 +54,7 @@ export function Featured() {
                 examCount={examCount}
                 price={card.module.price ?? null}
                 pricing={card.module.pricing}
+                highlightDiscount
               />
             </li>
           );

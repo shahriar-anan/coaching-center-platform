@@ -14,18 +14,21 @@ import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 
 type NavLink = { label: string; href: string };
 
-/** One entry of the main menu. Exam is not a link: it opens the two exam types, so no entry goes straight to one type. */
-export type SiteNavItem = NavLink | { label: string; types: NavLink[] };
+/**
+ * One entry of the main menu. Exam is not a link: it opens the two exam types, so no entry goes straight to one type. Extra is
+ * not a link either: it opens the smaller pages (Notices, Blog).
+ */
+export type SiteNavItem = NavLink | { label: string; types: NavLink[] } | { label: string; extra: NavLink[] };
 
 /**
- * The old site's main menu, shared by the desktop bar and the phone menu. "Features" is now "Exams". The pages for
- * Publications, Blog, Media and Resources are still there, but they are off the menus until the client decides on them (D2).
+ * The main menu, shared by the desktop bar and the phone menu: Exams, Courses, Packages, Admission form, Materials, and Extra with
+ * Notices and Blog under it (the client's list of 12 Dec). The Admission form opens the offline batch cards, so it shows only
+ * while the offline admission switch is on. The Publications, Media and Resources pages are still there but off the menus (D2);
+ * Materials and Blog open a coming-soon page.
  */
 export function useSiteNav(): SiteNavItem[] {
   const { t } = useLocale();
   return [
-    // With the offline switch on, Admission opens the batch cards; with it off, the register page as before.
-    { label: t("landing.navAdmission"), href: offlineAdmissionEnabled ? "/admission" : "/register" },
     {
       label: t("landing.navExam"),
       types: [
@@ -33,10 +36,19 @@ export function useSiteNav(): SiteNavItem[] {
         { label: t("landing.navWritten"), href: "/written" },
       ],
     },
-    { label: t("landing.navPackages"), href: "/packages" },
     // Stage U: the courses, while the courses switch is on.
     ...(coursesEnabled ? [{ label: t("courses.nav.menu"), href: "/courses" }] : []),
-    { label: t("landing.navNotices"), href: "/notice-board" },
+    { label: t("landing.navPackages"), href: "/packages" },
+    ...(offlineAdmissionEnabled ? [{ label: t("landing.navAdmission"), href: "/admission" }] : []),
+    // Materials and Blog open a coming-soon page until the client has content for them.
+    { label: t("landing.navMaterials"), href: "/materials" },
+    {
+      label: t("landing.navExtra"),
+      extra: [
+        { label: t("landing.navNotices"), href: "/notice-board" },
+        { label: t("landing.navBlog"), href: "/blog" },
+      ],
+    },
   ];
 }
 
@@ -118,11 +130,11 @@ export function SiteMenu({ onOpenChange }: { onOpenChange: (open: boolean) => vo
           <nav aria-label={t("landing.navLabel")}>
             <ul className="grid gap-1">
               {items.map((item) =>
-                "types" in item ? (
+                "types" in item || "extra" in item ? (
                   <li key={item.label}>
                     <p className="px-3 pt-2 pb-1 text-pill font-semibold text-muted">{item.label}</p>
                     <ul className="grid gap-1">
-                      {item.types.map((type) => (
+                      {("types" in item ? item.types : item.extra).map((type) => (
                         <li key={type.href}>
                           <DrawerLink {...type} pathname={pathname} />
                         </li>

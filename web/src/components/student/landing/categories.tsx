@@ -1,49 +1,14 @@
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight, ListChecks, PenLine, type LucideIcon } from "lucide-react";
 import { cn } from "@/components/ui/cn";
-import { fx } from "@/components/ui/fx";
 import { segmentClasses, segmentGroupClasses } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney, formatNumber, pickTitle } from "@/lib/format";
 import { useCategoryTree, type ExamType } from "@/lib/api/exam/catalog";
 import { useLocale } from "@/i18n/locale-context";
 import { categoryCards, type CategoryCard } from "@/components/student/landing/landing-data";
-import { DoorIcon } from "@/components/student/door-icon";
 import { Section } from "@/components/student/landing/section";
-
-/**
- * The hero's way in: the mockup's two doors, MCQ and written, under the old
- * site's "exam categories" heading.
- */
-export function HeroCategories() {
-  const { t } = useLocale();
-  return (
-    <section aria-labelledby="hero-categories">
-      <h2 id="hero-categories" className="text-label font-bold text-text-accent">
-        {t("landing.categoriesTitle")}
-      </h2>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <Link
-          href="/mcq"
-          className={cn("group block rounded-card border border-border bg-card p-5 text-center fx-transition hover:-translate-y-0.5 hover:border-accent", fx.liftCard, fx.press)}
-        >
-          <DoorIcon kind="mcq" />
-          <span className="mt-1 block text-title font-bold">{t("home.doorMcqTitle")}</span>
-          <span className="block text-meta text-muted">{t("home.doorMcqSub")}</span>
-        </Link>
-        <Link
-          href="/written"
-          className={cn("group block rounded-card border border-border bg-card p-5 text-center fx-transition hover:-translate-y-0.5 hover:border-accent", fx.liftCard, fx.press)}
-        >
-          <DoorIcon kind="written" />
-          <span className="mt-1 block text-title font-bold">{t("home.doorWrittenTitle")}</span>
-          <span className="block text-meta text-muted">{t("home.doorWrittenSub")}</span>
-        </Link>
-      </div>
-    </section>
-  );
-}
 
 /** The switch's label for each type, in the landing messages (the Bangla page's other type labels are English). */
 const landingTypeKey = (type: ExamType) => (type === "MCQ" ? "landing.typeMcq" : "landing.typeWritten");
@@ -76,45 +41,76 @@ function TypeSwitch({ value, onChange }: { value: ExamType; onChange: (next: Exa
 }
 
 /**
- * One category card: an exam icon in a gold-tinted circle, the title, the counts as chips, the price when there is one, and a full-width
- * Explore button. The whole card is one link, and the button only shows it, so no links are nested. The price line is left out when no
- * package of the type has a price.
+ * One category as a row: an icon on a navy tile, the title, the counts, the price line when there is one, and "Explore" with a
+ * chevron. The whole row is one link. The exam and course sections both use it.
  */
-function ExamCategoryCard({ card }: { card: CategoryCard }) {
-  const { t, locale } = useLocale();
-  const price = formatMoney(card.fromPrice, locale);
-  // One chip per count that is not zero. A card only exists when at least one of the two is.
-  const chips = [
-    card.examCount > 0 ? t("catalog.countExams", { n: formatNumber(card.examCount, locale) }) : null,
-    card.moduleCount > 0 ? t("catalog.countModules", { n: formatNumber(card.moduleCount, locale) }) : null,
-  ].filter((part): part is string => part !== null);
+export function CategoryRow({
+  href,
+  icon: Icon,
+  title,
+  counts,
+  price,
+}: {
+  href: string;
+  icon: LucideIcon;
+  title: string;
+  counts: string[];
+  /** "From ৳500", "Free" or null; a free line is drawn in green. */
+  price: { text: string; free: boolean } | null;
+}) {
+  const { t } = useLocale();
   return (
     <Link
-      href={card.href}
+      href={href}
       prefetch
-      className="group flex h-full w-full flex-col items-center gap-3 rounded-card border border-border bg-bg p-5 text-center shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:border-accent hover:shadow-md motion-reduce:transition-none"
+      className="group flex h-full w-full items-center gap-4 rounded-card border border-transparent bg-inset p-4 shadow-elev-1 fx-transition duration-200 hover:border-accent hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-5 fx:hover:shadow-elev-1"
     >
-      {/* The old site's exam icon. It is drawn in the accent text colour, so it reads on the tinted circle in both themes. */}
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15">
-        <DoorIcon kind="mcq" className="size-6" />
+      <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-control bg-band text-accent">
+        <Icon className="size-6" />
       </span>
-      {/* The middle takes the free height, so the Explore buttons line up at the bottom of equal-height cards. */}
-      <span className="flex flex-1 flex-col items-center gap-2">
-        <span className="line-clamp-2 text-base font-bold leading-snug">{pickTitle(card, locale)}</span>
-        <span className="flex flex-wrap justify-center gap-2">
-          {chips.map((chip) => (
-            <span key={chip} className="rounded-full border border-border px-3 py-1 text-meta text-muted">
-              {chip}
-            </span>
+      <span className="grid min-w-0 flex-1 gap-1">
+        <span className="line-clamp-2 text-card-title font-bold leading-snug">{title}</span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-meta text-muted">
+          {counts.map((part) => (
+            <span key={part}>{part}</span>
           ))}
+          {price ? <span className={cn("font-bold", price.free ? "text-ok-text" : "text-text-accent")}>{price.text}</span> : null}
         </span>
-        {price ? <span className="text-label font-bold text-text-accent">{t("landing.categoryFrom", { price })}</span> : null}
       </span>
-      <span className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-control bg-accent px-4 text-label font-bold text-on-accent transition group-hover:opacity-90 motion-reduce:transition-none">
-        {t("landing.categoryExplore")}
-        <ArrowRight aria-hidden="true" className="size-4" />
+      <span className="flex shrink-0 items-center gap-1 text-label font-bold text-text-accent">
+        <span className="sr-only sm:not-sr-only">{t("landing.categoryExplore")}</span>
+        <ChevronRight aria-hidden="true" className="size-5 fx-transition fx:group-hover:translate-x-0.5" />
       </span>
     </Link>
+  );
+}
+
+/**
+ * An exam category: the counts of exams and packages of the chosen type, and the lowest price of a single exam (packages have
+ * their own section). With no priced exam but a free one, the line says "Free".
+ */
+function ExamCategoryCard({ card, type }: { card: CategoryCard; type: ExamType }) {
+  const { t, locale } = useLocale();
+  const money = formatMoney(card.fromPrice, locale);
+  const count = (n: number, one: string, many: string) => t(n === 1 ? one : many, { n: formatNumber(n, locale) });
+  // One count per kind that is not zero. A card only exists when at least one of the two is.
+  const counts = [
+    card.examCount > 0 ? count(card.examCount, "catalog.countExamOne", "catalog.countExams") : null,
+    card.moduleCount > 0 ? count(card.moduleCount, "catalog.countModuleOne", "catalog.countModules") : null,
+  ].filter((part): part is string => part !== null);
+  const price = money
+    ? { text: t("landing.categoryFrom", { price: money }), free: false }
+    : card.hasFree
+      ? { text: t("catalog.price.free"), free: true }
+      : null;
+  return (
+    <CategoryRow
+      href={card.href}
+      icon={type === "MCQ" ? ListChecks : PenLine}
+      title={pickTitle(card, locale)}
+      counts={counts}
+      price={price}
+    />
   );
 }
 
@@ -137,32 +133,24 @@ export function ExamCategories() {
   // Wait for the other type too when the chosen one is empty, so the section does not flash the empty line before it hides.
   if (chosen.isPending || (cards.length === 0 && other.isPending)) {
     return (
-      <Section id="landing-exams" title={title} subtitle={subtitle} center tone="surface">
-        <div className="flex justify-center">
-          <TypeSwitch value={type} onChange={setType} />
-        </div>
-        <div className="mt-6">
-          <Skeleton variant="card" count={3} />
-        </div>
+      <Section id="landing-exams" title={title} subtitle={subtitle} tone="surface" action={<TypeSwitch value={type} onChange={setType} />}>
+        <Skeleton variant="card" count={2} />
       </Section>
     );
   }
   if (cards.length === 0 && categoryCards(other.data ?? [], otherType).length === 0) return null;
 
   return (
-    <Section id="landing-exams" title={title} subtitle={subtitle} center tone="surface">
-      <div className="flex justify-center">
-        <TypeSwitch value={type} onChange={setType} />
-      </div>
+    <Section id="landing-exams" title={title} subtitle={subtitle} tone="surface" action={<TypeSwitch value={type} onChange={setType} />}>
       {cards.length === 0 ? (
-        <p className="mt-6 text-center text-body text-muted">
+        <p className="text-body text-muted">
           {t("landing.categoriesEmpty", { type: t(landingTypeKey(type)) })}
         </p>
       ) : (
-        <ul className="mx-auto mt-6 grid max-w-5xl grid-cols-[repeat(auto-fit,minmax(16rem,22rem))] justify-center gap-5">
+        <ul className="grid gap-3 md:grid-cols-2">
           {cards.map((card) => (
             <li key={card.id} className="flex">
-              <ExamCategoryCard card={card} />
+              <ExamCategoryCard card={card} type={type} />
             </li>
           ))}
         </ul>

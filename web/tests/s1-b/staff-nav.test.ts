@@ -29,7 +29,7 @@ function memoryStorage() {
 describe("staff navigation by role", () => {
   it("the master admin sees every item, with the create actions under packages and exams", () => {
     expect(keysFor("MASTER_ADMIN")).toEqual(
-      expect.arrayContaining(["announcements", "reviews", "instructors", "admins", "audit", "systemStatus"]),
+      expect.arrayContaining(["announcements", "reviews", "instructors", "admins", "audit", "systemStatus", "homepageVideo"]),
     );
     expect(childKeysFor("MASTER_ADMIN", "modules")).toEqual(["modulesAll", "modulesCreate"]);
     expect(childKeysFor("MASTER_ADMIN", "exams")).toEqual(["examsAll", "examsCreate"]);
@@ -41,6 +41,7 @@ describe("staff navigation by role", () => {
     // System Admins may announce and moderate reviews, as the Master Admin does.
     expect(keys).toEqual(expect.arrayContaining(["announcements", "reviews"]));
     expect(keys).not.toEqual(expect.arrayContaining(["instructors", "admins", "audit", "systemStatus"]));
+    expect(keys).not.toContain("homepageVideo");
     // The submitted papers are the Master Admin's and the teacher's, so the System Admin has no Submissions item.
     expect(keys).not.toContain("submissions");
     expect(childKeysFor("SYSTEM_ADMIN", "exams")).toEqual(["examsAll", "examsCreate"]);

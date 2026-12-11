@@ -18,7 +18,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Pill } from "@/components/ui/pill";
 import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
-import { coursesEnabled, offlineAdmissionEnabled, staffHref } from "@/lib/config";
+import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 import { MyCoursesStrip } from "@/components/lms/student/my-courses-page";
 import { useMyAdmissions } from "@/lib/api/exam/my-admission";
 import { admissionStep } from "@/lib/admission/gate";
@@ -341,28 +341,6 @@ function SignedInHome({ hasPhone, emailVerified, name }: {
   );
 }
 
-/** Staff see the public landing page too, with a strip that links to the admin panel. */
-function StaffStrip() {
-  const { t } = useLocale();
-  return (
-    <div className="mx-auto mb-6 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card p-4">
-      <p className="text-body text-muted">{t("home.staffNote")}</p>
-      <Button variant="secondary" href={staffHref("/staff")}>{t("home.staffPanel")}</Button>
-    </div>
-  );
-}
-
-/** A signed-in student on the landing page (16 Nov): the way back to their dashboard. */
-function StudentStrip() {
-  const { t } = useLocale();
-  return (
-    <div className="mx-auto mb-6 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card p-4">
-      <p className="text-body text-muted">{t("home.studentNote")}</p>
-      <Button href="/dashboard">{t("home.studentDashboard")}</Button>
-    </div>
-  );
-}
-
 /** The student's dashboard (16 Nov): what "/" showed a signed-in student before. Login lands here. */
 export function DashboardPage() {
   return (
@@ -387,7 +365,10 @@ function StudentDashboard() {
   );
 }
 
-/** "/": the landing page for everyone (16 Nov). A signed-in student gets a strip back to the dashboard, staff one to the admin panel. */
+/**
+ * "/": the landing page for everyone (16 Nov). A signed-in student gets the way back to the dashboard, and staff the way to the
+ * admin panel, inside the hero in place of "Create account", so nothing sits above the hero (12 Dec).
+ */
 export function HomePage() {
   const { session } = useSession();
   if (session.status === "loading") {
@@ -396,10 +377,5 @@ export function HomePage() {
   if (session.status === "anonymous") {
     return <LandingPage />;
   }
-  return (
-    <>
-      <div className="px-4 pt-6">{session.user.role === "STUDENT" ? <StudentStrip /> : <StaffStrip />}</div>
-      <LandingPage />
-    </>
-  );
+  return <LandingPage viewer={session.user.role === "STUDENT" ? "student" : "staff"} />;
 }

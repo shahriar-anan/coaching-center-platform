@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, PlayCircle } from "lucide-react";
+import { ArrowRight, Clock, FileText, ListChecks, PlayCircle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDuration, formatNumber, pickText, pickTitle } from "@/lib/format";
 import type { LmsCourseCard } from "@/lib/api/lms/types";
@@ -13,8 +13,21 @@ import { priceLabel } from "@/components/student/catalog/price-view";
 import { RatingBadge } from "@/components/student/reviews/rating-badge";
 import { CourseCover, assetSrc, coursePath, countKey } from "@/components/lms/shared/lms-common";
 
-/** A course in the catalogue grid: cover, title, teachers, what is inside, the rating and the price (as package cards). */
-export function CourseCard({ course }: { course: LmsCourseCard }) {
+/** One fact about what is inside the course, as a small tinted chip with its icon. */
+function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 font-semibold text-text">
+      <Icon aria-hidden="true" className="size-3.5 text-text-accent" />
+      {children}
+    </span>
+  );
+}
+
+/**
+ * A course in the catalogue grid: cover, title, teachers, what is inside (as chips), the rating and the price (as package cards).
+ * `tone="inset"` draws the card in the inset colour (white in the light theme, the page colour in the dark), for a homepage section whose own background is the card colour or its light wash.
+ */
+export function CourseCard({ course, tone = "card" }: { course: LmsCourseCard; tone?: "card" | "inset" }) {
   const { t, locale } = useLocale();
   const title = pickTitle(course, locale);
   const summary = pickText({ ...course }, "summary", locale);
@@ -24,7 +37,8 @@ export function CourseCard({ course }: { course: LmsCourseCard }) {
     <Link
       href={coursePath(course.id)}
       className={cn(
-        "group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card fx-transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent",
+        "group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border fx-transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent",
+        tone === "inset" ? "bg-inset" : "bg-card",
         fx.liftCard,
         fx.borderAccent,
         fx.press,
@@ -50,22 +64,27 @@ export function CourseCard({ course }: { course: LmsCourseCard }) {
                 ))}
               </span>
             ) : null}
-            <span className="line-clamp-1">{teachers}</span>
+            <span className="line-clamp-1 font-semibold text-text">{teachers}</span>
           </p>
         ) : null}
         {summary ? <p className="line-clamp-2 text-body leading-relaxed text-muted">{summary}</p> : null}
         <RatingBadge average={course.ratingAverage} count={course.ratingCount} />
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted">
-          <span className="inline-flex items-center gap-1">
-            <PlayCircle aria-hidden="true" className="size-3.5" />
+        <p className="flex flex-wrap items-center gap-1.5 text-meta">
+          <Fact icon={PlayCircle}>
             {t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) })}
-          </span>
-          {course.totalMinutes > 0 ? <span>{formatDuration(course.totalMinutes, locale)}</span> : null}
-          {course.examCount > 0 ? <span>{t(countKey("courses.card.exams", course.examCount), { count: formatNumber(course.examCount, locale) })}</span> : null}
-          {course.materialCount > 0 ? <span>{t(countKey("courses.card.materials", course.materialCount), { count: formatNumber(course.materialCount, locale) })}</span> : null}
+          </Fact>
+          {course.totalMinutes > 0 ? <Fact icon={Clock}>{formatDuration(course.totalMinutes, locale)}</Fact> : null}
+          {course.examCount > 0 ? (
+            <Fact icon={ListChecks}>{t(countKey("courses.card.exams", course.examCount), { count: formatNumber(course.examCount, locale) })}</Fact>
+          ) : null}
+          {course.materialCount > 0 ? (
+            <Fact icon={FileText}>
+              {t(countKey("courses.card.materials", course.materialCount), { count: formatNumber(course.materialCount, locale) })}
+            </Fact>
+          ) : null}
         </p>
         <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3 text-meta">
-          <span className="text-muted">{course.instalments ? t("courses.card.instalments") : null}</span>
+          <span className="font-semibold text-text-accent">{course.instalments ? t("courses.card.instalments") : null}</span>
           <span className="min-w-0 max-w-full text-end">
             <PriceLine label={priceLabel(course.pricing)} endOnOwnLine />
           </span>

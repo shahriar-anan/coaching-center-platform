@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense } from "react";
-import Link from "next/link";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber, pickTitle } from "@/lib/format";
 import { childrenOf, coursesCategoryHref } from "@/lib/api/lms/category-tree";
@@ -9,10 +8,8 @@ import { useLmsCategories, useLmsCourses } from "@/lib/api/lms/hooks";
 import type { LmsCategory } from "@/lib/api/lms/types";
 import { useListParams } from "@/lib/url/list-params";
 import { Card } from "@/components/ui/card";
-import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { fx } from "@/components/ui/fx";
 import { PageHeader } from "@/components/ui/page-header";
 import { Reveal } from "@/components/ui/reveal";
 import { SearchInput } from "@/components/ui/search-input";
@@ -88,41 +85,16 @@ function CoursesDoor() {
         ) : roots.length === 0 ? (
           <ComingSoonCard />
         ) : (
-          <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-            <CategoryList roots={roots} />
-            <section aria-label={t("courses.catalog.categories")} className="grid gap-3 md:grid-cols-2">
-              {roots.map((category, index) => (
-                <Reveal key={category.id} index={index} className="h-full">
-                  <CategoryCard category={category} all={all} />
-                </Reveal>
-              ))}
-            </section>
-          </div>
+          <section aria-label={t("courses.catalog.categories")} className="grid gap-3 md:grid-cols-2">
+            {roots.map((category, index) => (
+              <Reveal key={category.id} index={index} className="h-full">
+                <CategoryCard category={category} all={all} />
+              </Reveal>
+            ))}
+          </section>
         )}
       </div>
     </>
-  );
-}
-
-/**
- * The top-level course categories as a list beside the cards, from lg up. The courses page itself is "All", so that entry is the
- * current one, and each category links to its own page.
- */
-function CategoryList({ roots }: { roots: LmsCategory[] }) {
-  const { t, locale } = useLocale();
-  const linkClass = "flex min-h-11 w-full items-center rounded-control px-4 text-start text-body fx-transition";
-  return (
-    <nav aria-label={t("catalog.list.categories")} className="hidden lg:block">
-      <ul className="grid gap-1">
-        {roots.map((category) => (
-          <li key={category.id}>
-            <Link href={coursesCategoryHref(category.id)} className={cn(linkClass, "text-muted fx:hover:text-text", fx.rowBar, fx.tint)}>
-              {pickTitle(category, locale)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 

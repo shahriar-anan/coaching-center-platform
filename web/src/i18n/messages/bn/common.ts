@@ -85,6 +85,7 @@ const common = {
     reviews: "রিভিউ",
     retakeRequests: "পুনঃপরীক্ষার অনুরোধ",
     systemStatus: "সিস্টেম স্ট্যাটাস",
+    homepageVideo: "হোমপেজের ভিডিও",
     orders: "অপেক্ষমাণ পেমেন্ট",
     dashboard: "ড্যাশবোর্ড",
     categories: "ক্যাটাগরি",

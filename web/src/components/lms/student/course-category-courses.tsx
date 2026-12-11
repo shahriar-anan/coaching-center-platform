@@ -3,7 +3,6 @@
 import { useLocale } from "@/i18n/locale-context";
 import { useLmsCourses } from "@/lib/api/lms/hooks";
 import { ErrorState } from "@/components/ui/error-state";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ComingSoonCard } from "@/components/student/catalog/category-exams";
@@ -11,7 +10,8 @@ import { CourseCard } from "./course-card";
 
 /**
  * The courses of one category, below its subcategory cards (as the exam category page). Only the category's own courses are
- * listed: the subcategories are the cards above, and each opens its own courses.
+ * listed: the subcategories are the cards above, and each opens its own courses. A category with subcategories and no courses of
+ * its own shows nothing here; one with neither shows the coming-soon note.
  */
 export function CategoryCourses({ categoryId, hasChildren }: { categoryId: string; hasChildren: boolean }) {
   const { t } = useLocale();
@@ -26,14 +26,14 @@ export function CategoryCourses({ categoryId, hasChildren }: { categoryId: strin
   if (empty && !hasChildren) {
     return <ComingSoonCard />;
   }
+  // No courses of its own, but subcategories above: their cards are the way on, so no empty note that reads as "nothing here".
+  if (empty) return null;
 
   return (
     <section className="grid gap-3">
       <h2 className="sr-only">{t("courses.catalog.coursesHeading")}</h2>
       {courses.isPending ? (
         <Skeleton variant="card" count={2} />
-      ) : empty ? (
-        <EmptyState title={t("courses.catalog.categoryEmpty")} body={t("courses.catalog.categoryEmptyBody")} />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((course, index) => {

@@ -25,6 +25,8 @@ const catalog = {
   countWritten: "{n}টি Written",
   countModules: "{n}টি প্যাকেজ",
   countExams: "{n}টি পরীক্ষা",
+  countModuleOne: "{n}টি প্যাকেজ",
+  countExamOne: "{n}টি পরীক্ষা",
   countCategories: "{n}টি ক্যাটাগরি",
   tabCategories: "ক্যাটাগরি",
   packages: {
