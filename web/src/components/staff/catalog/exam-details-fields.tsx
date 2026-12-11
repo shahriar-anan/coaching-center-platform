@@ -22,6 +22,7 @@ import { Select } from "@/components/ui/select";
 import { TextInput } from "@/components/ui/text-input";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { catalogErrorKey } from "@/components/staff/catalog/errors";
 import { SettingRow } from "@/components/staff/catalog/setting-row";
 import { ExamPayTerms } from "@/components/staff/catalog/exam-pay-terms";
@@ -172,8 +173,10 @@ function InstructorPicker({ exam, onChanged }: { exam: StaffExam; onChanged: () 
                   aria-pressed={active}
                   onClick={() => setPicked(row.id)}
                   className={cn(
-                    "grid w-full gap-0.5 rounded-control border px-3 py-2 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                    "grid w-full gap-0.5 rounded-control border px-3 py-2 text-start fx-transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                     active ? "border-action bg-action/10" : "border-border bg-card hover:border-accent",
+                    // The picked row keeps a bar as its second cue; the others show the bar on hover.
+                    active ? fx.rowBarOn : cn(fx.tint, fx.rowBar),
                   )}
                 >
                   <span className="font-semibold text-text">{row.fullName ?? row.email ?? row.phone ?? row.id}</span>

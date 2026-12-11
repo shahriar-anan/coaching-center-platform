@@ -19,6 +19,8 @@ import {
   useReorderPackageExams,
   type StaffExam,
 } from "@/lib/api/exam/staff-catalog";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -286,7 +288,7 @@ export function ModuleExams({ moduleId }: { moduleId: string }) {
                   aria-label={t("staffCatalog.moduleExams.moveUp", { name: locale === "bn" ? exam.titleBn : exam.titleEn })}
                   disabled={index <= 0 || reorder.isPending}
                   onClick={() => move(index, -1)}
-                  className="min-h-11 min-w-11 rounded-control text-body hover:bg-field disabled:opacity-40"
+                  className={cn("min-h-11 min-w-11 rounded-control text-body fx-transition hover:bg-field disabled:opacity-40", !(index <= 0 || reorder.isPending) && fx.tint, fx.pressIcon)}
                 >
                   ↑
                 </button>
@@ -295,7 +297,7 @@ export function ModuleExams({ moduleId }: { moduleId: string }) {
                   aria-label={t("staffCatalog.moduleExams.moveDown", { name: locale === "bn" ? exam.titleBn : exam.titleEn })}
                   disabled={index < 0 || index >= ids.length - 1 || reorder.isPending}
                   onClick={() => move(index, 1)}
-                  className="min-h-11 min-w-11 rounded-control text-body hover:bg-field disabled:opacity-40"
+                  className={cn("min-h-11 min-w-11 rounded-control text-body fx-transition hover:bg-field disabled:opacity-40", !(index < 0 || index >= ids.length - 1 || reorder.isPending) && fx.tint, fx.pressIcon)}
                 >
                   ↓
                 </button>
