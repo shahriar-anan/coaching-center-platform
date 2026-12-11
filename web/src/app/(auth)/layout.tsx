@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { StaffAuthShell } from "@/components/shell/staff-auth-shell";
 import { StudentShell } from "@/components/shell/student-shell";
+import { AuthSplit } from "@/app/(auth)/_components/auth-split";
 import { requestSurface } from "@/lib/url/request-surface";
 import { SurfaceProvider } from "@/lib/url/surface-context";
 
@@ -17,7 +18,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   const surface = await requestSurface();
   return (
     <SurfaceProvider surface={surface}>
-      {surface === "staff" ? <StaffAuthShell>{children}</StaffAuthShell> : <StudentShell>{children}</StudentShell>}
+      {surface === "staff" ? (
+        <StaffAuthShell>{children}</StaffAuthShell>
+      ) : (
+        <StudentShell>
+          <AuthSplit>{children}</AuthSplit>
+        </StudentShell>
+      )}
     </SurfaceProvider>
   );
 }
