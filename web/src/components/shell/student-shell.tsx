@@ -19,6 +19,7 @@ import {
 import { SiteFooter, type FooterVariant } from "@/components/shell/site-footer";
 import { LocaleMenuItem, LocalePill, ThemeMenuItem, ThemePill } from "@/components/shell/pills";
 import { SiteMenu, SiteNavDropdown, useSiteNav } from "@/components/shell/site-menu";
+import { navBar, navBarOn } from "@/components/shell/nav-panels";
 import { NoticeBell } from "@/components/student/notice-bell";
 import { ProfileAvatar } from "@/components/student/profile-avatar";
 import { formatNumber } from "@/lib/format";
@@ -323,7 +324,7 @@ function StudentLinks({ className }: { className?: string }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-3 hover:bg-bg hover:text-text",
-                  active ? "text-text" : "text-muted",
+                  active ? navBarOn : cn("text-muted", navBar),
                 )}
               >
                 {t(`common.nav.${link.key}`)}
@@ -342,21 +343,33 @@ function StudentLinks({ className }: { className?: string }) {
  */
 function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const { t } = useLocale();
+  const pathname = usePathname() ?? "/";
   const items = useSiteNav();
   return (
     <nav aria-label={t("landing.navLabel")} className="hidden min-w-0 flex-1 justify-center xl:flex">
       <ul className="flex items-center gap-4 whitespace-nowrap text-label font-semibold text-muted">
-        {items.map((item) => (
-          <li key={item.label}>
-            {"types" in item ? (
-              <SiteNavDropdown label={item.label} types={item.types} onOpenChange={onOpenChange} />
-            ) : (
-              <Link href={item.href} prefetch={false} className="hover:text-text">
+        {items.map((item) => {
+          if ("types" in item) {
+            return (
+              <li key={item.label}>
+                <SiteNavDropdown label={item.label} types={item.types} onOpenChange={onOpenChange} />
+              </li>
+            );
+          }
+          const active = isActive(pathname, item.href);
+          return (
+            <li key={item.label}>
+              <Link
+                href={item.href}
+                prefetch={false}
+                aria-current={active ? "page" : undefined}
+                className={active ? navBarOn : navBar}
+              >
                 {item.label}
               </Link>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
