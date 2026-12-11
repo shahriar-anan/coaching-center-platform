@@ -9,7 +9,9 @@ import { useQueries } from "@tanstack/react-query";
 import { moduleExamsQuery, useCategoryTree, type StaffExam } from "@/lib/api/exam/staff-catalog";
 import { useParticipationRows, useParticipationSummary, useOpenOrderCount, type ParticipationRow } from "@/lib/api/exam/staff-home";
 import { ExamStatusPill } from "@/components/staff/catalog/status-pill";
-import { Card } from "@/components/ui/card";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Tabs } from "@/components/ui/tabs";
 import { useListParams } from "@/lib/url/list-params";
 import { useRole } from "@/lib/auth/guards";
@@ -70,10 +72,23 @@ function SummaryCards({ showPayments }: { showPayments: boolean }) {
     <ul className={`grid gap-3 ${showPayments ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
       {cards.map((card) => (
         <li key={card.key}>
-          <Card href={card.href} className="h-full">
-            <p className="text-meta font-bold text-muted">{card.label}</p>
-            <p className="mt-1 text-section font-semibold tabular-nums">{formatNumber(card.value)}</p>
-          </Card>
+          {/* A stat card is a link: it lifts 2 px, turns its border accent and presses, as the admin cards do. */}
+          <Link
+            href={card.href}
+            prefetch
+            className={cn(
+              "group flex h-full items-center justify-between gap-3 rounded-card border border-border bg-card p-4 text-text shadow-[var(--card-shadow)] fx-transition",
+              fx.liftCardStaff,
+              fx.borderAccent,
+              fx.press,
+            )}
+          >
+            <span className="min-w-0 flex-1">
+              <p className="text-meta font-bold text-muted">{card.label}</p>
+              <p className="mt-1 text-section font-semibold tabular-nums">{formatNumber(card.value)}</p>
+            </span>
+            <ChevronRight aria-hidden="true" className={cn("size-5 shrink-0 text-muted", fx.arrowSlide)} />
+          </Link>
         </li>
       ))}
     </ul>
@@ -193,7 +208,8 @@ function Agenda({ rows, now }: { rows: ParticipationRow[]; now: number }) {
 }
 
 const shortcutClass =
-  "flex min-h-11 items-center rounded-control border border-border-control bg-card px-4 text-label font-medium text-text hover:bg-bg";
+  "group flex min-h-11 items-center justify-between gap-2 rounded-control border border-border-control bg-card px-4 text-label font-medium text-text hover:bg-bg";
+const shortcutArrow = cn("size-4 shrink-0 text-muted", fx.arrowSlide);
 
 /** The exams tab: the counts, the agenda of the next 14 days, and the quick actions. */
 function ExamsTab({ isMasterAdmin }: { isMasterAdmin: boolean }) {
@@ -225,21 +241,25 @@ function ExamsTab({ isMasterAdmin }: { isMasterAdmin: boolean }) {
             <li>
               <Link href="/staff/modules/new" className={shortcutClass}>
                 {t("staffCatalog.home.quick.newModule")}
+                <ArrowRight aria-hidden="true" className={shortcutArrow} />
               </Link>
             </li>
             <li>
               <Link href="/staff/exams?new=1" className={shortcutClass}>
                 {t("staffCatalog.home.quick.newExam")}
+                <ArrowRight aria-hidden="true" className={shortcutArrow} />
               </Link>
             </li>
             <li>
               <Link href="/staff/payments" className={shortcutClass}>
                 {t("staffCatalog.home.quick.payments")}
+                <ArrowRight aria-hidden="true" className={shortcutArrow} />
               </Link>
             </li>
             <li>
               <Link href="/staff/students" className={shortcutClass}>
                 {t("staffCatalog.home.quick.findStudent")}
+                <ArrowRight aria-hidden="true" className={shortcutArrow} />
               </Link>
             </li>
           </ul>

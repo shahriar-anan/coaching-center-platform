@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pill } from "@/components/ui/pill";
@@ -149,8 +152,9 @@ export function InstructorHome() {
       <section className="grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-section font-semibold text-text">{t("staffMarking.home.recent")}</h2>
-          <Link href="/staff/submissions" className="text-label font-medium text-action hover:underline">
+          <Link href="/staff/submissions" className="group inline-flex items-center gap-1 text-label font-medium text-action hover:underline">
             {t("staffMarking.home.allPapers")}
+            <ChevronRight aria-hidden="true" className={cn("size-4 shrink-0", fx.arrowSlide)} />
           </Link>
         </div>
         {recent.isError ? (
@@ -185,8 +189,9 @@ export function InstructorHome() {
                     <span className="tabular-nums text-muted">
                       {t("staffMarking.home.examWaiting", { count: format.formatNumber(exam.awaitingMarking ?? 0) })}
                     </span>
-                    <Link href={examLink(exam.examId)} className="font-medium text-action hover:underline">
+                    <Link href={examLink(exam.examId)} className="group inline-flex items-center gap-1 font-medium text-action hover:underline">
                       {t("staffMarking.home.openExam")}
+                      <ChevronRight aria-hidden="true" className={cn("size-4 shrink-0", fx.arrowSlide)} />
                     </Link>
                   </span>
                 </li>
