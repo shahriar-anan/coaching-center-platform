@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/components/ui/cn";
+import { segmentClasses, segmentGroupClasses } from "@/components/ui/segmented-control";
 import { useLocale } from "@/i18n/locale-context";
 import { useLmsCourses } from "@/lib/api/lms/hooks";
 import { ErrorState } from "@/components/ui/error-state";
@@ -111,7 +112,10 @@ function CourseViewTabs({ value, onChange }: { value: CourseView; onChange: (nex
     <div
       role="group"
       aria-label={t("courses.catalog.view.label")}
-      className="inline-flex max-w-full flex-wrap items-center gap-1 self-start rounded-full border border-border bg-card p-1 text-meta lg:flex lg:w-full lg:flex-col lg:items-stretch lg:rounded-card lg:p-2"
+      className={cn(
+        segmentGroupClasses,
+        "items-center self-start lg:flex lg:w-full lg:flex-col lg:items-stretch lg:rounded-card lg:p-2",
+      )}
     >
       {COURSE_VIEWS.map((option) => {
         const active = option === value;
@@ -122,8 +126,8 @@ function CourseViewTabs({ value, onChange }: { value: CourseView; onChange: (nex
             aria-pressed={active}
             onClick={() => onChange(option)}
             className={cn(
-              "inline-flex min-h-9 items-center justify-center rounded-full px-4 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-10 lg:rounded-control lg:text-left",
-              active ? "bg-action text-on-action" : "text-muted hover:text-text",
+              "inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-10 lg:rounded-control lg:text-left",
+              segmentClasses(active),
             )}
           >
             {labels[option]}

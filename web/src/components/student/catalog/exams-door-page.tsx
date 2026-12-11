@@ -5,6 +5,7 @@ import { ListChecks, PenLine } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 /**
  * `/exams` (stage U): the one Exams door of the dashboard. It holds the two exam types, MCQ and Written, as before; the routes
@@ -24,9 +25,19 @@ export function ExamsDoorPage() {
           <Link
             key={href}
             href={href}
-            className="group block rounded-card border border-border bg-card p-7 text-center transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--card-shadow)]"
+            className={cn(
+              "group block rounded-card border border-border bg-card p-7 text-center fx-transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--card-shadow)]",
+              fx.liftCard,
+              fx.press,
+            )}
           >
-            <span aria-hidden="true" className={cn("mx-auto mb-3 flex size-16 items-center justify-center rounded-2xl transition-transform group-hover:scale-105", tone)}>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "mx-auto mb-3 flex size-16 items-center justify-center rounded-2xl fx-transition transition-transform group-hover:scale-105 fx:group-hover:scale-108 fx:group-hover:bg-accent/20",
+                tone,
+              )}
+            >
               <Icon className="size-8" strokeWidth={1.75} />
             </span>
             <span className="block text-title font-bold">{title}</span>
