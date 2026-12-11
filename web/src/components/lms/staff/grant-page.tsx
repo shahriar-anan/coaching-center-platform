@@ -18,6 +18,8 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 type Money = "FREE" | "FULL" | "CUSTOM";
 
@@ -123,7 +125,7 @@ export function GrantPage() {
                           setStudentId(s.id);
                           setStudentLabel(`${s.name} (${s.phone})`);
                         }}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control border border-border px-3 text-start text-body hover:bg-bg"
+                        className={cn("flex min-h-11 w-full items-center justify-between gap-3 rounded-control border border-border px-3 text-start text-body fx-transition hover:bg-bg", fx.tint, fx.rowBar)}
                       >
                         <span className="font-semibold">{s.name}</span>
                         <span className="text-meta text-muted">{s.phone}</span>

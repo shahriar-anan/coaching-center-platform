@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { TextInput } from "@/components/ui/text-input";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 /** A new item of a kind, with its empty fields. The id is made once, when the item is first added. */
 export function newItem(kind: LmsItemKind): LmsItemDraft {
@@ -184,8 +185,10 @@ export function ItemDialog({
                     aria-selected={item.exam?.id === exam.id}
                     onClick={() => set({ exam: exam as LmsExamRef, titleEn: exam.titleEn, titleBn: exam.titleBn })}
                     className={cn(
-                      "flex w-full min-h-11 items-center justify-between gap-3 rounded-control border px-3 py-2 text-start text-body",
+                      "flex w-full min-h-11 items-center justify-between gap-3 rounded-control border px-3 py-2 text-start text-body fx-transition",
                       item.exam?.id === exam.id ? "border-accent bg-accent/10" : "border-border hover:bg-bg",
+                      // The selected row keeps a bar as its second cue; the others show the bar on hover.
+                      item.exam?.id === exam.id ? fx.rowBarOn : cn(fx.tint, fx.rowBar),
                     )}
                   >
                     <span className="min-w-0 truncate">{exam.titleEn}</span>
