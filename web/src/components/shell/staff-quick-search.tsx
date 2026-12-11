@@ -13,6 +13,7 @@ import { pickTitle } from "@/lib/format";
 import { apiRequest } from "@/lib/api/client";
 import type { PageResponse } from "@/lib/api/exam/types";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Pill, type PillTone } from "@/components/ui/pill";
 
 const DEBOUNCE_MS = 300;
@@ -179,14 +180,18 @@ export function StaffQuickSearch() {
         onFocus={() => setOpen(true)}
         onBlur={close}
         onKeyDown={onKeyDown}
-        className="min-h-10 w-full rounded-control border border-border-control bg-card ps-9 pe-3 text-body text-text placeholder:text-muted focus:border-accent"
+        className={cn(
+          "min-h-10 w-full rounded-control border border-border-control bg-card ps-9 pe-3 text-body text-text placeholder:text-muted focus:border-accent",
+          fx.transition,
+          fx.focusHalo,
+        )}
       />
       {showList ? (
         <div
           id={LIST_ID}
           role="listbox"
           aria-label={t("common.quickSearch.label")}
-          className="absolute inset-x-0 top-full z-40 mt-1 grid max-h-96 gap-1 overflow-y-auto rounded-card border border-border bg-card p-2 shadow-lg"
+          className="absolute inset-x-0 top-full z-40 mt-1 grid max-h-96 gap-1 overflow-y-auto rounded-card border border-border bg-card p-2 shadow-lg fx:animate-fade-in"
         >
           {loading ? <p className="px-2 py-1.5 text-meta text-muted">{t("common.quickSearch.loading")}</p> : null}
           {nothing ? <p className="px-2 py-1.5 text-meta text-muted">{t("common.quickSearch.empty")}</p> : null}
@@ -242,7 +247,7 @@ function Hit({ option, selected, onPick }: { option: Option; selected: boolean; 
       tabIndex={-1}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onPick}
-      className={cn("grid gap-0.5 rounded-control px-2 py-1.5 outline-none hover:bg-bg", selected && "bg-bg")}
+      className={cn("grid gap-0.5 rounded-control px-2 py-1.5 outline-none hover:bg-bg", fx.tint, selected && "bg-bg")}
     >
       <span className="truncate text-label text-text">{option.primary}</span>
       {option.secondary ? <span className="truncate text-meta text-muted">{option.secondary}</span> : null}

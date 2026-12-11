@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 import { useSession } from "@/lib/auth/session-context";
 import type { Role } from "@/lib/api/exam/types";
@@ -66,7 +68,10 @@ export function StaffProfileMenu() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className="flex min-h-11 items-center gap-2 rounded-control border border-border-control bg-card px-2 text-meta text-text transition-colors hover:bg-bg"
+        className={cn(
+          "flex min-h-11 items-center gap-2 rounded-control border border-border-control bg-card px-2 text-meta text-text fx-transition hover:bg-bg",
+          fx.press,
+        )}
       >
         <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-action text-meta font-semibold text-on-action">
           {user.fullName.trim().charAt(0)}
@@ -79,13 +84,13 @@ export function StaffProfileMenu() {
         <div
           role="region"
           aria-label={t("common.nav.profile")}
-          className="absolute end-0 top-full z-30 mt-2 grid w-64 max-w-[calc(100vw-2rem)] gap-3 rounded-card border border-border bg-card p-4 shadow-lg"
+          className="absolute end-0 top-full z-30 mt-2 grid w-64 max-w-[calc(100vw-2rem)] gap-3 rounded-card border border-border bg-card p-4 shadow-lg shadow-elev-3 fx:animate-slide-down"
         >
           <div className="grid gap-2">
             <p className="text-label font-semibold text-text">{user.fullName}</p>
             <RoleChip role={user.role} />
           </div>
-          <Button variant="secondary" onClick={() => void logout()} className="min-h-11 justify-start px-3">
+          <Button variant="secondary" onClick={() => void logout()} className={cn("min-h-11 justify-start px-3", fx.tint)}>
             <LogOut aria-hidden="true" className="size-4" />
             {t("common.nav.logout")}
           </Button>
