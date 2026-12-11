@@ -75,7 +75,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
   const tone = item.tone ?? "info";
   const Icon = toneIcon[tone];
   return (
-    <div className="pointer-events-auto grid w-full max-w-sm grid-cols-[auto_1fr_auto] items-start gap-3 rounded-card border border-border bg-card p-4 text-text shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
+    <div className="pointer-events-auto grid w-full max-w-sm grid-cols-[auto_1fr_auto] items-start gap-3 rounded-card border border-border bg-card p-4 text-text shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 fx:animate-slide-down fx:shadow-elev-3">
       <Icon aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", toneIconClass[tone])} />
       <p className="text-label font-medium">{item.title}</p>
       <IconButton

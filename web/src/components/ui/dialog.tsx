@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 
 /**
@@ -37,7 +38,7 @@ export function Dialog({
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/40 motion-safe:animate-in motion-safe:fade-in" />
+        <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/40 motion-safe:animate-in motion-safe:fade-in fx:animate-fade-in fx:data-[state=closed]:animate-fade-out fx:backdrop-blur-[2px]" />
         <RadixDialog.Content
           onOpenAutoFocus={(event) => {
             returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -60,6 +61,7 @@ export function Dialog({
             "fixed z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] max-h-[85dvh] w-full gap-4 overflow-y-auto bg-card p-5 text-text shadow-xl",
             "inset-x-0 bottom-0 rounded-t-card pb-[max(1.25rem,env(safe-area-inset-bottom))]",
             "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card",
+            "fx:max-sm:animate-rise-in fx:sm:animate-grow-in fx:data-[state=closed]:animate-fade-out",
             // The default width, unless the caller sets its own: cn does not resolve two max-widths, so both would be on the sheet and
             // the one Tailwind emits later would win, whatever was asked for.
             className?.includes("max-w-") ? null : "sm:max-w-md",
@@ -77,7 +79,12 @@ export function Dialog({
             </div>
             <RadixDialog.Close
               aria-label={t("common.actions.close")}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-bg"
+              className={cn(
+                "inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-bg",
+                fx.transition,
+                fx.tint,
+                fx.pressIcon,
+              )}
             >
               <X aria-hidden="true" className="size-5" />
             </RadixDialog.Close>
