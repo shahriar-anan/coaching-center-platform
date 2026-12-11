@@ -97,6 +97,8 @@
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* UI overhaul: effects apply only outside an element marked data-calm (the exam paper). Write every new effect as fx:… */
+@custom-variant fx (&:not(:where([data-calm], [data-calm] *)));
 
 @theme inline {
   --color-bg: var(--bg);
@@ -130,6 +132,11 @@
 
   --radius-card: var(--radius-card-value);
   --radius-control: var(--radius-control-value);
+  --shadow-elev-0: var(--elev-0);
+  --shadow-elev-1: var(--elev-1);
+  --shadow-elev-2: var(--elev-2);
+  --shadow-elev-3: var(--elev-3);
+  --shadow-halo: var(--halo);
 
   /* Latin letters use Inter, which is heavier and clearer than Kalpurush in light mode; Bangla falls back to Kalpurush. */
   --font-site: var(--font-inter), var(--font-bengali), var(--font-hind), system-ui, sans-serif;
@@ -175,6 +182,44 @@
   --text-pill: 12px;
   --text-pill--line-height: 1.2;
   --text-pill--font-weight: 700;
+}
+
+/* UI overhaul: easing and animations. Durations are Tailwind's own (duration-150, -200, -500). */
+@theme {
+  --ease-fx: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fx-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-fade-in: fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-out: fade-out 150ms ease-in both;
+  --animate-rise-in: rise-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-grow-in: grow-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-down: slide-down 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-start: slide-in-start 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-end: slide-in-end 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-out-start: slide-out-start 200ms ease-in both;
+  --animate-slide-out-end: slide-out-end 200ms ease-in both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-pop: pop 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes grow-in { from { opacity: 0; transform: scale(0.96); } }
+  @keyframes slide-down { from { opacity: 0; transform: translateY(-6px); } }
+  @keyframes slide-in-start { from { transform: translateX(-100%); } }
+  @keyframes slide-in-end { from { transform: translateX(100%); } }
+  @keyframes slide-out-start { to { transform: translateX(-100%); } }
+  @keyframes slide-out-end { to { transform: translateX(100%); } }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+}
+
+/* Transitions every property the effects change. Pair with duration-* or ease-* to change speed or curve. */
+@utility fx-transition {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity,
+    box-shadow, transform, translate, scale, rotate;
+  transition-timing-function: var(--tw-ease, var(--ease-fx));
+  transition-duration: var(--tw-duration, 150ms);
 }
 
 [data-surface="staff"] {
