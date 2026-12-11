@@ -9,9 +9,19 @@
 - D7 (a): the paper on preview and result review is calm (already done in wave 1).
 
 ## Done
+- Step 1: package, product and course cards: lift, press and accent border on the link; the cover frame zooms (`fx.zoomFrame` in `package-cover.tsx` and `CourseCover`, `fx.zoomImage` on the image and the drawn placeholder); title turns accent on hover; Free badge on a free package or course cover (reuses `catalog.price.free`); details footer bar inside the link with `catalog.card.details` (commit acfd241f)
+- Step 2: admission batch card: the same lift, press and border; title hover; fee line is now `text-card-title`; details bar (this commit)
 
 ## Not done / doubts
+- D3b: not built (D3a was chosen). Needs orchestrator: D3b
+- Product card has no cover, so no Free badge there; a product priced 0 still shows the formatted amount.
+- Package and course price lines: the amount inside `PriceLine` is `text-body` (16 px), smaller than `text-card-title` (17 px). Changing it needs `price-line.tsx`, which I do not own.
+- Batch cover (`batch-parts.tsx`) has no zoom: the file is not mine. The brief says zoom only with an image.
+- `catalog.card.free` was not added: `catalog.price.free` already says Free / বিনামূল্যে, so it is reused.
+- Pill already draws a pulsing dot when `pulse` is set (the LIVE phase does), so the brief's extra dot in step 3 would double it. I plan to rely on `pulse` and not add a second dot.
 
 ## Needs orchestrator
+- D3b (see above)
+- `web/src/components/student/catalog/price-line.tsx`: the amount size (`text-body`) for the card price lines.
 
 ## Callers left alone (class clashes)
