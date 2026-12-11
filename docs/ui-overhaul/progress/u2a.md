@@ -5,7 +5,9 @@
 - Step 3: Card: link form lifts, presses and slides its chevron; new prop `interactive` for a non-link card (commit 8b2adfa4)
 - Step 4: ListRow: fx-transition, group, rowBar and press on the row link; chevron slides (commit 11cb331d)
 - Step 5: SectionLabel: accent bar before the title (fx only); "See all" link gets group, gap-1 and an ArrowRight that slides (commit e28cdff9)
-- Step 6: Stepper: the current step's marker gets fx:animate-pop and a key that changes with the current step, so it replays (this commit). Pagination: no file change; its buttons are Button variant secondary, which already gets fx-transition, fx.tint and fx.press from step 1.
+- Step 6: Stepper: the current step's marker gets fx:animate-pop and a key that changes with the current step, so it replays (commit 38698d83). Pagination: no file change; its buttons are Button variant secondary, which already gets fx-transition, fx.tint and fx.press from step 1.
+- Step 7: Stat and SummaryStrip: no change. Neither takes an icon or a count prop, so the brief's icon tile does not apply.
+- Step 8: Badge: the count's span gets key={count} and fx:animate-pop (this commit). Pill: no change, it shows a status word, not a count.
 ## Not done / doubts
 - Secondary and ghost Button: `hover:bg-bg` (existing) and `fx.tint` (`fx:hover:bg-accent/10`) both set background on hover; which wins depends on CSS order. Left as the brief says; the tint may not show on those two variants. Not changed, to keep existing classes.
 - Card link form: the surface has `shadow-[var(--card-shadow)]` at rest and `fx:hover:shadow-elev-2` from liftCard; same CSS-order question. Rest shadow unchanged, as the brief says.
