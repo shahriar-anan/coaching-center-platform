@@ -3,8 +3,9 @@
 - Step 1: Dialog overlay fade in/out and blur; content rise-in on phones, grow-in on desktop, fade-out on close; close button gets fx-transition, fx.tint and fx.pressIcon. ConfirmDialog and Sheet use Dialog unchanged (they draw no overlay or panel of their own). (commit c4d04207)
 - Step 2: New Drawer (`drawer.tsx`): side panel on Radix Dialog with the Dialog focus handling, slide in/out by side, title, close IconButton, scrolling body and optional footer. (commit 22fd063b)
 - Step 3: New `menu.ts` (menuPanel, menuItem, menuSeparator). RowMenu: menuPanel on the content (old classes kept, `shadow-lg` still there); items get fx-transition and fx.tint (tint not on disabled items). ShortcutsPopover: slide-down / fade-out on the content, fx-transition, fx.tint and fx.pressIcon on the trigger. (commit a16cfa16)
-- Step 4: Toast card: fx:animate-slide-down and fx:shadow-elev-3 added; no exit animation (as the brief says). (commit pending)
-- Step 5: Skeleton: shimmer constant (fx only) added to the three placeholders beside pulse. (commit pending)
+- Step 4: Toast card: fx:animate-slide-down and fx:shadow-elev-3 added; no exit animation (as the brief says). (commit 508f08d5)
+- Step 5: Skeleton: shimmer constant (fx only) added to the three placeholders beside pulse. (commit ae2753ba)
+- Step 6: EmptyState: the icon sits in a round accent tile (inside the existing text-muted wrapper, so no class is removed). ErrorState and NotFoundState draw no icon, so they are unchanged. No caller passes `icon` to EmptyState yet. (commit pending)
 ## Not done / doubts
 - Dialog close button: `hover:bg-bg` (existing) and `fx:hover:bg-accent/10` (fx.tint) both set hover background; the one that wins depends on CSS order. To check in the browser.
 - Dialog content on phones: `fx:max-sm:animate-rise-in` and `fx:data-[state=closed]:animate-fade-out` both set `animation`; the closed state should win by CSS order. To check in the browser.
