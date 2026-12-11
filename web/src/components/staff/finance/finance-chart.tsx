@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Check } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { axisLabel } from "@/components/staff/pay/pay-analytics-format";
@@ -14,6 +15,7 @@ import {
 } from "@/components/staff/finance/finance-model";
 import { SOURCE_COLOR } from "@/components/staff/finance/finance-theme";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 // The chart (plan 8.4): one column per month or week, an income bar and an expenditure bar side by side, each stacked by source, and a
 // net line across them. Plain HTML and SVG, as the staff pay chart is. The legend toggles a source on and off in the chart only; the
@@ -100,8 +102,13 @@ export function FinanceChart({
                   aria-pressed={on}
                   aria-label={t("finance.chart.toggle", { source: t(`finance.source.${source}`) })}
                   onClick={() => toggle(source)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border px-3 text-text aria-pressed:bg-bg aria-pressed:text-muted"
+                  className={cn(
+                    "inline-flex min-h-11 items-center gap-2 rounded-control border border-border px-3 text-text aria-pressed:bg-bg aria-pressed:text-muted fx-transition",
+                    fx.tint,
+                    fx.press,
+                  )}
                 >
+                  {on ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
                   <span
                     aria-hidden="true"
                     className="inline-block h-3 w-3 rounded-[3px]"

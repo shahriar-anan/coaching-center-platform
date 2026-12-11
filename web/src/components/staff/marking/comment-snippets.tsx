@@ -2,6 +2,8 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { readStored, subscribe, writeStored } from "@/lib/hooks/local-store";
@@ -73,7 +75,7 @@ export function CommentSnippets({
               <button
                 type="button"
                 onClick={() => onInsert(snippet)}
-                className="min-h-10 min-w-0 truncate px-3 text-meta text-text outline-none hover:bg-bg focus-visible:outline-accent"
+                className={cn("min-h-10 min-w-0 truncate px-3 text-meta text-text outline-none fx-transition hover:bg-bg focus-visible:outline-accent", fx.tint, fx.press)}
               >
                 {snippet}
               </button>
@@ -81,7 +83,7 @@ export function CommentSnippets({
                 type="button"
                 aria-label={t("staffMarking.snippets.deleteLabel", { snippet })}
                 onClick={() => remove(index)}
-                className="min-h-10 px-2 text-meta text-muted outline-none hover:text-danger focus-visible:outline-accent"
+                className={cn("min-h-10 px-2 text-meta text-muted outline-none fx-transition hover:text-danger focus-visible:outline-accent", fx.tint, fx.press)}
               >
                 {t("staffMarking.snippets.delete")}
               </button>

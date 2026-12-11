@@ -1,7 +1,7 @@
 # u6b: progress
 ## Done
 - Step 1, batch A (commit 6e1309a4): course-category-picker (search result row, tint + rowBar), course-category-tree (expand toggle, icon kind c), grant-page (student result row, tint + rowBar), item-dialog (exam pick row: rowBarOn when picked, rowBar otherwise, tint), add-exams-dialog (remove-pick icon button, kind c)
-- Step 1, batch B: category-tree (expand toggle, kind c), exam-details-fields (instructor pick row, rowBarOn when picked), exam-schedule-fields (mode toggle, kind d: Check icon when chosen, no tint on the chosen one), module-exams (move up/down icon buttons, kind c, tint only while enabled), section-block (mobile fold text button, kind b plain text), exam-group (group accordion toggle, kind c)
+- Step 1, batch B (commit d9d70fdc): category-tree (expand toggle, kind c), exam-details-fields (instructor pick row, rowBarOn when picked), exam-schedule-fields (mode toggle, kind d: Check icon when chosen, no tint on the chosen one), module-exams (move up/down icon buttons, kind c, tint only while enabled), section-block (mobile fold text button, kind b plain text), exam-group (group accordion toggle, kind c)
 
 ## Button list (step 1)
 - course-category-picker.tsx: search result row (list row) -> fx-transition, fx.tint, fx.rowBar (not while disabled)
@@ -15,6 +15,8 @@
 - module-exams.tsx: move up / move down arrows (icon) -> fx-transition, fx.tint (only while enabled), fx.pressIcon
 - section-block.tsx: mobile fold/unfold text button (kind b, plain text) -> fx-transition, fx.tint, fx.press
 - exam-group.tsx: group accordion toggle (icon) -> fx-transition, fx.tint, fx.pressIcon
+- Step 1, batch C: finance-chart legend chips (kind d: Check when on, tint, press); finance-entries-page stream chips (kind d: Check when on, tint, press); comment-snippets snippet and delete text buttons (kind b: tint, press); notice-board-page notice rows (list row: tint, rowBar); routine-preview inline-edit cells (kind b: tint and press, only while enabled)
+- finance-chart.tsx legend chip: `aria-pressed` styling (bg-bg) is kept; fx.tint beside it sets the same background on hover, as in the note below.
 
 ## Not done / doubts
 - Rows and buttons that already have `hover:bg-bg`, `hover:bg-field`, `hover:bg-text/[0.06]` or similar keep those classes (rule 2: never remove). Where fx.tint is added beside them, both set the background on hover, so the one later in the CSS wins. Left as is.
