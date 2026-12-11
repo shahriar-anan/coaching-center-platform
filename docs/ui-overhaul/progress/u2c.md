@@ -10,6 +10,7 @@
 - Step 8: Breadcrumbs: link hover to accent with underline, fx-transition. (commit see git log)
 - Step 9: StickyActionBar: the shadow, blur and translucent card go under `max-md:` (phones only), because on desktop the bar is inline and `md:bg-transparent`. (commit pending)
 - Step 10: OfflineBanner: fx:animate-slide-down. (commit pending)
+- Step 11: New `reveal.tsx`: `useReveal()` ref hook and `<Reveal as index className>` for the student site; shown at once without IntersectionObserver or under reduced motion. Not used anywhere yet. (commit pending)
 ## Not done / doubts
 - Dialog close button: `hover:bg-bg` (existing) and `fx:hover:bg-accent/10` (fx.tint) both set hover background; the one that wins depends on CSS order. To check in the browser.
 - Dialog content on phones: `fx:max-sm:animate-rise-in` and `fx:data-[state=closed]:animate-fade-out` both set `animation`; the closed state should win by CSS order. To check in the browser.
@@ -18,6 +19,7 @@
 - Skeleton: `animate-pulse` (existing) and `fx:animate-shimmer` both set `animation`; the shimmer should win by CSS order, to check in the browser.
 - RowMenu items: tint is left off disabled items so they do not look clickable on hover (a small deviation from the brief).
 ## Needs orchestrator
-- (none yet)
+- Reveal's CSS (globals.css, U1) is in place; no caller uses <Reveal> yet, so it needs the student pages (U3/U4) to adopt it.
+- The brief's steps 6 and 8-10 list changes already covered by PATTERNS; no file outside my list was touched.
 ## Callers left alone (class clashes)
 - RowMenu and ShortcutsPopover take no className prop, so no caller can clash.
