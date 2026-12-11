@@ -384,6 +384,19 @@ export function StudentShell({ children }: { children: ReactNode }) {
     }
   }, [gateTarget, router]);
   const content = gateTarget ? null : children;
+  // The exam paper keeps its own look (UI overhaul): fx: effects are off inside data-calm, and dialogs render outside the shell.
+  const sitting = SITTING_PATH.test(pathname);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (sitting) {
+      root.dataset.calm = "";
+    } else {
+      delete root.dataset.calm;
+    }
+    return () => {
+      delete root.dataset.calm;
+    };
+  }, [sitting]);
   const showTabs = student && !hidesTabBar(pathname) && !pending;
   // "/" is the landing page for everyone (16 Nov): full width, with no side menu, for a signed-in student too.
   const wide = pathname === "/";
@@ -415,6 +428,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
   return (
     <div
       data-surface="site"
+      data-calm={sitting ? "" : undefined}
       data-tabbar={showTabs ? "true" : undefined}
       style={showTabs ? tabBarVars : undefined}
       className="flex min-h-dvh bg-bg text-text"
