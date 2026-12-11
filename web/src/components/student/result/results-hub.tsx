@@ -59,7 +59,7 @@ export function ResultsHub() {
   const visible = tab === "results" ? resultRows : tab === "marking" ? markingRows : otherRows;
   const passedCount = resultRows.filter((row) => row.passed === true).length;
 
-  const header = <PageHeader title={t("result.hub.title")} />;
+  const header = <PageHeader title={t("result.hub.title")} band />;
 
   if (list.isPending) {
     return (

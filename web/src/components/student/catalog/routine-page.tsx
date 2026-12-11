@@ -84,7 +84,7 @@ export function RoutinePage() {
   if (routine.isPending) {
     return (
       <>
-        <PageHeader title={t("catalog.routine.title")} breadcrumbs={crumbs} />
+        <PageHeader title={t("catalog.routine.title")} breadcrumbs={crumbs} band />
         <Skeleton variant="rows" count={5} />
       </>
     );
@@ -92,7 +92,7 @@ export function RoutinePage() {
   if (routine.isError && !routine.data) {
     return (
       <>
-        <PageHeader title={t("catalog.routine.title")} breadcrumbs={crumbs} />
+        <PageHeader title={t("catalog.routine.title")} breadcrumbs={crumbs} band />
         <ErrorState error={routine.error} onRetry={() => void routine.refetch()} />
       </>
     );
@@ -115,7 +115,7 @@ export function RoutinePage() {
 
   return (
     <>
-      <PageHeader title={t("catalog.routine.title")} breadcrumbs={crumbs} />
+      <PageHeader title={t("catalog.routine.title")} breadcrumbs={crumbs} band />
       {bands.length === 0 ? (
         <EmptyState title={t("catalog.routine.empty")} body={t("catalog.routine.emptyBody")} action={<DoorActions />} />
       ) : (

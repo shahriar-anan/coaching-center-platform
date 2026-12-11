@@ -133,7 +133,7 @@ function AccountView() {
 
   return (
     <>
-      <PageHeader title={t("account.title")} />
+      <PageHeader title={t("account.title")} band />
 
       <Card padding="lg" className="divide-y divide-border">
         <ProfilePhoto name={user.fullName} photoPath={user.photoUrl} />

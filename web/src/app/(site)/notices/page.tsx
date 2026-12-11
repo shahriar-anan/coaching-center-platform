@@ -384,6 +384,7 @@ function NoticesView() {
     <>
       <PageHeader
         title={t("notices.title")}
+        band
         actions={
           anyUnread ? (
             <Button variant="secondary" loading={markAll.isPending} onClick={markTab} className="min-h-10">
