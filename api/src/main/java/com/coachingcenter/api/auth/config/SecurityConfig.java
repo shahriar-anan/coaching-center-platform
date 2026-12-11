@@ -51,6 +51,9 @@ public class SecurityConfig {
 						"/api/v1/public/offline-applications/**")
 				.permitAll()
 				.requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/v1/public/offline-applications/**").permitAll()
+				// Blog likes: anyone may like or unlike a post (the browser id and a per-address limit keep the count honest).
+				.requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/v1/public/blog/posts/*/like").permitAll()
+				.requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/v1/public/blog/posts/*/like").permitAll()
 				// Anonymous browser failure reports (the PDF viewer): logged, never stored, limited per address.
 				.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/client-events").permitAll()
 				// Online courses: the public catalogue and course pages, read signed out too (contracts section 3). Behind the switch.

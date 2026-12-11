@@ -132,6 +132,8 @@ const CATEGORY_PATH = /^\/(mcq|written)\/c\//;
 
 /** The list pages (packages, courses, MCQ, Written and exams): from desktop width up they take the 1024 px column. */
 const LIST_PATH = /^\/(packages|courses|mcq|written|exams)\/?$/;
+/** The blog and the materials page lay out their own sections (bands and columns), so the shell gives them the full width too. */
+const FULL_BLEED_PATH = /^\/(blog|materials)(\/|$)/;
 
 /** A course category page (`/courses/c/<id>`): the same 1024 px column from desktop width up as the list pages. */
 const COURSE_CATEGORY_PATH = /^\/courses\/c\//;
@@ -450,7 +452,8 @@ export function StudentShell({ children }: { children: ReactNode }) {
   // "/" is the landing page for everyone (16 Nov): full width, with no side menu, for a signed-in student too.
   const wide = pathname === "/";
   const coursePage = COURSE_PAGE_PATH.test(pathname);
-  const roomy = !wide && !DETAIL_PATH.test(pathname) && !coursePage;
+  const bleed = wide || FULL_BLEED_PATH.test(pathname);
+  const roomy = !bleed && !DETAIL_PATH.test(pathname) && !coursePage;
   // From desktop width up these pages' inner column is 1024 px, not 768 px (D1, U3).
   const wideList = LIST_PATH.test(pathname) || COURSE_CATEGORY_PATH.test(pathname) || CATEGORY_PATH.test(pathname) || AUTH_PATH.test(pathname);
   const column = wide ? "max-w-6xl" : roomy ? "max-w-5xl" : "max-w-[760px]";
@@ -559,7 +562,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
         className={cn(
           "mx-auto w-full flex-1",
           // The wide landing page sets its own gutters and column per section.
-          !wide && (theatre ? "max-w-7xl px-4 pt-4 pb-10" : roomy ? "max-w-5xl px-4 pt-6 pb-10" : "max-w-[760px] px-4 pt-6 pb-10"),
+          !bleed && (theatre ? "max-w-7xl px-4 pt-4 pb-10" : roomy ? "max-w-5xl px-4 pt-6 pb-10" : "max-w-[760px] px-4 pt-6 pb-10"),
           showTabs && "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10",
         )}
       >

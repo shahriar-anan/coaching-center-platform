@@ -30,6 +30,8 @@ import {
   Users,
   Wallet,
   Clapperboard,
+  FileText,
+  PenLine,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/api/exam/types";
@@ -67,15 +69,17 @@ export type StaffNavKey =
   | "coursePackages"
   | "accounting"
   | "finance"
-  | "paymentRecords";
+  | "paymentRecords"
+  | "blog"
+  | "materials";
 
 /**
  * The sidebar groups, in the order they show. Group names are in `common.staffNavGroup`. Exams and Courses each have their own
  * group (12 Dec 2026); the Courses group hides while the courses switch is off (staff-sidebar.tsx).
  */
-export type StaffNavGroup = "overview" | "exams" | "courses" | "people" | "money" | "offline" | "admin";
+export type StaffNavGroup = "overview" | "exams" | "courses" | "people" | "money" | "offline" | "website" | "admin";
 
-export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "exams", "courses", "people", "money", "offline", "admin"];
+export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "exams", "courses", "people", "money", "offline", "website", "admin"];
 
 export type StaffNavAccess = Partial<Record<Exclude<Role, "STUDENT">, "full" | "read" | "assigned">>;
 
@@ -298,18 +302,32 @@ export const STAFF_NAV: StaffNavItem[] = [
     icon: Activity,
   },
   {
-    key: "homepageVideo",
-    group: "admin",
-    href: "/staff/homepage-video",
-    access: { MASTER_ADMIN: "full" },
-    icon: Clapperboard,
-  },
-  {
     key: "noticeBoard",
-    group: "admin",
+    group: "website",
     href: "/staff/notice-board",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Newspaper,
+  },
+  {
+    key: "blog",
+    group: "website",
+    href: "/staff/blog",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: PenLine,
+  },
+  {
+    key: "materials",
+    group: "website",
+    href: "/staff/materials",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: FileText,
+  },
+  {
+    key: "homepageVideo",
+    group: "website",
+    href: "/staff/homepage-video",
+    access: { MASTER_ADMIN: "full" },
+    icon: Clapperboard,
   },
   {
     key: "myPay",

@@ -2,7 +2,7 @@ import type bn from "../bn/courses";
 
 const courses: typeof bn = {
   nav: { menu: "Courses" },
-  myCourses: "My courses",
+  myCourses: "My Courses",
   loading: "Loading…",
   notFound: "Course not found",
   notFoundBody: "Check the link, or go back to the list of courses.",
@@ -413,6 +413,9 @@ const courses: typeof bn = {
     packageTooFew: "A package needs at least two courses before it can be published.",
     packageCourseOff: "Every course in the package must be published first.",
     packageSold: "Students have bought this package, so it cannot be deleted. Stop selling it instead.",
+    notPublished: "This is not published, so it cannot be changed this way.",
+    topicInUse: "This topic still holds materials. Move them to another topic first.",
+    noPdf: "Add the PDF before publishing this material.",
   },
 
   packages: {

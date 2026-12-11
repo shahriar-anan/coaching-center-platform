@@ -13,7 +13,7 @@ const ENTRIES = [
   { label: "MCQ", href: "/mcq" },
   { label: "Written", href: "/written" },
   { label: "Packages", href: "/packages" },
-  { label: "Admission form", href: "/admission" },
+  { label: "Admission Form", href: "/admission" },
   { label: "Materials", href: "/materials" },
   { label: "Notices", href: "/notice-board" },
   { label: "Blog", href: "/blog" },
@@ -54,8 +54,8 @@ describe("main menu", () => {
   it("the drawer starts with log in and sign up, and ends with the language and theme switches", async () => {
     renderVisitor();
     const drawer = await openDrawer();
-    expect(within(drawer).getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
-    expect(within(drawer).getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/register");
+    expect(within(drawer).getByRole("link", { name: "Log In" })).toHaveAttribute("href", "/login");
+    expect(within(drawer).getByRole("link", { name: "Sign Up" })).toHaveAttribute("href", "/register");
     expect(within(drawer).getByRole("button", { name: "বাংলায় দেখুন" })).toBeInTheDocument();
     expect(within(drawer).getByRole("button", { name: "Switch to dark mode" })).toBeInTheDocument();
   });

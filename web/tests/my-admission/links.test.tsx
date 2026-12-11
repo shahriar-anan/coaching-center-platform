@@ -99,14 +99,14 @@ describe("account menu entries", () => {
 
     await openMenu();
     expect(await screen.findByRole("menuitem", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
-    expect(screen.getByRole("menuitem", { name: "My offline batches" })).toHaveAttribute("href", "/offline-activities?tab=mine");
+    expect(screen.getByRole("menuitem", { name: "My Offline Batches" })).toHaveAttribute("href", "/offline-activities?tab=mine");
   });
 
   it("lists them for an online student too", async () => {
     renderShell(noAdmission);
 
     await openMenu();
-    expect(await screen.findByRole("menuitem", { name: "My offline batches" })).toBeInTheDocument();
+    expect(await screen.findByRole("menuitem", { name: "My Offline Batches" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "My admission" })).not.toBeInTheDocument();
   });
 });

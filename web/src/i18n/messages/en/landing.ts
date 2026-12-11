@@ -6,7 +6,7 @@ const landing: typeof bn = {
   navHelp: "Help",
   navContact: "Contact",
   navLabel: "Main menu",
-  navAdmission: "Admission form",
+  navAdmission: "Admission Form",
   navExam: "Exams",
   navExtra: "Extra",
   navPackages: "Packages",

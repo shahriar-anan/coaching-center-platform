@@ -38,6 +38,8 @@ import bnBatchPay from "./bn/batchPay";
 import bnFinance from "./bn/finance";
 import bnPaymentRecords from "./bn/paymentRecords";
 import bnPublicAdmission from "./bn/publicAdmission";
+import bnBlog from "./bn/blog";
+import bnMaterials from "./bn/materials";
 import bnStaffOfflineResults from "./bn/staffOfflineResults";
 import bnCourses from "./bn/courses";
 import bnAccounting from "./bn/accounting";
@@ -75,6 +77,8 @@ import enBatchPay from "./en/batchPay";
 import enFinance from "./en/finance";
 import enPaymentRecords from "./en/paymentRecords";
 import enPublicAdmission from "./en/publicAdmission";
+import enBlog from "./en/blog";
+import enMaterials from "./en/materials";
 import enStaffOfflineResults from "./en/staffOfflineResults";
 import enCourses from "./en/courses";
 import enAccounting from "./en/accounting";
@@ -126,6 +130,8 @@ export const bn: MessageTree = merge(bnLegacy as MessageTree, {
   finance: bnFinance,
   paymentRecords: bnPaymentRecords,
   publicAdmission: bnPublicAdmission,
+  blog: bnBlog,
+  materials: bnMaterials,
   staffOfflineResults: bnStaffOfflineResults,
   courses: bnCourses,
   accounting: bnAccounting,
@@ -164,6 +170,8 @@ export const en: MessageTree = merge(enLegacy as MessageTree, {
   finance: enFinance,
   paymentRecords: enPaymentRecords,
   publicAdmission: enPublicAdmission,
+  blog: enBlog,
+  materials: enMaterials,
   staffOfflineResults: enStaffOfflineResults,
   courses: enCourses,
   accounting: enAccounting,

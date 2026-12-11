@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { ComingSoonPage } from "@/app/(site)/_components/coming-soon-page";
+import { MaterialsPage } from "@/components/content/materials/materials-page";
 
-export const metadata: Metadata = { robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Materials",
+  description: "Study PDFs for BJS and Bar Council candidates, open to read or save.",
+};
 
-export default function MaterialsPage() {
-  return <ComingSoonPage page="materials" />;
+export default function Page() {
+  return <MaterialsPage />;
 }

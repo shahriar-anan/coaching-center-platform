@@ -60,7 +60,9 @@ export function Dialog({
             // One column that can shrink: a long unbroken word (a file name) wraps inside the sheet instead of widening it.
             "fixed z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] max-h-[85dvh] w-full gap-4 overflow-y-auto bg-card p-5 text-text shadow-xl",
             "inset-x-0 bottom-0 rounded-t-card pb-[max(1.25rem,env(safe-area-inset-bottom))]",
-            "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card",
+            // Centred with auto margins, not a translate: a transform here would make every fixed child (the PDF viewer's full
+            // screen) sit inside this panel instead of covering the screen.
+            "sm:inset-0 sm:m-auto sm:h-fit sm:rounded-card",
             "fx:data-[state=open]:max-sm:animate-rise-in fx:data-[state=open]:sm:animate-grow-in fx:data-[state=closed]:animate-fade-out",
             // The default width, unless the caller sets its own: cn does not resolve two max-widths, so both would be on the sheet and
             // the one Tailwind emits later would win, whatever was asked for.

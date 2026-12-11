@@ -83,6 +83,8 @@ const common = {
     coursePackages: "কোর্স প্যাকেজ",
     announcements: "ঘোষণা",
     noticeBoard: "নোটিশ বোর্ড",
+    blog: "ব্লগ",
+    materials: "ম্যাটেরিয়ালস",
     reviews: "রিভিউ",
     retakeRequests: "পুনঃপরীক্ষার অনুরোধ",
     systemStatus: "সিস্টেম স্ট্যাটাস",
@@ -142,6 +144,7 @@ const common = {
     people: "ব্যবহারকারী",
     money: "পেমেন্ট ও অর্ডার",
     admin: "প্রশাসন",
+    website: "ওয়েবসাইট",
     offline: "অফলাইন ভর্তি",
   },
   guard: {

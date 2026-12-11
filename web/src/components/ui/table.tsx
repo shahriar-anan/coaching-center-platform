@@ -73,18 +73,20 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, rowClassName, load
                 onClick={clickable ? () => onRowClick?.(row) : undefined}
                 className={cn(
                   "border-b border-border-control/60 last:border-0 even:bg-bg hover:bg-accent/10",
-                  clickable && cn("cursor-pointer", fx.transition, fx.tint, fx.rowBar),
+                  clickable && cn("cursor-pointer", fx.transition, fx.tint),
                   rowClassName?.(row),
                 )}
               >
-                {columns.map((col) => (
+                {columns.map((col, index) => (
                   <td
                     key={col.key}
+                    // The hover bar sits on the first cell: a pseudo-element on a <tr> is laid out as an extra cell and shifts the row.
                     className={cn(
                       "px-4 py-4 align-middle",
                       col.width,
                       col.nowrap && "whitespace-nowrap",
                       col.align === "end" ? "text-end" : "text-start",
+                      clickable && index === 0 && fx.rowBar,
                     )}
                   >
                     {col.cell(row)}

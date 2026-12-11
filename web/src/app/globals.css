@@ -204,8 +204,9 @@
 
   --animate-fade-in: fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-fade-out: fade-out 150ms ease-in both;
-  --animate-rise-in: rise-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-grow-in: grow-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* `backwards`, not `both`: after the entrance the element drops its transform, so a fixed child (the PDF viewer's full screen) is not trapped inside it. */
+  --animate-rise-in: rise-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-grow-in: grow-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   --animate-slide-down: slide-down 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-slide-in-start: slide-in-start 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-slide-in-end: slide-in-end 250ms cubic-bezier(0.16, 1, 0.3, 1) both;

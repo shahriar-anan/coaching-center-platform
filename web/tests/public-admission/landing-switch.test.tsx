@@ -39,13 +39,13 @@ describe("the landing menu's Admission form item follows the offline switch (nav
 
   it("links the Admission form to the batch cards while the offline switch is on", () => {
     renderWithProviders(<NavProbe />, { locale: "en" });
-    expect(screen.getByRole("link", { name: "Admission form" })).toHaveAttribute("href", "/admission");
+    expect(screen.getByRole("link", { name: "Admission Form" })).toHaveAttribute("href", "/admission");
     expect(screen.getByRole("link", { name: "Packages" })).toHaveAttribute("href", "/packages");
   });
 
   it("leaves it out while the offline switch is off", () => {
     flags.offline = false;
     renderWithProviders(<NavProbe />, { locale: "en" });
-    expect(screen.queryByRole("link", { name: "Admission form" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Admission Form" })).toBeNull();
   });
 });
