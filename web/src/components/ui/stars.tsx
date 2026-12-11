@@ -62,7 +62,7 @@ export function StarInput({
           onClick={() => onChange(n)}
           className={cn(
             "inline-flex size-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60",
-            "fx-transition fx:hover:scale-110",
+            "fx-transition fx:hover:scale-110 fx:disabled:scale-100",
             fx.pressIcon,
           )}
         >
