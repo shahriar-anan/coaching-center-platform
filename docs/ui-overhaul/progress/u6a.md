@@ -40,4 +40,4 @@ Already effects, left alone (kind a):
 - `web/src/components/ui/segmented-control.tsx` (`segmentClasses`): the selected chip is colour only. Brief step 1(d) asks for a second cue such as a Check icon before the label. Not my file, so not changed.
 
 ## Callers left alone (class clashes)
-- (none yet)
+- None: no shared component was changed, so no caller needed a check.
