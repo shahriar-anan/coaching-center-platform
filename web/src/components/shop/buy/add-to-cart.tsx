@@ -1,6 +1,18 @@
 "use client";
 
-/** Placeholder from the foundation. The owning agent replaces the body and keeps the props (it may add optional ones). */
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Check, Minus, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { useLocale } from "@/i18n/locale-context";
+import { formatNumber } from "@/lib/format";
+import { addToCart, MAX_QTY } from "@/lib/shop/cart";
+
+/**
+ * "Add to cart" for a book or a set. `card` is one button for a shelf; `page` adds a copies stepper and the "Added" line; `bar` is
+ * the phone's bottom bar, the same as `page` without the stepper. A sold-out item shows a disabled button.
+ */
 export type AddToCartProps = {
   item: { kind: "BOOK" | "SET"; id: string };
   available: boolean;
@@ -8,7 +20,101 @@ export type AddToCartProps = {
   variant: "card" | "page" | "bar";
 };
 
-export function AddToCart(props: AddToCartProps) {
-  void props;
-  return null;
+/** How long the "Added" line stays, in milliseconds. */
+const ADDED_FOR_MS = 3000;
+
+export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) {
+  const { t, locale } = useLocale();
+  const [qty, setQty] = useState(1);
+  // When the last add happened. Each add sets a new value, so the timer starts again even while the line is showing.
+  const [addedAt, setAddedAt] = useState<number | null>(null);
+  const added = addedAt !== null;
+  const limit = Math.max(1, Math.min(MAX_QTY, maxQty ?? MAX_QTY));
+  const current = Math.min(qty, limit);
+
+  // The "Added" line goes away by itself.
+  useEffect(() => {
+    if (addedAt === null) return;
+    const timer = window.setTimeout(() => setAddedAt(null), ADDED_FOR_MS);
+    return () => window.clearTimeout(timer);
+  }, [addedAt]);
+
+  if (!available) {
+    return (
+      <Button variant="secondary" size={variant === "card" ? "sm" : "lg"} fullWidth disabled>
+        {t("shopCommon.availability.out")}
+      </Button>
+    );
+  }
+
+  const key = item.kind === "BOOK" ? { bookId: item.id } : { setId: item.id };
+
+  function add() {
+    addToCart({ ...key, qty: current });
+    setAddedAt(Date.now());
+  }
+
+  if (variant === "card") {
+    return (
+      <Button variant="secondary" size="sm" fullWidth onClick={add} aria-live="polite">
+        {added ? (
+          <>
+            <Check aria-hidden="true" className="size-4" />
+            {t("shopBuy.addToCart.added")}
+          </>
+        ) : (
+          t("shopCommon.addToCart")
+        )}
+      </Button>
+    );
+  }
+
+  return (
+    <div className={cn("grid gap-2", variant === "page" ? "" : "min-w-0")}>
+      <div className="flex flex-wrap items-center gap-3">
+        {variant === "page" ? (
+          <div role="group" aria-label={t("shopBuy.addToCart.copies")} className="inline-flex items-center rounded-control border border-border-control bg-card">
+            <button
+              type="button"
+              aria-label={t("shopBuy.addToCart.fewer")}
+              disabled={current <= 1}
+              onClick={() => setQty(Math.max(1, current - 1))}
+              className="inline-flex size-11 items-center justify-center rounded-control text-text fx-transition hover:bg-bg disabled:cursor-not-allowed disabled:text-muted"
+            >
+              <Minus aria-hidden="true" className="size-4" />
+            </button>
+            <output aria-live="polite" className="min-w-10 text-center text-label font-semibold tabular-nums text-text">
+              {formatNumber(current, locale)}
+            </output>
+            <button
+              type="button"
+              aria-label={t("shopBuy.addToCart.more")}
+              disabled={current >= limit}
+              onClick={() => setQty(Math.min(limit, current + 1))}
+              className="inline-flex size-11 items-center justify-center rounded-control text-text fx-transition hover:bg-bg disabled:cursor-not-allowed disabled:text-muted"
+            >
+              <Plus aria-hidden="true" className="size-4" />
+            </button>
+          </div>
+        ) : null}
+        <Button variant="secondary" size="lg" onClick={add} className="min-w-0 flex-1 sm:flex-none">
+          {t("shopCommon.addToCart")}
+        </Button>
+      </div>
+      {variant === "page" && limit < MAX_QTY ? (
+        <p className="text-meta text-muted">{t("shopBuy.addToCart.limit", { count: formatNumber(limit, locale) })}</p>
+      ) : null}
+      <p aria-live="polite" className="min-h-5 text-meta text-ok-text">
+        {added ? (
+          <>
+            <Check aria-hidden="true" className="me-1 inline size-4" />
+            {t("shopBuy.addToCart.added")}{" "}
+            <Link href="/books/cart" className="font-semibold text-text-accent underline underline-offset-4">
+              {t("shopBuy.addToCart.goToCart")}
+            </Link>
+          </>
+        ) : null}
+      </p>
+    </div>
+  );
 }
