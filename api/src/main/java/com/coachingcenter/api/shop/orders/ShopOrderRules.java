@@ -50,7 +50,8 @@ final class ShopOrderRules {
 	}
 
 	/** The kinds allowed on an order now, before the permission check. */
-	static List<String> allowed(String status, String deliveryKind, String paymentKind, BigDecimal due, BigDecimal paid) {
+	static List<String> allowed(String status, String deliveryKind, String paymentKind, BigDecimal due, BigDecimal paid,
+			BigDecimal total) {
 		boolean pickup = ShopOrderKinds.PICKUP.equals(deliveryKind);
 		boolean money = paid != null && paid.signum() > 0;
 		List<String> out = new ArrayList<>();
@@ -92,13 +93,17 @@ final class ShopOrderRules {
 				out.add(COLLECT);
 				out.add(CANCEL);
 			}
-			case "CANCELLED", "RETURNED" -> {
+			case "CANCELLED", "RETURNED", "EXPIRED" -> {
 				if (money) {
 					out.add(REFUND);
 				}
 			}
 			default -> {
 			}
+		}
+		// Paid more than the order costs (a second payment): the extra can be recorded as refunded in any status.
+		if (money && total != null && paid.compareTo(total) > 0 && !out.contains(REFUND)) {
+			out.add(REFUND);
 		}
 		out.add(NOTE);
 		return out;

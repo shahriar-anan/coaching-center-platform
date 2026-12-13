@@ -70,11 +70,14 @@ public class ShopQuoteService {
 		Map<UUID, ShopPricing.Price> prices = pricing.prices(bookIds, pricing.context(userId));
 		Map<UUID, SetRow> sets = sets(setIds);
 		Map<UUID, List<SetBook>> setBooks = setBooks(setIds);
+		// A set is compared with what its books cost one by one today, as the set page does.
+		Map<UUID, ShopPricing.Price> memberPrices = pricing.prices(
+				setBooks.values().stream().flatMap(List::stream).map(SetBook::id).distinct().toList(), pricing.context(userId));
 
 		List<ShopQuote.Line> lines = new ArrayList<>();
 		for (ShopCartItem item : cart) {
 			lines.add(item.bookId() != null ? bookLine(item, books.get(item.bookId()), prices.get(item.bookId()))
-					: setLine(item, sets.get(item.setId()), setBooks.getOrDefault(item.setId(), List.of())));
+					: setLine(item, sets.get(item.setId()), setBooks.getOrDefault(item.setId(), List.of()), memberPrices));
 		}
 		BigDecimal subtotal = BigDecimal.ZERO;
 		BigDecimal listTotal = BigDecimal.ZERO;
@@ -177,6 +180,11 @@ public class ShopQuoteService {
 		if (Boolean.TRUE.equals(byUser)) {
 			return true;
 		}
+		return phoneBlocked(phone);
+	}
+
+	/** Is this phone number blocked from cash on delivery? */
+	boolean phoneBlocked(String phone) {
 		if (phone == null || phone.isBlank()) {
 			return false;
 		}
@@ -205,7 +213,8 @@ public class ShopQuoteService {
 				unit.multiply(BigDecimal.valueOf(item.qty())), problem, maxQty);
 	}
 
-	private ShopQuote.Line setLine(ShopCartItem item, SetRow set, List<SetBook> members) {
+	private ShopQuote.Line setLine(ShopCartItem item, SetRow set, List<SetBook> members,
+			Map<UUID, ShopPricing.Price> memberPrices) {
 		if (set == null || !PUBLISHED.equals(set.status())) {
 			return gone(item);
 		}
@@ -213,7 +222,8 @@ public class ShopQuoteService {
 		boolean allBuyable = !members.isEmpty();
 		Integer lowest = null;
 		for (SetBook member : members) {
-			listUnit = listUnit.add(member.listPrice());
+			ShopPricing.Price single = memberPrices.get(member.id());
+			listUnit = listUnit.add(single != null ? single.price() : member.listPrice());
 			if (!member.alive() || !PUBLISHED.equals(member.status()) || !ShopStock.buyable(member.stockQty(), member.manualInStock())) {
 				allBuyable = false;
 			}
@@ -222,6 +232,7 @@ public class ShopQuoteService {
 			}
 		}
 		BigDecimal unit = set.price();
+		listUnit = listUnit.max(unit);
 		String problem = null;
 		Integer maxQty = null;
 		if (!allBuyable) {
@@ -283,7 +294,7 @@ public class ShopQuoteService {
 				where sb.set_id in (:ids) order by sb.position
 				""", new MapSqlParameterSource("ids", setIds), rs -> {
 					found.computeIfAbsent(rs.getObject("set_id", UUID.class), key -> new ArrayList<>()).add(new SetBook(
-							rs.getString("status"), nullableInt(rs.getObject("stock_qty")), rs.getBoolean("manual_in_stock"),
+							rs.getObject("id", UUID.class), rs.getString("status"), nullableInt(rs.getObject("stock_qty")), rs.getBoolean("manual_in_stock"),
 							rs.getBigDecimal("list_price"), rs.getBoolean("alive")));
 				});
 		return found;
@@ -299,7 +310,7 @@ public class ShopQuoteService {
 	private record SetRow(UUID id, String titleEn, String titleBn, String status, BigDecimal price) {
 	}
 
-	private record SetBook(String status, Integer stockQty, boolean manualInStock, BigDecimal listPrice, boolean alive) {
+	private record SetBook(UUID id, String status, Integer stockQty, boolean manualInStock, BigDecimal listPrice, boolean alive) {
 	}
 
 }

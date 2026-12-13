@@ -94,6 +94,10 @@ public class ShopCheckoutService {
 		}
 		refuseLines(quote);
 		refuseDeliveryOrPayment(values, quote, address, delivery, payment);
+		// The quote knows the account and its last phone; a blocked phone typed now is refused too.
+		if (ShopOrderKinds.COD.equals(payment) && quotes.phoneBlocked(address.phone())) {
+			throw ShopErrors.refuse("codBlocked");
+		}
 		if (quote.total().compareTo(request.expectedTotal()) != 0) {
 			throw ShopErrors.refuse("priceChanged");
 		}

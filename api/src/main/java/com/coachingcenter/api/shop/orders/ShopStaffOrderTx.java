@@ -67,7 +67,7 @@ class ShopStaffOrderTx {
 
 	/** The order's facts the steps read, under its lock. */
 	private record Facts(String status, String deliveryKind, String paymentKind, BigDecimal paid, BigDecimal due, boolean phoneConfirmed,
-			UUID courierId, boolean cashed) {
+			UUID courierId, boolean cashed, BigDecimal total) {
 
 		boolean pickup() {
 			return ShopOrderKinds.PICKUP.equals(deliveryKind);
@@ -216,7 +216,8 @@ class ShopStaffOrderTx {
 
 	/** Records the amount handed back by hand (it is not sent through the gateway). It is at most what was paid. */
 	private void refund(UUID id, Facts facts, ShopOrderAction input, UUID actor, Instant now) {
-		if (!(CANCELLED.equals(facts.status()) || RETURNED.equals(facts.status())) || facts.paid().signum() <= 0) {
+		boolean closed = CANCELLED.equals(facts.status()) || RETURNED.equals(facts.status()) || "EXPIRED".equals(facts.status());
+		if (!(closed || facts.paid().compareTo(facts.total()) > 0) || facts.paid().signum() <= 0) {
 			throw ShopErrors.refuse("statusStep");
 		}
 		BigDecimal amount = input.amount();
@@ -311,11 +312,11 @@ class ShopStaffOrderTx {
 
 	private Optional<Facts> facts(UUID orderId) {
 		return jdbc.query("""
-				select status, delivery_kind, payment_kind, paid, due, phone_confirmed, courier_id, cash_received_at is not null as cashed
+				select status, delivery_kind, payment_kind, paid, due, phone_confirmed, courier_id, cash_received_at is not null as cashed, total
 				from shop_orders where id = ? for update
 				""", (rs, i) -> new Facts(rs.getString("status"), rs.getString("delivery_kind"), rs.getString("payment_kind"),
 				rs.getBigDecimal("paid"), rs.getBigDecimal("due"), rs.getBoolean("phone_confirmed"),
-				rs.getObject("courier_id", UUID.class), rs.getBoolean("cashed")), orderId).stream().findFirst();
+				rs.getObject("courier_id", UUID.class), rs.getBoolean("cashed"), rs.getBigDecimal("total")), orderId).stream().findFirst();
 	}
 
 }

@@ -115,7 +115,8 @@ public class ShopStaffOrders {
 				""", new MapSqlParameterSource("id", id));
 		UUID userId = (UUID) extra.get("user_id");
 		java.math.BigDecimal paid = (java.math.BigDecimal) extra.get("paid");
-		List<String> allowed = new ArrayList<>(ShopOrderRules.allowed(row.status(), row.deliveryKind(), row.paymentKind(), row.due(), paid));
+		List<String> allowed = new ArrayList<>(ShopOrderRules.allowed(row.status(), row.deliveryKind(), row.paymentKind(), row.due(), paid,
+				row.total()));
 		if (!access.has(Permissions.SHOP_MONEY)) {
 			allowed.removeAll(ShopOrderRules.MONEY);
 		}

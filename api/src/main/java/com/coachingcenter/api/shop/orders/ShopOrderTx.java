@@ -270,9 +270,10 @@ class ShopOrderTx {
 	private void afterPayment(Row order, Payment payment, Instant now) {
 		UUID orderId = order.id();
 		if (!AWAITING.equals(order.status())) {
-			if (CANCELLED.equals(order.status()) || EXPIRED.equals(order.status())) {
-				event(orderId, "REFUND_DUE", null, "Paid after the order was closed: refund by hand on the SSLCommerz panel.", null, now);
-			}
+			// Only an order that awaits payment expects money: this is a late or a second payment.
+			boolean closed = CANCELLED.equals(order.status()) || EXPIRED.equals(order.status());
+			event(orderId, "REFUND_DUE", null, (closed ? "Paid after the order was closed" : "Paid a second time")
+					+ ": refund by hand on the SSLCommerz panel.", null, now);
 			return;
 		}
 		if (DELIVERY_FEE.equals(payment.purpose())) {
@@ -325,9 +326,13 @@ class ShopOrderTx {
 		if (!Boolean.TRUE.equals(taken)) {
 			return;
 		}
-		for (Map.Entry<UUID, Integer> entry : stockNeeds(orderId).entrySet()) {
-			stock.move(entry.getKey(), entry.getValue(), reason, orderId, null, actorId);
-		}
+		// What was really taken, from the stock moves: a set may have changed since. A deleted book takes nothing back.
+		jdbc.query("""
+				select m.book_id, -sum(m.delta) as qty from shop_stock_moves m
+				join shop_books b on b.id = m.book_id and b.deleted_at is null
+				where m.order_id = ? group by m.book_id having sum(m.delta) < 0 order by m.book_id
+				""", (rs, i) -> Map.entry(rs.getObject("book_id", UUID.class), rs.getInt("qty")), orderId)
+			.forEach(line -> stock.move(line.getKey(), line.getValue(), reason, orderId, null, actorId));
 		jdbc.update("update shop_orders set stock_taken = false, updated_at = now() where id = ?", orderId);
 	}
 
