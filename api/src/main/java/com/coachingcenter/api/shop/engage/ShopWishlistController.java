@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.coachingcenter.api.shop.engage.WishlistCards.BookCard;
+import com.coachingcenter.api.shop.store.StoreViews.BookCard;
 
 /** The student's wishlist (signed-in students only; the default rule for {@code /api/v1/shop/**}). */
 @RestController

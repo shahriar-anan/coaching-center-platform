@@ -7,8 +7,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.coachingcenter.api.shop.ShopPricing;
 import com.coachingcenter.api.shop.ShopSupport;
-import com.coachingcenter.api.shop.engage.WishlistCards.BookCard;
+import com.coachingcenter.api.shop.store.BookCards;
+import com.coachingcenter.api.shop.store.StoreViews.BookCard;
 
 /** A student's wishlist of printed books (the heart on a book). Only published books can be added; newest first. */
 @Service
@@ -23,16 +25,26 @@ public class ShopWishlistService {
 
 	private final JdbcTemplate jdbc;
 
-	private final WishlistCards cards;
+	private final BookCards cards;
 
-	public ShopWishlistService(JdbcTemplate jdbc, WishlistCards cards) {
+	private final ShopPricing pricing;
+
+	public ShopWishlistService(JdbcTemplate jdbc, BookCards cards, ShopPricing pricing) {
 		this.jdbc = jdbc;
 		this.cards = cards;
+		this.pricing = pricing;
 	}
 
 	@Transactional(readOnly = true)
 	public List<BookCard> list() {
-		return cards.build(ids(ShopSupport.actorId()));
+		UUID me = ShopSupport.actorId();
+		List<BookCards.Row> rows = jdbc.query("select " + BookCards.COLUMNS + """
+				 from shop_wishlist w
+				  join shop_books b on b.id = w.book_id and b.deleted_at is null and b.status = 'PUBLISHED'
+				where w.user_id = ?
+				order by w.created_at desc, w.book_id
+				""", (rs, i) -> BookCards.Row.map(rs), me);
+		return cards.session(pricing.context(me)).cards(rows);
 	}
 
 	@Transactional(readOnly = true)
