@@ -4,7 +4,7 @@ Worktree `F:\cc-wt\shop-a`, branch `shop/a-catalog`. Brief: [../a-catalog.md](..
 
 ## Steps
 - [x] 1. Categories, tags, writers and publishers (service, controller). Compiled with the runner (test-compile, exit 0).
-- [ ] 2. Books
+- [x] 2. Books: list, get, create, update, publish, hide, delete, duplicate. Compiled (exit 0). Commit: see git log.
 - [ ] 3. Files
 - [ ] 4. Stock
 - [ ] 5. Bulk, CSV export and import
@@ -16,6 +16,19 @@ Worktree `F:\cc-wt\shop-a`, branch `shop/a-catalog`. Brief: [../a-catalog.md](..
 - `catalog/ShopTaxonomyService` (categories and tags, one service with a `Kind` enum), `ShopTaxonomyController`.
 - `catalog/ShopWriterService` (writers, publisher suggestions), `ShopWriterController`.
 - `catalog/CatalogSupport` (shared limits, `like` pattern helper).
+
+## Done in step 2
+- `catalog/ShopBookQueries` (list rows with filters and paging, detail, price and availability, `sold30`), `ShopBookService`
+  (validation, create, update, publish, hide, delete, duplicate), `ShopBookController`, `StaffPage`, `CatalogSupport` (dates, taka, ISBN).
+- Decisions in step 2 (see doubts below): sale and campaign dates (a day means the start of that day in Dhaka for a start, its last
+  moment for an end); a published book's edit needs PUBLISH and a price change needs MONEY; restock is called when a book becomes
+  buyable (publish, count from zero, manual in); delete keeps files (orders show covers); duplicate leaves out the ISBN and the files.
+
+## Doubts (for the final report)
+- `sold30` counts CONFIRMED, PACKED, SHIPPED, DELIVERED, READY_FOR_PICKUP, COLLECTED from `shop_orders.created_at` in the last 30 days
+  (no confirmed-at column exists).
+- Dates: BookInput sale dates accept `YYYY-MM-DD` or ISO instant; output is ISO instant (UTC).
+- ISBN: digits only after removing dashes and spaces (no trailing X for ISBN-10).
 
 ## Needs orchestrator
 - Contract 4 `BookInput.stockQty` says a count starts with a `RECEIVED` move, but the brief says `START` and `ShopStock.move` only
