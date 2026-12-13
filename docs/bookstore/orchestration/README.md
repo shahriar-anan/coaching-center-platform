@@ -91,7 +91,9 @@ folder replaces the body and keeps the props (it may add optional props).
 9. Never delete anything under `C:\Users\HP\AppData\Local\Temp\claude`, and never delete files you didn't create.
 10. Logs and fixtures: ids only. No real names, phone numbers or emails; sample data uses `example.com`.
 11. **Text:** natural English and natural Bangla, in your own message files, using the words the site already uses (look at `courses.ts`, `blog.ts`, `materials.ts`: পেমেন্ট, অর্ডার, ডেলিভারি, স্টক, বই, লেখক, প্রকাশনী). Never a word-for-word translation. Never hard-code user-facing text in components.
-12. **Style:**
+12. **Shared API helpers:** `shop/ShopSupport` (signed-in user, `notFound`, `validation`, `text`), `ShopAccess.require`, `ShopErrors.refuse`,
+    `ShopFiles` (covers, pictures, PDFs and their answers). Use them; don't copy them.
+    **Style:**
     - Copy the patterns of neighbouring code (tabs in Java, the comment style, small methods, `JdbcTemplate` services like `site/content/*`).
     - In web code, use only the UI kit (`web/src/components/ui/*`), the shop kit (`web/src/components/shop/kit/*`) and theme tokens (`bg-card`, `text-muted`, `bg-band`, `text-text-accent`, `rounded-card`…). No new colours, no inline hex.
     - Every tap target is at least 44 px. Every image has alt text. Every page works at 390 px and in dark mode.

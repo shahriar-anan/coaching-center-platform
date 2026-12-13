@@ -406,6 +406,9 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"POST /api/v1/staff/blog/comments/{id}/hide",
 			"POST /api/v1/staff/blog/comments/{id}/show",
 			"DELETE /api/v1/staff/blog/comments/{id}",
+			// SHOP-FOUNDATION
+			"GET /api/v1/staff/shop/settings",
+			"PUT /api/v1/staff/shop/settings",
 			"GET /api/v1/staff/materials/topics",
 			"POST /api/v1/staff/materials/topics",
 			"PUT /api/v1/staff/materials/topics/{id}",

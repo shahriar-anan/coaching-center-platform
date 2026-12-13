@@ -55,6 +55,8 @@ public class StudentInboxService {
 			left join live_exams ie on ie.id = ig.exam_id
 			left join live_exam_modules im on im.id = ig.module_id
 			left join lms_courses lc on lc.id = n.lms_course_id
+			left join shop_orders so on so.id = n.shop_order_id
+			left join shop_books sb on sb.id = n.shop_book_id
 			where n.user_id = :me
 			  and (n.exam_id is null or e.id is not null)
 			  and (coalesce(e.module_id, n.module_id) is null or m.id is not null)
@@ -84,7 +86,8 @@ public class StudentInboxService {
 			  dp.amount as pay_amount, dp.paid_to_date as pay_paid, dp.due_after as pay_due, dp.next_due_on as pay_next_on,
 			  dp.receipt_no as pay_receipt,
 			  coalesce(ie.title_en, im.title_en) as inst_title_en, coalesce(ie.title_bn, im.title_bn) as inst_title_bn,
-			  n.lms_course_id, n.lms_item_id, lc.title_en as course_title_en, lc.title_bn as course_title_bn
+			  n.lms_course_id, n.lms_item_id, lc.title_en as course_title_en, lc.title_bn as course_title_bn,
+			  n.shop_order_id, so.order_code as shop_order_code, n.shop_book_id, sb.title as shop_book_title
 			""";
 
 	/** The course kinds that name a class (V112). Every other course kind carries the course only. */
@@ -194,7 +197,7 @@ public class StudentInboxService {
 		return new NoticeView(rs.getObject("id", UUID.class), kind, format(rs.getTimestamp("created_at").toInstant()),
 				readAt == null ? null : format(readAt.toInstant()), exam, score, maximum, passed, announcement,
 				rs.getBoolean("updated") ? Boolean.TRUE : null, NoticeGroup.of(kind).name(), installment(kind, rs), rs.getString("code"),
-				course(kind, rs));
+				course(kind, rs), shop(rs));
 	}
 
 	/**
@@ -208,6 +211,16 @@ public class StudentInboxService {
 		}
 		UUID itemId = COURSE_KINDS_WITH_ITEM.contains(kind) ? rs.getObject("lms_item_id", UUID.class) : null;
 		return new NoticeCourse(courseId, rs.getString("course_title_en"), rs.getString("course_title_bn"), itemId);
+	}
+
+	/** The book order or book a bookstore notice is about. Null for every other notice. */
+	private static NoticeShop shop(java.sql.ResultSet rs) throws java.sql.SQLException {
+		UUID orderId = rs.getObject("shop_order_id", UUID.class);
+		UUID bookId = rs.getObject("shop_book_id", UUID.class);
+		if (orderId == null && bookId == null) {
+			return null;
+		}
+		return new NoticeShop(orderId, rs.getString("shop_order_code"), bookId, rs.getString("shop_book_title"));
 	}
 
 	/**
@@ -263,11 +276,15 @@ public class StudentInboxService {
 	 */
 	public record NoticeView(UUID id, String kind, String createdAt, String readAt, NoticeExam exam, Integer score,
 			Integer maximum, Boolean passed, NoticeAnnouncement announcement, Boolean updated, String group,
-			NoticeInstallment installment, String code, NoticeCourse course) {
+			NoticeInstallment installment, String code, NoticeCourse course, NoticeShop shop) {
 	}
 
 	/** The course a course notice names. {@code itemId} is the class, for the kinds that name one, and null otherwise. */
 	public record NoticeCourse(UUID id, String titleEn, String titleBn, UUID itemId) {
+	}
+
+	/** The order ({@code orderId}, {@code orderNo}) or the book ({@code bookId}, {@code bookTitle}) a bookstore notice names. */
+	public record NoticeShop(UUID orderId, String orderNo, UUID bookId, String bookTitle) {
 	}
 
 	/**

@@ -69,6 +69,12 @@ public class SecurityConfig {
 						"/api/v1/course-orders/*/ipn", "/api/v1/course-package-orders/*/return",
 						"/api/v1/course-package-orders/*/ipn")
 				.permitAll()
+				// Bookstore: the cart quote is public, and the order callbacks from SSLCommerz. Behind the switch.
+				.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/shop/quote").permitAll()
+				.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/shop/orders/*/return").permitAll()
+				.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/shop/orders/*/return",
+						"/api/v1/shop/orders/*/ipn")
+				.permitAll()
 				.requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/live-exam-orders/*/return").permitAll()
 				.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/live-exam-orders/*/return",
 						"/api/v1/live-exam-orders/*/ipn")
