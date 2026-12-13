@@ -136,6 +136,30 @@ public class ShopBookQueries {
 		return StaffPage.of(items, total == null ? 0 : total, page, PAGE_SIZE);
 	}
 
+	/** One list row, for the answer of a stock change. A deleted or missing book is 404. */
+	@Transactional(readOnly = true)
+	public StaffBookRow row(UUID id) {
+		List<BookRaw> raws = jdbc.query(COLUMNS + " where b.id = :id and b.deleted_at is null",
+				new MapSqlParameterSource("id", id).addValue("since", Timestamp.from(clock.instant().minus(30, ChronoUnit.DAYS))),
+				(rs, i) -> raw(rs));
+		if (raws.isEmpty()) {
+			throw ShopSupport.notFound();
+		}
+		Map<UUID, Price> prices = pricing.prices(List.of(id), pricing.context(null));
+		return row(raws.get(0), prices, settings.get().lowStockDefault());
+	}
+
+	/** Every published book as a list row, by title. The low-stock list filters these. */
+	@Transactional(readOnly = true)
+	public List<StaffBookRow> published() {
+		Instant now = clock.instant();
+		int lowDefault = settings.get().lowStockDefault();
+		List<BookRaw> raws = jdbc.query(COLUMNS + " where b.deleted_at is null and b.status = 'PUBLISHED' order by b.title",
+				new MapSqlParameterSource("since", Timestamp.from(now.minus(30, ChronoUnit.DAYS))), (rs, i) -> raw(rs));
+		Map<UUID, Price> prices = pricing.prices(raws.stream().map(BookRaw::id).toList(), pricing.context(null));
+		return raws.stream().map(raw -> row(raw, prices, lowDefault)).toList();
+	}
+
 	/** One book in full, drafts included. A deleted or missing book is 404. */
 	@Transactional(readOnly = true)
 	public StaffBook book(UUID id) {

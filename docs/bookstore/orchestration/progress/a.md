@@ -6,7 +6,7 @@ Worktree `F:\cc-wt\shop-a`, branch `shop/a-catalog`. Brief: [../a-catalog.md](..
 - [x] 1. Categories, tags, writers and publishers (service, controller). Compiled with the runner (test-compile, exit 0).
 - [x] 2. Books: list, get, create, update, publish, hide, delete, duplicate. Compiled (exit 0). Commit: see git log.
 - [x] 3. Files: cover, gallery (max 6, ordered) and sample PDF through ShopFiles. Compiled (exit 0).
-- [ ] 4. Stock
+- [x] 4. Stock: moves, adjust (ORDERS), manual flag (ORDERS), low list, alert counts. Compiled (exit 0).
 - [ ] 5. Bulk, CSV export and import
 - [ ] 6. Sets
 - [ ] 7. Discounts
