@@ -25,7 +25,7 @@ import type {
 } from "./types";
 
 /** The cart as the quote and checkout take it: the book or set id and the quantity, nothing else. */
-function cartBody(items: CartItem[]): CartItem[] {
+export function cartBody(items: CartItem[]): CartItem[] {
   return items.map((item) => (item.bookId ? { bookId: item.bookId, qty: item.qty } : { setId: item.setId, qty: item.qty }));
 }
 
