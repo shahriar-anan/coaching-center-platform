@@ -1,6 +1,6 @@
 import type { StaffNotification, StaffNotificationPayload } from "@/lib/api/exam/staff-notifications";
 import type { Locale } from "@/i18n/locale-context";
-import { formatDate, formatMoney, pickTitle } from "@/lib/format";
+import { formatDate, formatMoney, pickTitle, formatNumber } from "@/lib/format";
 
 /** The translate function the screens pass in: a key and its parameters. */
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -41,6 +41,8 @@ const KNOWN_KINDS = new Set([
   "COURSE_CHANGES_WAITING",
   "COURSE_QUESTION",
   "COURSE_PAYMENT_TO_REVIEW",
+  "BOOK_ORDER_NEW",
+  "BOOK_STOCK_LOW",
 ]);
 
 /** A payload value as text: empty for a missing value. */
@@ -258,6 +260,10 @@ export function notificationText(
       return t("staffNotifications.kind.COURSE_QUESTION", { person: personLabel(payload, t), course: courseLabel(payload, locale) });
     case "COURSE_PAYMENT_TO_REVIEW":
       return t("staffNotifications.kind.COURSE_PAYMENT_TO_REVIEW", { person: personLabel(payload, t), amount: money(payload.amount, locale) });
+    case "BOOK_ORDER_NEW":
+      return t("staffNotifications.kind.BOOK_ORDER_NEW", { orderNo: text(payload.orderNo), amount: money(payload.amount, locale) });
+    case "BOOK_STOCK_LOW":
+      return t("staffNotifications.kind.BOOK_STOCK_LOW", { bookTitle: text(payload.bookTitle), count: formatNumber(count(payload.count), locale) });
     case "EXAM_ASSIGNED":
     case "EXAM_UNASSIGNED":
       return t(`staffNotifications.kind.${kind}`, { exam: examTitle(payload, locale) });

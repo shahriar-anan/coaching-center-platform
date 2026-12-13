@@ -1,6 +1,8 @@
 import { Closing } from "@/components/student/landing/closing";
 import { Contact } from "@/components/student/landing/contact";
 import { LandingCourses } from "@/components/student/landing/courses";
+import { BookstoreHomeRow } from "@/components/shop/store/home-row";
+import { shopEnabled } from "@/lib/config";
 import { ExamCategories } from "@/components/student/landing/categories";
 import { Featured } from "@/components/student/landing/featured";
 import { Hero, type HeroViewer } from "@/components/student/landing/hero";
@@ -26,6 +28,7 @@ export function LandingPage({ viewer = "visitor" }: { viewer?: HeroViewer }) {
       <ExamCategories />
       <Featured />
       <LandingCourses />
+      {shopEnabled ? <BookstoreHomeRow /> : null}
       <OfflineAdmission />
       <Upcoming />
       <Steps />

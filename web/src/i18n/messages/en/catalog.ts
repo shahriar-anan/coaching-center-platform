@@ -259,6 +259,7 @@ const catalog: typeof bn = {
     emptyPackages: "No packages in your Wish List yet",
     emptyPackagesBody: "Tap the star on a package to add it to your Wish List.",
     tabCourses: "Courses",
+    tabBooks: "Books",
     emptyCourses: "No courses in your Wish List yet",
     emptyCoursesBody: "Tap the heart on a course to add it to your Wish List.",
   },

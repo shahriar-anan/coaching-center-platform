@@ -11,9 +11,9 @@ Integration branch `feat/ui-overhaul` in `F:\cc-wt\ui-overhaul`. Nothing is push
 
 | Phase | State | Notes |
 |---|---|---|
-| 0.1 Commits (blog comments, docs) | not started | |
-| 0.2 API foundation | not started | |
-| 0.3 Web foundation | not started | |
+| 0.1 Commits (blog comments, docs) | done | 32867c41, 2f22d732 |
+| 0.2 API foundation | done | e0194b72; test-compile passes |
+| 0.3 Web foundation | written | tsc passes; commit after gate 0 |
 | 0.4 Gate 0 | not started | |
 | 1 API agents A, B, C, D | not started | |
 | Gate 1 (merges, compile, smoke) | not started | |
@@ -23,3 +23,5 @@ Integration branch `feat/ui-overhaul` in `F:\cc-wt\ui-overhaul`. Nothing is push
 
 ## Log
 - 13 Dec: plan, contracts, briefs, prompts and runner written.
+- 13 Dec: API foundation committed. Deviations from the briefs: shared helpers in `shop/ShopSupport`; `ShopNotices.lowStock(bookId, left)`; student price excludes FREE enrolments; `ShopRestockDefault` is the no-op bean.
+- 13 Dec: web foundation also added the book notice labels in `notices.ts` (W2 refines them), the staff notification texts, the Wish List "Books" tab and the homepage row slot, so agents don't need those files.

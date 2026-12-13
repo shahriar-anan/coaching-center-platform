@@ -41,6 +41,8 @@ const staffNotifications = {
     COURSE_CHANGES_WAITING: "Changes to {course} are waiting for the Master Admin to publish.",
     COURSE_QUESTION: "{person} asked a question on {course}.",
     COURSE_PAYMENT_TO_REVIEW: "{person} recorded a course payment of {amount} to review.",
+    BOOK_ORDER_NEW: "New book order {orderNo}: {amount}.",
+    BOOK_STOCK_LOW: "{bookTitle}: only {count} left in stock.",
     PAYOUT_ACCOUNT_CHANGED: "{person} {change} a payout account.",
     MARKING_PUBLISHED_OWED: "Results published for {exam}. You owe {person} {amount} for {sheets}. Balance now {balance}.",
     MARKING_PUBLISHED_EARNED: "Published for {exam}: {sheets}. You earned {amount}.",

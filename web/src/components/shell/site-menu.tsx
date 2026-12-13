@@ -10,7 +10,7 @@ import { cn } from "@/components/ui/cn";
 import { Drawer } from "@/components/ui/drawer";
 import { fx } from "@/components/ui/fx";
 import { menuItem } from "@/components/ui/menu";
-import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
+import { coursesEnabled, offlineAdmissionEnabled, shopEnabled } from "@/lib/config";
 
 type NavLink = { label: string; href: string };
 
@@ -40,8 +40,18 @@ export function useSiteNav(): SiteNavItem[] {
     ...(coursesEnabled ? [{ label: t("courses.nav.menu"), href: "/courses" }] : []),
     { label: t("landing.navPackages"), href: "/packages" },
     ...(offlineAdmissionEnabled ? [{ label: t("landing.navAdmission"), href: "/admission" }] : []),
-    // Materials and Blog open a coming-soon page until the client has content for them.
-    { label: t("landing.navMaterials"), href: "/materials" },
+    // With the bookstore on, books and free materials share one "Library" entry, which keeps the desktop bar at six.
+    ...(shopEnabled
+      ? [
+          {
+            label: t("landing.navLibrary"),
+            extra: [
+              { label: t("landing.navBookstore"), href: "/books" },
+              { label: t("landing.navFreeMaterials"), href: "/materials" },
+            ],
+          },
+        ]
+      : [{ label: t("landing.navMaterials"), href: "/materials" }]),
     {
       label: t("landing.navExtra"),
       extra: [

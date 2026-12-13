@@ -32,9 +32,21 @@ import {
   Clapperboard,
   FileText,
   PenLine,
+  Book,
+  Images,
+  Percent,
+  Settings,
+  Star,
+  Store,
+  Truck,
+  Warehouse,
+  Layers,
+  Feather,
+  Contact,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/api/exam/types";
+import { shopEnabled } from "@/lib/config";
 
 export type StaffNavKey =
   | "dashboard"
@@ -71,15 +83,28 @@ export type StaffNavKey =
   | "finance"
   | "paymentRecords"
   | "blog"
-  | "materials";
+  | "materials"
+  | "shopOverview"
+  | "shopOrders"
+  | "shopBooks"
+  | "shopCategories"
+  | "shopTags"
+  | "shopWriters"
+  | "shopSets"
+  | "shopStorefront"
+  | "shopDiscounts"
+  | "shopStock"
+  | "shopReviews"
+  | "shopCustomers"
+  | "shopSettings";
 
 /**
  * The sidebar groups, in the order they show. Group names are in `common.staffNavGroup`. Exams and Courses each have their own
  * group (12 Dec 2026); the Courses group hides while the courses switch is off (staff-sidebar.tsx).
  */
-export type StaffNavGroup = "overview" | "exams" | "courses" | "people" | "money" | "offline" | "website" | "admin";
+export type StaffNavGroup = "overview" | "exams" | "courses" | "bookstore" | "people" | "money" | "offline" | "website" | "admin";
 
-export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "exams", "courses", "people", "money", "offline", "website", "admin"];
+export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "exams", "courses", "bookstore", "people", "money", "offline", "website", "admin"];
 
 export type StaffNavAccess = Partial<Record<Exclude<Role, "STUDENT">, "full" | "read" | "assigned">>;
 
@@ -211,6 +236,97 @@ export const STAFF_NAV: StaffNavItem[] = [
     href: "/staff/courses/instructors",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: UserCheck,
+  },
+  {
+    key: "shopOverview",
+    group: "bookstore",
+    href: "/staff/bookstore",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Store,
+  },
+  {
+    key: "shopOrders",
+    group: "bookstore",
+    href: "/staff/bookstore/orders",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Truck,
+  },
+  {
+    key: "shopBooks",
+    group: "bookstore",
+    href: "/staff/bookstore/books",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Book,
+  },
+  {
+    key: "shopCategories",
+    group: "bookstore",
+    href: "/staff/bookstore/categories",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Layers,
+  },
+  {
+    key: "shopTags",
+    group: "bookstore",
+    href: "/staff/bookstore/tags",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Tags,
+  },
+  {
+    key: "shopWriters",
+    group: "bookstore",
+    href: "/staff/bookstore/writers",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Feather,
+  },
+  {
+    key: "shopSets",
+    group: "bookstore",
+    href: "/staff/bookstore/sets",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Boxes,
+  },
+  {
+    key: "shopStorefront",
+    group: "bookstore",
+    href: "/staff/bookstore/storefront",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Images,
+  },
+  {
+    key: "shopDiscounts",
+    group: "bookstore",
+    href: "/staff/bookstore/discounts",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Percent,
+  },
+  {
+    key: "shopStock",
+    group: "bookstore",
+    href: "/staff/bookstore/stock",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Warehouse,
+  },
+  {
+    key: "shopReviews",
+    group: "bookstore",
+    href: "/staff/bookstore/reviews",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Star,
+  },
+  {
+    key: "shopCustomers",
+    group: "bookstore",
+    href: "/staff/bookstore/customers",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Contact,
+  },
+  {
+    key: "shopSettings",
+    group: "bookstore",
+    href: "/staff/bookstore/settings",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Settings,
   },
   {
     key: "students",
@@ -350,7 +466,8 @@ export function staffNavFor(role: Role | null | undefined): StaffNavItem[] {
   if (!role || role === "STUDENT") {
     return [];
   }
-  return STAFF_NAV.filter((item) => Boolean(item.access[role])).map((item) => {
+  // The bookstore group shows only while its switch is on.
+  return STAFF_NAV.filter((item) => Boolean(item.access[role]) && (shopEnabled || item.group !== "bookstore")).map((item) => {
     const children = item.children?.filter((child) => Boolean((child.access ?? item.access)[role]));
     const labelKey = item.roleLabels?.[role] ?? item.key;
     return { ...item, children: children?.length ? children : undefined, labelKey };
@@ -379,7 +496,7 @@ export function activeNavFor(pathname: string, items: StaffNavItem[]): { key: St
   }
   let best: StaffNavItem | null = null;
   for (const item of items) {
-    const matches = item.href === "/staff" ? pathname === "/staff" : pathname === item.href || pathname.startsWith(`${item.href}/`);
+    const matches = item.href === "/staff" || item.key === "shopOverview" ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
     if (matches && (!best || item.href.length > best.href.length)) {
       best = item;
     }

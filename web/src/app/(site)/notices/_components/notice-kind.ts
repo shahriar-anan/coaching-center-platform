@@ -43,6 +43,12 @@ export const NOTICE_KINDS = [
   "COURSE_NEW_ITEM",
   "COURSE_QA_ANSWERED",
   "COURSE_ANNOUNCEMENT",
+  "BOOK_ORDER_CONFIRMED",
+  "BOOK_ORDER_SHIPPED",
+  "BOOK_ORDER_READY",
+  "BOOK_ORDER_DELIVERED",
+  "BOOK_ORDER_CANCELLED",
+  "BOOK_BACK_IN_STOCK",
 ] as const;
 
 export type KnownNoticeKind = (typeof NOTICE_KINDS)[number];
@@ -62,6 +68,7 @@ export type NoticeTarget = {
   exam: { id: string } | null;
   code?: string | null;
   course?: { id: string; itemId?: string | null } | null;
+  shop?: { orderId?: string | null; bookId?: string | null } | null;
 };
 
 /** The course notice kinds (contracts section 7). The money and access kinds open My courses; the others open the course. */
@@ -99,6 +106,10 @@ const OFFLINE_RESULT_KINDS: readonly string[] = ["OFFLINE_RESULT_PUBLISHED", "OF
  */
 export function noticeHref(notice: NoticeTarget): string | null {
   if (notice.kind === "ANNOUNCEMENT") return null;
+  if (notice.kind.startsWith("BOOK_")) {
+    if (notice.shop?.orderId) return `/books/orders/${notice.shop.orderId}`;
+    return notice.shop?.bookId ? `/books/${notice.shop.bookId}` : "/books/orders";
+  }
   if (isInstallmentKind(notice.kind)) return INSTALLMENT_HREF;
   if (OFFLINE_RESULT_KINDS.includes(notice.kind)) return "/offline-activities#results";
   if (notice.exam) {
@@ -130,6 +141,8 @@ const OFFLINE_FEE_KINDS: readonly string[] = [
  * activities, a fee notice opens the payments. "Open exam" is only for a notice about an exam.
  */
 export function noticeActionKey(notice: NoticeTarget): string {
+  if (notice.kind === "BOOK_BACK_IN_STOCK") return "notices.viewBook";
+  if (notice.kind.startsWith("BOOK_ORDER_")) return "notices.viewBookOrder";
   if (RESULT_KINDS.includes(notice.kind) || OFFLINE_RESULT_KINDS.includes(notice.kind)) return "notices.viewResult";
   if (OFFLINE_FEE_KINDS.includes(notice.kind)) return "notices.viewPayment";
   if (notice.kind === "ADMISSION_JOIN_CODE") return "notices.enterJoinCode";

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Bell, BookOpen, CalendarDays, CircleUserRound, GraduationCap, Home, LayoutDashboard, ListChecks, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Receipt, Star, Trophy } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, CircleUserRound, GraduationCap, Home, LayoutDashboard, ListChecks, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Receipt, Star, Trophy, Package } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useSession } from "@/lib/auth/session-context";
-import { offlineAdmissionEnabled, staffHome } from "@/lib/config";
+import { offlineAdmissionEnabled, staffHome, shopEnabled } from "@/lib/config";
 import { Logo } from "@/components/shell/logo";
 import {
   currentStudentNavCollapsed,
@@ -19,6 +19,7 @@ import {
 import { SiteFooter, type FooterVariant } from "@/components/shell/site-footer";
 import { LocaleMenuItem, LocalePill, ThemeMenuItem, ThemePill } from "@/components/shell/pills";
 import { SiteMenu, useSiteNav } from "@/components/shell/site-menu";
+import { CartButton } from "@/components/shop/buy/cart-button";
 import { CoursesPanel, ExamsPanel, ExtraPanel, navBar, navBarOn } from "@/components/shell/nav-panels";
 import { NoticeBell } from "@/components/student/notice-bell";
 import { ProfileAvatar } from "@/components/student/profile-avatar";
@@ -215,6 +216,7 @@ function UserMenu({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
           <MenuLink href="/account" icon={CircleUserRound} label={t("common.nav.myAccount")} />
           <MenuLink href="/account/payments" icon={Receipt} label={t("account.payments.link")} />
           <MenuLink href="/wishlist" icon={Star} label={t("common.nav.favourites")} />
+          {shopEnabled && user.role === "STUDENT" ? <MenuLink href="/books/orders" icon={Package} label={t("common.nav.bookOrders")} /> : null}
           <MenuLink href="/notices" icon={Bell} label={t("common.nav.notices")} />
           <MenuLink href="/routine" icon={CalendarDays} label={t("common.nav.routine")} />
           {user.role !== "STUDENT" ? (
@@ -545,6 +547,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
           {wideNav ? <WideNav onOpenChange={header.pin} /> : null}
           {student && !pending && !wide ? <StudentLinks className={sidebarApplies ? "lg:hidden" : undefined} /> : null}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {shopEnabled && !sitting ? <CartButton /> : null}
             {signedIn && session.user.role === "STUDENT" ? <NoticeBell /> : null}
             {/* From 640 px up. Below that the switches are in the account menu, or in the site menu for visitors. */}
             <span className="hidden items-center gap-1.5 sm:flex sm:gap-2">

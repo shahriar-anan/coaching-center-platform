@@ -40,6 +40,12 @@ import bnPaymentRecords from "./bn/paymentRecords";
 import bnPublicAdmission from "./bn/publicAdmission";
 import bnBlog from "./bn/blog";
 import bnMaterials from "./bn/materials";
+import bnShopCommon from "./bn/shopCommon";
+import bnShopErrors from "./bn/shopErrors";
+import bnShopStore from "./bn/shopStore";
+import bnShopBuy from "./bn/shopBuy";
+import bnShopAdmin from "./bn/shopAdmin";
+import bnShopCatalogAdmin from "./bn/shopCatalogAdmin";
 import bnStaffOfflineResults from "./bn/staffOfflineResults";
 import bnCourses from "./bn/courses";
 import bnAccounting from "./bn/accounting";
@@ -79,6 +85,12 @@ import enPaymentRecords from "./en/paymentRecords";
 import enPublicAdmission from "./en/publicAdmission";
 import enBlog from "./en/blog";
 import enMaterials from "./en/materials";
+import enShopCommon from "./en/shopCommon";
+import enShopErrors from "./en/shopErrors";
+import enShopStore from "./en/shopStore";
+import enShopBuy from "./en/shopBuy";
+import enShopAdmin from "./en/shopAdmin";
+import enShopCatalogAdmin from "./en/shopCatalogAdmin";
 import enStaffOfflineResults from "./en/staffOfflineResults";
 import enCourses from "./en/courses";
 import enAccounting from "./en/accounting";
@@ -132,6 +144,12 @@ export const bn: MessageTree = merge(bnLegacy as MessageTree, {
   publicAdmission: bnPublicAdmission,
   blog: bnBlog,
   materials: bnMaterials,
+  shopCommon: bnShopCommon,
+  shopErrors: bnShopErrors,
+  shopStore: bnShopStore,
+  shopBuy: bnShopBuy,
+  shopAdmin: bnShopAdmin,
+  shopCatalogAdmin: bnShopCatalogAdmin,
   staffOfflineResults: bnStaffOfflineResults,
   courses: bnCourses,
   accounting: bnAccounting,
@@ -172,6 +190,12 @@ export const en: MessageTree = merge(enLegacy as MessageTree, {
   publicAdmission: enPublicAdmission,
   blog: enBlog,
   materials: enMaterials,
+  shopCommon: enShopCommon,
+  shopErrors: enShopErrors,
+  shopStore: enShopStore,
+  shopBuy: enShopBuy,
+  shopAdmin: enShopAdmin,
+  shopCatalogAdmin: enShopCatalogAdmin,
   staffOfflineResults: enStaffOfflineResults,
   courses: enCourses,
   accounting: enAccounting,

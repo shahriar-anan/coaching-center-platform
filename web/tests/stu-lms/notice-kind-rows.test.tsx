@@ -73,6 +73,12 @@ const rows: Record<(typeof NOTICE_KINDS)[number], { notice: Record<string, unkno
   COURSE_QA_ANSWERED: { notice: { exam: null, course: { ...course, itemId: "i1" } }, href: "/courses/c1/learn/i1" },
   COURSE_ANNOUNCEMENT: { notice: { exam: null, course }, href: "/courses/c1" },
   OFFLINE_RESULT_UPDATED: { notice: { exam: null }, href: "/offline-activities#results" },
+  BOOK_ORDER_CONFIRMED: { notice: { exam: null, shop: { orderId: "o1", orderNo: "BK-000001", bookId: null, bookTitle: null } }, href: "/books/orders/o1" },
+  BOOK_ORDER_SHIPPED: { notice: { exam: null, shop: { orderId: "o1", orderNo: "BK-000001", bookId: null, bookTitle: null } }, href: "/books/orders/o1" },
+  BOOK_ORDER_READY: { notice: { exam: null, shop: { orderId: "o1", orderNo: "BK-000001", bookId: null, bookTitle: null } }, href: "/books/orders/o1" },
+  BOOK_ORDER_DELIVERED: { notice: { exam: null, shop: { orderId: "o1", orderNo: "BK-000001", bookId: null, bookTitle: null } }, href: "/books/orders/o1" },
+  BOOK_ORDER_CANCELLED: { notice: { exam: null, shop: { orderId: "o1", orderNo: "BK-000001", bookId: null, bookTitle: null } }, href: "/books/orders/o1" },
+  BOOK_BACK_IN_STOCK: { notice: { exam: null, shop: { orderId: null, orderNo: null, bookId: "b1", bookTitle: "Book one" } }, href: "/books/b1" },
 };
 
 function renderOne(kind: string, extra: Record<string, unknown>) {

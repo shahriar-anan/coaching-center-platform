@@ -14,9 +14,10 @@ import { PackageLinkCard } from "./exam-packages";
 import { modulePath } from "./catalog-helpers";
 import { CourseCard } from "@/components/lms/student/course-card";
 import { useLmsCourses } from "@/lib/api/lms/hooks";
-import { coursesEnabled } from "@/lib/config";
+import { coursesEnabled, shopEnabled } from "@/lib/config";
+import { SavedBooks } from "@/components/shop/buy/saved-page";
 
-type Tab = "exams" | "packages" | "courses";
+type Tab = "exams" | "packages" | "courses" | "books";
 
 /**
  * The student's favourite exams and packages, on two tabs (plan S3.4). Each tab has its own empty state. A favourite is removed with
@@ -58,13 +59,16 @@ export function FavouritesPage() {
           { value: "exams", label: t("catalog.favourites.tabExams"), badge: exams.length },
           { value: "packages", label: t("catalog.favourites.tabPackages"), badge: packages.length },
           ...(coursesEnabled ? [{ value: "courses", label: t("catalog.favourites.tabCourses"), badge: courses.length }] : []),
+          ...(shopEnabled ? [{ value: "books", label: t("catalog.favourites.tabBooks") }] : []),
         ]}
         value={tab}
         onChange={(value) => setTab(value as Tab)}
       />
 
       <div className="mt-4" role="tabpanel">
-        {tab === "exams" ? (
+        {tab === "books" ? (
+          <SavedBooks />
+        ) : tab === "exams" ? (
           exams.length === 0 ? (
             <EmptyState title={t("catalog.favourites.emptyExams")} body={t("catalog.favourites.emptyExamsBody")} />
           ) : (

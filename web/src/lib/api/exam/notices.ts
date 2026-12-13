@@ -71,6 +71,14 @@ export interface NoticeCourse {
   itemId: string | null;
 }
 
+/** The book order or book a bookstore notice names. */
+export interface NoticeShop {
+  orderId: string | null;
+  orderNo: string | null;
+  bookId: string | null;
+  bookTitle: string | null;
+}
+
 export interface Notice {
   id: string;
   kind: NoticeKind;
@@ -85,6 +93,8 @@ export interface Notice {
   installment?: NoticeInstallment | null;
   /** A course notice's course (the course kinds only). */
   course?: NoticeCourse | null;
+  /** Set on a bookstore notice only. */
+  shop?: NoticeShop | null;
   /** The join code of a join-code notice while it still works (V101). Left out on every other notice. */
   code?: string | null;
   /** Set on a written-result notice sent after an earlier one for the same paper (a correction was released). */
