@@ -12,6 +12,9 @@ import type { MyOrderRow, OrderStatus } from "@/lib/api/shop/types";
 import { BookCover } from "@/components/shop/kit/book-cover";
 import { ShopEmpty } from "@/components/shop/kit/shop-empty";
 
+/** Orders that will never be paid or delivered: they owe nothing, so they are not called "Paid" either. */
+const DEAD: ReadonlySet<string> = new Set(["CANCELLED", "RETURNED", "EXPIRED"]);
+
 /** The tone of a status pill: waiting is a warning, finished is ok, cancelled or returned is a danger. */
 const statusTone: Record<OrderStatus, PillTone> = {
   AWAITING_PAYMENT: "warn",
@@ -81,7 +84,7 @@ function OrderRow({ row }: { row: MyOrderRow }) {
           <span className="font-bold tabular-nums text-text">{formatMoney(row.total, locale)}</span>
           {row.due > 0 ? (
             <span className="font-semibold text-warn">{t("shopBuy.orders.due", { amount: formatMoney(row.due, locale) ?? "" })}</span>
-          ) : (
+          ) : DEAD.has(row.status) ? null : (
             <span className="text-meta text-ok-text">{t("shopBuy.orders.paid")}</span>
           )}
         </p>
