@@ -12,7 +12,7 @@ import { useUser } from "@/lib/auth/session-context";
 
 /**
  * The heart on a book: adds it to the Wish List or takes it off. A visitor's heart is a link to sign in, which comes back to the
- * page they were on.
+ * page they were on. Staff have no wishlist, so they see no heart.
  */
 export function WishlistHeart({ bookId, className }: { bookId: string; className?: string }) {
   const { t } = useLocale();
@@ -33,6 +33,11 @@ export function WishlistHeart({ bookId, className }: { bookId: string; className
         <Heart aria-hidden="true" className="size-5" />
       </Link>
     );
+  }
+
+  // The wishlist is the student's: staff browsing the store see no heart.
+  if (user.role !== "STUDENT") {
+    return null;
   }
 
   const on = ids.data?.includes(bookId) ?? false;

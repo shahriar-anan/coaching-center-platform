@@ -119,7 +119,7 @@ export function useWishlist() {
   const user = useUser();
   return useQuery({
     queryKey: shopKeys.wishlist(),
-    enabled: Boolean(user),
+    enabled: user?.role === "STUDENT",
     queryFn: ({ signal }) => shopRequest<BookCard[]>("/api/v1/shop/wishlist", { signal }),
   });
 }
@@ -129,7 +129,7 @@ export function useWishlistIds() {
   const user = useUser();
   return useQuery({
     queryKey: shopKeys.wishlistIds(),
-    enabled: Boolean(user),
+    enabled: user?.role === "STUDENT",
     queryFn: ({ signal }) => shopRequest<string[]>("/api/v1/shop/wishlist/ids", { signal }),
   });
 }

@@ -11,12 +11,12 @@ import com.coachingcenter.api.auth.permission.CurrentActor;
 import com.coachingcenter.api.shop.ShopSupport;
 
 /** The signed-in student of a buyer route: staff get 403, no one signed in gets 401 (as the course orders). */
-final class ShopStudent {
+public final class ShopStudent {
 
 	private ShopStudent() {
 	}
 
-	static UUID id() {
+	public static UUID id() {
 		CurrentActor actor = ShopSupport.actor();
 		if (actor == null) {
 			throw new ApiException(ErrorCode.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED, "Authentication is required.");

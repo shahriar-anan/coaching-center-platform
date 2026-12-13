@@ -11,9 +11,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.coachingcenter.api.shop.orders.ShopStudent;
 import com.coachingcenter.api.shop.store.StoreViews.BookCard;
 
-/** The student's wishlist (signed-in students only; the default rule for {@code /api/v1/shop/**}). */
+/** The student's wishlist: students only, staff get 403. */
 @RestController
 public class ShopWishlistController {
 
@@ -25,23 +26,27 @@ public class ShopWishlistController {
 
 	@GetMapping("/api/v1/shop/wishlist")
 	public List<BookCard> list() {
+		ShopStudent.id();
 		return wishlist.list();
 	}
 
 	@GetMapping("/api/v1/shop/wishlist/ids")
 	public List<String> ids() {
+		ShopStudent.id();
 		return wishlist.idList();
 	}
 
 	@PutMapping("/api/v1/shop/wishlist/{bookId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void add(@PathVariable UUID bookId) {
+		ShopStudent.id();
 		wishlist.add(bookId);
 	}
 
 	@DeleteMapping("/api/v1/shop/wishlist/{bookId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void remove(@PathVariable UUID bookId) {
+		ShopStudent.id();
 		wishlist.remove(bookId);
 	}
 
