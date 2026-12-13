@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
@@ -22,6 +23,24 @@ export type AddToCartProps = {
 
 /** How long the "Added" line stays, in milliseconds. */
 const ADDED_FOR_MS = 3000;
+
+/** Puts the chosen copies in the cart and opens the checkout, which lists everything the cart holds. */
+function BuyNow({ onBuy }: { onBuy: () => void }) {
+  const { t } = useLocale();
+  const router = useRouter();
+  return (
+    <Button
+      size="lg"
+      className="min-w-0 flex-1 sm:flex-none"
+      onClick={() => {
+        onBuy();
+        router.push("/books/checkout");
+      }}
+    >
+      {t("shopBuy.addToCart.buyNow")}
+    </Button>
+  );
+}
 
 export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) {
   const { t, locale } = useLocale();
@@ -100,6 +119,7 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
         <Button variant="secondary" size="lg" onClick={add} className="min-w-0 flex-1 sm:flex-none">
           {t("shopCommon.addToCart")}
         </Button>
+        <BuyNow onBuy={() => addToCart({ ...key, qty: current })} />
       </div>
       {variant === "page" && limit < MAX_QTY ? (
         <p className="text-meta text-muted">{t("shopBuy.addToCart.limit", { count: formatNumber(limit, locale) })}</p>

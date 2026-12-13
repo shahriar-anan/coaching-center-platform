@@ -30,6 +30,7 @@ const shopBuy = {
     checking: "Checking prices…",
   },
   addToCart: {
+    buyNow: "Buy now",
     added: "Added to your cart",
     goToCart: "Go to cart",
     copies: "Copies",

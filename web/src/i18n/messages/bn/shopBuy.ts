@@ -30,6 +30,7 @@ const shopBuy = {
     checking: "দাম যাচাই করা হচ্ছে…",
   },
   addToCart: {
+    buyNow: "এখনই কিনুন",
     added: "কার্টে যোগ হয়েছে",
     goToCart: "কার্ট দেখুন",
     copies: "সংখ্যা",

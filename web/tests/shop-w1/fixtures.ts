@@ -100,5 +100,5 @@ export const home: ShopHome = {
   sections: [],
   categories: [],
   tags: [],
-  info: { ...delivery, reviewsEnabled: false, reviewsOnCards: false },
+  info: { ...delivery, reviewsEnabled: false, reviewsOnCards: false, homepageRow: false },
 };
