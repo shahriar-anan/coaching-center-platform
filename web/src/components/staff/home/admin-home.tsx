@@ -19,6 +19,9 @@ import { SubmissionBrowser } from "@/components/staff/marking/submission-browser
 import { PaymentsList } from "@/components/staff/ops/payments-list";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { shopEnabled } from "@/lib/config";
+import { useStaffOrders } from "@/lib/api/shop/admin-orders";
+import { shopCaps } from "@/components/shop/admin/orders/shop-caps";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const AGENDA_DAYS = 14;
@@ -29,8 +32,36 @@ function dhakaDayKey(time: number): number {
   return parts.year * 10_000 + parts.month * 100 + parts.day;
 }
 
-/** Three cards: the two participation counts and the payments waiting at the gateway. */
-function SummaryCards({ showPayments }: { showPayments: boolean }) {
+/** The bookstore tile: how many book orders wait for a step. Shown only while the bookstore is on and the caller may handle orders. */
+function BookstoreTile() {
+  const { t } = useLocale();
+  const { formatNumber } = useFormat();
+  const orders = useStaffOrders({ status: "NEEDS_ACTION", page: 0 });
+  const count = orders.data?.counts.NEEDS_ACTION ?? 0;
+  return (
+    <li>
+      <Link
+        href="/staff/bookstore/orders?status=NEEDS_ACTION"
+        prefetch
+        className={cn(
+          "group flex h-full items-center justify-between gap-3 rounded-card border border-border bg-card p-4 text-text shadow-[var(--card-shadow)] fx-transition",
+          fx.liftCardStaff,
+          fx.borderAccent,
+          fx.press,
+        )}
+      >
+        <span className="min-w-0 flex-1">
+          <p className="text-meta font-bold text-muted">{t("shopAdmin.home.tile.title")}</p>
+          <p className="mt-1 text-section font-semibold tabular-nums">{formatNumber(count)}</p>
+        </span>
+        <ChevronRight aria-hidden="true" className={cn("size-5 shrink-0 text-muted", fx.arrowSlide)} />
+      </Link>
+    </li>
+  );
+}
+
+/** Three cards: the two participation counts and the payments waiting at the gateway, and the bookstore tile when it is shown. */
+function SummaryCards({ showPayments, showBookstore = false }: { showPayments: boolean; showBookstore?: boolean }) {
   const { t } = useLocale();
   const { formatNumber } = useFormat();
   const summary = useParticipationSummary();
@@ -68,8 +99,11 @@ function SummaryCards({ showPayments }: { showPayments: boolean }) {
       : []),
   ];
 
+  const columns = cards.length + (showBookstore ? 1 : 0);
+  const gridClass = columns >= 4 ? "sm:grid-cols-2 xl:grid-cols-4" : columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+
   return (
-    <ul className={`grid gap-3 ${showPayments ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+    <ul className={`grid gap-3 ${gridClass}`}>
       {cards.map((card) => (
         <li key={card.key}>
           {/* A stat card is a link: it lifts 2 px, turns its border accent and presses, as the admin cards do. */}
@@ -91,6 +125,7 @@ function SummaryCards({ showPayments }: { showPayments: boolean }) {
           </Link>
         </li>
       ))}
+      {showBookstore ? <BookstoreTile /> : null}
     </ul>
   );
 }
@@ -214,12 +249,13 @@ const shortcutArrow = cn("size-4 shrink-0 text-muted", fx.arrowSlide);
 /** The exams tab: the counts, the agenda of the next 14 days, and the quick actions. */
 function ExamsTab({ isMasterAdmin }: { isMasterAdmin: boolean }) {
   const { t } = useLocale();
+  const { role } = useRole();
   const now = useServerNow(60_000);
   const rows = useParticipationRows({ sort: "liveAt", size: 100 });
 
   return (
     <div className="grid gap-8">
-      <SummaryCards showPayments />
+      <SummaryCards showPayments showBookstore={shopEnabled && shopCaps(role).orders} />
 
       {/* The exam list is the main column; the shortcuts sit beside it on wide screens and below it on narrow ones. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
