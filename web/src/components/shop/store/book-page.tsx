@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/i18n/locale-context";
+import { useTabTitle } from "@/lib/shop/use-tab-title";
 import { isNotFoundError } from "@/lib/api/errors";
 import { useBook, useRelated } from "@/lib/api/shop/store";
 import { BookGallery } from "./book-gallery";
@@ -33,11 +34,7 @@ function BookSkeleton() {
 export function BookPage({ id }: { id: string }) {
   const { t } = useLocale();
   const book = useBook(id);
-  // The tab title carries the book's name once it is known.
-  const title = book.data?.title;
-  useEffect(() => {
-    if (title) document.title = `${title} · SYMAM LAW`;
-  }, [title]);
+  useTabTitle(book.data?.title);
   const related = useRelated(id);
   const data = book.data;
 

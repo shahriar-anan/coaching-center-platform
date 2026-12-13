@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/i18n/locale-context";
 import { isNotFoundError } from "@/lib/api/errors";
 import { useSet } from "@/lib/api/shop/store";
+import { useTabTitle } from "@/lib/shop/use-tab-title";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 /**
@@ -20,6 +21,7 @@ import { formatMoney, formatNumber } from "@/lib/format";
 export function SetPage({ id }: { id: string }) {
   const { t, locale } = useLocale();
   const set = useSet(id);
+  useTabTitle(set.data ? titleOf(set.data, locale) : null);
 
   if (set.isPending) {
     return <Skeleton variant="card" count={3} height="h-64" />;

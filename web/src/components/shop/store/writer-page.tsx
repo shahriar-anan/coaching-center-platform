@@ -8,12 +8,14 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/i18n/locale-context";
 import { isNotFoundError } from "@/lib/api/errors";
+import { useTabTitle } from "@/lib/shop/use-tab-title";
 import { useWriter } from "@/lib/api/shop/store";
 
 /** A writer's page (PLAN 3.4): the name in both languages, an optional short note, and the books by this writer as a grid. */
 export function WriterPage({ id }: { id: string }) {
   const { t, locale } = useLocale();
   const writer = useWriter(id);
+  useTabTitle(writer.data ? writerName(writer.data.writer, locale) : null);
 
   if (writer.isPending) {
     return <Skeleton variant="card" count={4} height="h-64" />;
