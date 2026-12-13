@@ -10,7 +10,7 @@ Worktree `F:\cc-wt\shop-a`, branch `shop/a-catalog`. Brief: [../a-catalog.md](..
 - [x] 5. Bulk (per-action permission, one audit row per changed book), CSV export and CSV import (preview token, commit). Compiled (exit 0).
 - [x] 6. Sets: CRUD, publish (two live books, all published), hide, delete. Compiled (exit 0). SetInput is my shape (contract names no input).
 - [x] 7. Discounts: CRUD (MONEY), value and dates checks, covered count (published books, running campaigns only). Compiled (exit 0).
-- [ ] 8. Tests (compiled only; not run)
+- [x] 8. Tests: ShopCatalogStaffIT, ShopStockIT, ShopImportIT, ShopDiscountIT, and the AuditLogIT `// SHOP-A` route block. Compiled (test-compile, exit 0). NOT run (brief: no API tests).
 
 ## Done in step 1
 - `catalog/ShopTaxonomyService` (categories and tags, one service with a `Kind` enum), `ShopTaxonomyController`.
@@ -29,6 +29,15 @@ Worktree `F:\cc-wt\shop-a`, branch `shop/a-catalog`. Brief: [../a-catalog.md](..
   (no confirmed-at column exists).
 - Dates: BookInput sale dates accept `YYYY-MM-DD` or ISO instant; output is ISO instant (UTC).
 - ISBN: digits only after removing dashes and spaces (no trailing X for ISBN-10).
+- Sets: `SetInput` is my own shape (titleEn, titleBn, descriptionEn, descriptionBn, price, bookIds). A price change on a published set needs MONEY (my reading).
+- Bulk PUBLISH, HIDE and SALE_PERCENT skip ineligible books silently (contract gives no refused list).
+- CSV import: comma separator only; one error message per row (the first error found).
+- Import update of a published book applies the PUBLISH and MONEY checks; a 403 fails the whole commit.
+- Duplicate leaves out the ISBN and copies no files. Delete keeps files.
+- Cover, gallery and sample changes need EDIT only (per contract), also on published books.
+- Discount "covered" count counts only PUBLISHED books.
+- Stock move `orderNo` is `shop_orders.order_code`; `byName` is `users.full_name`.
+- Tests were compiled but not run. Assertions cover the paths listed in the step 8 test notes above.
 
 ## Needs orchestrator
 - Contract 4 `BookInput.stockQty` says a count starts with a `RECEIVED` move, but the brief says `START` and `ShopStock.move` only
