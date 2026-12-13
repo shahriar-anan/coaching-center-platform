@@ -76,7 +76,7 @@ public class ShopReviewService {
 	/** The approved reviews of a published book, plus the caller's own when it is pending or hidden (on the first page). */
 	@Transactional(readOnly = true)
 	public ReviewPage list(UUID bookId, int page) {
-		requirePublished(bookId);
+		EngageSupport.requirePublished(jdbc, bookId);
 		ShopSettings.Values values = settings.get();
 		UUID me = ShopSupport.actorIdOrNull();
 		List<Review> items = new ArrayList<>();
@@ -99,7 +99,7 @@ public class ShopReviewService {
 	@Transactional
 	public Review write(UUID bookId, ReviewInput input) {
 		UUID me = ShopSupport.actorId();
-		requirePublished(bookId);
+		EngageSupport.requirePublished(jdbc, bookId);
 		ShopSettings.Values values = settings.get();
 		if (!values.reviewsEnabled()) {
 			throw ShopErrors.refuse("reviewsOff");
@@ -171,15 +171,6 @@ public class ShopReviewService {
 	private Review own(UUID bookId, UUID me) {
 		List<Review> rows = jdbc.query(SELECT + " where r.book_id = ? and r.user_id = ?", (rs, i) -> row(rs, me), bookId, me);
 		return rows.isEmpty() ? null : rows.get(0);
-	}
-
-	private void requirePublished(UUID bookId) {
-		Boolean ok = jdbc.queryForObject(
-				"select exists (select 1 from shop_books where id = ? and deleted_at is null and status = 'PUBLISHED')", Boolean.class,
-				bookId);
-		if (!Boolean.TRUE.equals(ok)) {
-			throw ShopSupport.notFound();
-		}
 	}
 
 	private static Review row(ResultSet rs, UUID me) throws SQLException {
