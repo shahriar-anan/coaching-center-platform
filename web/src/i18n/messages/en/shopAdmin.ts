@@ -68,7 +68,7 @@ const shopAdmin = {
       title: "Stock",
       low: "Low stock",
       out: "Out of stock",
-      outCount: "{count} books out of stock",
+      outCount: "Books out of stock: {count}",
       empty: "No book is low or out of stock.",
       left: "{count} left",
       manual: "Set by hand",
@@ -316,7 +316,7 @@ const shopAdmin = {
     open: "Open",
     empty: "No buyers match this search.",
     loadFailed: "The buyers couldn't be loaded. Try again.",
-    count: "{count} buyers",
+    count: "Buyers: {count}",
   },
   customer: {
     back: "All buyers",

@@ -124,7 +124,7 @@ export function TaxonomyPage({ kind }: { kind: TaxonomyKind }) {
         }
       />
       <p className="text-body text-muted">{copy("lead")}</p>
-      {!can.publish ? <p className="text-meta text-muted">{t("shopCatalogAdmin.common.readOnly")}</p> : null}
+      {!can.publish ? <p className="text-meta text-muted">{t("shopCatalogAdmin.common.deleteOnly")}</p> : null}
 
       {rows.isError ? (
         <ErrorState error={rows.error} onRetry={() => void rows.refetch()} />

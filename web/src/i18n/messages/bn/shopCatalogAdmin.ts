@@ -17,6 +17,7 @@ const shopCatalogAdmin = {
     deleted: "মুছে ফেলা হয়েছে।",
     loadFailed: "এটি লোড করা যায়নি। আবার চেষ্টা করুন।",
     retry: "আবার চেষ্টা করুন",
+    deleteOnly: "শুধু মাস্টার অ্যাডমিন মুছতে পারেন।",
     readOnly: "আপনি এটি দেখতে পারেন। বদলাতে মাস্টার অ্যাডমিন লাগবে।",
     waitingForMaster: "মাস্টার অ্যাডমিনের প্রকাশের অপেক্ষায়",
     required: "এটি লাগবে।",
@@ -331,6 +332,7 @@ const shopCatalogAdmin = {
     saved: "সংরক্ষণ হয়েছে।",
   },
   stock: {
+    title: "স্টক",
     adjustTitle: "{title}-এর স্টক",
     now: "এখন স্টকে: {count}",
     after: "এই বদলের পর: {count}",

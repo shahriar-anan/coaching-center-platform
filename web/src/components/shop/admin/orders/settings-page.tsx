@@ -172,12 +172,12 @@ function SettingsForm({ initial, canSave }: { initial: ShopSettings; canSave: bo
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={t("shopAdmin.settings.cards.delivery")}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             {numberField("insideFee", t("shopAdmin.settings.delivery.insideFee"))}
             {numberField("outsideFee", t("shopAdmin.settings.delivery.outsideFee"))}
           </div>
           {numberField("freeFrom", t("shopAdmin.settings.delivery.freeFrom"), t("shopAdmin.settings.delivery.freeFromHint"))}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             {textField("insideDaysEn", t("shopAdmin.settings.delivery.insideDaysEn"))}
             {textField("insideDaysBn", t("shopAdmin.settings.delivery.insideDaysBn"))}
             {textField("outsideDaysEn", t("shopAdmin.settings.delivery.outsideDaysEn"))}
@@ -209,7 +209,7 @@ function SettingsForm({ initial, canSave }: { initial: ShopSettings; canSave: bo
             label={t("shopAdmin.settings.pickup.enabled")}
             disabled={locked}
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             {textField("pickupAddressEn", t("shopAdmin.settings.pickup.addressEn"))}
             {textField("pickupAddressBn", t("shopAdmin.settings.pickup.addressBn"))}
             {textField("pickupHoursEn", t("shopAdmin.settings.pickup.hoursEn"))}
@@ -228,7 +228,7 @@ function SettingsForm({ initial, canSave }: { initial: ShopSettings; canSave: bo
         </Card>
 
         <Card title={t("shopAdmin.settings.cards.badges")}>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid items-start gap-4 sm:grid-cols-3">
             {numberField("newDays", t("shopAdmin.settings.badges.newDays"))}
             {numberField("bestCount", t("shopAdmin.settings.badges.bestCount"))}
             {numberField("lowStockDefault", t("shopAdmin.settings.badges.lowStock"), t("shopAdmin.settings.badges.lowStockHint"))}
@@ -242,7 +242,7 @@ function SettingsForm({ initial, canSave }: { initial: ShopSettings; canSave: bo
             label={t("shopAdmin.settings.reviews.enabled")}
             disabled={locked}
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             <Field label={t("shopAdmin.settings.reviews.who")}>
               <Select value={draft.reviewsWho} disabled={locked} onChange={(event) => set("reviewsWho", event.target.value as ShopSettings["reviewsWho"])}>
                 <option value="BUYERS">{t("shopAdmin.settings.reviews.whoBuyers")}</option>

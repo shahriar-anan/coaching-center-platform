@@ -17,6 +17,7 @@ const shopCatalogAdmin = {
     deleted: "Deleted.",
     loadFailed: "This couldn't be loaded. Try again.",
     retry: "Try again",
+    deleteOnly: "Only a Master Admin can delete.",
     readOnly: "You can view this. Only a Master Admin can change it.",
     waitingForMaster: "Waiting for a Master Admin to show it",
     required: "This is required.",
@@ -331,6 +332,7 @@ const shopCatalogAdmin = {
     saved: "Saved.",
   },
   stock: {
+    title: "Stock",
     adjustTitle: "Stock for {title}",
     now: "In stock now: {count}",
     after: "After this change: {count}",

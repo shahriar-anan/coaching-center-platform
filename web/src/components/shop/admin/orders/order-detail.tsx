@@ -362,7 +362,9 @@ function lineColumns(
       header: t("shopAdmin.order.items"),
       cell: (line) => (
         <span className="flex items-center gap-3">
-          <BookCover src={line.coverUrl} title={line.title} className="w-10 shrink-0" />
+          <span className="block w-10 shrink-0">
+            <BookCover src={line.coverUrl} title={line.title} />
+          </span>
           {line.bookId ? (
             <Link href={`/staff/bookstore/books/${line.bookId}`} className="font-medium hover:text-text-accent">
               {line.title}

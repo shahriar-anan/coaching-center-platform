@@ -110,7 +110,9 @@ function BookLine({ book, trailing }: { book: OverviewBook; trailing?: ReactNode
   const { t } = useLocale();
   return (
     <li className="flex items-center gap-3 border-b border-border py-3 last:border-0">
-      <BookCover src={book.coverUrl} title={book.title} className="w-10 shrink-0" />
+      <div className="w-10 shrink-0">
+        <BookCover src={book.coverUrl} title={book.title} />
+      </div>
       <span className="grid min-w-0 flex-1 gap-1">
         <Link href={`/staff/bookstore/books/${book.id}`} className="truncate font-medium hover:text-text-accent">
           {book.title}
