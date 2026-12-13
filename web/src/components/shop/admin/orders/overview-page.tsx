@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookCover } from "@/components/shop/kit/book-cover";
 import { AvailabilityLine } from "@/components/shop/kit/availability-line";
-import { cn } from "@/components/ui/cn";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,23 +11,11 @@ import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { useStaffOverview } from "@/lib/api/shop/admin-orders";
 import type { Overview, OverviewBook } from "@/lib/api/shop/types";
+import { Panel } from "./panel";
 
 const STOCK_HREF = "/staff/bookstore/stock";
 const STOREFRONT_SEARCHES_HREF = "/staff/bookstore/storefront#searches";
 const orderHref = (status: string) => `/staff/bookstore/orders?status=${status}`;
-
-/** One panel of the overview: a title, then its content. */
-function Panel({ title, action, children, className }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <section className={cn("grid content-start gap-3 rounded-card border border-border bg-card p-4 shadow-[var(--card-shadow)]", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-card-title font-semibold">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 /** The three sales periods, as cells, and the cash still to collect. */
 function SalesCards({ overview }: { overview: Overview }) {
