@@ -92,11 +92,12 @@ public class ShopStockService {
 		pageArgs.add(PAGE_SIZE);
 		pageArgs.add((long) safePage * PAGE_SIZE);
 		List<StockMove> items = jdbc.query("""
-				select m.id, m.book_id, b.title, m.delta, m.after_qty, m.reason, o.order_code, m.note, u.full_name, m.created_at
+				select m.id, m.book_id, b.title, m.delta, m.after_qty, m.reason, o.order_code, m.note,
+				    coalesce((select ap.full_name from admin_profiles ap where ap.user_id = m.created_by),
+				        (select sp.full_name from student_profiles sp where sp.user_id = m.created_by)) as full_name, m.created_at
 				from shop_stock_moves m
 				join shop_books b on b.id = m.book_id
 				left join shop_orders o on o.id = m.order_id
-				left join users u on u.id = m.created_by
 				""" + where + " order by m.created_at desc, m.id desc limit ? offset ?", (rs, i) -> move(rs), pageArgs.toArray());
 		return StaffPage.of(items, total == null ? 0 : total, safePage, PAGE_SIZE);
 	}

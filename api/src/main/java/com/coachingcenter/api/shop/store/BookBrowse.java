@@ -71,7 +71,8 @@ public class BookBrowse {
 	private static final String SIMILAR = "word_similarity(:q, b.search_text) > 0.3";
 
 	/** Each book with its shown price (pr) and the units sold in the window (sd). */
-	private static final String FROM = """
+	/** Starts on a new line, so it can follow a column list directly. */
+	private static final String FROM = "\n" + """
 			from shop_books b
 			cross join lateral (select greatest(0, least(b.list_price,
 			    case when b.sale_price is not null and (b.sale_starts_at is null or b.sale_starts_at <= :now)

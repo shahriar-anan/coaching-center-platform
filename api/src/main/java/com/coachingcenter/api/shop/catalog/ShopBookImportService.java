@@ -120,7 +120,8 @@ public class ShopBookImportService {
 		}
 		for (Row row : rows) {
 			try {
-				build(row, false);
+				// The editor's own checks, so a file the preview accepts also commits.
+				books.clean(build(row, false));
 			}
 			catch (ApiException exception) {
 				row.errors().add(describe(exception));
@@ -215,7 +216,11 @@ public class ShopBookImportService {
 
 	private String language(Map<String, String> c, BookRaw old) {
 		String language = cell(c, "language");
-		return language == null && old != null ? old.language() : language;
+		if (language != null) {
+			return language;
+		}
+		// A new book with no language is taken as Bangla.
+		return old != null ? old.language() : "BN";
 	}
 
 	private UUID categoryId(Map<String, String> c, boolean create) {
