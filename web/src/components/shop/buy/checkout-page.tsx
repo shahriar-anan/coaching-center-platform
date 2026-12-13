@@ -223,7 +223,7 @@ function CheckoutForm({ lastAddress, info }: { lastAddress: Address | null; info
           })}
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field label={t("shopBuy.checkout.name")} required error={errors.name}>
             <TextInput value={fields.name} onChange={(event) => update("name", event.target.value)} autoComplete="name" />
           </Field>

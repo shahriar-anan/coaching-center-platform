@@ -26,7 +26,7 @@ public class ShopMyOrderList {
 	@Transactional(readOnly = true)
 	public List<ShopMyOrderRow> list(UUID userId) {
 		return jdbc.query("""
-				select o.id, o.order_code, o.created_at, o.status, o.total, o.due,
+				select o.id, o.order_code, o.created_at, o.status, o.total, case when o.status in ('CANCELLED', 'RETURNED', 'EXPIRED') then 0 else o.due end as due,
 				    (select coalesce(sum(i.qty), 0) from shop_order_items i where i.order_id = o.id) as copies,
 				    (select i.book_id from shop_order_items i join shop_books b on b.id = i.book_id
 				      where i.order_id = o.id and b.cover_stored_name is not null order by i.title, i.id limit 1) as cover_book

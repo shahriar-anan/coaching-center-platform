@@ -25,13 +25,13 @@ export type AddToCartProps = {
 const ADDED_FOR_MS = 3000;
 
 /** Puts the chosen copies in the cart and opens the checkout, which lists everything the cart holds. */
-function BuyNow({ onBuy }: { onBuy: () => void }) {
+function BuyNow({ full, onBuy }: { full: boolean; onBuy: () => void }) {
   const { t } = useLocale();
   const router = useRouter();
   return (
     <Button
       size="lg"
-      className="min-w-0 flex-1"
+      className={cn("min-w-0 flex-1", full && "basis-full")}
       onClick={() => {
         onBuy();
         router.push("/books/checkout");
@@ -116,10 +116,10 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
             </button>
           </div>
         ) : null}
-        <Button variant="secondary" size="lg" onClick={add} className="min-w-0 flex-1">
+        <Button variant="secondary" size="lg" onClick={add} className={cn("min-w-0 flex-1", variant === "page" && "basis-full")}>
           {t("shopCommon.addToCart")}
         </Button>
-        <BuyNow onBuy={() => addToCart({ ...key, qty: current })} />
+        <BuyNow full={variant === "page"} onBuy={() => addToCart({ ...key, qty: current })} />
       </div>
       {variant === "page" && limit < MAX_QTY ? (
         <p className="text-meta text-muted">{t("shopBuy.addToCart.limit", { count: formatNumber(limit, locale) })}</p>

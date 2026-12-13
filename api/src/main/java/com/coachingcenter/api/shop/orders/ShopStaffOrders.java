@@ -51,7 +51,7 @@ public class ShopStaffOrders {
 
 	static final String ROW_SELECT = """
 			select o.id, o.order_code, o.created_at, o.status, o.recipient_name, o.phone, o.district, o.delivery_kind, o.payment_kind,
-			    o.total, o.due, o.phone_confirmed,
+			    o.total, case when o.status in ('CANCELLED', 'RETURNED', 'EXPIRED') then 0 else o.due end as due, o.phone_confirmed,
 			    (select coalesce(sum(i.qty), 0) from shop_order_items i where i.order_id = o.id) as copies,
 			    (exists (select 1 from shop_orders r where r.user_id = o.user_id and r.status = 'RETURNED')
 			      or exists (select 1 from shop_cod_blocks cb where cb.deleted_at is null

@@ -39,7 +39,7 @@ public class ShopOrderViews {
 	public ShopMyOrder detail(UUID userId, UUID orderId) {
 		Instant now = clock.instant();
 		Head head = jdbc.query("""
-				select id, order_code, created_at, status, total, due, paid, subtotal, list_total, delivery_fee, delivery_kind,
+				select id, order_code, created_at, status, total, case when status in ('CANCELLED', 'RETURNED', 'EXPIRED') then 0 else due end as due, paid, subtotal, list_total, delivery_fee, delivery_kind,
 				    payment_kind, recipient_name, phone, district, area, address_line, note, cancel_reason, courier_id, tracking_code,
 				    expires_at
 				from shop_orders where id = :id and user_id = :user
