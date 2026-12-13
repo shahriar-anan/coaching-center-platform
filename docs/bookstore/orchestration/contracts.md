@@ -403,3 +403,27 @@ reviewsOnCards true, homepageRow false, homepageSectionId null.
 - `student_notices` gets `shop_order_id UUID NULL REFERENCES shop_orders`, `shop_book_id UUID NULL REFERENCES shop_books`, and the six kinds added to `student_notices_kind_check` (copied from its last definition).
 
 Agents never add a migration. A schema need goes to the orchestrator (it owns V119+).
+
+## As built (gate 1, 13 December 2026): read this before the web work
+
+Where this differs from the sections above, this wins. `web/src/lib/api/shop/types.ts` is checked against real responses, and
+`samples/*.json` beside this file holds one real response of every GET route (invented sample data).
+
+- **Null fields are left out of responses.** Every nullable field is optional in the types: test with `== null` or `?? `, never `=== null`.
+- **Dates.** Section and banner `startsAt`/`endsAt` are `YYYY-MM-DD` both ways, inclusive (Dhaka days). Sale and campaign dates are
+  sent as `YYYY-MM-DD` (or an ISO instant) and returned as ISO instants.
+- **Visibility.** When a user without PUBLISH saves a section or banner, the stored `visible` value is kept (a new one is hidden).
+- **Banners** are `multipart/form-data` with a JSON part `data` (content type `application/json`) and a file part `image` (needed
+  on create). Book cover, gallery, sample PDF and CSV import uploads use the part `file`.
+- **Staff covers and images** have `/api/v1/staff/...` addresses that need the sign-in token; a plain `<img src>` will not load them.
+  See how `lib/api/shop/client.ts` and other staff pages show protected pictures.
+- **Payment kind** of a pickup order is `PICKUP`.
+- **Checkout** with cash on delivery needs an online payment of the delivery charge first when `codAdvance` is on (the default): the
+  answer then has a `redirectUrl`. If the gateway cannot be reached the call answers 503 and the order waits as `AWAITING_PAYMENT`
+  (the buyer can pay from "My book orders").
+- **`didYouMean`** is present only when a search found nothing and a close title exists.
+- **Overview** book rows are `OverviewBook` (not `StaffBookRow`).
+- **Bulk SHIP** needs a courier; tracking codes are optional. `SHIP` on an already shipped order updates the courier or tracking.
+- **Refunds** can be recorded on cancelled, returned and expired orders, and when more was paid than the total.
+- **Sets:** a new set needs `{ titleEn, titleBn, descriptionEn, descriptionBn, price, bookIds }`.
+- **Import CSV** headers are the export's (`list_price`, `sale_price`, ...); a new book with no language is taken as Bangla.

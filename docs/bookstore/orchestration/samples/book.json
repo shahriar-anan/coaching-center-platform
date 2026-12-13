@@ -1,0 +1,75 @@
+{
+ "id": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+ "title": "The Code of Civil Procedure Explained",
+ "language": "BN",
+ "writers": [
+  {
+   "id": "48e9f39c-957f-4434-9925-5838c2258165",
+   "nameEn": "Sample Writer Karim",
+   "nameBn": "নমুনা লেখক করিম"
+  }
+ ],
+ "publisher": "SYMAM LAW",
+ "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover?v=1797182237710",
+ "price": {
+  "price": 560.0,
+  "listPrice": 650.0,
+  "discountPercent": 13,
+  "source": "SALE"
+ },
+ "availability": "IN_STOCK",
+ "badges": [
+  "NEW",
+  "BEST",
+  "SALE",
+  "OWN"
+ ],
+ "rating": {
+  "average": 5.0,
+  "count": 1
+ },
+ "own": true,
+ "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81",
+ "category": {
+  "id": "094c66b8-e5ac-4821-8114-fbc37a50dc81",
+  "titleEn": "Civil law",
+  "titleBn": "দেওয়ানি আইন"
+ },
+ "tags": [
+  {
+   "id": "de2931e7-c030-4eae-8826-a6c576a8d772",
+   "titleEn": "Bar Council",
+   "titleBn": "বার কাউন্সিল"
+  }
+ ],
+ "edition": "2nd edition",
+ "publishedYear": 2026,
+ "updatedUpto": "December 2026",
+ "pages": 240,
+ "description": "<p>An invented sample book for testing the bookstore. It explains the subject chapter by chapter with worked examples and short practice questions.</p>",
+ "contents": "Introduction\nMain principles\nImportant sections\nPractice questions",
+ "images": [
+  {
+   "id": "a54f59a8-b409-455a-9dd1-85faa40b2d1d",
+   "url": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/images/a54f59a8-b409-455a-9dd1-85faa40b2d1d"
+  }
+ ],
+ "sampleUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/sample",
+ "sets": [],
+ "delivery": {
+  "insideFee": 60,
+  "outsideFee": 120,
+  "insideDaysEn": "1–2 days",
+  "insideDaysBn": "১–২ দিন",
+  "outsideDaysEn": "2–4 days",
+  "outsideDaysBn": "২–৪ দিন",
+  "codEnabled": true,
+  "codAdvance": true,
+  "pickupEnabled": true,
+  "pickupAddressEn": "Binodpur Bazar, Motihar, Rajshahi",
+  "pickupAddressBn": "বিনোদপুর বাজার, মতিহার, রাজশাহী",
+  "pickupHoursEn": "10 AM – 6 PM",
+  "pickupHoursBn": "সকাল ১০টা – সন্ধ্যা ৬টা"
+ },
+ "reviewsEnabled": true
+}

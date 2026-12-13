@@ -1,0 +1,17 @@
+{
+ "insideFee": 60,
+ "outsideFee": 120,
+ "insideDaysEn": "1–2 days",
+ "insideDaysBn": "১–২ দিন",
+ "outsideDaysEn": "2–4 days",
+ "outsideDaysBn": "২–৪ দিন",
+ "codEnabled": true,
+ "codAdvance": true,
+ "pickupEnabled": true,
+ "pickupAddressEn": "Binodpur Bazar, Motihar, Rajshahi",
+ "pickupAddressBn": "বিনোদপুর বাজার, মতিহার, রাজশাহী",
+ "pickupHoursEn": "10 AM – 6 PM",
+ "pickupHoursBn": "সকাল ১০টা – সন্ধ্যা ৬টা",
+ "reviewsEnabled": true,
+ "reviewsOnCards": true
+}

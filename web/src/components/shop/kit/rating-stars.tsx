@@ -7,7 +7,7 @@ import { formatNumber } from "@/lib/format";
 import type { Rating } from "@/lib/api/shop/types";
 
 /** Five stars with the number of reviews. Nothing shows without a rating. */
-export function RatingStars({ rating, className }: { rating: Rating | null; className?: string }) {
+export function RatingStars({ rating, className }: { rating?: Rating | null; className?: string }) {
   const { t, locale } = useLocale();
   if (!rating) return null;
   const average = formatNumber(rating.average, locale, { decimals: 1 });

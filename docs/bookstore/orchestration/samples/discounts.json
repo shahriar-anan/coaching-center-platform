@@ -1,0 +1,13 @@
+[
+ {
+  "id": "55d28934-58f9-4cfc-9d28-055d39c15ab3",
+  "title": "Criminal law week",
+  "kind": "PERCENT",
+  "value": 8.0,
+  "scope": "CATEGORY",
+  "targetId": "39695dda-6419-4e03-8abe-dbff08be87dd",
+  "bookIds": [],
+  "active": true,
+  "books": 3
+ }
+]

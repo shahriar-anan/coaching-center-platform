@@ -1,0 +1,111 @@
+{
+ "id": "b10ba38b-b5ba-4151-81e3-e707bc1e62e9",
+ "titleEn": "Bar Council set",
+ "titleBn": "বার কাউন্সিল সেট",
+ "price": 1050.0,
+ "listTotal": 1179.0,
+ "save": 129.0,
+ "books": [
+  {
+   "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+   "title": "Bar Council MCQ Practice",
+   "coverUrl": "/api/v1/public/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710"
+  },
+  {
+   "id": "c0e916ee-503d-4417-9730-dde1024c64b4",
+   "title": "Bar Council Written Guide",
+   "coverUrl": "/api/v1/public/shop/books/c0e916ee-503d-4417-9730-dde1024c64b4/cover?v=1797182237710"
+  },
+  {
+   "id": "eb009cab-68bd-4123-9fb5-b75547e2fa28",
+   "title": "Viva Questions and Answers",
+   "coverUrl": "/api/v1/public/shop/books/eb009cab-68bd-4123-9fb5-b75547e2fa28/cover?v=1797181979809"
+  }
+ ],
+ "available": true,
+ "descriptionEn": "Three books together.",
+ "descriptionBn": "তিনটি বই একসাথে।",
+ "booksFull": [
+  {
+   "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+   "title": "Bar Council MCQ Practice",
+   "language": "BN",
+   "writers": [
+    {
+     "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+     "nameEn": "Sample Writer Nasrin",
+     "nameBn": "নমুনা লেখক নাসরিন"
+    }
+   ],
+   "publisher": "SYMAM LAW",
+   "coverUrl": "/api/v1/public/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710",
+   "price": {
+    "price": 399.0,
+    "listPrice": 450.0,
+    "discountPercent": 11,
+    "source": "SALE"
+   },
+   "availability": "IN_STOCK",
+   "badges": [
+    "NEW",
+    "SALE",
+    "OWN"
+   ],
+   "own": true,
+   "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+  },
+  {
+   "id": "c0e916ee-503d-4417-9730-dde1024c64b4",
+   "title": "Bar Council Written Guide",
+   "language": "BN",
+   "writers": [
+    {
+     "id": "c3ccb958-d6f2-449b-86f6-a9ddb66dd1e7",
+     "nameEn": "Sample Writer Haque",
+     "nameBn": "নমুনা লেখক হক"
+    }
+   ],
+   "publisher": "SYMAM LAW",
+   "coverUrl": "/api/v1/public/shop/books/c0e916ee-503d-4417-9730-dde1024c64b4/cover?v=1797182237710",
+   "price": {
+    "price": 520.0,
+    "listPrice": 520.0,
+    "discountPercent": 0,
+    "source": "LIST"
+   },
+   "availability": "IN_STOCK",
+   "badges": [
+    "NEW",
+    "OWN"
+   ],
+   "own": true,
+   "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+  },
+  {
+   "id": "eb009cab-68bd-4123-9fb5-b75547e2fa28",
+   "title": "Viva Questions and Answers",
+   "language": "BN",
+   "writers": [
+    {
+     "id": "48e9f39c-957f-4434-9925-5838c2258165",
+     "nameEn": "Sample Writer Karim",
+     "nameBn": "নমুনা লেখক করিম"
+    }
+   ],
+   "publisher": "Sample Press",
+   "coverUrl": "/api/v1/public/shop/books/eb009cab-68bd-4123-9fb5-b75547e2fa28/cover?v=1797181979809",
+   "price": {
+    "price": 260.0,
+    "listPrice": 260.0,
+    "discountPercent": 0,
+    "source": "LIST"
+   },
+   "availability": "IN_STOCK",
+   "badges": [
+    "NEW"
+   ],
+   "own": false,
+   "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+  }
+ ]
+}

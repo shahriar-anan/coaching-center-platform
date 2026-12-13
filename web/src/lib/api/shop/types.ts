@@ -3,32 +3,33 @@
  * YYYY-MM-DD (Dhaka); instants are ISO UTC. If this file and the contract differ, stop and ask the orchestrator.
  */
 
+// The API leaves a null field out of its JSON, so every nullable field is optional here: test with `== null`, never `=== null`.
 export type Lang = "BN" | "EN" | "BOTH";
 export type BookStatus = "DRAFT" | "PUBLISHED" | "HIDDEN";
 export type Availability = "IN_STOCK" | "LOW" | "OUT_OF_STOCK";
 export type Badge = "NEW" | "BEST" | "SALE" | "OWN" | "LOW";
 export type PriceSource = "LIST" | "SALE" | "CAMPAIGN" | "STUDENT";
-export type Price = { price: number; listPrice: number; discountPercent: number; source: PriceSource; endsAt: string | null };
+export type Price = { price: number; listPrice: number; discountPercent: number; source: PriceSource; endsAt?: string | null };
 export type WriterRef = { id: string; nameEn: string; nameBn: string };
 export type Rating = { average: number; count: number };
 
 export type BookCard = {
   id: string;
   title: string;
-  subtitle: string | null;
+  subtitle?: string | null;
   language: Lang;
   writers: WriterRef[];
-  publisher: string | null;
-  coverUrl: string | null;
+  publisher?: string | null;
+  coverUrl?: string | null;
   price: Price;
   availability: Availability;
   /** Only when LOW. */
-  stockLeft: number | null;
+  stockLeft?: number | null;
   badges: Badge[];
   /** Null when reviews are off, not shown on cards, or there are none. */
-  rating: Rating | null;
+  rating?: Rating | null;
   own: boolean;
-  categoryId: string | null;
+  categoryId?: string | null;
 };
 
 export type NamedRef = { id: string; titleEn: string; titleBn: string };
@@ -39,14 +40,14 @@ export type SetCard = {
   price: number;
   listTotal: number;
   save: number;
-  books: { id: string; title: string; coverUrl: string | null }[];
+  books: { id: string; title: string; coverUrl?: string | null }[];
   available: boolean;
 };
 
 export type DeliveryInfo = {
   insideFee: number;
   outsideFee: number;
-  freeFrom: number | null;
+  freeFrom?: number | null;
   insideDaysEn: string;
   insideDaysBn: string;
   outsideDaysEn: string;
@@ -62,25 +63,25 @@ export type DeliveryInfo = {
 export type ShopInfo = DeliveryInfo & { reviewsEnabled: boolean; reviewsOnCards: boolean };
 
 export type BookDetail = BookCard & {
-  category: NamedRef | null;
+  category?: NamedRef | null;
   tags: NamedRef[];
-  edition: string | null;
-  publishedYear: number | null;
-  updatedUpto: string | null;
-  pages: number | null;
-  isbn: string | null;
+  edition?: string | null;
+  publishedYear?: number | null;
+  updatedUpto?: string | null;
+  pages?: number | null;
+  isbn?: string | null;
   /** Sanitised HTML. */
-  description: string | null;
+  description?: string | null;
   /** Plain text, one line per entry. */
-  contents: string | null;
+  contents?: string | null;
   images: { id: string; url: string }[];
-  sampleUrl: string | null;
+  sampleUrl?: string | null;
   sets: SetCard[];
   delivery: DeliveryInfo;
   reviewsEnabled: boolean;
 };
 
-export type BookPage = { items: BookCard[]; total: number; page: number; hasMore: boolean; facets: Facets; didYouMean: string | null };
+export type BookPage = { items: BookCard[]; total: number; page: number; hasMore: boolean; facets: Facets; didYouMean?: string | null };
 export type Facets = {
   categories: (NamedRef & { count: number })[];
   tags: (NamedRef & { count: number })[];
@@ -95,13 +96,13 @@ export type Facets = {
 };
 
 export type Suggestions = {
-  books: { id: string; title: string; writers: string; coverUrl: string | null }[];
+  books: { id: string; title: string; writers: string; coverUrl?: string | null }[];
   writers: WriterRef[];
   categories: NamedRef[];
 };
 export type Related = { boughtTogether: BookCard[]; byWriter: BookCard[]; inCategory: BookCard[] };
-export type WriterPage = { writer: WriterRef & { aboutEn: string | null; aboutBn: string | null }; books: BookCard[] };
-export type SetDetail = SetCard & { descriptionEn: string | null; descriptionBn: string | null; booksFull: BookCard[] };
+export type WriterPage = { writer: WriterRef & { aboutEn?: string | null; aboutBn?: string | null }; books: BookCard[] };
+export type SetDetail = SetCard & { descriptionEn?: string | null; descriptionBn?: string | null; booksFull: BookCard[] };
 export type CategoryCount = NamedRef & { count: number };
 export type TagCount = NamedRef & { count: number };
 
@@ -111,19 +112,19 @@ export type SectionView = {
   kind: SectionKind;
   titleEn: string;
   titleBn: string;
-  books: BookCard[] | null;
-  sets: SetCard[] | null;
+  books?: BookCard[] | null;
+  sets?: SetCard[] | null;
   /** A browse query string, such as "sort=NEWEST". */
-  seeAll: string | null;
+  seeAll?: string | null;
 };
 export type BannerView = {
   id: string;
   titleEn: string;
   titleBn: string;
-  subtitleEn: string | null;
-  subtitleBn: string | null;
+  subtitleEn?: string | null;
+  subtitleBn?: string | null;
   imageUrl: string;
-  linkUrl: string | null;
+  linkUrl?: string | null;
 };
 export type ShopHome = { banners: BannerView[]; sections: SectionView[]; categories: CategoryCount[]; tags: TagCount[]; info: ShopInfo };
 
@@ -131,25 +132,25 @@ export type ShopHome = { banners: BannerView[]; sections: SectionView[]; categor
 export type CartItem = { bookId?: string; setId?: string; qty: number };
 export type DeliveryKind = "INSIDE" | "OUTSIDE" | "PICKUP";
 export type PaymentKind = "ONLINE" | "COD" | "PICKUP";
-export type QuoteRequest = { items: CartItem[]; deliveryKind: DeliveryKind | null };
+export type QuoteRequest = { items: CartItem[]; deliveryKind?: DeliveryKind | null };
 export type QuoteLine = {
-  bookId: string | null;
-  setId: string | null;
+  bookId?: string | null;
+  setId?: string | null;
   title: string;
-  coverUrl: string | null;
+  coverUrl?: string | null;
   unitPrice: number;
   listPrice: number;
   qty: number;
   lineTotal: number;
-  problem: null | "GONE" | "OUT_OF_STOCK" | "NOT_ENOUGH_STOCK";
-  maxQty: number | null;
+  problem?: null | "GONE" | "OUT_OF_STOCK" | "NOT_ENOUGH_STOCK";
+  maxQty?: number | null;
 };
 export type Quote = {
   lines: QuoteLine[];
   subtotal: number;
   listTotal: number;
-  deliveryFee: number | null;
-  freeFrom: number | null;
+  deliveryFee?: number | null;
+  freeFrom?: number | null;
   total: number;
   codAllowed: boolean;
   pickupAllowed: boolean;
@@ -160,11 +161,11 @@ export type CheckoutRequest = Address & {
   items: CartItem[];
   deliveryKind: DeliveryKind;
   paymentKind: PaymentKind;
-  note: string | null;
+  note?: string | null;
   /** Refused with priceChanged when the server's total differs. */
   expectedTotal: number;
 };
-export type OrderStarted = { orderId: string; orderNo: string; redirectUrl: string | null };
+export type OrderStarted = { orderId: string; orderNo: string; redirectUrl?: string | null };
 
 export type OrderStatus =
   | "AWAITING_PAYMENT"
@@ -179,17 +180,17 @@ export type OrderStatus =
   | "RETURNED"
   | "EXPIRED";
 export type OrderLine = {
-  bookId: string | null;
-  setId: string | null;
+  bookId?: string | null;
+  setId?: string | null;
   title: string;
-  coverUrl: string | null;
+  coverUrl?: string | null;
   unitPrice: number;
   listPrice: number;
   qty: number;
   lineTotal: number;
 };
 export type TimelineStep = { status: OrderStatus; at: string };
-export type CourierInfo = { name: string; trackingCode: string | null; trackingUrl: string | null };
+export type CourierInfo = { name: string; trackingCode?: string | null; trackingUrl?: string | null };
 export type MyOrderRow = {
   id: string;
   orderNo: string;
@@ -198,24 +199,24 @@ export type MyOrderRow = {
   total: number;
   due: number;
   itemCount: number;
-  coverUrl: string | null;
+  coverUrl?: string | null;
 };
 export type MyOrder = MyOrderRow & {
   lines: OrderLine[];
-  address: Address | null;
+  address?: Address | null;
   deliveryKind: DeliveryKind;
   paymentKind: PaymentKind;
   subtotal: number;
   listTotal: number;
   deliveryFee: number;
   paid: number;
-  note: string | null;
-  courier: CourierInfo | null;
+  note?: string | null;
+  courier?: CourierInfo | null;
   timeline: TimelineStep[];
   canPay: boolean;
   canCancel: boolean;
   hasReceipt: boolean;
-  cancelReason: string | null;
+  cancelReason?: string | null;
 };
 
 export type OrderActionKind =
@@ -249,7 +250,7 @@ export type StaffOrderRow = {
   status: OrderStatus;
   buyerName: string;
   phone: string;
-  district: string | null;
+  district?: string | null;
   deliveryKind: DeliveryKind;
   paymentKind: PaymentKind;
   total: number;
@@ -259,40 +260,52 @@ export type StaffOrderRow = {
   /** The buyer has a returned order, or a COD block applies. */
   risky: boolean;
 };
-export type OrderEvent = { kind: string; status: OrderStatus | null; note: string | null; byName: string | null; at: string };
+export type OrderEvent = { kind: string; status?: OrderStatus | null; note?: string | null; byName?: string | null; at: string };
 export type StaffOrder = StaffOrderRow & {
   lines: OrderLine[];
-  address: Address | null;
-  note: string | null;
+  address?: Address | null;
+  note?: string | null;
   subtotal: number;
   listTotal: number;
   deliveryFee: number;
   paid: number;
-  courier: CourierInfo | null;
+  courier?: CourierInfo | null;
   events: OrderEvent[];
   /** Allowed now for this caller. */
   nextActions: OrderActionKind[];
-  cashReceivedAt: string | null;
-  refundAmount: number | null;
-  refundNote: string | null;
-  cancelReason: string | null;
+  cashReceivedAt?: string | null;
+  refundAmount?: number | null;
+  refundNote?: string | null;
+  cancelReason?: string | null;
   buyer: { userId: string; name: string; orders: number; delivered: number; returned: number; cancelled: number; codBlocked: boolean };
 };
 /** trackingUrl may hold {code}. */
-export type Courier = { id: string; name: string; trackingUrl: string | null; active: boolean; position: number };
+export type Courier = { id: string; name: string; trackingUrl?: string | null; active: boolean; position: number };
 export type CustomerRow = {
   userId: string;
   name: string;
-  phone: string | null;
+  phone?: string | null;
   orders: number;
   spent: number;
   delivered: number;
   returned: number;
-  lastOrderAt: string | null;
+  lastOrderAt?: string | null;
   codBlocked: boolean;
 };
-export type CustomerDetail = CustomerRow & { email: string | null; recent: StaffOrderRow[] };
-export type CodBlock = { id: string; userId: string | null; userName: string | null; phone: string | null; reason: string; at: string; byName: string };
+export type CustomerDetail = CustomerRow & { email?: string | null; recent: StaffOrderRow[] };
+export type CodBlock = { id: string; userId?: string | null; userName?: string | null; phone?: string | null; reason: string; at: string; byName: string };
+/** A book as the overview lists it (less than a StaffBookRow). */
+export type OverviewBook = {
+  id: string;
+  title: string;
+  status: BookStatus;
+  coverUrl?: string | null;
+  stockQty?: number | null;
+  manualInStock: boolean;
+  availability: Availability;
+  sold30: number;
+};
+
 export type Overview = {
   sales: {
     today: { amount: number; orders: number };
@@ -301,9 +314,9 @@ export type Overview = {
   };
   needAction: { placed: number; toConfirmByPhone: number; toPack: number; toShip: number; readyForPickup: number };
   codDue: number;
-  lowStock: StaffBookRow[];
+  lowStock: OverviewBook[];
   outOfStock: number;
-  topSellers: { book: StaffBookRow; units: number }[];
+  topSellers: { book: OverviewBook; units: number }[];
   searchMisses: SearchMiss[];
   waiting: AlertWaiting[];
 };
@@ -311,7 +324,7 @@ export type Overview = {
 export type Review = {
   id: string;
   rating: number;
-  body: string | null;
+  body?: string | null;
   authorName: string;
   createdAt: string;
   mine: boolean;
@@ -330,77 +343,77 @@ export type StaffReview = Review & { bookId: string; bookTitle: string; userId: 
 
 export type StaffCategory = NamedRef & { position: number; books: number };
 export type StaffTag = NamedRef & { position: number; books: number };
-export type StaffWriter = WriterRef & { aboutEn: string | null; aboutBn: string | null; books: number };
+export type StaffWriter = WriterRef & { aboutEn?: string | null; aboutBn?: string | null; books: number };
 export type StaffBookRow = {
   id: string;
   title: string;
   writers: string;
-  categoryId: string | null;
+  categoryId?: string | null;
   status: BookStatus;
-  coverUrl: string | null;
+  coverUrl?: string | null;
   listPrice: number;
   price: Price;
-  stockQty: number | null;
+  stockQty?: number | null;
   manualInStock: boolean;
   availability: Availability;
-  lowStockLevel: number | null;
+  lowStockLevel?: number | null;
   sold30: number;
   updatedAt: string;
 };
 export type StaffBook = StaffBookRow & {
-  subtitle: string | null;
+  subtitle?: string | null;
   language: Lang;
   writerIds: string[];
   tagIds: string[];
-  publisher: string | null;
-  edition: string | null;
-  publishedYear: number | null;
-  updatedUpto: string | null;
-  pages: number | null;
-  isbn: string | null;
-  description: string | null;
-  contents: string | null;
-  aliases: string | null;
-  salePrice: number | null;
-  saleStartsAt: string | null;
-  saleEndsAt: string | null;
-  studentPrice: number | null;
-  weightGrams: number | null;
+  publisher?: string | null;
+  edition?: string | null;
+  publishedYear?: number | null;
+  updatedUpto?: string | null;
+  pages?: number | null;
+  isbn?: string | null;
+  description?: string | null;
+  contents?: string | null;
+  aliases?: string | null;
+  salePrice?: number | null;
+  saleStartsAt?: string | null;
+  saleEndsAt?: string | null;
+  studentPrice?: number | null;
+  weightGrams?: number | null;
   own: boolean;
   images: { id: string; url: string }[];
-  sampleUrl: string | null;
-  sampleName: string | null;
-  publishedAt: string | null;
+  sampleUrl?: string | null;
+  sampleName?: string | null;
+  publishedAt?: string | null;
   createdAt: string;
 };
 /** stockQty is used only when a count starts; later changes go through /stock/adjust. */
 export type BookInput = {
   title: string;
-  subtitle: string | null;
+  subtitle?: string | null;
   language: Lang;
-  categoryId: string | null;
+  categoryId?: string | null;
   writerIds: string[];
   tagIds: string[];
-  publisher: string | null;
-  edition: string | null;
-  publishedYear: number | null;
-  updatedUpto: string | null;
-  pages: number | null;
-  isbn: string | null;
-  description: string | null;
-  contents: string | null;
-  aliases: string | null;
+  publisher?: string | null;
+  edition?: string | null;
+  publishedYear?: number | null;
+  updatedUpto?: string | null;
+  pages?: number | null;
+  isbn?: string | null;
+  description?: string | null;
+  contents?: string | null;
+  aliases?: string | null;
   listPrice: number;
-  salePrice: number | null;
-  saleStartsAt: string | null;
-  saleEndsAt: string | null;
-  studentPrice: number | null;
-  weightGrams: number | null;
+  salePrice?: number | null;
+  saleStartsAt?: string | null;
+  saleEndsAt?: string | null;
+  studentPrice?: number | null;
+  weightGrams?: number | null;
   own: boolean;
   stockCounted: boolean;
-  stockQty: number | null;
+  stockQty?: number | null;
   manualInStock: boolean;
-  lowStockLevel: number | null;
+  lowStockLevel?: number | null;
 };
 export type BulkInput = {
   ids: string[];
@@ -418,8 +431,8 @@ export type ImportPreview = {
   errors: number;
 };
 export type StaffSet = SetCard & {
-  descriptionEn: string | null;
-  descriptionBn: string | null;
+  descriptionEn?: string | null;
+  descriptionBn?: string | null;
   status: BookStatus;
   bookIds: string[];
   position: number;
@@ -431,9 +444,9 @@ export type StockMove = {
   delta: number;
   after: number;
   reason: "RECEIVED" | "DAMAGED" | "CORRECTION" | "ORDER" | "CANCEL" | "RETURN" | "START";
-  orderNo: string | null;
-  note: string | null;
-  byName: string | null;
+  orderNo?: string | null;
+  note?: string | null;
+  byName?: string | null;
   at: string;
 };
 export type AlertWaiting = { bookId: string; title: string; waiting: number; availability: Availability };
@@ -444,10 +457,10 @@ export type Discount = {
   kind: "PERCENT" | "FIXED";
   value: number;
   scope: DiscountScope;
-  targetId: string | null;
+  targetId?: string | null;
   bookIds: string[];
-  startsAt: string | null;
-  endsAt: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
   active: boolean;
   /** Books covered now. */
   books: number;
@@ -457,32 +470,32 @@ export type StaffSection = {
   kind: SectionKind;
   titleEn: string;
   titleBn: string;
-  targetId: string | null;
+  targetId?: string | null;
   bookIds: string[];
   maxItems: number;
   visible: boolean;
-  startsAt: string | null;
-  endsAt: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
   position: number;
 };
 export type StaffBanner = {
   id: string;
   titleEn: string;
   titleBn: string;
-  subtitleEn: string | null;
-  subtitleBn: string | null;
+  subtitleEn?: string | null;
+  subtitleBn?: string | null;
   imageUrl: string;
-  linkUrl: string | null;
+  linkUrl?: string | null;
   visible: boolean;
-  startsAt: string | null;
-  endsAt: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
   position: number;
 };
 export type SearchMiss = { query: string; count: number; lastAt: string };
 export type ShopSettings = {
   insideFee: number;
   outsideFee: number;
-  freeFrom: number | null;
+  freeFrom?: number | null;
   insideDaysEn: string;
   insideDaysBn: string;
   outsideDaysEn: string;
@@ -490,7 +503,7 @@ export type ShopSettings = {
   codEnabled: boolean;
   codAdvance: boolean;
   codMaxOpen: number;
-  codBlockAfterReturns: number | null;
+  codBlockAfterReturns?: number | null;
   pickupEnabled: boolean;
   pickupAddressEn: string;
   pickupAddressBn: string;
@@ -509,5 +522,5 @@ export type ShopSettings = {
   reviewsText: boolean;
   reviewsOnCards: boolean;
   homepageRow: boolean;
-  homepageSectionId: string | null;
+  homepageSectionId?: string | null;
 };

@@ -1,0 +1,151 @@
+{
+ "writer": {
+  "id": "48e9f39c-957f-4434-9925-5838c2258165",
+  "nameEn": "Sample Writer Karim",
+  "nameBn": "নমুনা লেখক করিম",
+  "aboutEn": "An invented writer for testing."
+ },
+ "books": [
+  {
+   "id": "448bab7d-f9d5-4b36-9077-7a5956fbcd6e",
+   "title": "Legal English for Law Students",
+   "language": "EN",
+   "writers": [
+    {
+     "id": "48e9f39c-957f-4434-9925-5838c2258165",
+     "nameEn": "Sample Writer Karim",
+     "nameBn": "নমুনা লেখক করিম"
+    }
+   ],
+   "publisher": "Sample Press",
+   "coverUrl": "/api/v1/public/shop/books/448bab7d-f9d5-4b36-9077-7a5956fbcd6e/cover?v=1797181980312",
+   "price": {
+    "price": 300.0,
+    "listPrice": 300.0,
+    "discountPercent": 0,
+    "source": "LIST"
+   },
+   "availability": "IN_STOCK",
+   "badges": [
+    "NEW"
+   ],
+   "own": false,
+   "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+  },
+  {
+   "id": "eb009cab-68bd-4123-9fb5-b75547e2fa28",
+   "title": "Viva Questions and Answers",
+   "language": "BN",
+   "writers": [
+    {
+     "id": "48e9f39c-957f-4434-9925-5838c2258165",
+     "nameEn": "Sample Writer Karim",
+     "nameBn": "নমুনা লেখক করিম"
+    }
+   ],
+   "publisher": "Sample Press",
+   "coverUrl": "/api/v1/public/shop/books/eb009cab-68bd-4123-9fb5-b75547e2fa28/cover?v=1797181979809",
+   "price": {
+    "price": 260.0,
+    "listPrice": 260.0,
+    "discountPercent": 0,
+    "source": "LIST"
+   },
+   "availability": "IN_STOCK",
+   "badges": [
+    "NEW"
+   ],
+   "own": false,
+   "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+  },
+  {
+   "id": "21517283-1eff-4d36-b90d-44c67c20e8dc",
+   "title": "Evidence Act Made Clear",
+   "language": "BN",
+   "writers": [
+    {
+     "id": "48e9f39c-957f-4434-9925-5838c2258165",
+     "nameEn": "Sample Writer Karim",
+     "nameBn": "নমুনা লেখক করিম"
+    }
+   ],
+   "publisher": "SYMAM LAW",
+   "coverUrl": "/api/v1/public/shop/books/21517283-1eff-4d36-b90d-44c67c20e8dc/cover?v=1797181979375",
+   "price": {
+    "price": 350,
+    "listPrice": 380.0,
+    "discountPercent": 7,
+    "source": "CAMPAIGN"
+   },
+   "availability": "OUT_OF_STOCK",
+   "badges": [
+    "NEW",
+    "SALE",
+    "OWN"
+   ],
+   "own": true,
+   "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+  },
+  {
+   "id": "1830e4a5-2e16-4f29-8d7d-4bb2782a0c62",
+   "title": "Limitation Act Handbook",
+   "language": "BN",
+   "writers": [
+    {
+     "id": "48e9f39c-957f-4434-9925-5838c2258165",
+     "nameEn": "Sample Writer Karim",
+     "nameBn": "নমুনা লেখক করিম"
+    }
+   ],
+   "publisher": "Sample Press",
+   "coverUrl": "/api/v1/public/shop/books/1830e4a5-2e16-4f29-8d7d-4bb2782a0c62/cover?v=1797181978965",
+   "price": {
+    "price": 220.0,
+    "listPrice": 220.0,
+    "discountPercent": 0,
+    "source": "LIST"
+   },
+   "availability": "LOW",
+   "stockLeft": 3,
+   "badges": [
+    "NEW",
+    "LOW"
+   ],
+   "own": false,
+   "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81"
+  },
+  {
+   "id": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+   "title": "The Code of Civil Procedure Explained",
+   "language": "BN",
+   "writers": [
+    {
+     "id": "48e9f39c-957f-4434-9925-5838c2258165",
+     "nameEn": "Sample Writer Karim",
+     "nameBn": "নমুনা লেখক করিম"
+    }
+   ],
+   "publisher": "SYMAM LAW",
+   "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover?v=1797182237710",
+   "price": {
+    "price": 560.0,
+    "listPrice": 650.0,
+    "discountPercent": 13,
+    "source": "SALE"
+   },
+   "availability": "IN_STOCK",
+   "badges": [
+    "NEW",
+    "BEST",
+    "SALE",
+    "OWN"
+   ],
+   "rating": {
+    "average": 5.0,
+    "count": 1
+   },
+   "own": true,
+   "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81"
+  }
+ ]
+}

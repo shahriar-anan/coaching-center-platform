@@ -9,7 +9,7 @@ import { shopSrc } from "@/lib/api/shop/client";
  * A book's cover in a 2:3 frame. Until a picture is uploaded it draws a cover from the title and writers, so a shelf never shows
  * holes. Give it a width; the height follows.
  */
-export function BookCover({ src, title, writers, className }: { src: string | null; title: string; writers?: string; className?: string }) {
+export function BookCover({ src, title, writers, className }: { src?: string | null; title: string; writers?: string; className?: string }) {
   const { t } = useLocale();
   return (
     <div className={cn("@container relative aspect-[2/3] w-full overflow-hidden rounded-control bg-band text-on-band shadow-elev-1", className)}>

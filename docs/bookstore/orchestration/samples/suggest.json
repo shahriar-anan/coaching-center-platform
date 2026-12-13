@@ -1,0 +1,30 @@
+{
+ "books": [
+  {
+   "id": "b251c8b3-9fc9-4b85-ba35-4da87cbf1c2f",
+   "title": "Constitution of Bangladesh Primer",
+   "writers": "Sample Writer Nasrin",
+   "coverUrl": "/api/v1/public/shop/books/b251c8b3-9fc9-4b85-ba35-4da87cbf1c2f/cover?v=1797181980483"
+  },
+  {
+   "id": "c0e916ee-503d-4417-9730-dde1024c64b4",
+   "title": "Bar Council Written Guide",
+   "writers": "Sample Writer Haque",
+   "coverUrl": "/api/v1/public/shop/books/c0e916ee-503d-4417-9730-dde1024c64b4/cover?v=1797182237710"
+  },
+  {
+   "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+   "title": "Bar Council MCQ Practice",
+   "writers": "Sample Writer Nasrin",
+   "coverUrl": "/api/v1/public/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710"
+  }
+ ],
+ "writers": [],
+ "categories": [
+  {
+   "id": "3c1190b9-32d3-4093-a29e-50fee41bde1f",
+   "titleEn": "Bar Council preparation",
+   "titleBn": "বার কাউন্সিল প্রস্তুতি"
+  }
+ ]
+}

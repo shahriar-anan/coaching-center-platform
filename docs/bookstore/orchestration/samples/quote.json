@@ -1,0 +1,28 @@
+{
+ "lines": [
+  {
+   "bookId": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+   "title": "The Code of Civil Procedure Explained",
+   "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover",
+   "unitPrice": 560.0,
+   "listPrice": 650.0,
+   "qty": 1,
+   "lineTotal": 560.0
+  },
+  {
+   "setId": "b10ba38b-b5ba-4151-81e3-e707bc1e62e9",
+   "title": "Bar Council set",
+   "unitPrice": 1050.0,
+   "listPrice": 1179.0,
+   "qty": 1,
+   "lineTotal": 1050.0
+  }
+ ],
+ "subtotal": 1610.0,
+ "listTotal": 1829.0,
+ "deliveryFee": 60,
+ "total": 1670.0,
+ "codAllowed": false,
+ "pickupAllowed": true,
+ "codBlockedReason": "TOO_MANY_OPEN"
+}

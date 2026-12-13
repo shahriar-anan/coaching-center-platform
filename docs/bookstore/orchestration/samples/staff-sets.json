@@ -1,0 +1,37 @@
+[
+ {
+  "id": "b10ba38b-b5ba-4151-81e3-e707bc1e62e9",
+  "titleEn": "Bar Council set",
+  "titleBn": "বার কাউন্সিল সেট",
+  "price": 1050.0,
+  "listTotal": 1230.0,
+  "save": 180.0,
+  "books": [
+   {
+    "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+    "title": "Bar Council MCQ Practice",
+    "coverUrl": "/api/v1/staff/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710"
+   },
+   {
+    "id": "c0e916ee-503d-4417-9730-dde1024c64b4",
+    "title": "Bar Council Written Guide",
+    "coverUrl": "/api/v1/staff/shop/books/c0e916ee-503d-4417-9730-dde1024c64b4/cover?v=1797182237710"
+   },
+   {
+    "id": "eb009cab-68bd-4123-9fb5-b75547e2fa28",
+    "title": "Viva Questions and Answers",
+    "coverUrl": "/api/v1/staff/shop/books/eb009cab-68bd-4123-9fb5-b75547e2fa28/cover?v=1797181979809"
+   }
+  ],
+  "available": true,
+  "descriptionEn": "Three books together.",
+  "descriptionBn": "তিনটি বই একসাথে।",
+  "status": "PUBLISHED",
+  "bookIds": [
+   "ee16ee43-794a-46ff-b160-1292a2780184",
+   "c0e916ee-503d-4417-9730-dde1024c64b4",
+   "eb009cab-68bd-4123-9fb5-b75547e2fa28"
+  ],
+  "position": 1
+ }
+]

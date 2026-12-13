@@ -1,0 +1,22 @@
+[
+ {
+  "id": "b6d2f697-c189-4bec-a777-c5b24cfbe858",
+  "orderNo": "BK-000019",
+  "createdAt": "2026-12-13T17:17:17.877536Z",
+  "status": "PLACED",
+  "total": 1670.0,
+  "due": 1670.0,
+  "itemCount": 2,
+  "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover"
+ },
+ {
+  "id": "1f9c6653-d953-4fa1-a464-f5690496a085",
+  "orderNo": "BK-000018",
+  "createdAt": "2026-12-13T17:17:17.794408Z",
+  "status": "CANCELLED",
+  "total": 1670.0,
+  "due": 1670.0,
+  "itemCount": 2,
+  "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover"
+ }
+]

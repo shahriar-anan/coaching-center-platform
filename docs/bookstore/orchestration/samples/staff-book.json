@@ -1,0 +1,48 @@
+{
+ "id": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+ "title": "The Code of Civil Procedure Explained",
+ "writers": "Sample Writer Karim",
+ "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81",
+ "status": "PUBLISHED",
+ "coverUrl": "/api/v1/staff/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover?v=1797182237710",
+ "listPrice": 650.0,
+ "price": {
+  "price": 560.0,
+  "listPrice": 650.0,
+  "discountPercent": 13,
+  "source": "SALE"
+ },
+ "stockQty": 50,
+ "manualInStock": false,
+ "availability": "IN_STOCK",
+ "sold30": 5,
+ "updatedAt": "2026-12-13T17:17:17.710546Z",
+ "language": "BN",
+ "writerIds": [
+  "48e9f39c-957f-4434-9925-5838c2258165"
+ ],
+ "tagIds": [
+  "de2931e7-c030-4eae-8826-a6c576a8d772"
+ ],
+ "publisher": "SYMAM LAW",
+ "edition": "2nd edition",
+ "publishedYear": 2026,
+ "updatedUpto": "December 2026",
+ "pages": 240,
+ "description": "<p>An invented sample book for testing the bookstore. It explains the subject chapter by chapter with worked examples and short practice questions.</p>",
+ "contents": "Introduction\nMain principles\nImportant sections\nPractice questions",
+ "aliases": "দেওয়ানি কার্যবিধি সহজ ভাষায়",
+ "salePrice": 560.0,
+ "weightGrams": 400,
+ "own": true,
+ "images": [
+  {
+   "id": "a54f59a8-b409-455a-9dd1-85faa40b2d1d",
+   "url": "/api/v1/staff/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/images/a54f59a8-b409-455a-9dd1-85faa40b2d1d"
+  }
+ ],
+ "sampleUrl": "/api/v1/staff/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/sample",
+ "sampleName": "sample.pdf",
+ "publishedAt": "2026-12-13T17:12:58.500999Z",
+ "createdAt": "2026-12-13T17:12:57.875934Z"
+}

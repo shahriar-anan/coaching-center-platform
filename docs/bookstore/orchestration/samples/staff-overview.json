@@ -1,0 +1,71 @@
+{
+ "sales": {
+  "today": {
+   "amount": 8230.0,
+   "orders": 5
+  },
+  "days7": {
+   "amount": 8230.0,
+   "orders": 5
+  },
+  "days30": {
+   "amount": 8230.0,
+   "orders": 5
+  }
+ },
+ "needAction": {
+  "placed": 2,
+  "toConfirmByPhone": 2,
+  "toPack": 0,
+  "toShip": 0,
+  "readyForPickup": 0
+ },
+ "codDue": 0,
+ "lowStock": [
+  {
+   "id": "1830e4a5-2e16-4f29-8d7d-4bb2782a0c62",
+   "title": "Limitation Act Handbook",
+   "status": "PUBLISHED",
+   "coverUrl": "/api/v1/public/shop/books/1830e4a5-2e16-4f29-8d7d-4bb2782a0c62/cover",
+   "stockQty": 3,
+   "manualInStock": false,
+   "availability": "LOW",
+   "sold30": 0
+  },
+  {
+   "id": "21517283-1eff-4d36-b90d-44c67c20e8dc",
+   "title": "Evidence Act Made Clear",
+   "status": "PUBLISHED",
+   "coverUrl": "/api/v1/public/shop/books/21517283-1eff-4d36-b90d-44c67c20e8dc/cover",
+   "stockQty": 0,
+   "manualInStock": false,
+   "availability": "OUT_OF_STOCK",
+   "sold30": 0
+  }
+ ],
+ "outOfStock": 1,
+ "topSellers": [
+  {
+   "book": {
+    "id": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+    "title": "The Code of Civil Procedure Explained",
+    "status": "PUBLISHED",
+    "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover",
+    "stockQty": 50,
+    "manualInStock": false,
+    "availability": "IN_STOCK",
+    "sold30": 7
+   },
+   "units": 7
+  }
+ ],
+ "searchMisses": [],
+ "waiting": [
+  {
+   "bookId": "21517283-1eff-4d36-b90d-44c67c20e8dc",
+   "title": "Evidence Act Made Clear",
+   "waiting": 1,
+   "availability": "OUT_OF_STOCK"
+  }
+ ]
+}

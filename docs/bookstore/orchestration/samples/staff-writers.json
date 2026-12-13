@@ -1,0 +1,16 @@
+[
+ {
+  "id": "c3ccb958-d6f2-449b-86f6-a9ddb66dd1e7",
+  "nameEn": "Sample Writer Haque",
+  "nameBn": "নমুনা লেখক হক",
+  "aboutEn": "An invented writer for testing.",
+  "books": 4
+ },
+ {
+  "id": "48e9f39c-957f-4434-9925-5838c2258165",
+  "nameEn": "Sample Writer Karim",
+  "nameBn": "নমুনা লেখক করিম",
+  "aboutEn": "An invented writer for testing.",
+  "books": 6
+ }
+]

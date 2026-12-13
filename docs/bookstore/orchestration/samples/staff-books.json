@@ -1,0 +1,47 @@
+{
+ "items": [
+  {
+   "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+   "title": "Bar Council MCQ Practice",
+   "writers": "Sample Writer Nasrin",
+   "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f",
+   "status": "PUBLISHED",
+   "coverUrl": "/api/v1/staff/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710",
+   "listPrice": 450.0,
+   "price": {
+    "price": 399.0,
+    "listPrice": 450.0,
+    "discountPercent": 11,
+    "source": "SALE"
+   },
+   "stockQty": 55,
+   "manualInStock": false,
+   "availability": "IN_STOCK",
+   "sold30": 0,
+   "updatedAt": "2026-12-13T17:17:17.710546Z"
+  },
+  {
+   "id": "c0e916ee-503d-4417-9730-dde1024c64b4",
+   "title": "Bar Council Written Guide",
+   "writers": "Sample Writer Haque",
+   "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f",
+   "status": "PUBLISHED",
+   "coverUrl": "/api/v1/staff/shop/books/c0e916ee-503d-4417-9730-dde1024c64b4/cover?v=1797182237710",
+   "listPrice": 520.0,
+   "price": {
+    "price": 520.0,
+    "listPrice": 520.0,
+    "discountPercent": 0,
+    "source": "LIST"
+   },
+   "stockQty": 30,
+   "manualInStock": false,
+   "availability": "IN_STOCK",
+   "sold30": 0,
+   "updatedAt": "2026-12-13T17:17:17.710546Z"
+  }
+ ],
+ "total": 15,
+ "page": 0,
+ "hasMore": false
+}
