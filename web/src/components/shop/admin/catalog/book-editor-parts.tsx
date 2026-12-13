@@ -337,6 +337,8 @@ export function BookAside({
 }) {
   const { t } = useLocale();
   const can: ShopCan = useShopCan();
+  // The server lets only a publisher save a published book, so the others see it read-only.
+  const lockedPublished = book?.status === "PUBLISHED" && !can.publish;
   const coverUrl = useStaffImageUrl(book?.coverUrl);
   const today = useMemo(() => dhakaToday(), []);
   const price = previewPrice(form, today);
@@ -376,7 +378,8 @@ export function BookAside({
       </div>
 
       <div className="grid gap-2">
-        {can.edit ? (
+        {lockedPublished ? <p className="text-meta text-muted">{t("shopCatalogAdmin.editor.publishedReadOnly")}</p> : null}
+        {can.edit && !lockedPublished ? (
           <Button type="submit" form="book-form" loading={saving} disabled={!dirty && book !== null}>
             {t("shopCatalogAdmin.common.save")}
           </Button>

@@ -164,7 +164,12 @@ public class ShopStaffOrders {
 		List<ShopBulkResult.Refused> refused = new ArrayList<>();
 		for (UUID id : input.ids().stream().distinct().toList()) {
 			try {
-				tx.act(id, new ShopOrderAction(input.action(), input.courierId(), null, null, null, null, null, null), actor);
+				if ("SHIP".equals(input.action())) {
+					tx.bulkShip(id, input.courierId(), actor);
+				}
+				else {
+					tx.act(id, new ShopOrderAction(input.action(), input.courierId(), null, null, null, null, null, null), actor);
+				}
 				changed++;
 			}
 			catch (ApiException exception) {

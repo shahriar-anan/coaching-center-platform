@@ -275,7 +275,13 @@ function SetEditorView({ set, title }: { set: StaffSet | null; title: string }) 
         <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("shopCatalogAdmin.sets.price")} required error={shown.price}>
-              <NumberInput min={0} value={form.price} onChange={(event) => setField("price", event.target.value)} invalid={Boolean(shown.price)} />
+              <NumberInput
+                min={0}
+                value={form.price}
+                onChange={(event) => setField("price", event.target.value)}
+                invalid={Boolean(shown.price)}
+                disabled={set?.status === "PUBLISHED" && !can.money}
+              />
             </Field>
             <div className="grid content-start gap-1 text-label">
               {listTotal != null ? (

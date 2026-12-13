@@ -172,6 +172,7 @@ const shopCatalogAdmin = {
     salePriceHint: "Leave blank for no sale. The sale shows only while its dates hold.",
     studentPrice: "Student price",
     studentPriceHint: "For students with an active course or admission. Turned on in settings.",
+    publishedReadOnly: "This book is published, so only the Master Admin can change it.",
     priceLockedPublished: "Only the Master Admin can change the prices of a published book.",
     studentLocked: "Only the Master Admin can change the student price.",
     countStock: "Count this book's stock",

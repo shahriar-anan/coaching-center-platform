@@ -103,6 +103,17 @@ class ShopStaffOrderTx {
 		audit.record("SHOP_ORDER_" + input.kind(), "SHOP_ORDER", orderId);
 	}
 
+	/**
+	 * The bulk ship: only a packed order is shipped. The single step also changes the courier of a shipped order, which a bulk ship must
+	 * not do quietly to every shipped order in the selection.
+	 */
+	@Transactional
+	void bulkShip(UUID orderId, UUID courierId, UUID actorId) {
+		Facts facts = facts(orderId).orElseThrow(ShopSupport::notFound);
+		requireStatus(facts, PACKED);
+		act(orderId, new ShopOrderAction("SHIP", courierId, null, null, null, null, null, null), actorId);
+	}
+
 	private void confirm(UUID id, Facts facts, UUID actor, Instant now) {
 		requireStatus(facts, PLACED);
 		Map<UUID, Integer> need = orders.stockNeeds(id);

@@ -45,7 +45,7 @@ public class ShopReviewService {
 			insert into shop_reviews (id, book_id, user_id, rating, body, status, featured, created_at, updated_at)
 			values (?, ?, ?, ?, ?, ?, false, now(), now())
 			on conflict (book_id, user_id) do update set rating = excluded.rating, body = excluded.body,
-			    status = excluded.status, featured = false, updated_at = now()
+			    status = case when shop_reviews.status = 'HIDDEN' then 'HIDDEN' else excluded.status end, featured = false, updated_at = now()
 			""";
 
 	private final JdbcTemplate jdbc;
@@ -119,11 +119,12 @@ public class ShopReviewService {
 		return own(bookId, me);
 	}
 
-	/** Deletes the caller's own review of a book. Nothing to delete is not an error. */
+	/** Deletes the caller's own review of a book, unless the staff hid it. Nothing to delete is not an error. */
 	@Transactional
 	public void deleteOwn(UUID bookId) {
 		UUID me = ShopSupport.actorId();
-		jdbc.update("delete from shop_reviews where book_id = ? and user_id = ?", bookId, me);
+		// A review the staff hid stays, so deleting and writing again cannot bring it back past the moderation.
+		jdbc.update("delete from shop_reviews where book_id = ? and user_id = ? and status <> 'HIDDEN'", bookId, me);
 	}
 
 	/** Whether a book's reviews are open to the caller: OFF, SIGN_IN, NOT_BUYER or YES. */

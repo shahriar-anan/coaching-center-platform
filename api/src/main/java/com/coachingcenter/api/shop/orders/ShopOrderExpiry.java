@@ -28,7 +28,7 @@ class ShopOrderExpiry {
 		this.clock = clock;
 	}
 
-	@Scheduled(cron = "0 5 0 * * *", zone = "Asia/Dhaka")
+	@Scheduled(cron = "0 5 * * * *", zone = "Asia/Dhaka")
 	public void daily() {
 		if (!shopSwitch.isEnabled()) {
 			return;

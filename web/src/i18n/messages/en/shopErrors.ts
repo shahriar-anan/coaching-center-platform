@@ -10,6 +10,7 @@ const shopErrors = {
   emptyCart: "Your cart is empty.",
   codDisabled: "Cash on delivery isn't available right now.",
   codBlocked: "Cash on delivery isn't available for this account. Please pay online.",
+  paymentUnavailable: "Online payment isn't available right now. Please try again later, or choose cash on delivery or pickup.",
   codTooManyOpen: "You already have cash-on-delivery orders on the way. Please pay online, or wait until they arrive.",
   pickupDisabled: "Pickup at the centre isn't available right now.",
   deliveryArea: "The delivery area doesn't match the address. Inside Rajshahi is for Rajshahi district only.",

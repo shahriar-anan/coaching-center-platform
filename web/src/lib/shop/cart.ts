@@ -23,7 +23,7 @@ export function sameItem(a: CartItem, b: CartItem): boolean {
 }
 
 function clampQty(qty: number): number {
-  return Math.min(MAX_QTY, Math.max(1, Math.floor(qty)));
+  return Number.isFinite(qty) ? Math.min(MAX_QTY, Math.max(1, Math.floor(qty))) : 1;
 }
 
 function parse(text: string | null): CartItem[] {

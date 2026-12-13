@@ -91,6 +91,9 @@ describe("staff book editor", () => {
     expect(listPrice).toBeDisabled();
     expect(screen.getByText("Only the Master Admin can change the prices of a published book.")).toBeInTheDocument();
     expect(screen.getByLabelText(/^Student price/)).toBeDisabled();
+    // The server refuses any save of a published book without the publish right, so there is no Save button.
+    expect(screen.getByText("This book is published, so only the Master Admin can change it.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
 
   it("the Master Admin can change the prices of a published book", async () => {

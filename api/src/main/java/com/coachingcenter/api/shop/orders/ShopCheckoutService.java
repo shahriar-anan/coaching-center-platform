@@ -105,8 +105,9 @@ public class ShopCheckoutService {
 		boolean online = ShopOrderKinds.ONLINE.equals(payment);
 		boolean advance = ShopOrderKinds.COD.equals(payment) && values.codAdvance() && fee.signum() > 0;
 		boolean payNow = online || advance;
+		// No gateway at all: refuse before any order is made. A 503 from the checkout then always means the order exists.
 		if (payNow && gateways.getIfAvailable() == null) {
-			throw ShopOrderTx.unavailable();
+			throw ShopErrors.refuse("paymentUnavailable");
 		}
 		String status = payNow ? ShopOrderTx.AWAITING : ShopOrderTx.PLACED;
 		String purpose = online ? ShopOrderTx.FULL : (advance ? ShopOrderTx.DELIVERY_FEE : null);
@@ -123,7 +124,7 @@ public class ShopCheckoutService {
 	/** A new payment try for an order that still awaits payment: the order's own phone is used, as at checkout. */
 	public ShopOrderStarted pay(UUID userId, UUID orderId) {
 		if (gateways.getIfAvailable() == null) {
-			throw ShopOrderTx.unavailable();
+			throw ShopErrors.refuse("paymentUnavailable");
 		}
 		ShopOrderTx.Placed placed = tx.retry(userId, orderId, clock.instant());
 		String payPhone = phones.phoneForPayment(userId, placed.phone());
