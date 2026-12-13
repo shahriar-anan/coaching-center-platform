@@ -20,6 +20,7 @@ import com.coachingcenter.api.shop.store.StoreViews.BookPage;
 import com.coachingcenter.api.shop.store.StoreViews.NamedCount;
 import com.coachingcenter.api.shop.store.StoreViews.Related;
 import com.coachingcenter.api.shop.store.StoreViews.SetDetail;
+import com.coachingcenter.api.shop.store.StoreViews.ShopHome;
 import com.coachingcenter.api.shop.store.StoreViews.ShopInfo;
 import com.coachingcenter.api.shop.store.StoreViews.Suggestions;
 import com.coachingcenter.api.shop.store.StoreViews.WriterPage;
@@ -35,12 +36,26 @@ public class PublicStoreController {
 
 	private final BookPublicService catalogue;
 
+	private final StorefrontService storefront;
+
 	private final ShopPricing pricing;
 
-	public PublicStoreController(BookBrowse browse, BookPublicService catalogue, ShopPricing pricing) {
+	public PublicStoreController(BookBrowse browse, BookPublicService catalogue, StorefrontService storefront,
+			ShopPricing pricing) {
 		this.browse = browse;
 		this.catalogue = catalogue;
+		this.storefront = storefront;
 		this.pricing = pricing;
+	}
+
+	@GetMapping("/api/v1/public/shop/home")
+	public ShopHome home() {
+		return storefront.home(context());
+	}
+
+	@GetMapping("/api/v1/public/shop/banners/{id}/image")
+	public ResponseEntity<InputStreamResource> bannerImage(@PathVariable UUID id) {
+		return storefront.bannerImage(id);
 	}
 
 	@GetMapping("/api/v1/public/shop/books")

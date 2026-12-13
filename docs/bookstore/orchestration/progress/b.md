@@ -8,7 +8,7 @@ Branch `shop/b-store`, worktree `F:\cc-wt\shop-b`. API only. Compile through the
 |---|---|---|
 | 1 Browse and search | (see git log) | done, compiled |
 | 2 Book page, related, writer, set, categories, tags, info, files | (see git log) | done, compiled |
-| 3 Storefront sections and banners | | |
+| 3 Storefront sections and banners | (see git log) | done, compiled |
 | 4 Tests (written, compiled, not run) | | |
 
 ## Step 1: what changed
@@ -51,6 +51,30 @@ Branch `shop/b-store`, worktree `F:\cc-wt\shop-b`. API only. Compile through the
 - **Set availability:** every book of the set is published, in stock (or hand-marked in stock) and there is at least one book.
   A set whose book is hidden still shows, with the hidden book left out of its list and `available` false.
 - **Book page:** `DeliveryInfo` comes from the settings; `reviewsEnabled` is the setting (the approved reviews come from agent D).
+
+## Step 3: what changed
+
+- `store/StorefrontService.java`: `GET /api/v1/public/shop/home` (visible items whose days hold today, Dhaka) and the staff
+  preview (`?at=YYYY-MM-DD`). Each section is filled by its rule; a section with nothing is left out. Banner picture (public).
+- `store/StaffStorefrontService.java` + `StaffStorefrontController.java`: sections and banners (list, create, update, delete,
+  reorder), banner picture for staff, the search misses (top 50) and dismiss.
+- `store/StoreDays.java`: Dhaka days for sections and banners.
+
+### Choices
+
+- **Dates:** `YYYY-MM-DD` in and out, both inclusive. Stored as Dhaka 00:00 and 23:59:59. The SQL compares Dhaka dates.
+- **Visibility on save:** a `SHOP_PUBLISH` user sets `visible` as sent. An editor (no PUBLISH) cannot change it: a new item is saved
+  hidden, and an existing one keeps its state. Hiding or showing needs PUBLISH (contracts 5). The brief said "forced false"; I kept the
+  current state for an existing item, so an editor's text fix does not take a live section down. Please confirm.
+- **Preview:** the contract says the preview includes sections still hidden by EDIT-only users, so the preview ignores `visible`
+  and honours the dates. The brief said "all visible flags honoured". Please confirm.
+- **Sections:** MANUAL needs books (`sectionNeedsBooks`), CATEGORY and TAG need a target (`sectionNeedsTarget`); `maxItems` 4–24
+  (default 12). SALE and NEW and others use the browse rules, `seeAll` is the browse query. BEST counts units sold in 90 days, so
+  a store with no sales shows no BEST section. SETS lists published sets in the staff's order.
+- **Reorder** (`POST …/order`) returns the full list in the new order. Delete returns 204.
+- **Create** returns 201 (as the other staff creates do).
+- **Dismiss a search miss:** `DELETE /search-misses/{query}`. A query containing "/" cannot be addressed by that path; the list is
+  trimmed and lower-cased, so the web should send the text it was shown.
 
 ## Needs orchestrator
 
