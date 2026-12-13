@@ -162,6 +162,7 @@ public class ShopBookService {
 		if (clean.stockCounted() && old.stockQty() == null) {
 			startCount(id, clean, actor);
 		}
+		stock.settleLowStock(id);
 		BookRaw after = queries.raw(id);
 		if (!wasBuyable && buyable(after.status(), after.stockQty(), after.manualInStock())) {
 			restock.bookAvailable(id);

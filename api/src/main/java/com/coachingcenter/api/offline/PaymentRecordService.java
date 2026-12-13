@@ -31,6 +31,7 @@ import com.coachingcenter.api.exams.InstallmentPlanService;
 import com.coachingcenter.api.lms.money.LmsOfficeService;
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -451,7 +452,7 @@ public class PaymentRecordService {
 			Map<String, Object> payload = payload(kind, paymentId, after.amount(), null);
 			for (UUID master : jdbc.queryForList(MASTER_ADMINS, UUID.class)) {
 				staff.notify(master, StaffNotificationKind.PAYMENT_EDIT_PENDING, payload, PAGE_LINK + "?tab=waiting",
-						"PAYMENT_EDIT_PENDING:" + id + ":" + master);
+						"PAYMENT_EDIT_PENDING:" + id + ":" + master, StaffTasks.paymentEdit(id));
 			}
 		}
 		return edit(id);
@@ -472,6 +473,7 @@ public class PaymentRecordService {
 		jdbc.update("update payment_edits set status = 'FINALIZED', decided_by = ?, decided_at = ? where id = ?", actorId,
 				Timestamp.from(clock.instant()), editId);
 		audit.record(AuditRecorder.PAYMENT_EDIT_FINALIZED, AuditRecorder.PAYMENT_EDIT_ENTITY, editId);
+		staff.complete(StaffTasks.paymentEdit(editId));
 		staff.notify((UUID) row.get("requested_by"), StaffNotificationKind.PAYMENT_EDIT_FINALIZED, payload(kind, paymentId, after.amount(),
 				null), PAGE_LINK, "PAYMENT_EDIT_FINALIZED:" + editId);
 		return edit(editId);
@@ -488,6 +490,7 @@ public class PaymentRecordService {
 		jdbc.update("update payment_edits set status = 'REJECTED', decided_by = ?, decided_at = ?, decision_reason = ? where id = ?",
 				actorId, Timestamp.from(clock.instant()), reason, editId);
 		audit.record(AuditRecorder.PAYMENT_EDIT_REJECTED, AuditRecorder.PAYMENT_EDIT_ENTITY, editId);
+		staff.complete(StaffTasks.paymentEdit(editId));
 		String kind = (String) row.get("kind");
 		UUID paymentId = (UUID) row.get("payment_id");
 		Values after = values(json.readTree(String.valueOf(row.get("after_values"))));

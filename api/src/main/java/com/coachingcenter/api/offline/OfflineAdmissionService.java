@@ -27,6 +27,7 @@ import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.common.error.FieldErrorDetail;
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 import com.coachingcenter.api.users.AccountService;
 import com.coachingcenter.api.users.StudentPhotoRepository;
 import com.coachingcenter.api.users.StudentProfile;
@@ -487,7 +488,8 @@ public class OfflineAdmissionService {
 		String link = "/staff/admissions/" + admission.getId();
 		for (UUID recipient : recipients) {
 			notices.notify(recipient, kind, Map.of("personName", name), link,
-					kind.name() + ":" + admission.getId() + ":" + admission.getSubmitCount() + ":" + recipient);
+					kind.name() + ":" + admission.getId() + ":" + admission.getSubmitCount() + ":" + recipient,
+					StaffTasks.admissionReview(admission.getId()));
 		}
 	}
 

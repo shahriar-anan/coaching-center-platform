@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,12 +46,15 @@ public class StaffNotificationService {
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
 	private static final String SELECT = """
-			select n.id, n.kind, n.payload, n.link, n.created_at, n.read_at
+			select n.id, n.kind, n.payload, n.link, n.created_at, n.read_at,
+			  (n.task_key is not null and n.done_at is null) as needs_action
 			from staff_notifications n
 			where n.recipient_id = :me
 			""";
 
 	private static final String UNREAD = " and n.read_at is null";
+
+	private static final String NEEDS_ACTION = " and n.task_key is not null and n.done_at is null";
 
 	private final NamedParameterJdbcTemplate jdbc;
 
@@ -66,16 +70,17 @@ public class StaffNotificationService {
 
 	/**
 	 * One page of the caller's notifications, newest first. {@code unreadOnly} keeps only the unread ones. {@code group} limits
-	 * the page to one tab; null means every notification (plan section 7).
+	 * the page to one area; null means every notification. {@code needsAction} keeps only the tasks nobody has finished yet.
 	 */
 	@Transactional(readOnly = true)
-	public Page<NotificationView> list(UUID me, boolean unreadOnly, StaffNotificationGroup group, int page, int size) {
+	public Page<NotificationView> list(UUID me, boolean unreadOnly, boolean needsAction, StaffNotificationGroup group, int page,
+			int size) {
 		int pageSize = size < 1 ? DEFAULT_SIZE : Math.min(size, MAX_SIZE);
 		int pageNumber = Math.max(page, 0);
 		MapSqlParameterSource params = new MapSqlParameterSource("me", me)
 			.addValue("limit", pageSize)
 			.addValue("offset", (long) pageNumber * pageSize);
-		String filter = (unreadOnly ? UNREAD : "") + groupClause(group, params);
+		String filter = (unreadOnly ? UNREAD : "") + (needsAction ? NEEDS_ACTION : "") + groupClause(group, params);
 		Long total = jdbc.queryForObject("select count(*) from staff_notifications n where n.recipient_id = :me" + filter,
 				params, Long.class);
 		List<NotificationView> rows = jdbc.query(
@@ -85,8 +90,9 @@ public class StaffNotificationService {
 	}
 
 	/**
-	 * How many of the caller's notifications are unread: the bell's number in {@code count}, and the same number split by tab in
-	 * {@code byGroup}, so the two always add up.
+	 * How many of the caller's notifications are unread: the bell's number in {@code count}, and the same number split by area in
+	 * {@code byGroup}, so the two always add up. {@code needsAction} counts the open tasks, and {@code tabs} names the areas the
+	 * caller has any notification in.
 	 */
 	@Transactional(readOnly = true)
 	public UnreadCount unreadCount(UUID me) {
@@ -96,14 +102,15 @@ public class StaffNotificationService {
 		}
 		jdbc.query("select n.kind, count(*) as total from staff_notifications n where n.recipient_id = :me" + UNREAD
 				+ " group by n.kind", new MapSqlParameterSource("me", me), (RowCallbackHandler) rs -> byGroup.merge(
-						groupOf(rs.getString("kind")).name(), rs.getInt("total"), Integer::sum));
+						StaffNotificationGroup.of(rs.getString("kind")).name(), rs.getInt("total"), Integer::sum));
 		int count = byGroup.values().stream().mapToInt(Integer::intValue).sum();
-		return new UnreadCount(count, byGroup);
-	}
-
-	/** The tab a stored kind sits under. */
-	private static StaffNotificationGroup groupOf(String kind) {
-		return StaffNotificationGroup.isInstallment(kind) ? StaffNotificationGroup.INSTALLMENT : StaffNotificationGroup.OTHER;
+		MapSqlParameterSource params = new MapSqlParameterSource("me", me);
+		Integer open = jdbc.queryForObject("select count(*) from staff_notifications n where n.recipient_id = :me" + NEEDS_ACTION,
+				params, Integer.class);
+		List<String> kinds = jdbc.queryForList("select distinct n.kind from staff_notifications n where n.recipient_id = :me", params,
+				String.class);
+		List<String> tabs = kinds.stream().map(StaffNotificationGroup::of).distinct().sorted().map(Enum::name).toList();
+		return new UnreadCount(count, byGroup, open == null ? 0 : open, tabs);
 	}
 
 	/** The kind condition for one tab, or nothing for every notification. */
@@ -111,8 +118,13 @@ public class StaffNotificationService {
 		if (group == null) {
 			return "";
 		}
-		params.addValue("groupKinds", StaffNotificationGroup.installmentKinds());
-		return " and n.kind " + (group == StaffNotificationGroup.INSTALLMENT ? "in" : "not in") + " (:groupKinds)";
+		if (group == StaffNotificationGroup.OTHER) {
+			// Whatever no area claims.
+			params.addValue("groupKinds", Arrays.stream(StaffNotificationKind.values()).map(Enum::name).toList());
+			return " and n.kind not in (:groupKinds)";
+		}
+		params.addValue("groupKinds", group.kinds());
+		return " and n.kind in (:groupKinds)";
 	}
 
 	/** Marks one of the caller's notifications read. The first read time is kept. Another person's row is not found. */
@@ -141,7 +153,8 @@ public class StaffNotificationService {
 		Timestamp readAt = rs.getTimestamp("read_at");
 		return new NotificationView(rs.getObject("id", UUID.class), rs.getString("kind"),
 				json.readTree(rs.getString("payload")), rs.getString("link"),
-				format(rs.getTimestamp("created_at").toInstant()), readAt == null ? null : format(readAt.toInstant()));
+				format(rs.getTimestamp("created_at").toInstant()), readAt == null ? null : format(readAt.toInstant()),
+				rs.getBoolean("needs_action"));
 	}
 
 	private static String format(Instant instant) {
@@ -152,11 +165,15 @@ public class StaffNotificationService {
 	 * One notification as the bell and the list show it. {@code kind} is a {@link StaffNotificationKind} name; {@code payload}
 	 * holds the values its text needs; {@code readAt} is null while unread.
 	 */
-	public record NotificationView(UUID id, String kind, JsonNode payload, String link, String createdAt, String readAt) {
+	public record NotificationView(UUID id, String kind, JsonNode payload, String link, String createdAt, String readAt,
+			boolean needsAction) {
 	}
 
-	/** {@code count} is every unread notification; {@code byGroup} counts them per tab, keyed by {@link StaffNotificationGroup}. */
-	public record UnreadCount(int count, Map<String, Integer> byGroup) {
+	/**
+	 * {@code count} is every unread notification; {@code byGroup} counts them per area, keyed by {@link StaffNotificationGroup}.
+	 * {@code needsAction} is the number of open tasks; {@code tabs} the areas to show a tab for.
+	 */
+	public record UnreadCount(int count, Map<String, Integer> byGroup, int needsAction, List<String> tabs) {
 	}
 
 }

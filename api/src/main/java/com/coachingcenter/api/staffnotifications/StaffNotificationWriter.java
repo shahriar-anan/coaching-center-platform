@@ -45,8 +45,8 @@ public class StaffNotificationWriter {
 	private static final String[] SENSITIVE_KEYS = { "account", "bank", "routing", "wallet", "iban", "card", "password" };
 
 	private static final String INSERT = """
-			insert into staff_notifications (id, recipient_id, kind, payload, link, created_at, dedupe_key)
-			select ?, u.id, ?, cast(? as jsonb), ?, ?, ?
+			insert into staff_notifications (id, recipient_id, kind, payload, link, created_at, dedupe_key, task_key)
+			select ?, u.id, ?, cast(? as jsonb), ?, ?, ?, ?
 			from users u
 			where u.id = ? and u.role in ('MASTER_ADMIN', 'SYSTEM_ADMIN', 'INSTRUCTOR')
 			  and u.status = 'ACTIVE' and u.deleted_at is null
@@ -90,6 +90,13 @@ public class StaffNotificationWriter {
 	 */
 	@Transactional
 	public boolean notify(UUID recipientId, StaffNotificationKind kind, Map<String, ?> payload, String link, String dedupeKey) {
+		return notify(recipientId, kind, payload, link, dedupeKey, null);
+	}
+
+	/** As above, for a task that any one staff member may finish: {@code taskKey} is one of {@link StaffTasks}. */
+	@Transactional
+	public boolean notify(UUID recipientId, StaffNotificationKind kind, Map<String, ?> payload, String link, String dedupeKey,
+			String taskKey) {
 		if (recipientId == null || kind == null) {
 			throw new IllegalArgumentException("A staff notification needs a recipient and a kind.");
 		}
@@ -98,7 +105,18 @@ public class StaffNotificationWriter {
 		Map<String, Object> values = checkPayload(payload);
 		String payloadJson = json.writeValueAsString(values);
 		return jdbc.update(INSERT, UUID.randomUUID(), kind.name(), payloadJson, link, Timestamp.from(clock.instant()),
-				dedupeKey, recipientId) == 1;
+				dedupeKey, taskKey, recipientId) == 1;
+	}
+
+	/**
+	 * Marks a task finished for everyone who was told about it: the notifications get {@code done_at} and are marked read.
+	 * A task nobody was told about changes nothing.
+	 */
+	@Transactional
+	public void complete(String taskKey) {
+		Timestamp now = Timestamp.from(clock.instant());
+		jdbc.update("update staff_notifications set done_at = ?, read_at = coalesce(read_at, ?) where task_key = ? and done_at is null",
+				now, now, taskKey);
 	}
 
 	/** A staff page path: starts with {@code /staff}, uses plain path characters, and is at most 300 characters. */

@@ -25,6 +25,19 @@ class NoticeGroupTest {
 	}
 
 	@Test
+	void coursesOfflineAndBooksHaveTheirOwnTabs() {
+		assertThat(NoticeGroup.of("COURSE_ENROLLED")).isEqualTo(NoticeGroup.COURSES);
+		assertThat(NoticeGroup.of("COURSE_NEW_ITEM")).isEqualTo(NoticeGroup.COURSES);
+		assertThat(NoticeGroup.of("COURSE_ANNOUNCEMENT")).isEqualTo(NoticeGroup.ANNOUNCEMENTS);
+		assertThat(NoticeGroup.of("ADMISSION_APPROVED")).isEqualTo(NoticeGroup.OFFLINE);
+		assertThat(NoticeGroup.of("OFFLINE_FEE_OVERDUE")).isEqualTo(NoticeGroup.OFFLINE);
+		assertThat(NoticeGroup.of("BATCH_ROUTINE_UPDATED")).isEqualTo(NoticeGroup.OFFLINE);
+		assertThat(NoticeGroup.of("BOOK_ORDER_SHIPPED")).isEqualTo(NoticeGroup.BOOKS);
+		assertThat(NoticeGroup.of("BOOK_BACK_IN_STOCK")).isEqualTo(NoticeGroup.BOOKS);
+		assertThat(NoticeGroup.of("INSTALLMENT_OVERDUE")).isEqualTo(NoticeGroup.EXAMS);
+	}
+
+	@Test
 	void aKindNotMappedYetFallsBackToExams() {
 		assertThat(NoticeGroup.of("SOME_FUTURE_KIND")).isEqualTo(NoticeGroup.EXAMS);
 	}
@@ -34,8 +47,11 @@ class NoticeGroupTest {
 		assertThat(NoticeGroup.RESULTS.kinds()).containsExactlyInAnyOrder("MCQ_SCORE", "WRITTEN_RESULT", "OFFLINE_RESULT_PUBLISHED",
 				"OFFLINE_RESULT_UPDATED");
 		assertThat(NoticeGroup.ANNOUNCEMENTS.kinds()).containsExactlyInAnyOrder("ANNOUNCEMENT", "COURSE_ANNOUNCEMENT");
-		assertThat(NoticeGroup.EXAMS.kinds()).containsExactlyInAnyOrder("MCQ_SCORE", "WRITTEN_RESULT", "OFFLINE_RESULT_PUBLISHED",
-				"OFFLINE_RESULT_UPDATED", "ANNOUNCEMENT", "COURSE_ANNOUNCEMENT");
+		for (NoticeGroup group : NoticeGroup.values()) {
+			if (group != NoticeGroup.EXAMS) {
+				assertThat(NoticeGroup.EXAMS.kinds()).containsAll(group.kinds());
+			}
+		}
 	}
 
 	@Test

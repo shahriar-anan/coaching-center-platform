@@ -70,8 +70,8 @@ class InstallmentNoticesTest {
 		assertThat(StaffNotificationGroup.parse(null)).isNull();
 		assertThat(StaffNotificationGroup.parse("  ")).isNull();
 		assertThat(StaffNotificationGroup.parse(" installment ")).isEqualTo(StaffNotificationGroup.INSTALLMENT);
-		assertThat(StaffNotificationGroup.isInstallment("INSTALLMENT_OVERDUE")).isTrue();
-		assertThat(StaffNotificationGroup.isInstallment("PAYOUT_ACCOUNT_CHANGED")).isFalse();
+		assertThat(StaffNotificationGroup.of("INSTALLMENT_OVERDUE")).isEqualTo(StaffNotificationGroup.INSTALLMENT);
+		assertThat(StaffNotificationGroup.of("PAYOUT_ACCOUNT_CHANGED")).isEqualTo(StaffNotificationGroup.PAY);
 		assertThatThrownBy(() -> StaffNotificationGroup.parse("bogus")).isInstanceOf(ApiException.class);
 	}
 

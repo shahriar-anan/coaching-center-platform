@@ -24,6 +24,7 @@ import com.coachingcenter.api.lms.LmsNotices;
 import com.coachingcenter.api.lms.LmsStanding;
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 /**
  * The course notices and mail (contracts section 7, plan section 12). This is the implementation of {@link LmsNotices} that the course
@@ -222,7 +223,7 @@ public class LmsNoticeWriter implements LmsNotices {
 		recipients.addAll(guard.instructorUsers(courseId));
 		for (UUID recipient : recipients) {
 			staff.notify(recipient, StaffNotificationKind.COURSE_QUESTION, payload, "/staff/courses/" + courseId,
-					"COURSE_QUESTION:" + recipient + ":" + questionId);
+					"COURSE_QUESTION:" + recipient + ":" + questionId, StaffTasks.courseQuestion(questionId));
 		}
 	}
 
@@ -265,7 +266,8 @@ public class LmsNoticeWriter implements LmsNotices {
 		Map<String, Object> payload = coursePayload((String) rows.get(0).get("title_en"), (String) rows.get(0).get("title_bn"), "", "");
 		for (UUID master : jdbc.queryForList(STAFF_SQL, UUID.class, "MASTER_ADMIN")) {
 			staff.notify(master, StaffNotificationKind.COURSE_CHANGES_WAITING, payload, "/staff/courses/" + courseId,
-					"COURSE_CHANGES_WAITING:" + master + ":" + courseId + ":" + revision);
+					"COURSE_CHANGES_WAITING:" + master + ":" + courseId + ":" + revision,
+					StaffTasks.courseChanges(courseId));
 		}
 	}
 
@@ -293,7 +295,8 @@ public class LmsNoticeWriter implements LmsNotices {
 		payload.put("amount", (BigDecimal) row.get("amount"));
 		for (UUID master : jdbc.queryForList(STAFF_SQL, UUID.class, "MASTER_ADMIN")) {
 			staff.notify(master, StaffNotificationKind.COURSE_PAYMENT_TO_REVIEW, payload,
-					"/staff/courses/" + courseId + "/students/" + studentId, "COURSE_PAYMENT_TO_REVIEW:" + master + ":" + paymentId);
+					"/staff/courses/" + courseId + "/students/" + studentId, "COURSE_PAYMENT_TO_REVIEW:" + master + ":" + paymentId,
+					StaffTasks.coursePayment(paymentId));
 		}
 	}
 

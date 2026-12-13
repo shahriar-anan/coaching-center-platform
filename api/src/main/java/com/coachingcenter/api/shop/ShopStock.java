@@ -10,6 +10,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.coachingcenter.api.staffnotifications.StaffTasks;
+
 /**
  * A book's stock. A book either has a count ({@code stock_qty}) or a manual in/out flag. Every change of a count goes through
  * {@link #move}, which locks the book, refuses going below zero and writes a {@code shop_stock_moves} row.
@@ -92,6 +94,20 @@ public class ShopStock {
 		int low = level == null ? settings.get().lowStockDefault() : level;
 		if (after <= low && before > low) {
 			notices.lowStock(bookId, after);
+		}
+		else if (after > low) {
+			notices.done(StaffTasks.bookStock(bookId));
+		}
+	}
+
+	/** Clears the low-stock task when an edit leaves the book without a count, or with a count above its low level. */
+	@Transactional
+	public void settleLowStock(UUID bookId) {
+		Integer low = jdbc.queryForObject(
+				"select count(*) from shop_books where id = ? and stock_qty is not null and stock_qty <= coalesce(low_stock_level, ?)",
+				Integer.class, bookId, settings.get().lowStockDefault());
+		if (low == null || low == 0) {
+			notices.done(StaffTasks.bookStock(bookId));
 		}
 	}
 

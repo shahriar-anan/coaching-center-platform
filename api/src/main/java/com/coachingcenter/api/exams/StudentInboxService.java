@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -98,6 +99,19 @@ public class StudentInboxService {
 
 	private final Clock clock;
 
+	/** The areas the student has records in. An order still waiting for its payment, or expired, is not business yet. */
+	private static final String BUSINESS = """
+			select 'EXAMS' where exists (select 1 from exam_module_purchases where student_id = :me)
+			  or exists (select 1 from live_exam_grants where student_id = :me)
+			  or exists (select 1 from live_exam_participants where student_id = :me)
+			union all
+			select 'COURSES' where exists (select 1 from lms_enrolments where student_id = :me and revoked_at is null)
+			union all
+			select 'OFFLINE' where exists (select 1 from offline_admissions where student_id = :me and deleted_at is null)
+			union all
+			select 'BOOKS' where exists (select 1 from shop_orders where user_id = :me and status not in ('AWAITING_PAYMENT', 'EXPIRED'))
+			""";
+
 	StudentInboxService(JdbcTemplate jdbc, Clock clock) {
 		this.jdbc = new NamedParameterJdbcTemplate(jdbc);
 		this.clock = clock;
@@ -129,7 +143,20 @@ public class StudentInboxService {
 					byGroup.merge(NoticeGroup.of(rs.getString("kind")).name(), rs.getInt("total"), Integer::sum);
 				});
 		int count = byGroup.values().stream().mapToInt(Integer::intValue).sum();
-		return new UnreadCounts(count, byGroup);
+		return new UnreadCounts(count, byGroup, tabs(studentId));
+	}
+
+	/**
+	 * The areas this student has business with, so only their tabs show: what they bought, enrolled in, applied for or ordered,
+	 * plus any area they have a notice in (results and announcements come only as notices).
+	 */
+	private List<String> tabs(UUID studentId) {
+		MapSqlParameterSource params = new MapSqlParameterSource("me", studentId);
+		Set<NoticeGroup> areas = EnumSet.noneOf(NoticeGroup.class);
+		jdbc.queryForList("select distinct n.kind " + FROM, params, String.class)
+			.forEach(kind -> areas.add(NoticeGroup.of(kind)));
+		jdbc.queryForList(BUSINESS, params, String.class).forEach(name -> areas.add(NoticeGroup.valueOf(name)));
+		return areas.stream().map(Enum::name).toList();
 	}
 
 	@Transactional
@@ -295,8 +322,8 @@ public class StudentInboxService {
 			BigDecimal due, String receiptNo) {
 	}
 
-	/** {@code count} is every unread notice; {@code byGroup} counts them per tab (N1). */
-	public record UnreadCounts(int count, Map<String, Integer> byGroup) {
+	/** {@code count} is every unread notice; {@code byGroup} counts them per tab (N1); {@code tabs} are the tabs to show. */
+	public record UnreadCounts(int count, Map<String, Integer> byGroup, List<String> tabs) {
 	}
 
 	public record NoticeExam(UUID id, UUID moduleId, String examType, String titleEn, String titleBn, String liveAt,

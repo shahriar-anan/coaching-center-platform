@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 /** The bookstore's notices to students (the inbox) and to staff (the bell). Every notice has a key, so a repeat writes nothing. */
 @Component
@@ -72,6 +73,12 @@ public class ShopNotices {
 		jdbc.update(INSERT, UUID.randomUUID(), kind, key, orderId, bookId, Timestamp.from(clock.instant()), userId);
 	}
 
+	/** Clears a finished bookstore task for every admin who was told about it. */
+	@Transactional
+	public void done(String taskKey) {
+		staff.complete(taskKey);
+	}
+
 	/** Tells the admins that an order needs action. */
 	@Transactional
 	public void newOrder(UUID orderId) {
@@ -84,7 +91,7 @@ public class ShopNotices {
 		payload.put("amount", rows.get(0).get("total"));
 		for (UUID admin : jdbc.queryForList(STAFF_SQL, UUID.class)) {
 			staff.notify(admin, StaffNotificationKind.BOOK_ORDER_NEW, payload, "/staff/bookstore/orders/" + orderId,
-					"BOOK_ORDER_NEW:" + admin + ":" + orderId);
+					"BOOK_ORDER_NEW:" + admin + ":" + orderId, StaffTasks.bookOrder(orderId));
 		}
 	}
 
@@ -101,7 +108,7 @@ public class ShopNotices {
 		long day = clock.instant().getEpochSecond() / 86_400;
 		for (UUID admin : jdbc.queryForList(STAFF_SQL, UUID.class)) {
 			staff.notify(admin, StaffNotificationKind.BOOK_STOCK_LOW, payload, "/staff/bookstore/stock",
-					"BOOK_STOCK_LOW:" + admin + ":" + bookId + ":" + day);
+					"BOOK_STOCK_LOW:" + admin + ":" + bookId + ":" + day, StaffTasks.bookStock(bookId));
 		}
 	}
 

@@ -27,6 +27,7 @@ import com.coachingcenter.api.exams.LiveExamPaymentGateway;
 import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopStock;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 import com.coachingcenter.api.shop.ShopSupport;
 
 /**
@@ -238,6 +239,8 @@ class ShopOrderTx {
 	void setStatus(UUID orderId, String status, Instant now) {
 		jdbc.update("update shop_orders set status = ?, expires_at = null, updated_at = ? where id = ?", status, Timestamp.from(now),
 				orderId);
+		// The order moved on, so the "new order" task is done. A newly placed order is told about after this call.
+		notices.done(StaffTasks.bookOrder(orderId));
 	}
 
 	/** Cancels the tries of an order that are still pending. */

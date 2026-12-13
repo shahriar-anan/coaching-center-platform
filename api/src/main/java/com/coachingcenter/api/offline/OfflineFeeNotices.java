@@ -89,6 +89,11 @@ class OfflineFeeNotices {
 		return jdbc.update(MAIL, UUID.randomUUID(), kind, key.toString(), now, now, studentId) == 1;
 	}
 
+	/** Clears a finished task for everyone who was told about it. */
+	void done(String taskKey) {
+		staff.complete(taskKey);
+	}
+
 	/** The Master Admins, the people told about a pending payment. */
 	List<UUID> masterAdmins() {
 		return jdbc.queryForList(MASTER_ADMINS, UUID.class);
@@ -104,9 +109,15 @@ class OfflineFeeNotices {
 	 * many rows were new.
 	 */
 	int staff(StaffNotificationKind kind, List<UUID> recipients, Map<String, ?> payload, String link, String dedupeBase) {
+		return task(kind, recipients, payload, link, dedupeBase, null);
+	}
+
+	/** As {@link #staff}, for a task any one recipient may finish (null for plain information). */
+	int task(StaffNotificationKind kind, List<UUID> recipients, Map<String, ?> payload, String link, String dedupeBase,
+			String taskKey) {
 		int written = 0;
 		for (UUID recipient : recipients) {
-			if (staff.notify(recipient, kind, payload, link, dedupeBase + ":" + recipient)) {
+			if (staff.notify(recipient, kind, payload, link, dedupeBase + ":" + recipient, taskKey)) {
 				written++;
 			}
 		}
