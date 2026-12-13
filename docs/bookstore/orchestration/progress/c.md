@@ -37,9 +37,13 @@ Worktree `F:\cc-wt\shop-c`, branch `shop/c-orders`. Brief: [../c-orders.md](../c
 
 ## Not done yet
 
-- Step 6 and 7 (finance and payment records, tests).
+- Step 7 (tests, written and compiled, not run).
 
 ## Needs orchestrator
+
+- Finance: `BOOK_SALES` and `BOOK_REFUNDS` are read from `FinanceService.BOOK_PARTS`, a second map, because `PARTS` already holds the ten entries `Map.of` allows. Refunds are dated by the last REFUND event on the order (the refund step overwrites the amount, so the latest event matches the latest amount).
+- Payment records: the `BOOK` rows use item_type `BOOK`, which the web page does not know yet; the page should show them as read-only book sales. Not in `KINDS`, so no correction is offered (the brief says read-only).
+- `LmsFinanceIT` reads the finance sources; the two new sources only appear when a book row exists, but it was not run.
 
 - Overview rows: the contract type `StaffBookRow` belongs to the books agent and is not on this branch, so the overview returns its own `ShopOverview.Book` with the fields it shows (id, title, status, coverUrl, stockQty, manualInStock, availability, sold30). It has no writers, price or category. Swap to `StaffBookRow` when the books record is merged.
 - `CustomerRow.spent` is paid money less refund amounts (the contract does not define it). Customers are the users with at least one order.
