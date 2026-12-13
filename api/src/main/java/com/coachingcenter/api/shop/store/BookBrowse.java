@@ -90,7 +90,7 @@ public class BookBrowse {
 			                or (d.scope = 'BOOKS' and exists (select 1 from shop_discount_books db
 			                    where db.discount_id = d.id and db.book_id = b.id)))), b.list_price),
 			    case when :student and b.student_price is not null then b.student_price else b.list_price end
-			  ))) as shown) pr
+			  )) as shown) pr
 			cross join lateral (select coalesce(sum(i.qty), 0) as units from shop_order_items i
 			    join shop_orders o on o.id = i.order_id and o.status in (%s) and o.created_at >= :since
 			    where i.book_id = b.id) sd

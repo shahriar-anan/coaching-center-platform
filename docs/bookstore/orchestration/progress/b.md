@@ -9,7 +9,27 @@ Branch `shop/b-store`, worktree `F:\cc-wt\shop-b`. API only. Compile through the
 | 1 Browse and search | (see git log) | done, compiled |
 | 2 Book page, related, writer, set, categories, tags, info, files | (see git log) | done, compiled |
 | 3 Storefront sections and banners | (see git log) | done, compiled |
-| 4 Tests (written, compiled, not run) | | |
+| 4 Tests (written, compiled, not run) | (see git log) | done, test-compile only |
+
+## Step 4: tests (not run)
+
+Test-compile through the runner passes (`mvn -q test-compile`, exit 0). No test was run: 13 Dec, API suites wait for the orchestrator.
+
+- `ShopBrowseIT`:
+  - filters and facets: each facet leaves out its own filter; booleans counted against the other filters;
+  - price: `min`/`max` and `PRICE_ASC` match `ShopPricing.prices` for a sale, a campaign (BOOKS scope), and a sale that already ended;
+  - typo found by similarity; a search with no results is logged in `shop_search_misses`;
+  - drafts and hidden books not listed; suggest finds the published book.
+- `ShopBookPageIT`: draft book, its cover and related are 404; related lists (writer, category, bought together from a confirmed
+  order); writer page and set page show published books only; a draft set is 404; categories leave out empty ones.
+- `ShopStorefrontIT`: an editor's save keeps a section hidden (create and edit); a master's visible MANUAL section shows on the home;
+  an ended section is out of the home but in the preview for its day; an empty CATEGORY section is left out; `sectionNeedsTarget`
+  and `sectionNeedsBooks` refusals; the NEW section fills with new books and honours `maxItems`.
+- Helper `StoreItSupport` (users, sign-in, unique tags).
+- `AuditLogIT`: block `// SHOP-B` lists every route of B (the OpenAPI test needs each one).
+
+Not covered: banner uploads (no image fixture here), `ShopPricing` student price, the `sold` (BEST) window with real orders beyond
+the bought-together case, and the staff section reorder endpoints.
 
 ## Step 1: what changed
 
