@@ -102,7 +102,7 @@ const shopBuy = {
     emptyBody: "The books you order show here, with their progress.",
     browse: "Browse books",
     orderedOn: "Ordered {date}",
-    items: "{count} items",
+    items: "Items: {count}",
     due: "{amount} due",
     paid: "Paid",
   },
@@ -167,7 +167,7 @@ const shopBuy = {
   reviews: {
     title: "Reviews",
     average: "{average} out of 5",
-    count: "{count} reviews",
+    count: "Reviews: {count}",
     none: "No reviews yet.",
     loadMore: "Load more reviews",
     loadFailed: "The reviews couldn't be loaded.",
@@ -201,7 +201,7 @@ const shopBuy = {
     empty: "No saved books yet.",
     emptyBody: "Tap the heart on a book to keep it here.",
     browse: "Browse books",
-    count: "{count} books",
+    count: "Books: {count}",
   },
 } satisfies MessageTree;
 

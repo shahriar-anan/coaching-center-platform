@@ -43,10 +43,10 @@ const shopStore = {
   },
   browse: {
     title: "Browse books",
-    count: "{count} books",
+    count: "Books: {count}",
     countOne: "1 book",
     filters: "Filters",
-    showBooks: "Show {count} books",
+    showBooks: "Show books ({count})",
     clearAll: "Clear all",
     remove: "Remove {label}",
     close: "Close",

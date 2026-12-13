@@ -27,9 +27,9 @@ const shopCommon = {
     student: "Student price",
     until: "Sale ends {date}",
   },
-  rating: "Rated {average} out of 5 ({count} reviews)",
+  rating: "Rated {average} out of 5 (reviews: {count})",
   set: {
-    books: "{count} books",
+    books: "Books: {count}",
     save: "Save {amount}",
     label: "Book set",
   },
