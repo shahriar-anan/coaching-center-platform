@@ -15,7 +15,7 @@ function pick(en: string | null | undefined, bn: string | null | undefined, bang
  * How a parcel reaches a reader: the two flat fees and their days, cash on delivery, and pickup at the centre. Methods that are switched
  * off are left out. The free-delivery amount, when there is one, sits under the cells.
  */
-export function DeliveryStrip({ info }: { info: DeliveryInfo }) {
+export function DeliveryStrip({ info, compact = false }: { info: DeliveryInfo; compact?: boolean }) {
   const { t, locale } = useLocale();
   const bangla = locale === "bn";
   const cells: Cell[] = [
@@ -47,7 +47,7 @@ export function DeliveryStrip({ info }: { info: DeliveryInfo }) {
 
   return (
     <section aria-label={t("shopStore.delivery.title")} className="grid gap-2">
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className={compact ? "grid gap-2" : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"}>
         {cells.map((cell) => (
           <div key={cell.key} className="grid content-start gap-1 rounded-card border border-border bg-card p-4">
             <dt className="text-label font-bold text-text">{cell.title}</dt>

@@ -121,6 +121,7 @@ const shopStore = {
     pictures: "Pictures of the book",
     showPicture: "Show picture {number}",
     partOfSet: "Part of a set",
+    pagesCount: "{count} pages",
     deliveryTitle: "Delivery",
     share: "Share",
     linkCopied: "Link copied",

@@ -121,6 +121,7 @@ const shopStore = {
     pictures: "বইয়ের ছবি",
     showPicture: "ছবি {number} দেখুন",
     partOfSet: "এই বইটি একটি সেটের অংশ",
+    pagesCount: "{count}টি পৃষ্ঠা",
     deliveryTitle: "ডেলিভারি",
     share: "শেয়ার করুন",
     linkCopied: "লিংক কপি হয়েছে",
