@@ -7,7 +7,7 @@ Worktree `F:\cc-wt\shop-a`, branch `shop/a-catalog`. Brief: [../a-catalog.md](..
 - [x] 2. Books: list, get, create, update, publish, hide, delete, duplicate. Compiled (exit 0). Commit: see git log.
 - [x] 3. Files: cover, gallery (max 6, ordered) and sample PDF through ShopFiles. Compiled (exit 0).
 - [x] 4. Stock: moves, adjust (ORDERS), manual flag (ORDERS), low list, alert counts. Compiled (exit 0).
-- [ ] 5. Bulk, CSV export and import
+- [x] 5. Bulk (per-action permission, one audit row per changed book), CSV export and CSV import (preview token, commit). Compiled (exit 0).
 - [ ] 6. Sets
 - [ ] 7. Discounts
 - [ ] 8. Tests (compiled only; not run)
