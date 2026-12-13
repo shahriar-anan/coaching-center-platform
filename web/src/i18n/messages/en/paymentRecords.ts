@@ -49,6 +49,7 @@ const paymentRecords = {
     DIRECT: "Direct enrolment",
     FEE: "Offline course fee",
     COURSE: "Course payment",
+    BOOK: "Book sale",
     CLASS: "Offline instructor pay",
     OTHER: "Other instructor payment",
     STAFF: "Staff and online instructor pay",
@@ -58,6 +59,7 @@ const paymentRecords = {
     EXAM: "Exam",
     BATCH: "Batch",
     COURSE: "Course",
+    BOOK: "Book order",
     CLASS: "Class",
     OTHER: "For",
     STAFF: "Pay",
@@ -69,6 +71,7 @@ const paymentRecords = {
   refunded: "{amount} refunded",
   openOrders: "Payments",
   openStaffPay: "Staff and online instructor pay",
+  openBookOrders: "Open book orders",
   openCourses: "Open courses",
   columns: {
     date: "Paid on",

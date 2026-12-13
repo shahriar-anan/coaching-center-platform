@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiFile, apiRequest } from "@/lib/api/client";
 import type { BatchView } from "@/lib/api/exam/offline-admin";
-import { coursesEnabled } from "@/lib/config";
+import { coursesEnabled, shopEnabled } from "@/lib/config";
 
 // The Master Admin's finance reports (plan section 6, stage 5). Read only; every route answers 403 to anyone but the Master Admin.
 // Paths and field names follow the API records in FinanceController and FinanceService. Money comes as JSON numbers; dates are
@@ -17,7 +17,9 @@ export const FINANCE_SOURCES = [
   "OFFLINE_FEES",
   "OTHER_ONLINE",
   "ACCOUNTS_INCOME",
+  "BOOK_SALES",
   "COURSE_REFUNDS",
+  "BOOK_REFUNDS",
   "STAFF_PAY",
   "OFFLINE_INSTRUCTORS",
   "ACCOUNTS_EXPENSE",
@@ -25,9 +27,9 @@ export const FINANCE_SOURCES = [
 
 export type FinanceSource = (typeof FINANCE_SOURCES)[number];
 
-export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME"];
+export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME", "BOOK_SALES"];
 
-export const EXPENSE_SOURCES: readonly FinanceSource[] = ["COURSE_REFUNDS", "STAFF_PAY", "OFFLINE_INSTRUCTORS", "ACCOUNTS_EXPENSE"];
+export const EXPENSE_SOURCES: readonly FinanceSource[] = ["COURSE_REFUNDS", "BOOK_REFUNDS", "STAFF_PAY", "OFFLINE_INSTRUCTORS", "ACCOUNTS_EXPENSE"];
 
 /** The sources that exist only with the offline segment (plan 9, side effect 6). */
 export const OFFLINE_SOURCES: readonly FinanceSource[] = ["OFFLINE_FEES", "OFFLINE_INSTRUCTORS"];
@@ -35,19 +37,27 @@ export const OFFLINE_SOURCES: readonly FinanceSource[] = ["OFFLINE_FEES", "OFFLI
 /** The course sources. The API counts them whatever the courses switch says; with the switch off no page lists them (see below). */
 export const COURSE_SOURCES: readonly FinanceSource[] = ["COURSE_PAYMENTS", "COURSE_REFUNDS"];
 
+/** The bookstore sources, listed only while the bookstore is switched on (as the course sources). */
+export const BOOK_SOURCES: readonly FinanceSource[] = ["BOOK_SALES", "BOOK_REFUNDS"];
+
+/** Whether a source is listed with the switches as they are. */
+function listed(source: FinanceSource): boolean {
+  return (coursesEnabled || !COURSE_SOURCES.includes(source)) && (shopEnabled || !BOOK_SOURCES.includes(source));
+}
+
 /** Drops the course sources from a summary while the courses switch is off. The totals stay as the API sends them. */
 function withSwitchedSources(summary: FinanceSummary): FinanceSummary {
-  if (coursesEnabled) return summary;
-  return { ...summary, sources: summary.sources.filter((row) => !COURSE_SOURCES.includes(row.source)) };
+  if (coursesEnabled && shopEnabled) return summary;
+  return { ...summary, sources: summary.sources.filter((row) => listed(row.source)) };
 }
 
 /** Drops the course rows from an entries page while the courses switch is off. */
 function withSwitchedEntries(page: FinanceEntryPage): FinanceEntryPage {
-  if (coursesEnabled) return page;
+  if (coursesEnabled && shopEnabled) return page;
   return {
     ...page,
-    items: page.items.filter((entry) => !COURSE_SOURCES.includes(entry.source)),
-    bySource: page.bySource?.filter((row) => !COURSE_SOURCES.includes(row.source)),
+    items: page.items.filter((entry) => listed(entry.source)),
+    bySource: page.bySource?.filter((row) => listed(row.source)),
   };
 }
 

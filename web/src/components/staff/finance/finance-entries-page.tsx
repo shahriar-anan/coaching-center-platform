@@ -48,9 +48,10 @@ import {
 import { FinanceTheme, SOURCE_COLOR } from "@/components/staff/finance/finance-theme";
 
 /** The streams in their groups, the order the page lists them in. */
-const STREAM_GROUPS: { key: "online" | "offline" | "staff" | "accounts"; sources: FinanceSource[] }[] = [
+const STREAM_GROUPS: { key: "online" | "offline" | "books" | "staff" | "accounts"; sources: FinanceSource[] }[] = [
   { key: "online", sources: ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "COURSE_REFUNDS", "OTHER_ONLINE"] },
   { key: "offline", sources: ["OFFLINE_FEES", "OFFLINE_INSTRUCTORS"] },
+  { key: "books", sources: ["BOOK_SALES", "BOOK_REFUNDS"] },
   { key: "staff", sources: ["STAFF_PAY"] },
   { key: "accounts", sources: ["ACCOUNTS_INCOME", "ACCOUNTS_EXPENSE"] },
 ];

@@ -39,6 +39,8 @@ const finance = {
     DIRECT_ENROLMENT: "Direct enrolment",
     COURSE_PAYMENTS: "Course payments",
     COURSE_REFUNDS: "Course refunds",
+    BOOK_SALES: "Book sales",
+    BOOK_REFUNDS: "Book refunds",
     OFFLINE_FEES: "Offline fees",
     OTHER_ONLINE: "Other online",
     STAFF_PAY: "Staff and online instructor pay",
@@ -131,6 +133,7 @@ const finance = {
     groups: {
       online: "Online",
       offline: "Offline",
+      books: "Books",
       staff: "Staff",
       accounts: "Accounting",
     },
