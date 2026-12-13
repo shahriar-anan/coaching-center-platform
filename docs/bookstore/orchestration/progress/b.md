@@ -7,7 +7,7 @@ Branch `shop/b-store`, worktree `F:\cc-wt\shop-b`. API only. Compile through the
 | Step | Commit | State |
 |---|---|---|
 | 1 Browse and search | (see git log) | done, compiled |
-| 2 Book page, related, writer, set, categories, tags, info, files | | |
+| 2 Book page, related, writer, set, categories, tags, info, files | (see git log) | done, compiled |
 | 3 Storefront sections and banners | | |
 | 4 Tests (written, compiled, not run) | | |
 
@@ -35,6 +35,22 @@ Branch `shop/b-store`, worktree `F:\cc-wt\shop-b`. API only. Compile through the
   similarity. A search with no results is upserted into `shop_search_misses` (lower-cased, trimmed, at most 100 characters).
 - **Suggest:** writers' names are joined in English (`name_en`) for the `writers` string. Books, writers and categories need a
   published book behind them.
+
+## Step 2: what changed
+
+- `store/BookPublicService.java`: book page (`BookDetail`, flat), related lists, writer page (at most 200 books, no paging in the
+  contract), set detail and `sets(...)` cards, categories and tags with counts (published books only; empty ones left out),
+  info, and the public files (cover, gallery picture, Look-inside PDF; published books only, through `ShopFiles`).
+- `store/PublicStoreController.java`: the public routes of 3.1 except `home`, `banners/{id}/image` and `reviews` (step 3, agent D).
+
+### Choices
+
+- **Related:** `boughtTogether` counts distinct confirmed-or-later orders that hold both books (returned and cancelled do not count);
+  when fewer than eight, it is filled from the other books of the published sets that hold the book. `byWriter` and `inCategory`
+  are the newest published books. Each list is at most eight and leaves the book out.
+- **Set availability:** every book of the set is published, in stock (or hand-marked in stock) and there is at least one book.
+  A set whose book is hidden still shows, with the hidden book left out of its list and `available` false.
+- **Book page:** `DeliveryInfo` comes from the settings; `reviewsEnabled` is the setting (the approved reviews come from agent D).
 
 ## Needs orchestrator
 
