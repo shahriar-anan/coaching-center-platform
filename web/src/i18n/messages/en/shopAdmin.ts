@@ -151,6 +151,7 @@ const shopAdmin = {
     numberTitle: "Order {orderNo}",
     createdAt: "Placed {date}",
     money: {
+      title: "Money",
       total: "Total",
       paid: "Paid",
       due: "Due",

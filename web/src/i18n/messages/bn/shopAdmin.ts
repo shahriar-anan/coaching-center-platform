@@ -151,6 +151,7 @@ const shopAdmin = {
     numberTitle: "অর্ডার {orderNo}",
     createdAt: "{date} তারিখে অর্ডার এসেছে",
     money: {
+      title: "টাকার হিসাব",
       total: "মোট",
       paid: "পরিশোধিত",
       due: "বাকি",
