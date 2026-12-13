@@ -6,7 +6,6 @@ const shopStore = {
     label: "Search books",
     placeholder: "Search by title, writer, publisher or subject",
     submit: "Search",
-    hint: "Type at least 2 letters.",
     listLabel: "Suggestions",
     books: "Books",
     writers: "Writers",
@@ -37,12 +36,10 @@ const shopStore = {
     outside: "Outside Rajshahi city",
     fee: "Delivery {amount}",
     freeFrom: "Free delivery over {amount}",
-    days: "{days}",
     cod: "Cash on delivery",
     codAdvance: "The delivery charge is paid online first",
     pickup: "Pick up at the centre",
     pickupAt: "{address}, {hours}",
-    unavailable: "Not available",
   },
   browse: {
     title: "Browse books",
@@ -65,7 +62,6 @@ const shopStore = {
       between: "{from} to {to}",
       above: "{amount} and above",
     },
-    search: "Search",
     inStock: "In stock only",
     onSale: "On sale",
     language: "Language",
@@ -92,7 +88,6 @@ const shopStore = {
     didYouMean: "Did you mean {title}?",
     noResultsBrowse: "Try a subject, or see the best sellers.",
     tryHere: "Try these",
-    searchedFor: "Results for “{query}”",
   },
   book: {
     notFound: {
@@ -122,7 +117,6 @@ const shopStore = {
     showPicture: "Show picture {number}",
     partOfSet: "Part of a set",
     pagesCount: "{count} pages",
-    deliveryTitle: "Delivery",
     share: "Share",
     linkCopied: "Link copied",
     shareFailed: "The link could not be shared.",
@@ -135,7 +129,6 @@ const shopStore = {
   },
   writer: {
     title: "Books by {name}",
-    about: "About the writer",
     books: "Books",
     none: "No books by this writer are on sale yet.",
   },

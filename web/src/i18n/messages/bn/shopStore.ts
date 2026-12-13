@@ -6,7 +6,6 @@ const shopStore = {
     label: "বই খুঁজুন",
     placeholder: "বইয়ের নাম, লেখক, প্রকাশনী বা বিষয় দিয়ে খুঁজুন",
     submit: "খুঁজুন",
-    hint: "অন্তত ২টি অক্ষর লিখুন।",
     listLabel: "পরামর্শ",
     books: "বই",
     writers: "লেখক",
@@ -37,12 +36,10 @@ const shopStore = {
     outside: "রাজশাহী শহরের বাইরে",
     fee: "ডেলিভারি চার্জ {amount}",
     freeFrom: "{amount} বা তার বেশির অর্ডারে ডেলিভারি ফ্রি",
-    days: "{days}",
     cod: "ক্যাশ অন ডেলিভারি",
     codAdvance: "ডেলিভারি চার্জ আগে অনলাইনে দিতে হবে",
     pickup: "সেন্টার থেকে সংগ্রহ করুন",
     pickupAt: "{address}, {hours}",
-    unavailable: "এখন পাওয়া যাচ্ছে না",
   },
   browse: {
     title: "সব বই",
@@ -65,7 +62,6 @@ const shopStore = {
       between: "{from} থেকে {to}",
       above: "{amount} বা তার বেশি",
     },
-    search: "খুঁজুন",
     inStock: "শুধু স্টকে থাকা বই",
     onSale: "ছাড়ের বই",
     language: "ভাষা",
@@ -92,7 +88,6 @@ const shopStore = {
     didYouMean: "আপনি কি {title} খুঁজছিলেন?",
     noResultsBrowse: "একটি বিষয় বেছে নিন, অথবা সর্বাধিক বিক্রীত বই দেখুন।",
     tryHere: "এগুলো দেখুন",
-    searchedFor: "“{query}” এর ফলাফল",
   },
   book: {
     notFound: {
@@ -122,7 +117,6 @@ const shopStore = {
     showPicture: "ছবি {number} দেখুন",
     partOfSet: "এই বইটি একটি সেটের অংশ",
     pagesCount: "{count}টি পৃষ্ঠা",
-    deliveryTitle: "ডেলিভারি",
     share: "শেয়ার করুন",
     linkCopied: "লিংক কপি হয়েছে",
     shareFailed: "লিংক শেয়ার করা যায়নি।",
@@ -135,7 +129,6 @@ const shopStore = {
   },
   writer: {
     title: "{name}-এর বই",
-    about: "লেখক সম্পর্কে",
     books: "বই",
     none: "এই লেখকের কোনো বই এখন বিক্রির জন্য নেই।",
   },
