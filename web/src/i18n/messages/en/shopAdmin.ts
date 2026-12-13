@@ -441,6 +441,8 @@ const shopAdmin = {
       none: "Choose a section",
       hint: "The row shows the section you pick.",
     },
+    invalidNumber: "Use a whole number, 0 or more.",
+    invalidNumbers: "Check the amounts and counts: each must be a whole number, 0 or more.",
     saved: "Settings saved.",
     saveFailed: "The settings couldn't be saved. Try again.",
     loadFailed: "The settings couldn't be loaded. Try again.",
