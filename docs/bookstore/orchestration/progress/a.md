@@ -8,7 +8,7 @@ Worktree `F:\cc-wt\shop-a`, branch `shop/a-catalog`. Brief: [../a-catalog.md](..
 - [x] 3. Files: cover, gallery (max 6, ordered) and sample PDF through ShopFiles. Compiled (exit 0).
 - [x] 4. Stock: moves, adjust (ORDERS), manual flag (ORDERS), low list, alert counts. Compiled (exit 0).
 - [x] 5. Bulk (per-action permission, one audit row per changed book), CSV export and CSV import (preview token, commit). Compiled (exit 0).
-- [ ] 6. Sets
+- [x] 6. Sets: CRUD, publish (two live books, all published), hide, delete. Compiled (exit 0). SetInput is my shape (contract names no input).
 - [ ] 7. Discounts
 - [ ] 8. Tests (compiled only; not run)
 
