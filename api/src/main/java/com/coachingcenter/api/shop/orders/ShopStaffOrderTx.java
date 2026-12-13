@@ -16,6 +16,7 @@ import com.coachingcenter.api.auth.PhoneNumbers;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
+import com.coachingcenter.api.shop.ShopSettings;
 import com.coachingcenter.api.shop.ShopSupport;
 
 /**
@@ -53,12 +54,15 @@ class ShopStaffOrderTx {
 
 	private final Clock clock;
 
-	ShopStaffOrderTx(JdbcTemplate jdbc, ShopOrderTx orders, ShopNotices notices, AuditRecorder audit, Clock clock) {
+	private final ShopSettings settings;
+
+	ShopStaffOrderTx(JdbcTemplate jdbc, ShopOrderTx orders, ShopNotices notices, AuditRecorder audit, Clock clock, ShopSettings settings) {
 		this.jdbc = jdbc;
 		this.orders = orders;
 		this.notices = notices;
 		this.audit = audit;
 		this.clock = clock;
+		this.settings = settings;
 	}
 
 	/** The order's facts the steps read, under its lock. */
@@ -237,6 +241,24 @@ class ShopStaffOrderTx {
 		orders.giveStock(id, "RETURN", actor);
 		orders.setStatus(id, RETURNED, now);
 		orders.event(id, ShopOrderRules.RETURN, RETURNED, reason, actor, now);
+		blockAfterReturns(id, actor, now);
+	}
+
+	/** After the configured number of returned orders the buyer cannot pay on delivery any more: one block on the account, with the reason. */
+	private void blockAfterReturns(UUID id, UUID actor, Instant now) {
+		Integer after = settings.get().codBlockAfterReturns();
+		if (after == null) {
+			return;
+		}
+		UUID userId = jdbc.queryForObject("select user_id from shop_orders where id = ?", UUID.class, id);
+		Integer returned = jdbc.queryForObject("select count(*) from shop_orders where user_id = ? and status = ?", Integer.class, userId, RETURNED);
+		Integer blocks = jdbc.queryForObject("select count(*) from shop_cod_blocks where user_id = ? and deleted_at is null", Integer.class, userId);
+		if (returned != null && returned >= after && blocks != null && blocks == 0) {
+			UUID blockId = UUID.randomUUID();
+			jdbc.update("insert into shop_cod_blocks (id, user_id, reason, created_by, created_at) values (?, ?, ?, ?, ?)", blockId, userId,
+					"returned orders", actor, Timestamp.from(now));
+			audit.record("SHOP_COD_BLOCK_CREATED", "SHOP_COD_BLOCK", blockId);
+		}
 	}
 
 	private void note(UUID id, ShopOrderAction input, UUID actor, Instant now) {

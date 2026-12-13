@@ -33,11 +33,18 @@ Worktree `F:\cc-wt\shop-c`, branch `shop/c-orders`. Brief: [../c-orders.md](../c
 - Staff CANCEL, REFUND and CASH_RECEIVED need SHOP_MONEY; the list, detail and other steps need SHOP_ORDERS (checked in `ShopStaffOrders` before the transaction starts).
 - Bulk PACK and SHIP run each order in its own transaction; a refused order is listed with its key and the rest still go through.
 
+- Step 5: `ShopCustomers` (`GET /api/v1/staff/shop/customers?q&page`, `GET ./{userId}`), `ShopCodBlocks` and `ShopCustomerController` (`GET|POST /api/v1/staff/shop/cod-blocks`, `DELETE ./{id}`), `ShopOverviews` and `ShopOverviewController` (`GET /api/v1/staff/shop/overview`). RETURN now adds one COD block on the account when the buyer reaches `codBlockAfterReturns` returned orders (reason "returned orders", audit `SHOP_COD_BLOCK_CREATED`).
+
 ## Not done yet
 
-- Step 5 onwards (customers and COD blocks, overview, finance and payment records, tests).
+- Step 6 and 7 (finance and payment records, tests).
 
 ## Needs orchestrator
+
+- Overview rows: the contract type `StaffBookRow` belongs to the books agent and is not on this branch, so the overview returns its own `ShopOverview.Book` with the fields it shows (id, title, status, coverUrl, stockQty, manualInStock, availability, sold30). It has no writers, price or category. Swap to `StaffBookRow` when the books record is merged.
+- `CustomerRow.spent` is paid money less refund amounts (the contract does not define it). Customers are the users with at least one order.
+- Overview sales count COD and pickup cash as the order total less its PAID payments on the day it was received (the cash amount itself is not stored). Refunds are not taken off the sales figures.
+- Overview `needAction.toConfirmByPhone` counts COD orders in PLACED without the phone confirmation (the contract does not define it).
 
 - Shop routes in the order's `{id}` vs `{tranId}`: the callback path uses the payment's tran id, which the gateway appends. This matches the course callbacks and the security rules already in place.
 - Contract line 145 says bulk SHIP "only sets the courier and status". I read this as: a packed delivery needs a courier (from the step or already set), and the tracking code is optional and can be typed later. A SHIP on an already SHIPPED order updates the courier or tracking code (event TRACKING), because no other route sets them.

@@ -49,7 +49,7 @@ public class ShopStaffOrders {
 
 	private static final String NEEDS_ACTION_TAB = "NEEDS_ACTION";
 
-	private static final String ROW_SELECT = """
+	static final String ROW_SELECT = """
 			select o.id, o.order_code, o.created_at, o.status, o.recipient_name, o.phone, o.district, o.delivery_kind, o.payment_kind,
 			    o.total, o.due, o.phone_confirmed,
 			    (select coalesce(sum(i.qty), 0) from shop_order_items i where i.order_id = o.id) as copies,
@@ -334,7 +334,7 @@ public class ShopStaffOrders {
 		return found;
 	}
 
-	private static ShopStaffOrderRow row(java.sql.ResultSet rs) throws java.sql.SQLException {
+	static ShopStaffOrderRow row(java.sql.ResultSet rs) throws java.sql.SQLException {
 		return new ShopStaffOrderRow(rs.getObject("id", UUID.class), rs.getString("order_code"),
 				rs.getTimestamp("created_at").toInstant(), rs.getString("status"), rs.getString("recipient_name"), rs.getString("phone"),
 				rs.getString("district"), rs.getString("delivery_kind"), rs.getString("payment_kind"), rs.getBigDecimal("total"),
