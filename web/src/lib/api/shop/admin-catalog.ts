@@ -490,7 +490,7 @@ export function useStaffReviews(filter: ReviewFilter) {
 }
 
 export function useReviewAction() {
-  return useShopWrite((input: ReviewAction) => {
+  return useShopWrite((input: ReviewAction): Promise<unknown> => {
     if (input.action === "delete") {
       return apiRequest<void>(`${base}/reviews/${input.id}`, { method: "DELETE" });
     }
