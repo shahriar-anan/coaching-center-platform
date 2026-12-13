@@ -1,6 +1,8 @@
 "use client";
 
-/** Placeholder from the foundation. The owning agent replaces the body and keeps the props. */
+import { TaxonomyPage } from "./taxonomy-page";
+
+/** The "Useful for" exam tags (contracts 3.3). */
 export function ShopTagsPage() {
-  return null;
+  return <TaxonomyPage kind="tags" />;
 }

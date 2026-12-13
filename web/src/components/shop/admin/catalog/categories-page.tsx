@@ -1,6 +1,8 @@
 "use client";
 
-/** Placeholder from the foundation. The owning agent replaces the body and keeps the props. */
+import { TaxonomyPage } from "./taxonomy-page";
+
+/** Book categories: one per book (contracts 3.3). */
 export function ShopCategoriesPage() {
-  return null;
+  return <TaxonomyPage kind="categories" />;
 }
