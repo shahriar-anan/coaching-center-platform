@@ -29,20 +29,9 @@ import { DISTRICTS, districtLabel, RAJSHAHI } from "./districts";
  * server's quote, and the order is sent with that total as `expectedTotal`, so a changed price stops the order.
  */
 export function CheckoutPage() {
-  const { t } = useLocale();
-  const { items } = useCart();
   const lastAddress = useLastAddress();
   const info = useDeliveryInfo();
 
-  if (items.length === 0) {
-    return (
-      <ShopEmpty message={t("shopBuy.cart.empty")}>
-        <Button variant="secondary" href="/books/cart">
-          {t("shopBuy.checkout.backToCart")}
-        </Button>
-      </ShopEmpty>
-    );
-  }
   if (lastAddress.isError || info.isError) {
     return (
       <ErrorState
@@ -100,6 +89,7 @@ function CheckoutForm({ lastAddress, info }: { lastAddress: Address | null; info
   const district = delivery === "INSIDE" ? RAJSHAHI : fields.district;
   const canSubmit = Boolean(data) && !problems && !quote.isFetching && !place.isPending;
 
+  // After a 503 the cart is cleared on purpose, so the waiting notice comes before the empty-cart check.
   if (awaiting) {
     return (
       <section role="status" className="mx-auto grid w-full max-w-2xl gap-4 rounded-card border border-ok/40 bg-ok/5 p-5">
@@ -108,6 +98,15 @@ function CheckoutForm({ lastAddress, info }: { lastAddress: Address | null; info
           {t("shopBuy.orders.title")}
         </Button>
       </section>
+    );
+  }
+  if (items.length === 0) {
+    return (
+      <ShopEmpty message={t("shopBuy.cart.empty")}>
+        <Button variant="secondary" href="/books/cart">
+          {t("shopBuy.checkout.backToCart")}
+        </Button>
+      </ShopEmpty>
     );
   }
 
