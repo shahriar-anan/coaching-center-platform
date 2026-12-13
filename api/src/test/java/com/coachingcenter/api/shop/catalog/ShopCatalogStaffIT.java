@@ -16,6 +16,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 
 import com.coachingcenter.api.auth.Role;
@@ -26,6 +28,8 @@ import com.coachingcenter.api.shop.ShopTestData;
 import tools.jackson.databind.JsonNode;
 
 /** The catalogue's staff rules: drafts, publishing needs PUBLISH and a price and a category, prices of a published book need MONEY, and delete is soft. */
+@SpringBootTest
+@AutoConfigureMockMvc
 @TestPropertySource(properties = "app.shop.enabled=true")
 class ShopCatalogStaffIT extends LearnTestSupport {
 

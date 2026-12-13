@@ -12,6 +12,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 
 import com.coachingcenter.api.auth.Role;
@@ -20,6 +22,8 @@ import com.coachingcenter.api.lms.learn.LearnTestSupport;
 import tools.jackson.databind.JsonNode;
 
 /** The CSV import: a file with one bad row cannot be committed; a good file creates drafts and the writers and category it names. */
+@SpringBootTest
+@AutoConfigureMockMvc
 @TestPropertySource(properties = "app.shop.enabled=true")
 class ShopImportIT extends LearnTestSupport {
 

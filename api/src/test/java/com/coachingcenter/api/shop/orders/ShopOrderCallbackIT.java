@@ -1,6 +1,7 @@
 package com.coachingcenter.api.shop.orders;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -10,10 +11,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.PostgresIntegrationTest;
+import com.coachingcenter.api.common.error.ApiException;
+import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.exams.FakeLiveExamPaymentGateway;
 import com.coachingcenter.api.lms.LmsTestData;
 import com.coachingcenter.api.shop.ShopSettings;
@@ -25,6 +32,7 @@ import com.coachingcenter.api.shop.ShopTestData;
  */
 @SpringBootTest
 @Transactional
+@Import(ShopOrderCallbackIT.GatewayConfig.class)
 class ShopOrderCallbackIT extends PostgresIntegrationTest {
 
 	@Autowired
@@ -95,7 +103,9 @@ class ShopOrderCallbackIT extends PostgresIntegrationTest {
 		UUID order = startOnlineOrder(1);
 		gateway.mode(FakeLiveExamPaymentGateway.Mode.UNREACHABLE);
 
-		checkout.ipn(tranOf(order), null, "val-1");
+		// SSLCommerz is answered 503 so it sends the IPN again later.
+		assertThatThrownBy(() -> checkout.ipn(tranOf(order), null, "val-1")).isInstanceOfSatisfying(ApiException.class,
+				exception -> assertThat(exception.code()).isEqualTo(ErrorCode.PAYMENT_GATEWAY_UNAVAILABLE));
 
 		assertThat(statusOf(order)).isEqualTo("AWAITING_PAYMENT");
 		String paymentStatus = jdbc.queryForObject("select status from shop_payments where order_id = ?", String.class, order);
@@ -143,6 +153,18 @@ class ShopOrderCallbackIT extends PostgresIntegrationTest {
 
 	private Integer stockOf(UUID bookId) {
 		return jdbc.queryForObject("select stock_qty from shop_books where id = ?", Integer.class, bookId);
+	}
+
+	/** The fake gateway in place of SSLCommerz, which the test setup leaves unset. */
+	@TestConfiguration
+	static class GatewayConfig {
+
+		@Bean
+		@Primary
+		FakeLiveExamPaymentGateway fakeGateway() {
+			return new FakeLiveExamPaymentGateway();
+		}
+
 	}
 
 }

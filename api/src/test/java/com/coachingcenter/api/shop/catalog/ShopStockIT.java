@@ -14,6 +14,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 
 import com.coachingcenter.api.auth.Role;
@@ -21,6 +23,8 @@ import com.coachingcenter.api.lms.learn.LearnTestSupport;
 import com.coachingcenter.api.shop.ShopTestData;
 
 /** A counted book starts with a START move; adjustments keep the count at zero or more; a book without a count has the in or out flag. */
+@SpringBootTest
+@AutoConfigureMockMvc
 @TestPropertySource(properties = "app.shop.enabled=true")
 class ShopStockIT extends LearnTestSupport {
 

@@ -17,6 +17,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -28,6 +29,7 @@ import tools.jackson.databind.ObjectMapper;
 /** Staff steps over HTTP: the step checks, the money permission, stock back on cancel, and a courier in use (not written to run yet). */
 @SpringBootTest
 @AutoConfigureMockMvc
+@TestPropertySource(properties = "app.shop.enabled=true")
 class ShopStaffOrderIT extends PostgresIntegrationTest {
 
 	@Autowired
@@ -121,6 +123,59 @@ class ShopStaffOrderIT extends PostgresIntegrationTest {
 		mockMvc.perform(get("/api/v1/staff/shop/orders?status=NEEDS_ACTION").header("Authorization", "Bearer " + master))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.counts.NEEDS_ACTION").exists());
+	}
+
+	@Test
+	void aBulkShipMovesOnlyPackedOrders() throws Exception {
+		MvcResult created = mockMvc.perform(post("/api/v1/staff/shop/couriers").header("Authorization", "Bearer " + master)
+			.contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Bulk courier\",\"trackingUrl\":null,\"active\":true,\"position\":0}"))
+			.andExpect(status().isOk())
+			.andReturn();
+		UUID courier = UUID.fromString(json.readTree(created.getResponse().getContentAsString()).get("id").asText());
+		UUID book = new ShopTestData(jdbc).publishedBook("Staff bulk " + UUID.randomUUID(), 200, 4);
+		UUID packed = new ShopTestData(jdbc).order(buyer, "PACKED", "COD", book, 1, 200);
+		UUID shipped = new ShopTestData(jdbc).order(buyer, "SHIPPED", "COD", book, 1, 200);
+		UUID confirmed = new ShopTestData(jdbc).order(buyer, "CONFIRMED", "COD", book, 1, 200);
+
+		// A shipped order is not shipped again (nor its courier changed) by the bulk step; only the packed one moves.
+		String body = "{\"ids\":[\"" + packed + "\",\"" + shipped + "\",\"" + confirmed + "\"],\"action\":\"SHIP\",\"courierId\":\"" + courier
+				+ "\"}";
+		mockMvc.perform(post("/api/v1/staff/shop/orders/bulk").header("Authorization", "Bearer " + master)
+			.contentType(MediaType.APPLICATION_JSON).content(body))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.changed").value(1))
+			.andExpect(jsonPath("$.refused.length()").value(2))
+			.andExpect(jsonPath("$.refused[0].key").value("statusStep"))
+			.andExpect(jsonPath("$.refused[1].key").value("statusStep"));
+
+		assertThat(statusOf(packed)).isEqualTo("SHIPPED");
+		assertThat(statusOf(shipped)).isEqualTo("SHIPPED");
+		assertThat(statusOf(confirmed)).isEqualTo("CONFIRMED");
+		Integer tracking = jdbc.queryForObject("select count(*) from shop_order_events where order_id = ? and kind = 'TRACKING'",
+				Integer.class, shipped);
+		assertThat(tracking).isZero();
+	}
+
+	@Test
+	void aDeadOrderShowsNothingDue() throws Exception {
+		UUID book = new ShopTestData(jdbc).publishedBook("Staff dead " + UUID.randomUUID(), 200, 4);
+		// The row keeps its due (200, unpaid cash on delivery); the screens show 0 once the order is cancelled, returned or expired.
+		UUID cancelled = new ShopTestData(jdbc).order(buyer, "CANCELLED", "COD", book, 1, 200);
+		UUID returned = new ShopTestData(jdbc).order(buyer, "RETURNED", "COD", book, 1, 200);
+		UUID open = new ShopTestData(jdbc).order(buyer, "CONFIRMED", "COD", book, 1, 200);
+
+		for (UUID dead : new UUID[] { cancelled, returned }) {
+			mockMvc.perform(get("/api/v1/staff/shop/orders/" + dead).header("Authorization", "Bearer " + master))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.due").value(0));
+		}
+		mockMvc.perform(get("/api/v1/staff/shop/orders/" + open).header("Authorization", "Bearer " + master))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.due").value(200));
+	}
+
+	private String statusOf(UUID orderId) {
+		return jdbc.queryForObject("select status from shop_orders where id = ?", String.class, orderId);
 	}
 
 	private Integer stockOf(UUID bookId) {

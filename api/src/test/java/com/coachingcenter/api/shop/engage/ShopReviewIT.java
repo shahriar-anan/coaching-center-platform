@@ -262,6 +262,37 @@ class ShopReviewIT extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void aHiddenReviewStaysHiddenWhenItsWriterEditsIt() throws Exception {
+		EngageTestSupport.setting(jdbc, "reviewsModeration", "\"PUBLISH_AT_ONCE\"");
+		UUID book = data.publishedBook("Hidden edit", 300, null);
+		UUID buyer = student();
+		data.order(buyer, "DELIVERED", "COD", book, 1, 300);
+		review(book, buyer, 1, "HIDDEN");
+
+		mockMvc.perform(put("/api/v1/shop/books/{id}/review", book).header("Authorization", "Bearer " + token(buyer))
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"rating\":5,\"body\":\"Edited\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("HIDDEN"));
+		mockMvc.perform(get("/api/v1/public/shop/books/{id}/reviews", book))
+			.andExpect(jsonPath("$.summary.count").value(0));
+	}
+
+	@Test
+	void deletingOwnHiddenReviewKeepsIt() throws Exception {
+		UUID book = data.publishedBook("Hidden delete", 300, null);
+		UUID buyer = student();
+		data.order(buyer, "DELIVERED", "COD", book, 1, 300);
+		review(book, buyer, 1, "HIDDEN");
+
+		mockMvc.perform(delete("/api/v1/shop/books/{id}/review", book).header("Authorization", "Bearer " + token(buyer)))
+			.andExpect(status().isNoContent());
+		String status = jdbc.queryForObject("select status from shop_reviews where book_id = ? and user_id = ?", String.class, book,
+				buyer);
+		assertThat(status).isEqualTo("HIDDEN");
+	}
+
+	@Test
 	void staffModerationApprovesHidesFeaturesAndDeletes() throws Exception {
 		UUID book = data.publishedBook("Moderated", 300, null);
 		UUID reviewId = review(book, student(), 5, "PENDING");

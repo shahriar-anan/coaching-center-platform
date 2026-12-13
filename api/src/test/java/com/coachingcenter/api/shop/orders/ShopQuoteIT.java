@@ -77,4 +77,62 @@ class ShopQuoteIT extends PostgresIntegrationTest {
 		assertThat(quote.lines().get(0).problem()).isEqualTo(ShopQuote.NOT_ENOUGH_STOCK);
 	}
 
+	@Test
+	void aBookInASetAndOnItsOwnSharesItsCopies() {
+		ShopTestData data = new ShopTestData(jdbc);
+		UUID shared = data.publishedBook("Quote shared " + UUID.randomUUID(), 300, 3);
+		UUID other = data.publishedBook("Quote other " + UUID.randomUUID(), 200, 10);
+		UUID set = set(shared, other);
+
+		// Each line fits alone (2 of 3), but together they need 4 copies of the shared book: each may keep 1.
+		ShopQuote quote = quotes.quote(List.of(new ShopCartItem(null, set, 2), new ShopCartItem(shared, null, 2)), "INSIDE", null);
+
+		assertThat(quote.lines()).allSatisfy(line -> {
+			assertThat(line.problem()).isEqualTo(ShopQuote.NOT_ENOUGH_STOCK);
+			assertThat(line.maxQty()).isEqualTo(1);
+		});
+		assertThat(quote.subtotal()).isEqualByComparingTo("0");
+	}
+
+	@Test
+	void aLineLeftWithNoCopiesIsSharedStock() {
+		ShopTestData data = new ShopTestData(jdbc);
+		UUID shared = data.publishedBook("Quote taken " + UUID.randomUUID(), 300, 2);
+		UUID other = data.publishedBook("Quote taken other " + UUID.randomUUID(), 200, 10);
+		UUID set = set(shared, other);
+
+		// The set takes both copies: the book on its own has none left, and the set may keep 1 beside it.
+		ShopQuote quote = quotes.quote(List.of(new ShopCartItem(null, set, 2), new ShopCartItem(shared, null, 1)), "INSIDE", null);
+
+		ShopQuote.Line setLine = quote.lines().get(0);
+		ShopQuote.Line bookLine = quote.lines().get(1);
+		assertThat(setLine.problem()).isEqualTo(ShopQuote.NOT_ENOUGH_STOCK);
+		assertThat(setLine.maxQty()).isEqualTo(1);
+		assertThat(bookLine.problem()).isEqualTo(ShopQuote.SHARED_STOCK);
+		assertThat(bookLine.maxQty()).isNull();
+	}
+
+	@Test
+	void aSetAndItsBookFitWhenTheStockCoversBoth() {
+		ShopTestData data = new ShopTestData(jdbc);
+		UUID shared = data.publishedBook("Quote enough " + UUID.randomUUID(), 300, 4);
+		UUID other = data.publishedBook("Quote enough other " + UUID.randomUUID(), 200, 10);
+		UUID set = set(shared, other);
+
+		ShopQuote quote = quotes.quote(List.of(new ShopCartItem(null, set, 2), new ShopCartItem(shared, null, 2)), "INSIDE", null);
+
+		assertThat(quote.lines()).allSatisfy(line -> assertThat(line.problem()).isNull());
+	}
+
+	/** A published set of the given books, at 100. */
+	private UUID set(UUID... books) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("insert into shop_sets (id, title_en, title_bn, price, status) values (?, ?, ?, 100, 'PUBLISHED')", id,
+				"Set " + id.toString().substring(0, 8), "Set");
+		for (int i = 0; i < books.length; i++) {
+			jdbc.update("insert into shop_set_books (set_id, book_id, position) values (?, ?, ?)", id, books[i], i);
+		}
+		return id;
+	}
+
 }

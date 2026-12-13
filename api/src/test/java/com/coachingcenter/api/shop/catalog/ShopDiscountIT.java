@@ -12,6 +12,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 
 import com.coachingcenter.api.auth.Role;
@@ -20,6 +22,8 @@ import com.coachingcenter.api.lms.learn.LearnTestSupport;
 import com.coachingcenter.api.shop.ShopTestData;
 
 /** Discount campaigns: the value and date rules, the MONEY permission, and the count of books covered now. */
+@SpringBootTest
+@AutoConfigureMockMvc
 @TestPropertySource(properties = "app.shop.enabled=true")
 class ShopDiscountIT extends LearnTestSupport {
 
