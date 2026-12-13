@@ -148,7 +148,7 @@ export type QuoteLine = {
   listPrice: number;
   qty: number;
   lineTotal: number;
-  problem?: null | "GONE" | "OUT_OF_STOCK" | "NOT_ENOUGH_STOCK";
+  problem?: null | "GONE" | "OUT_OF_STOCK" | "NOT_ENOUGH_STOCK" | "SHARED_STOCK";
   maxQty?: number | null;
 };
 export type Quote = {
@@ -162,7 +162,8 @@ export type Quote = {
   pickupAllowed: boolean;
   codBlockedReason: null | "BLOCKED" | "TOO_MANY_OPEN";
 };
-export type Address = { recipientName: string; phone: string; district: string; area: string; addressLine: string };
+/** Where an order goes. A pickup order has only the name and the phone. */
+export type Address = { recipientName: string; phone: string; district?: string | null; area?: string | null; addressLine?: string | null };
 export type CheckoutRequest = Address & {
   items: CartItem[];
   deliveryKind: DeliveryKind;

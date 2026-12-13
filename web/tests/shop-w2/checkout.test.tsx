@@ -40,6 +40,23 @@ describe("checkout (W2)", () => {
     expect(await screen.findByRole("button", { name: "Place order" })).toBeEnabled();
   });
 
+  it("asks only the name and phone for a pickup, and sends no address", async () => {
+    const { calls } = routes({ orderId: "o1", orderNo: "BK-000001" });
+    renderCheckout();
+
+    expect(await screen.findByLabelText(/^Area/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: /Pickup at the centre/ }));
+    expect(screen.queryByLabelText(/^Area/)).toBeNull();
+    expect(screen.queryByLabelText(/^House, road and landmark/)).toBeNull();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Place order" }));
+    await waitFor(() => expect(calls.some((call) => call.path === "/api/v1/shop/orders")).toBe(true));
+    const sent = calls.find((call) => call.path === "/api/v1/shop/orders")?.body as Record<string, unknown>;
+    expect(sent).toMatchObject({ deliveryKind: "PICKUP", district: null, area: null, addressLine: null });
+    expect(sent.recipientName).toBeTruthy();
+    expect(sent.phone).toBeTruthy();
+  });
+
   it("asks the quote again after a price change, and keeps the cart", async () => {
     const { calls } = routes(apiError(409, "SHOP_REFUSED", "shopErrors.priceChanged"));
     renderCheckout();

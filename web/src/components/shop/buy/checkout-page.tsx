@@ -86,6 +86,7 @@ function CheckoutForm({ lastAddress, info }: { lastAddress: Address | null; info
   const codUsable = info.codEnabled && !codBlocked;
   const effectivePayment: PaymentKind = delivery === "PICKUP" ? "PICKUP" : payment === "COD" && codUsable ? "COD" : "ONLINE";
   const advance = effectivePayment === "COD" && info.codAdvance && fee > 0;
+  const pickup = delivery === "PICKUP";
   const district = delivery === "INSIDE" ? RAJSHAHI : fields.district;
   const canSubmit = Boolean(data) && !problems && !quote.isFetching && !place.isPending;
 
@@ -121,6 +122,8 @@ function CheckoutForm({ lastAddress, info }: { lastAddress: Address | null; info
     const phone = normalizePhone(fields.phone);
     if (!phone) found.phone = t("shopBuy.checkout.phoneRequired");
     else if (!isPhone(phone)) found.phone = t("shopBuy.checkout.phoneInvalid");
+    // A pickup needs only the name and the phone.
+    if (pickup) return found;
     if (!district) found.district = t("shopBuy.checkout.districtRequired");
     if (!fields.area.trim()) found.area = t("shopBuy.checkout.areaRequired");
     if (!fields.addressLine.trim()) found.addressLine = t("shopBuy.checkout.addressRequired");
@@ -138,9 +141,9 @@ function CheckoutForm({ lastAddress, info }: { lastAddress: Address | null; info
     const body: CheckoutRequest = {
       recipientName: fields.name.trim(),
       phone: normalizePhone(fields.phone),
-      district,
-      area: fields.area.trim(),
-      addressLine: fields.addressLine.trim(),
+      district: pickup ? null : district,
+      area: pickup ? null : fields.area.trim(),
+      addressLine: pickup ? null : fields.addressLine.trim(),
       items: cartBody(items),
       deliveryKind: delivery,
       paymentKind: effectivePayment,
@@ -236,35 +239,39 @@ function CheckoutForm({ lastAddress, info }: { lastAddress: Address | null; info
               onChange={(event) => update("phone", event.target.value)}
             />
           </Field>
-          <Field
-            label={t("shopBuy.checkout.district")}
-            required
-            hint={delivery === "INSIDE" ? t("shopBuy.checkout.districtLocked") : undefined}
-            error={errors.district}
-          >
-            <Select
-              value={district}
-              disabled={delivery === "INSIDE"}
-              onChange={(event) => update("district", event.target.value)}
-            >
-              {district ? null : <option value="">{t("shopBuy.checkout.districtRequired")}</option>}
-              {DISTRICTS.map((item) => (
-                <option key={item.en} value={item.en}>
-                  {districtLabel(item.en, locale)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t("shopBuy.checkout.area")} hint={t("shopBuy.checkout.areaHint")} required error={errors.area}>
-            <TextInput value={fields.area} onChange={(event) => update("area", event.target.value)} />
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label={t("shopBuy.checkout.addressLine")} required error={errors.addressLine}>
-              <Textarea rows={2} value={fields.addressLine} onChange={(event) => update("addressLine", event.target.value)} autoComplete="street-address" />
-            </Field>
-          </div>
+          {pickup ? null : (
+            <>
+              <Field
+                label={t("shopBuy.checkout.district")}
+                required
+                hint={delivery === "INSIDE" ? t("shopBuy.checkout.districtLocked") : undefined}
+                error={errors.district}
+              >
+                <Select
+                  value={district}
+                  disabled={delivery === "INSIDE"}
+                  onChange={(event) => update("district", event.target.value)}
+                >
+                  {district ? null : <option value="">{t("shopBuy.checkout.districtRequired")}</option>}
+                  {DISTRICTS.map((item) => (
+                    <option key={item.en} value={item.en}>
+                      {districtLabel(item.en, locale)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t("shopBuy.checkout.area")} hint={t("shopBuy.checkout.areaHint")} required error={errors.area}>
+                <TextInput value={fields.area} onChange={(event) => update("area", event.target.value)} />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label={t("shopBuy.checkout.addressLine")} required error={errors.addressLine}>
+                  <Textarea rows={2} value={fields.addressLine} onChange={(event) => update("addressLine", event.target.value)} autoComplete="street-address" />
+                </Field>
+              </div>
+            </>
+          )}
         </div>
-        {lastAddress ? <p className="text-meta text-muted">{t("shopBuy.checkout.lastAddress")}</p> : null}
+        {lastAddress && !pickup ? <p className="text-meta text-muted">{t("shopBuy.checkout.lastAddress")}</p> : null}
       </Step>
 
       <Step n={2} title={t("shopBuy.checkout.stepPayment")}>

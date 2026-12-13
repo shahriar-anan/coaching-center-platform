@@ -93,7 +93,7 @@ public class ShopOrderPdfs {
 		if (address != null) {
 			pen.show(LEFT, line, 12, INK, ShopPdfPen.text(address.recipientName()));
 			line += 15;
-			pen.show(LEFT, line, 9.5f, INK, ShopPdfPen.text(address.addressLine() + ", " + address.area() + ", " + address.district()));
+			pen.show(LEFT, line, 9.5f, INK, ShopPdfPen.place(address));
 			line += 14;
 			pen.show(LEFT, line, 9.5f, INK, "Phone: " + ShopPdfPen.text(address.phone()));
 		}
@@ -127,8 +127,7 @@ public class ShopOrderPdfs {
 		pen.show(inset, top + 66, 15, INK, address == null ? "-" : ShopPdfPen.text(address.recipientName()));
 		pen.show(inset, top + 88, 11, INK, address == null ? "-" : ShopPdfPen.text(address.phone()));
 		float line = top + 106;
-		for (String part : wrap(address == null ? "-" : ShopPdfPen.text(address.addressLine() + ", " + address.area() + ", "
-				+ address.district()), 38)) {
+		for (String part : wrap(address == null ? "-" : ShopPdfPen.place(address), 38)) {
 			pen.show(inset, line, 9.5f, INK, part);
 			line += 14;
 		}

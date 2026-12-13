@@ -79,6 +79,7 @@ public class ShopQuoteService {
 			lines.add(item.bookId() != null ? bookLine(item, books.get(item.bookId()), prices.get(item.bookId()))
 					: setLine(item, sets.get(item.setId()), setBooks.getOrDefault(item.setId(), List.of()), memberPrices));
 		}
+		lines = shareStock(lines, books, setBooks);
 		BigDecimal subtotal = BigDecimal.ZERO;
 		BigDecimal listTotal = BigDecimal.ZERO;
 		for (ShopQuote.Line line : lines) {
@@ -92,6 +93,63 @@ public class ShopQuoteService {
 		String codBlocked = codBlockedReason(values, userId);
 		return new ShopQuote(lines, subtotal, listTotal, fee, values.freeFrom(), total,
 				values.codEnabled() && codBlocked == null, values.pickupEnabled(), codBlocked);
+	}
+
+	/**
+	 * Checks the stock across lines: a book bought on its own and inside a set, or inside two sets, needs the copies of all of them. A line
+	 * that fits alone but not beside the others is marked: NOT_ENOUGH_STOCK with the copies it may still have, or SHARED_STOCK when the
+	 * others take every copy. Books without a count are never short.
+	 */
+	static List<ShopQuote.Line> shareStock(List<ShopQuote.Line> lines, Map<UUID, BookRow> books, Map<UUID, List<SetBook>> setBooks) {
+		Map<UUID, Integer> stock = new HashMap<>();
+		books.values().forEach(row -> {
+			if (row.stockQty() != null) {
+				stock.put(row.id(), row.stockQty());
+			}
+		});
+		setBooks.values().forEach(members -> members.forEach(member -> {
+			if (member.stockQty() != null) {
+				stock.put(member.id(), member.stockQty());
+			}
+		}));
+		Map<UUID, Integer> need = new HashMap<>();
+		for (ShopQuote.Line line : lines) {
+			if (line.problem() == null) {
+				for (UUID bookId : uses(line, setBooks)) {
+					need.merge(bookId, line.qty(), Integer::sum);
+				}
+			}
+		}
+		List<ShopQuote.Line> out = new ArrayList<>();
+		for (ShopQuote.Line line : lines) {
+			Integer most = null;
+			if (line.problem() == null) {
+				for (UUID bookId : uses(line, setBooks)) {
+					Integer count = stock.get(bookId);
+					if (count == null || need.get(bookId) <= count) {
+						continue;
+					}
+					int left = count - (need.get(bookId) - line.qty());
+					most = most == null ? left : Math.min(most, left);
+				}
+			}
+			if (most == null || most >= line.qty()) {
+				out.add(line);
+				continue;
+			}
+			boolean none = most <= 0;
+			out.add(new ShopQuote.Line(line.bookId(), line.setId(), line.title(), line.coverUrl(), line.unitPrice(), line.listPrice(),
+					line.qty(), line.lineTotal(), none ? ShopQuote.SHARED_STOCK : ShopQuote.NOT_ENOUGH_STOCK, none ? null : most));
+		}
+		return out;
+	}
+
+	/** The books a line takes copies of: its own book, or each book of its set. */
+	private static List<UUID> uses(ShopQuote.Line line, Map<UUID, List<SetBook>> setBooks) {
+		if (line.bookId() != null) {
+			return List.of(line.bookId());
+		}
+		return setBooks.getOrDefault(line.setId(), List.of()).stream().map(SetBook::id).distinct().toList();
 	}
 
 	/** The cart lines with one line per book or set, quantities added up, and the rules checked: one of book or set, 1 to 20 copies. */

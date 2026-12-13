@@ -61,7 +61,7 @@ public class ShopReceiptPdf {
 		if (address != null) {
 			pen.show(LEFT, line, 12, INK, ShopPdfPen.text(address.recipientName()));
 			line += 15;
-			pen.show(LEFT, line, 9.5f, INK, ShopPdfPen.text(address.addressLine() + ", " + address.area() + ", " + address.district()));
+			pen.show(LEFT, line, 9.5f, INK, ShopPdfPen.place(address));
 			line += 14;
 			pen.show(LEFT, line, 9.5f, INK, "Phone: " + ShopPdfPen.text(address.phone()));
 			line += 14;

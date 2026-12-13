@@ -61,7 +61,8 @@ function AddressForm({
   onSave: (address: Address) => void;
 }) {
   const { t } = useLocale();
-  const [draft, setDraft] = useState<Address>({
+  // The form only opens for a delivery, so every part is a string here.
+  const [draft, setDraft] = useState<Required<{ [K in keyof Address]: string }>>({
     recipientName: initial?.recipientName ?? "",
     phone: initial?.phone ?? "",
     district: initial?.district ?? "",
@@ -429,7 +430,15 @@ function AddressPanel({
       }
     >
       {pickup ? (
-        <p className="text-meta text-muted">{t("shopAdmin.order.address.pickup")}</p>
+        <div className="grid gap-1 text-body">
+          {data.address ? (
+            <>
+              <p className="font-medium">{data.address.recipientName}</p>
+              <p className="tabular-nums">{data.address.phone}</p>
+            </>
+          ) : null}
+          <p className="text-meta text-muted">{t("shopAdmin.order.address.pickup")}</p>
+        </div>
       ) : editing ? (
         <AddressForm initial={data.address} saving={saving} onCancel={onCancel} onSave={onSave} />
       ) : data.address ? (

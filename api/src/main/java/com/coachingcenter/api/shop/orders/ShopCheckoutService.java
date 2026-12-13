@@ -79,9 +79,9 @@ public class ShopCheckoutService {
 	 */
 	public ShopOrderStarted checkout(UUID userId, ShopCheckoutRequest request) {
 		ShopSettings.Values values = settings.get();
-		ShopAddress address = address(request);
 		String delivery = kind(request.deliveryKind(), "deliveryKind", ShopOrderKinds.INSIDE, ShopOrderKinds.OUTSIDE,
 				ShopOrderKinds.PICKUP);
+		ShopAddress address = address(request, ShopOrderKinds.PICKUP.equals(delivery));
 		String payment = kind(request.paymentKind(), "paymentKind", ShopOrderKinds.ONLINE, ShopOrderKinds.COD,
 				ShopOrderKinds.PAY_AT_PICKUP);
 		String note = ShopSupport.text(request.note(), "note", 500, false);
@@ -225,16 +225,20 @@ public class ShopCheckoutService {
 		return gateway;
 	}
 
-	private ShopAddress address(ShopCheckoutRequest request) {
+	/** The name and phone always; the district, area and street only for a delivery (a pickup keeps none of them). */
+	private ShopAddress address(ShopCheckoutRequest request, boolean pickup) {
 		String phone = request.phone() == null || request.phone().isBlank()
 				? null
 				: PhoneNumbers.normalize(request.phone());
 		if (phone == null) {
 			throw ShopSupport.validation("phone", "This is required.");
 		}
-		return new ShopAddress(ShopSupport.text(request.recipientName(), "recipientName", 200, true), phone,
-				ShopSupport.text(request.district(), "district", 100, true), ShopSupport.text(request.area(), "area", 200, true),
-				ShopSupport.text(request.addressLine(), "addressLine", 500, true));
+		String name = ShopSupport.text(request.recipientName(), "recipientName", 200, true);
+		if (pickup) {
+			return new ShopAddress(name, phone, null, null, null);
+		}
+		return new ShopAddress(name, phone, ShopSupport.text(request.district(), "district", 100, true),
+				ShopSupport.text(request.area(), "area", 200, true), ShopSupport.text(request.addressLine(), "addressLine", 500, true));
 	}
 
 	private static String kind(String value, String field, String... allowed) {
@@ -257,7 +261,7 @@ public class ShopCheckoutService {
 			if (ShopQuote.OUT_OF_STOCK.equals(line.problem())) {
 				throw ShopErrors.refuse("outOfStock");
 			}
-			if (ShopQuote.NOT_ENOUGH_STOCK.equals(line.problem())) {
+			if (ShopQuote.NOT_ENOUGH_STOCK.equals(line.problem()) || ShopQuote.SHARED_STOCK.equals(line.problem())) {
 				throw ShopErrors.refuse("notEnoughStock");
 			}
 		}

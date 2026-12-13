@@ -40,12 +40,12 @@ public class ShopMyOrderList {
 				});
 	}
 
-	/** The address of the buyer's newest order, to fill the checkout form; empty when there is none. */
+	/** The address of the buyer's newest delivery order, to fill the checkout form; empty when there is none. A pickup has no address. */
 	@Transactional(readOnly = true)
 	public Optional<ShopAddress> lastAddress(UUID userId) {
 		return jdbc.query("""
 				select recipient_name, phone, district, area, address_line from shop_orders
-				where user_id = :user order by created_at desc, id desc limit 1
+				where user_id = :user and address_line is not null order by created_at desc, id desc limit 1
 				""", new MapSqlParameterSource("user", userId), (rs, i) -> new ShopAddress(rs.getString("recipient_name"),
 						rs.getString("phone"), rs.getString("district"), rs.getString("area"), rs.getString("address_line")))
 			.stream().findFirst();

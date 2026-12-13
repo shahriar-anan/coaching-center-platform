@@ -18,6 +18,9 @@ public record ShopQuote(List<Line> lines, BigDecimal subtotal, BigDecimal listTo
 
 	public static final String NOT_ENOUGH_STOCK = "NOT_ENOUGH_STOCK";
 
+	/** The line fits the stock alone, but other lines of the cart (a set, or the book on its own) take the last copies. */
+	public static final String SHARED_STOCK = "SHARED_STOCK";
+
 	public static final String BLOCKED = "BLOCKED";
 
 	public static final String TOO_MANY_OPEN = "TOO_MANY_OPEN";

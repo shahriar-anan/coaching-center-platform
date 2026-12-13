@@ -25,6 +25,7 @@ const shopBuy = {
       GONE: "No longer sold",
       OUT_OF_STOCK: "Out of stock",
       NOT_ENOUGH_STOCK: "Only {count} left",
+      SHARED_STOCK: "Another item in your cart takes the last copies of a book in this one. Remove one of them.",
     },
     setTo: "Set to {count}",
     checking: "Checking prices…",

@@ -149,6 +149,14 @@ final class ShopPdfPen {
 		return amount == null ? "-" : "BDT " + amount.setScale(2, RoundingMode.HALF_UP).toPlainString();
 	}
 
+	/** The street, area and district of an address, or "Pickup at the centre" when it has none (a pickup order). */
+	static String place(ShopAddress address) {
+		String joined = java.util.stream.Stream.of(address.addressLine(), address.area(), address.district())
+			.filter(part -> part != null && !part.isBlank())
+			.collect(java.util.stream.Collectors.joining(", "));
+		return joined.isEmpty() ? "Pickup at the centre" : text(joined);
+	}
+
 	static String text(String value) {
 		return value == null || value.isBlank() ? "-" : value.replaceAll("\\s+", " ").trim();
 	}
