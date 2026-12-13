@@ -234,8 +234,8 @@ const shopAdmin = {
       body: "The buyer will get a notice to collect it.",
       confirm: "Ready for pickup",
     },
-    DELIVER: { label: "Mark delivered", title: "Mark as delivered?", body: "", confirm: "Mark delivered" },
-    COLLECT: { label: "Mark collected", title: "Mark as collected?", body: "", confirm: "Mark collected" },
+    DELIVER: { label: "Mark delivered", title: "Mark as delivered?", body: "The parcel has reached the buyer.", confirm: "Mark delivered" },
+    COLLECT: { label: "Mark collected", title: "Mark as collected?", body: "The buyer has taken the books from the centre.", confirm: "Mark collected" },
     CASH_RECEIVED: {
       label: "Cash received",
       title: "Cash received for this order?",
