@@ -35,9 +35,16 @@ final class StoreItSupport {
 		this.json = json;
 	}
 
-	/** A lower-case word that no other test uses, for titles and searches. */
+	/**
+	 * A lower-case word that no other test uses, for titles and searches: 16 random letters and no common prefix. The search
+	 * matches on word similarity above 0.3, so a short tag with a shared prefix matched other tests' books in a shared database.
+	 */
 	static String tag() {
-		return "tg" + Long.toString(ThreadLocalRandom.current().nextLong(1_000_000_000L, 9_999_999_999L), 36);
+		StringBuilder word = new StringBuilder(16);
+		for (int i = 0; i < 16; i++) {
+			word.append((char) ('a' + ThreadLocalRandom.current().nextInt(26)));
+		}
+		return word.toString();
 	}
 
 	/** An active user with a login. A student gets a student profile too. */

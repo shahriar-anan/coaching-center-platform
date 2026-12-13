@@ -91,7 +91,7 @@ class ShopStorefrontIT extends PostgresIntegrationTest {
 		assertThat(sectionIds(home)).contains(saved.get("id").asText());
 		JsonNode shown = find(home, saved.get("id").asText());
 		assertThat(shown.get("books").get(0).get("id").asText()).isEqualTo(book.toString());
-		assertThat(shown.get("seeAll").isNull()).isTrue();
+		assertThat(shown.has("seeAll")).isFalse();
 	}
 
 	@Test

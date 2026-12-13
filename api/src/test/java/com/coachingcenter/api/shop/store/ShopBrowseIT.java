@@ -136,10 +136,11 @@ class ShopBrowseIT extends PostgresIntegrationTest {
 		JsonNode typo = browse("q", "evidnce act " + tag);
 		assertThat(ids(typo)).contains(book.toString());
 
-		String missing = "nothing" + tag;
+		// Shares no letters with the tag, so the similarity match cannot pick up the book above.
+		String missing = "qzjxvkwp" + System.nanoTime();
 		JsonNode none = browse("q", missing);
 		assertThat(none.get("total").asLong()).isZero();
-		assertThat(none.get("didYouMean").isNull()).isTrue();
+		assertThat(none.has("didYouMean")).isFalse();
 		Long logged = jdbc.queryForObject("select count from shop_search_misses where query = ?", Long.class, missing);
 		assertThat(logged).isEqualTo(1L);
 	}

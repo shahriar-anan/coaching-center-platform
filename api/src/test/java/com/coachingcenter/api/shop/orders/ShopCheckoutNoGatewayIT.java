@@ -59,7 +59,7 @@ class ShopCheckoutNoGatewayIT extends PostgresIntegrationTest {
 		UUID book = new ShopTestData(jdbc).publishedBook("No gateway pickup " + UUID.randomUUID(), 300, 5);
 		BigDecimal expected = quotes.quote(List.of(new ShopCartItem(book, null, 1)), "PICKUP", buyer).total();
 
-		ShopOrderStarted started = checkout.checkout(buyer, request(buyer, "PICKUP", "PAY_AT_PICKUP", book, expected));
+		ShopOrderStarted started = checkout.checkout(buyer, request(buyer, "PICKUP", "PICKUP", book, expected));
 
 		String status = jdbc.queryForObject("select status from shop_orders where id = ?", String.class, started.orderId());
 		assertThat(status).isEqualTo("PLACED");

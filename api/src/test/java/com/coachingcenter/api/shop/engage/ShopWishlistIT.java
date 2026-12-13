@@ -69,7 +69,7 @@ class ShopWishlistIT extends PostgresIntegrationTest {
 			.andExpect(jsonPath("$", hasSize(1)))
 			.andExpect(jsonPath("$[0].id").value(book.toString()))
 			.andExpect(jsonPath("$[0].availability").value("IN_STOCK"))
-			.andExpect(jsonPath("$[0].rating").value(nullValue()))
+			.andExpect(jsonPath("$[0].rating").doesNotExist())
 			.andExpect(jsonPath("$[0].price.price").value(300.0))
 			.andExpect(jsonPath("$[0].price.source").value("LIST"));
 

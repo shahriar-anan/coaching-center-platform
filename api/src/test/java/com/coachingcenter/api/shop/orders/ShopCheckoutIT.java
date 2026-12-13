@@ -124,7 +124,7 @@ class ShopCheckoutIT extends PostgresIntegrationTest {
 		BigDecimal expected = quotes.quote(List.of(new ShopCartItem(book, null, 1)), "PICKUP", buyer).total();
 
 		// The browser may still send an old address: a pickup drops it.
-		ShopOrderStarted started = checkout.checkout(buyer, request(buyer, "PICKUP", "PAY_AT_PICKUP", book, 1, expected));
+		ShopOrderStarted started = checkout.checkout(buyer, request(buyer, "PICKUP", "PICKUP", book, 1, expected));
 
 		var row = jdbc.queryForMap("select status, recipient_name, phone, district, area, address_line from shop_orders where id = ?",
 				started.orderId());
@@ -144,7 +144,7 @@ class ShopCheckoutIT extends PostgresIntegrationTest {
 		BigDecimal delivered = new BigDecimal("300").add(settings.get().insideFee());
 		checkout.checkout(buyer, request(buyer, "INSIDE", "ONLINE", book, 1, delivered));
 		BigDecimal pickedUp = quotes.quote(List.of(new ShopCartItem(book, null, 1)), "PICKUP", buyer).total();
-		ShopOrderStarted pickup = checkout.checkout(buyer, request(buyer, "PICKUP", "PAY_AT_PICKUP", book, 1, pickedUp));
+		ShopOrderStarted pickup = checkout.checkout(buyer, request(buyer, "PICKUP", "PICKUP", book, 1, pickedUp));
 		// The pickup is the newest order, so the address must come from the delivery before it.
 		jdbc.update("update shop_orders set created_at = now() + interval '1 minute' where id = ?", pickup.orderId());
 

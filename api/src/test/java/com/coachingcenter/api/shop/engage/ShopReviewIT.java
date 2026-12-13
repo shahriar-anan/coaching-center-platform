@@ -144,7 +144,7 @@ class ShopReviewIT extends PostgresIntegrationTest {
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"rating\":5}"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.body").value(nullValue()));
+			.andExpect(jsonPath("$.body").doesNotExist());
 	}
 
 	@Test

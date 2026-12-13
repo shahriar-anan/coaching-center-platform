@@ -88,7 +88,7 @@ class ShopStockIT extends LearnTestSupport {
 
 		asToken(get("/api/v1/staff/shop/stock/low"), masterToken)
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[?(@.id == '" + id + "')].availability").value(List.of("LOW")));
+				.andExpect(jsonPath("$[?(@.id == '" + id + "' && @.availability == 'LOW')]").exists());
 	}
 
 	/** A draft book, with or without a count of {@code count} copies, and with its in or out flag. */
