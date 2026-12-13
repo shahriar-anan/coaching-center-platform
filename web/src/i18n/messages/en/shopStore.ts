@@ -139,6 +139,7 @@ const shopStore = {
   },
   homeRow: {
     title: "From our bookstore",
+    subtitle: "Printed books, delivered or collected from the centre.",
     seeAll: "Visit the bookstore",
   },
 } satisfies MessageTree;

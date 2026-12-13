@@ -75,13 +75,14 @@ public final class StoreViews {
 	public record ShopInfo(BigDecimal insideFee, BigDecimal outsideFee, BigDecimal freeFrom, String insideDaysEn, String insideDaysBn,
 			String outsideDaysEn, String outsideDaysBn, boolean codEnabled, boolean codAdvance, boolean pickupEnabled,
 			String pickupAddressEn, String pickupAddressBn, String pickupHoursEn, String pickupHoursBn, boolean reviewsEnabled,
-			boolean reviewsOnCards) {
+			boolean reviewsOnCards, boolean homepageRow, String homepageSectionId) {
 
 		public static ShopInfo of(ShopSettings.Values v) {
 			DeliveryInfo d = DeliveryInfo.of(v);
 			return new ShopInfo(d.insideFee(), d.outsideFee(), d.freeFrom(), d.insideDaysEn(), d.insideDaysBn(), d.outsideDaysEn(),
 					d.outsideDaysBn(), d.codEnabled(), d.codAdvance(), d.pickupEnabled(), d.pickupAddressEn(), d.pickupAddressBn(),
-					d.pickupHoursEn(), d.pickupHoursBn(), v.reviewsEnabled(), v.reviewsOnCards());
+					d.pickupHoursEn(), d.pickupHoursBn(), v.reviewsEnabled(), v.reviewsOnCards(), v.homepageRow(),
+					v.homepageSectionId() == null ? null : v.homepageSectionId().toString());
 		}
 	}
 

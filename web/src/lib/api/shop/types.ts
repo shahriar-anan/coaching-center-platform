@@ -60,7 +60,13 @@ export type DeliveryInfo = {
   pickupHoursEn: string;
   pickupHoursBn: string;
 };
-export type ShopInfo = DeliveryInfo & { reviewsEnabled: boolean; reviewsOnCards: boolean };
+export type ShopInfo = DeliveryInfo & {
+  reviewsEnabled: boolean;
+  reviewsOnCards: boolean;
+  /** Whether the main homepage shows a row of books, and which section (else the first with books). */
+  homepageRow: boolean;
+  homepageSectionId?: string | null;
+};
 
 export type BookDetail = BookCard & {
   category?: NamedRef | null;

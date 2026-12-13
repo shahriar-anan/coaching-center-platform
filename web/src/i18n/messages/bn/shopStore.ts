@@ -139,6 +139,7 @@ const shopStore = {
   },
   homeRow: {
     title: "আমাদের বইয়ের দোকান থেকে",
+    subtitle: "ছাপা বই — বাড়িতে ডেলিভারি, বা সেন্টার থেকে সংগ্রহ।",
     seeAll: "বইয়ের দোকানে যান",
   },
 } satisfies MessageTree;
