@@ -42,6 +42,7 @@ export type StaffBlogPost = {
   createdAt: string;
   updatedAt: string;
   likeCount: number;
+  commentCount: number;
 };
 
 export type BlogPostInput = {
@@ -60,6 +61,8 @@ export const blogKeys = {
   staff: ["blog", "staff"] as const,
   staffList: (kind: string, status: string) => [...blogKeys.staff, "list", kind, status] as const,
   staffPost: (id: string) => [...blogKeys.staff, "post", id] as const,
+  comments: (postId: string) => [...blogKeys.public, "comments", postId] as const,
+  staffComments: (status: string) => [...blogKeys.staff, "comments", status] as const,
 };
 
 function headers(): HeadersInit | undefined {
@@ -165,4 +168,96 @@ export function useBlogCover() {
 /** A cover the staff may see in the editor. The image needs the sign-in token, so it is loaded as a blob. */
 export function loadStaffCover(path: string): Promise<Blob> {
   return apiBlob(path);
+}
+
+/** A comment on the post page. `staff` marks the centre's team; `mine` is the signed-in reader's own. */
+export type BlogComment = {
+  id: string;
+  parentId: string | null;
+  authorName: string;
+  staff: boolean;
+  mine: boolean;
+  body: string;
+  createdAt: string;
+  replies: BlogComment[];
+};
+
+export type BlogCommentPage = { items: BlogComment[]; hasMore: boolean; total: number };
+
+export type CommentStatus = "VISIBLE" | "HIDDEN";
+
+export type StaffBlogComment = {
+  id: string;
+  postId: string;
+  postTitle: string;
+  parentId: string | null;
+  authorName: string;
+  authorRole: string;
+  body: string;
+  status: CommentStatus;
+  createdAt: string;
+};
+
+export type StaffBlogCommentPage = { items: StaffBlogComment[]; hasMore: boolean };
+
+/** The longest comment the server takes. */
+export const COMMENT_MAX = 2000;
+
+/** The shown comments of a post: 20 top-level comments a page, each with its replies. */
+export function useBlogComments(postId: string) {
+  return useInfiniteQuery({
+    queryKey: blogKeys.comments(postId),
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      apiRequest<BlogCommentPage>(`/api/v1/public/blog/posts/${postId}/comments?page=${pageParam}`, { signal }),
+    getNextPageParam: (last, pages) => (last.hasMore ? pages.length : undefined),
+  });
+}
+
+/** Writes a comment, or a reply when `parentId` is set. Needs a sign-in. */
+export function usePostComment(postId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { body: string; parentId: string | null }) =>
+      apiRequest<BlogComment>(`/api/v1/blog/posts/${postId}/comments`, { method: "POST", body: input }),
+    onSuccess: () => client.invalidateQueries({ queryKey: blogKeys.comments(postId) }),
+  });
+}
+
+/** Deletes the reader's own comment. */
+export function useDeleteOwnComment(postId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiRequest<void>(`/api/v1/blog/comments/${id}`, { method: "DELETE" }),
+    onSuccess: () => client.invalidateQueries({ queryKey: blogKeys.comments(postId) }),
+  });
+}
+
+/** Every comment for the staff, newest first, 50 a page. `status` is "" for both. */
+export function useStaffBlogComments(status: "" | CommentStatus) {
+  return useInfiniteQuery({
+    queryKey: blogKeys.staffComments(status),
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) => {
+      const params = new URLSearchParams({ page: String(pageParam) });
+      if (status) params.set("status", status);
+      return apiRequest<StaffBlogCommentPage>(`/api/v1/staff/blog/comments?${params.toString()}`, { signal });
+    },
+    getNextPageParam: (last, pages) => (last.hasMore ? pages.length : undefined),
+  });
+}
+
+/** Hides, shows or deletes a comment from the staff list. */
+export function useStaffCommentAction() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action }: { id: string; action: "hide" | "show" | "delete" }) =>
+      action === "delete"
+        ? apiRequest<void>(`/api/v1/staff/blog/comments/${id}`, { method: "DELETE" })
+        : apiRequest<void>(`/api/v1/staff/blog/comments/${id}/${action}`, { method: "POST" }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: blogKeys.staff });
+      void client.invalidateQueries({ queryKey: blogKeys.public });
+    },
+  });
 }

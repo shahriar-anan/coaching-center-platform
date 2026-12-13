@@ -416,6 +416,7 @@ const courses: typeof bn = {
     notPublished: "This is not published, so it cannot be changed this way.",
     topicInUse: "This topic still holds materials. Move them to another topic first.",
     noPdf: "Add the PDF before publishing this material.",
+    commentTooFast: "You have posted several comments in a short time. Wait a few minutes, then try again.",
   },
 
   packages: {

@@ -14,6 +14,7 @@ import { Pill } from "@/components/ui/pill";
 import { isNotFoundError } from "@/lib/api/errors";
 import { LikeButton } from "@/components/content/blog/like-button";
 import { ShareMenu } from "@/components/content/blog/share-menu";
+import { BlogComments } from "@/components/content/blog/blog-comments";
 import { ArticleCard } from "@/components/content/blog/post-cards";
 import { postDate, youtubeThumb } from "@/components/content/blog/blog-links";
 
@@ -71,6 +72,8 @@ export function BlogPostPage({ id }: { id: string }) {
         <LikeButton card={card} />
         <ShareMenu kind={card.kind} id={card.id} title={card.title} youtubeId={card.youtubeId} />
       </div>
+
+      <BlogComments postId={card.id} />
 
       <MorePosts currentId={card.id} />
     </article>

@@ -56,6 +56,13 @@ export function BlogStaffList() {
       cell: (post) => <span className="tabular-nums">{formatNumber(post.likeCount, locale)}</span>,
     },
     {
+      key: "comments",
+      header: t("blog.comments.colComments"),
+      width: "w-28",
+      align: "end",
+      cell: (post) => <span className="tabular-nums">{formatNumber(post.commentCount, locale)}</span>,
+    },
+    {
       key: "date",
       header: t("blog.staff.colDate"),
       width: "w-44",
@@ -77,6 +84,9 @@ export function BlogStaffList() {
         breadcrumbs={[{ label: t("common.nav.dashboard"), href: "/staff" }, { label: t("blog.staff.title") }]}
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button href="/staff/blog/comments" variant="ghost">
+              {t("blog.comments.staffLink")}
+            </Button>
             <Button href="/staff/blog/new?kind=VIDEO" variant="secondary">
               {t("blog.staff.newVideo")}
             </Button>

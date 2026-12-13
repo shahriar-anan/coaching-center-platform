@@ -65,7 +65,8 @@ public class BlogStaffService {
 	private static final String SELECT = """
 			select p.id, p.kind, p.language, p.title, p.summary, %s as body, p.youtube_id, p.cover_stored_name, p.status, p.pinned,
 			       p.published_at, p.created_at, p.updated_at,
-			       (select count(*) from blog_likes l where l.post_id = p.id) as like_count
+			       (select count(*) from blog_likes l where l.post_id = p.id) as like_count,
+			       (select count(*) from blog_comments c where c.post_id = p.id and c.deleted_at is null) as comment_count
 			from blog_posts p
 			""";
 
@@ -101,7 +102,7 @@ public class BlogStaffService {
 	/** One post as the staff screens show it. {@code body} is null in the list. */
 	public record StaffPost(UUID id, String kind, String language, String title, String summary, String body, String youtubeId,
 			String coverUrl, String status, boolean pinned, Instant publishedAt, Instant createdAt, Instant updatedAt,
-			long likeCount) {
+			long likeCount, long commentCount) {
 	}
 
 	/** The pinned posts first, then the newest. Either filter may be null. */
@@ -387,7 +388,8 @@ public class BlogStaffService {
 				: "/api/v1/staff/blog/posts/" + id + "/cover?v=" + rs.getTimestamp("updated_at").getTime();
 		return new StaffPost(id, rs.getString("kind"), rs.getString("language"), rs.getString("title"), rs.getString("summary"),
 				rs.getString("body"), rs.getString("youtube_id"), cover, rs.getString("status"), rs.getBoolean("pinned"),
-				instant(rs, "published_at"), instant(rs, "created_at"), instant(rs, "updated_at"), rs.getLong("like_count"));
+				instant(rs, "published_at"), instant(rs, "created_at"), instant(rs, "updated_at"), rs.getLong("like_count"),
+				rs.getLong("comment_count"));
 	}
 
 	private static Instant instant(ResultSet rs, String column) throws SQLException {
