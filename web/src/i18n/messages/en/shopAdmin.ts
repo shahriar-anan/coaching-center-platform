@@ -342,6 +342,7 @@ const shopAdmin = {
       confirmBlock: "Block",
       confirmUnblock: "Unblock",
       blockTitle: "Block cash on delivery for {name}?",
+      blockedNote: "Turn it back on once the buyer is trusted again.",
       blockBody: "The buyer can still pay online.",
       unblockTitle: "Unblock cash on delivery for {name}?",
       unblockBody: "Cash on delivery will be open again.",
