@@ -4,7 +4,7 @@ Worktree `F:\cc-wt\shop-d`, branch `shop/d-engage`.
 
 ## Steps
 - [x] 1. Reviews (public and student): `ShopReviewService`, `ShopReviewController`. Compiled with the runner (test-compile, exit 0).
-- [ ] 2. Staff moderation
+- [x] 2. Staff moderation: `ShopReviewModerationService`, `ShopReviewStaffController`. Compiled (exit 0).
 - [ ] 3. Wishlist and back-in-stock
 - [ ] 4. Tests (written, compiled, not run)
 
