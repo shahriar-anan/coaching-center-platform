@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { useLowStock, useStaffBooks, useStockAlerts, useStockMoves, type BookFilter } from "@/lib/api/shop/admin-catalog";
+import { useLowStock, useStockAlerts, useStockMoves } from "@/lib/api/shop/admin-catalog";
 import type { AlertWaiting, StaffBookRow, StockMove } from "@/lib/api/shop/types";
 import { AvailabilityLine } from "@/components/shop/kit/availability-line";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
-import { SearchInput } from "@/components/ui/search-input";
 import { Table, type Column } from "@/components/ui/table";
+import { BookFinder } from "./book-finder";
 import { StockAdjustDialog } from "./stock-adjust-dialog";
 import { useShopCan } from "./shop-can";
 
@@ -28,8 +28,6 @@ const REASON_KEY = {
   RETURN: "reasonReturn",
   START: "reasonStart",
 } as const;
-
-const FINDER: BookFilter = { q: "", category: "", status: "", stock: "", sale: false, page: 0 };
 
 /**
  * Stock: the moves of one book (or of every book), the books running low, and the waiting lists. A book's stock is changed in
@@ -67,6 +65,8 @@ export function StockPage() {
             setBook(null);
             setPage(0);
           }}
+          caption={book ? t("shopCatalogAdmin.stock.movesFor", { title: book.title }) : t("shopCatalogAdmin.stock.allBooks")}
+          clearLabel={t("shopCatalogAdmin.stock.showAll")}
         />
         <MovesTable bookId={book?.id ?? ""} page={page} onPage={setPage} />
       </section>
@@ -88,57 +88,6 @@ export function StockPage() {
       </section>
 
       <StockAdjustDialog book={adjusting} onClose={() => setAdjusting(null)} />
-    </div>
-  );
-}
-
-/** Finds one book by title, writer or ISBN. Showing all books is the default. */
-function BookFinder({
-  picked,
-  onPick,
-  onClear,
-}: {
-  picked: StaffBookRow | null;
-  onPick: (row: StaffBookRow) => void;
-  onClear: () => void;
-}) {
-  const { t } = useLocale();
-  const [search, setSearch] = useState("");
-  const query = search.trim();
-  const found = useStaffBooks({ ...FINDER, q: query });
-
-  return (
-    <div className="grid gap-3">
-      <SearchInput value={search} onChange={setSearch} placeholder={t("shopCatalogAdmin.stock.pickBookSearch")} />
-      {query ? (
-        <ul className="grid gap-1" aria-label={t("shopCatalogAdmin.stock.pickBook")}>
-          {(found.data?.items ?? []).map((row) => (
-            <li key={row.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  onPick(row);
-                  setSearch("");
-                }}
-                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left hover:bg-bg"
-              >
-                <span className="font-semibold">{row.title}</span>
-                <span className="text-meta text-muted">{row.writers}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-label font-semibold">
-          {picked ? t("shopCatalogAdmin.stock.movesFor", { title: picked.title }) : t("shopCatalogAdmin.stock.allBooks")}
-        </p>
-        {picked ? (
-          <Button variant="ghost" onClick={onClear}>
-            {t("shopCatalogAdmin.stock.showAll")}
-          </Button>
-        ) : null}
-      </div>
     </div>
   );
 }
