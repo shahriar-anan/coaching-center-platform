@@ -31,8 +31,9 @@ import com.coachingcenter.api.shop.ShopSupport;
 
 /**
  * The writes of a bookstore order, each in its own transaction, as {@code LmsOrderTx} does for courses: making the order, starting a
- * payment try, the paid step, the buyer's cancel and the expiry. The paid step locks the order row first and the payment row second,
- * so the return, the IPN and the recheck can come in any order and only the first one writes. Stock is taken only at CONFIRMED.
+ * payment try, the paid step, the buyer's cancel, the expiry, and the stock steps the staff actions share. The paid step locks the order
+ * row first and the payment row second, so the return, the IPN and the recheck can come in any order and only the first one writes.
+ * Stock is taken only at CONFIRMED.
  */
 @Service
 class ShopOrderTx {
@@ -147,8 +148,7 @@ class ShopOrderTx {
 		boolean online = "ONLINE".equals(order.paymentKind());
 		String purpose = online ? FULL : DELIVERY_FEE;
 		BigDecimal amount = online ? order.due() : order.deliveryFee();
-		jdbc.update("update shop_payments set status = 'CANCELLED', updated_at = ? where order_id = ? and status = 'PENDING'",
-				Timestamp.from(now), orderId);
+		cancelPending(orderId, now);
 		String tranId = newTranId();
 		insertPayment(orderId, tranId, purpose, amount, now);
 		return new Placed(orderId, order.orderCode(), tranId, amount, purpose, order.recipientName(), order.phone());
@@ -161,11 +161,9 @@ class ShopOrderTx {
 		if (!AWAITING.equals(order.status()) && !PLACED.equals(order.status())) {
 			throw ShopErrors.refuse("cannotCancel");
 		}
-		Timestamp stamp = Timestamp.from(now);
-		jdbc.update("update shop_orders set status = 'CANCELLED', cancel_reason = ?, expires_at = null, updated_at = ? where id = ?",
-				"Cancelled by the buyer", stamp, orderId);
-		jdbc.update("update shop_payments set status = 'CANCELLED', updated_at = ? where order_id = ? and status = 'PENDING'", stamp,
-				orderId);
+		setStatus(orderId, CANCELLED, now);
+		jdbc.update("update shop_orders set cancel_reason = ? where id = ?", "Cancelled by the buyer", orderId);
+		cancelPending(orderId, now);
 		event(orderId, "CANCELLED", CANCELLED, "Cancelled by the buyer", userId, now);
 		if (order.paid().signum() > 0) {
 			event(orderId, "REFUND_DUE", null, "Paid before cancelling: refund by hand on the SSLCommerz panel.", null, now);
@@ -183,8 +181,7 @@ class ShopOrderTx {
 			Row order = lockOrder(id).orElse(null);
 			if (order != null && AWAITING.equals(order.status()) && order.expiresAt() != null && order.expiresAt().isBefore(now)) {
 				setStatus(id, EXPIRED, now);
-				jdbc.update("update shop_payments set status = 'CANCELLED', updated_at = ? where order_id = ? and status = 'PENDING'",
-						Timestamp.from(now), id);
+				cancelPending(id, now);
 				event(id, "EXPIRED", EXPIRED, "Not paid in time.", null, now);
 				closed++;
 			}
@@ -237,6 +234,18 @@ class ShopOrderTx {
 				UUID.randomUUID(), orderId, kind, status, note, actorId, Timestamp.from(now));
 	}
 
+	/** Sets the status of an order and clears its payment window. */
+	void setStatus(UUID orderId, String status, Instant now) {
+		jdbc.update("update shop_orders set status = ?, expires_at = null, updated_at = ? where id = ?", status, Timestamp.from(now),
+				orderId);
+	}
+
+	/** Cancels the tries of an order that are still pending. */
+	void cancelPending(UUID orderId, Instant now) {
+		jdbc.update("update shop_payments set status = 'CANCELLED', updated_at = ? where order_id = ? and status = 'PENDING'",
+				Timestamp.from(now), orderId);
+	}
+
 	/** The payment by its tran id, or empty. */
 	@Transactional(readOnly = true)
 	Optional<Payment> payment(String tranId) {
@@ -248,7 +257,8 @@ class ShopOrderTx {
 		return orders(ORDER_ROW + " where id = ? and user_id = ? for update", orderId, userId);
 	}
 
-	private Optional<Row> lockOrder(UUID orderId) {
+	/** The order, locked for the write. */
+	Optional<Row> lockOrder(UUID orderId) {
 		return orders(ORDER_ROW + " where id = ? for update", orderId);
 	}
 
@@ -271,15 +281,25 @@ class ShopOrderTx {
 			notices.newOrder(orderId);
 			return;
 		}
-		confirm(orderId, now);
+		Map<UUID, Integer> need = stockNeeds(orderId);
+		if (stockShortFor(need)) {
+			setStatus(orderId, PLACED, now);
+			event(orderId, "STOCK_SHORT", PLACED, "Stock short at payment: confirm once it is back.", null, now);
+			notices.newOrder(orderId);
+			return;
+		}
+		takeStock(orderId, need, "ORDER", null);
+		setStatus(orderId, CONFIRMED, now);
+		event(orderId, CONFIRMED, CONFIRMED, null, null, now);
+		notices.orderNotice(orderId, ShopNotices.ORDER_CONFIRMED);
+		notices.newOrder(orderId);
 	}
 
 	/**
-	 * Takes the stock of a fully paid order and confirms it. When a book is short at this moment, the money is kept and the order is
-	 * placed instead, so staff can confirm it once the stock is back. Books are locked in id order.
+	 * Whether the stock would fall short for these copies: a book that is gone, or fewer copies than needed. A book without a count is
+	 * never short. Books are read in id order, under lock, as {@link #takeStock} then writes them.
 	 */
-	private void confirm(UUID orderId, Instant now) {
-		Map<UUID, Integer> need = stockNeeds(orderId);
+	boolean stockShortFor(Map<UUID, Integer> need) {
 		boolean lacking = false;
 		for (Map.Entry<UUID, Integer> entry : need.entrySet()) {
 			List<Integer> counts = jdbc.query("select stock_qty from shop_books where id = ? and deleted_at is null for update",
@@ -288,24 +308,31 @@ class ShopOrderTx {
 				lacking = true;
 			}
 		}
-		if (lacking) {
-			setStatus(orderId, PLACED, now);
-			event(orderId, "STOCK_SHORT", PLACED, "Stock short at payment: confirm once it is back.", null, now);
-			notices.newOrder(orderId);
+		return lacking;
+	}
+
+	/** Takes the copies of an order from the stock and marks the order as having taken it. */
+	void takeStock(UUID orderId, Map<UUID, Integer> need, String reason, UUID actorId) {
+		for (Map.Entry<UUID, Integer> entry : need.entrySet()) {
+			stock.move(entry.getKey(), -entry.getValue(), reason, orderId, null, actorId);
+		}
+		jdbc.update("update shop_orders set stock_taken = true, updated_at = now() where id = ?", orderId);
+	}
+
+	/** Gives the copies of an order back to the stock, if they were taken. */
+	void giveStock(UUID orderId, String reason, UUID actorId) {
+		Boolean taken = jdbc.queryForObject("select stock_taken from shop_orders where id = ?", Boolean.class, orderId);
+		if (!Boolean.TRUE.equals(taken)) {
 			return;
 		}
-		for (Map.Entry<UUID, Integer> entry : need.entrySet()) {
-			stock.move(entry.getKey(), -entry.getValue(), "ORDER", orderId, null, null);
+		for (Map.Entry<UUID, Integer> entry : stockNeeds(orderId).entrySet()) {
+			stock.move(entry.getKey(), entry.getValue(), reason, orderId, null, actorId);
 		}
-		jdbc.update("update shop_orders set stock_taken = true, updated_at = ? where id = ?", Timestamp.from(now), orderId);
-		setStatus(orderId, CONFIRMED, now);
-		event(orderId, CONFIRMED, CONFIRMED, null, null, now);
-		notices.orderNotice(orderId, ShopNotices.ORDER_CONFIRMED);
-		notices.newOrder(orderId);
+		jdbc.update("update shop_orders set stock_taken = false, updated_at = now() where id = ?", orderId);
 	}
 
 	/** Copies of each book an order needs: a book line takes its own copies, a set line takes the same from each of its books. */
-	private Map<UUID, Integer> stockNeeds(UUID orderId) {
+	Map<UUID, Integer> stockNeeds(UUID orderId) {
 		Map<UUID, Integer> need = new TreeMap<>();
 		List<Item> items = jdbc.query("select book_id, set_id, qty from shop_order_items where order_id = ?",
 				(rs, i) -> new Item(rs.getObject("book_id", UUID.class), rs.getObject("set_id", UUID.class), rs.getInt("qty")), orderId);
@@ -319,11 +346,6 @@ class ShopOrderTx {
 			}
 		}
 		return need;
-	}
-
-	private void setStatus(UUID orderId, String status, Instant now) {
-		jdbc.update("update shop_orders set status = ?, expires_at = null, updated_at = ? where id = ?", status, Timestamp.from(now),
-				orderId);
 	}
 
 	private void insertPayment(UUID orderId, String tranId, String purpose, BigDecimal amount, Instant now) {

@@ -63,7 +63,7 @@ public class ShopOrderViews {
 				awaiting || "PLACED".equals(head.status()), head.paid().signum() > 0, head.cancelReason());
 	}
 
-	private List<ShopOrderLine> lines(UUID orderId) {
+	List<ShopOrderLine> lines(UUID orderId) {
 		return jdbc.query("""
 				select i.book_id, i.set_id, i.title, i.unit_price, i.list_price, i.qty, i.line_total, b.cover_stored_name
 				from shop_order_items i left join shop_books b on b.id = i.book_id
@@ -79,7 +79,7 @@ public class ShopOrderViews {
 				});
 	}
 
-	private List<ShopTimelineStep> timeline(UUID orderId) {
+	List<ShopTimelineStep> timeline(UUID orderId) {
 		return jdbc.query("""
 				select status, created_at from shop_order_events
 				where order_id = :id and status is not null order by created_at, id
@@ -87,7 +87,7 @@ public class ShopOrderViews {
 				(rs, i) -> new ShopTimelineStep(rs.getString("status"), rs.getTimestamp("created_at").toInstant()));
 	}
 
-	private ShopCourierInfo courier(UUID courierId, String trackingCode) {
+	ShopCourierInfo courier(UUID courierId, String trackingCode) {
 		if (courierId == null) {
 			return null;
 		}
