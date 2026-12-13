@@ -42,12 +42,14 @@ const shopBuy = {
     remove: "Remove from Wish List",
     saved: "Saved",
     failed: "The Wish List couldn't be saved. Try again.",
+    signIn: "Sign in to save books",
   },
   notify: {
     button: "Notify me when it is back",
     waiting: "We will tell you when it is back in stock.",
     stop: "Stop waiting",
     failed: "The request couldn't be saved. Try again.",
+    signIn: "Sign in to be told when it is back",
   },
   signIn: "Sign in",
   checkout: {
