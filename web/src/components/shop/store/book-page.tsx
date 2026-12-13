@@ -33,6 +33,11 @@ function BookSkeleton() {
 export function BookPage({ id }: { id: string }) {
   const { t } = useLocale();
   const book = useBook(id);
+  // The tab title carries the book's name once it is known.
+  const title = book.data?.title;
+  useEffect(() => {
+    if (title) document.title = `${title} · SYMAM LAW`;
+  }, [title]);
   const related = useRelated(id);
   const data = book.data;
 

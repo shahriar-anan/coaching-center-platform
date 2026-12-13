@@ -31,7 +31,7 @@ function BuyNow({ onBuy }: { onBuy: () => void }) {
   return (
     <Button
       size="lg"
-      className="min-w-0 flex-1 sm:flex-none"
+      className="min-w-0 flex-1"
       onClick={() => {
         onBuy();
         router.push("/books/checkout");
@@ -116,7 +116,7 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
             </button>
           </div>
         ) : null}
-        <Button variant="secondary" size="lg" onClick={add} className="min-w-0 flex-1 sm:flex-none">
+        <Button variant="secondary" size="lg" onClick={add} className="min-w-0 flex-1">
           {t("shopCommon.addToCart")}
         </Button>
         <BuyNow onBuy={() => addToCart({ ...key, qty: current })} />

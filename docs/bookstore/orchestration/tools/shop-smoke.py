@@ -283,7 +283,7 @@ def main():
     if not banners:
         data = json.dumps({"titleEn": "Books for your next exam", "titleBn": "পরের পরীক্ষার বই",
                            "subtitleEn": "Cash on delivery inside Rajshahi.",
-                           "subtitleBn": "রাজশাহীর ভেতরে ক্যাশ অন ডেলিভারি।", "linkUrl": "/books/all",
+                           "subtitleBn": "রাজশাহীর ভেতরে ক্যাশ অন ডেলিভারি।", "linkUrl": "/books/browse",
                            "visible": True, "startsAt": None, "endsAt": None}).encode()
         image = Image.new("RGB", (1600, 500), "#14304f")
         ImageDraw.Draw(image).ellipse([1100, -120, 1700, 480], fill="#c99a2e")

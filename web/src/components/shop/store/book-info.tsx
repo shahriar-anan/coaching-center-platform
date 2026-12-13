@@ -23,7 +23,7 @@ export function BookInfo({ book }: { book: BookDetail }) {
   const { t, locale } = useLocale();
   const edition = [
     book.edition,
-    book.publishedYear ? formatNumber(book.publishedYear, locale) : null,
+    book.publishedYear ? formatNumber(book.publishedYear, locale).replace(/,/g, "") : null,
     book.pages ? t("shopStore.book.pagesCount", { count: formatNumber(book.pages, locale) }) : null,
   ].filter(Boolean);
 

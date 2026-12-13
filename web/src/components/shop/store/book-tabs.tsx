@@ -65,7 +65,7 @@ export function BookTabs({ book }: { book: BookDetail }) {
           {book.publisher ? <Row label={t("shopStore.book.publisher")}>{book.publisher}</Row> : null}
           <Row label={t("shopStore.book.language")}>{language}</Row>
           {book.edition ? <Row label={t("shopStore.book.edition")}>{book.edition}</Row> : null}
-          {book.publishedYear ? <Row label={t("shopStore.book.year")}>{formatNumber(book.publishedYear, locale)}</Row> : null}
+          {book.publishedYear ? <Row label={t("shopStore.book.year")}>{formatNumber(book.publishedYear, locale).replace(/,/g, "")}</Row> : null}
           {book.pages ? <Row label={t("shopStore.book.pages")}>{formatNumber(book.pages, locale)}</Row> : null}
           {book.updatedUpto ? <Row label={t("shopStore.book.updatedUpto")}>{book.updatedUpto}</Row> : null}
           {book.isbn ? <Row label={t("shopStore.book.isbn")}>{book.isbn}</Row> : null}

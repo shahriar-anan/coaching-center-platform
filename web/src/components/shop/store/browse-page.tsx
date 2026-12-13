@@ -215,7 +215,7 @@ export function BrowsePage() {
 
           {items.length > 0 ? (
             <>
-              <ul aria-busy={books.isFetching} className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4", books.isPlaceholderData && "opacity-60")}>
+              <ul aria-busy={books.isFetching} className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4", books.isPlaceholderData && "opacity-60")}>
                 {items.map((book) => (
                   <li key={book.id}>
                     <BookCard book={book} />

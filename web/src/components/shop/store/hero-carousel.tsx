@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { IconButton } from "@/components/ui/icon-button";
 import { useLocale } from "@/i18n/locale-context";
@@ -31,18 +31,21 @@ export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribeReduced, reducedSnapshot, () => false);
 }
 
+/** Gold on the navy picture, in both themes (the primary button is navy in the light theme). */
+const ACTION =
+  "inline-flex min-h-11 items-center rounded-control bg-accent px-5 text-label font-bold text-on-accent fx-transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
 /** The banner's own link: a page of this site is a router link, anything else a plain link in a new tab. */
 function BannerAction({ href, label }: { href: string; label: string }) {
   if (href.startsWith("/")) {
-    return <Button variant="primary" href={href}>{label}</Button>;
+    return (
+      <Link href={href} className={ACTION}>
+        {label}
+      </Link>
+    );
   }
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 text-label text-on-action"
-    >
+    <a href={href} target="_blank" rel="noreferrer" className={ACTION}>
       {label}
     </a>
   );

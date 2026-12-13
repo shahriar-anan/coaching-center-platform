@@ -455,9 +455,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
   const wide = pathname === "/";
   const coursePage = COURSE_PAGE_PATH.test(pathname);
   const bleed = wide || FULL_BLEED_PATH.test(pathname);
-  const roomy = !bleed && !DETAIL_PATH.test(pathname) && !coursePage;
+  // The bookstore's shelves and grids take the wider column on every one of its pages.
+  const books = pathname === "/books" || pathname.startsWith("/books/");
+  const roomy = !bleed && (books || (!DETAIL_PATH.test(pathname) && !coursePage));
   // From desktop width up these pages' inner column is 1024 px, not 768 px (D1, U3).
-  const wideList = LIST_PATH.test(pathname) || COURSE_CATEGORY_PATH.test(pathname) || CATEGORY_PATH.test(pathname) || AUTH_PATH.test(pathname);
+  const wideList = books || LIST_PATH.test(pathname) || COURSE_CATEGORY_PATH.test(pathname) || CATEGORY_PATH.test(pathname) || AUTH_PATH.test(pathname);
   const column = wide ? "max-w-6xl" : roomy ? "max-w-5xl" : "max-w-[760px]";
   // The top bar needs the wider header from large width up; the content column stays 760 px on detail pages.
   // The landing page's eight links need a wider bar than the content column, so its header takes the full 1280 px.
