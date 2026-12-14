@@ -779,3 +779,30 @@ Rollback (the old jar runs on V113; it never reads `parent_id`):
 - **API:** stop `coaching-api`, copy `/opt/coaching-api/api.jar.before-v113-20261205-000848` over `api.jar`, start it.
 - **Website:** `deploy-web.ps1 -Package F:\cc-releases\web-940d25fe.tgz`, or put `/opt/coaching-web.before-20261205-001030` back.
 - Roll both back together (the new website calls routes the old API lacks). Subcategories made after the release show flat on the old website.
+
+## UI overhaul release (step A, bookstore off), 14 December 2026 (Dhaka)
+
+Plan: [docs/ui-overhaul/RELEASE-PLAN.md](../../ui-overhaul/RELEASE-PLAN.md). Shahriar's go: 14 Dec, "go with your recommendations, push and
+prepare gate 1 ... deploy now". Released about 22:00 Dhaka (no sitting in progress, no payment in the last 15 minutes).
+
+- **Code:** `3e67bddf` on `demo/client-review` (pushed, with `feat/ui-overhaul`). Homepage redesign and video, course packages, blog and
+  materials with comments, notifications rework with the nightly clean-up, course categories like exam categories, wishlist for students
+  only, and the bookstore (shipped **off**).
+- **API:** `F:\cc-releases\api-3e67bddf.jar`, SHA-256 `bf4d609e…`. "Successfully applied 6 migrations … now at version v119" in 0.57 s,
+  started in 22 s, 0 ERROR lines. `pg_trgm` 1.6 created by the `coaching` role. `/etc/coaching-api.env` gained `SHOP_ENABLED=false`.
+- **Website:** `F:\cc-releases\web-3e67bddf-shop-off.tgz` (build `medgXOH8wsI3FB30kL9bh`), up after 1 s; previous release kept at
+  `/opt/coaching-web.before-20261214-160101`. The bookstore-on package `web-3e67bddf-shop-on.tgz` (build `FDTlIKCEcj01aEhCP9Yss`) waits for step B.
+- **Backups (stamp `20261214-155833`):** `/var/backups/coaching/coaching-pre-v119-…dump` (checked with `pg_restore --list`), `api.jar.before-v119-…`,
+  `/etc/coaching-api.env.before-v119-…`; dump, checksum, env copy and baseline pulled to `F:\cc-releases\backup-pre-v119-20261214-155833\` (checksum matches).
+- **Rehearsal (gate 1):** the release jar migrated a fresh copy of the 14 Dec production dump (non-superuser owner), then the live
+  `api-874ac8fd.jar` started on it. Earlier the same day: row counts and money sums identical, old jar reads the new notice rows, full API
+  1825/1825 and web 2548/2548, about 120 pages in the browser on the production copy.
+- **Checks after:** preflight `MODE=live` 0 failed before and after; every existing table's row count and money sums identical
+  (`baseline-before/after-v119-…txt` on the box), 34 new tables; Flyway 119, 0 failed; 0 API errors, 0 5xx; services, cron and
+  certificates unchanged. Both hosts 200; `/`, `/courses`, `/packages`, `/exams`, `/admission` (home menu links to it), `/blog`,
+  `/materials`, `/notices`, `/login`, `/mcq`, `/written` 200; `/books` 404 and the bookstore API 404 (off); private routes 401; no
+  console or API errors on the new public pages.
+- **Open:** Shahriar's signed-in checks (plan A7) and the 10 BDT course package purchase; step B (bookstore on) when the client is ready
+  to add books, with the settings (delivery ৳60/৳120, cash on delivery, pickup address) and a 10 BDT book order; the first 03:40 clean-up
+  run (expected to remove nothing).
+- **Rollback:** `api.jar.before-v119-20261214-155833` + `deploy-web.ps1 -Package F:\cc-releases\web-874ac8fd.tgz`; the database stays at 119.
