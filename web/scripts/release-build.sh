@@ -8,7 +8,7 @@
 # both host URLs are baked in. The hosts are required, so a release always names
 # the hosts it was built for; nothing falls back to an old address.
 #
-#   SITE_URL=https://symamlaw.com STAFF_URL=https://admin.symamlaw.com OFFLINE_ADMISSION=1 \
+#   SITE_URL=https://symamlaw.com STAFF_URL=https://admin.symamlaw.com OFFLINE_ADMISSION=1 COURSES=1 SHOP=1 \
 #     bash web/scripts/release-build.sh <out.tgz>
 #
 # Under Git Bash an empty variable reaches Next; in PowerShell `$env:X=''`
@@ -32,6 +32,13 @@ courses=${COURSES:-0}
 case "$courses" in
   1|0) ;;
   *) echo "COURSES must be 1 or 0, not \"$courses\"" >&2; exit 1 ;;
+esac
+# The bookstore (docs/bookstore) is compiled in or out at build time and must match the API's SHOP_ENABLED. Required, with
+# no default, for the same reason as OFFLINE_ADMISSION: a release built without it would leave every bookstore page out.
+shop=${SHOP:?set SHOP=1 (bookstore on) or 0, matching SHOP_ENABLED on the API}
+case "$shop" in
+  1|0) ;;
+  *) echo "SHOP must be 1 or 0, not \"$shop\"" >&2; exit 1 ;;
 esac
 if [ -n "${NEXT_PUBLIC_LMS_PREVIEW:-}" ]; then
   echo "NEXT_PUBLIC_LMS_PREVIEW is set: the course preview runs on sample data and is for the dev server only." >&2
@@ -62,6 +69,7 @@ NEXT_PUBLIC_STAFF_URL="$staff" \
 NEXT_PUBLIC_GOOGLE_ENABLED=true \
 NEXT_PUBLIC_OFFLINE_ADMISSION="$offline" \
 NEXT_PUBLIC_COURSES="$courses" \
+NEXT_PUBLIC_SHOP="$shop" \
 NEXT_PUBLIC_LMS_PREVIEW= \
   npm run build
 
