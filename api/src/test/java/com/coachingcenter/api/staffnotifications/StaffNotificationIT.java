@@ -98,6 +98,30 @@ class StaffNotificationIT extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void finishingATaskClearsItForEveryStaffMemberWhoWasTold() throws Exception {
+		UUID first = seed("MASTER_ADMIN");
+		UUID second = seed("SYSTEM_ADMIN");
+		String task = StaffTasks.bookOrder(UUID.randomUUID());
+		for (UUID admin : new UUID[] { first, second }) {
+			writer.notify(admin, StaffNotificationKind.BOOK_ORDER_NEW, Map.of("orderNo", "BK-1", "amount", 100),
+					"/staff/bookstore/orders", task + ":" + admin, task);
+		}
+		String token = token(second);
+		mockMvc.perform(get("/api/v1/me/staff-notifications?open=true").header("Authorization", "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.totalElements").value(1))
+			.andExpect(jsonPath("$.content[0].needsAction").value(true));
+
+		writer.complete(task);
+
+		mockMvc.perform(get("/api/v1/me/staff-notifications?open=true").header("Authorization", "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.totalElements").value(0));
+		assertThat(count("select count(*) from staff_notifications where task_key = ? and done_at is not null and read_at is not null",
+				task)).isEqualTo(2);
+	}
+
+	@Test
 	void aRepeatedDedupeKeyAddsNothing() {
 		UUID instructor = seed("INSTRUCTOR");
 		String key = "MARKING_PUBLISHED_EARNED:" + instructor + ":exam-1";

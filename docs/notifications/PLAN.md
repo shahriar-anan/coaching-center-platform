@@ -53,7 +53,9 @@ Both bells open a short list of the latest six, with mark read and "See all". We
 
 ## Later, not in this release
 
-- Nightly clean-up of old read notices (periods not yet confirmed).
+- Built: nightly clean-up (`NoticeCleanupJob`, 03:40 Dhaka). Read notices go after 6 months, finished staff tasks after 3 months.
+  Unread rows and open tasks stay. Also kept: announcement notices (the staff list counts them), written results, offline fee
+  reminders and notices of exams still open (their key stops a job writing them again).
 - Student notices stored as kind and payload instead of one column per feature.
 - Student email choices, after Brevo delivery works.
 - One announcement form for all audiences.
