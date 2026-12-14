@@ -36,6 +36,7 @@ describe("the notice tab rules (Phase 4, A8)", () => {
   it("gives each tab its own edge colour", () => {
     expect(tabEdgeClass("RESULTS")).toBe("border-l-ok");
     expect(tabEdgeClass("EXAMS")).toBe("border-l-accent");
+    expect(tabEdgeClass("COURSES")).toBe("border-l-accent");
     expect(tabEdgeClass("ANNOUNCEMENTS")).toBe("border-l-muted");
   });
 
@@ -58,6 +59,18 @@ describe("the notices page tabs (A8)", () => {
     await waitFor(() => expect(within(tabs).getByRole("tab", { name: /Results/ })).toHaveTextContent("2"));
     expect(within(tabs).getByRole("tab", { name: /Exams/ })).toHaveTextContent("3");
     expect(within(tabs).getByRole("tab", { name: /Announcements/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows only the tabs of the areas the student has business with", async () => {
+    mockApi({
+      "GET /api/v1/me/notices/unread-count": { count: 0, byGroup: {}, tabs: ["COURSES", "ANNOUNCEMENTS"] },
+      "GET /api/v1/me/notices": { content: [], page: 0, totalPages: 0 },
+    });
+    renderWithProviders(<NoticesPage />, { user: fixtures.student, locale: "en", route: "/notices" });
+
+    const tabs = await screen.findByRole("tablist", { name: "Notice sections" });
+    await waitFor(() => expect(within(tabs).getByRole("tab", { name: /Courses/ })).toBeInTheDocument());
+    expect(within(tabs).getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["All", "Courses", "Announcements"]);
   });
 
   it("asks the API for the tab named in the URL", async () => {

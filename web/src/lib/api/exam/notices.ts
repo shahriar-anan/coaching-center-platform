@@ -107,13 +107,14 @@ export interface Notice {
   group?: NoticeGroup;
 }
 
-/** The three tabs of the notices page (N1). */
-export type NoticeGroup = "RESULTS" | "EXAMS" | "ANNOUNCEMENTS";
+/** The areas of the notices page (N1). A student sees a tab only for the areas the API lists for them. */
+export type NoticeGroup = "RESULTS" | "EXAMS" | "COURSES" | "OFFLINE" | "BOOKS" | "ANNOUNCEMENTS";
 
-/** Unread notices in all (`count`) and in each tab (`byGroup`). */
+/** Unread notices in all (`count`) and in each tab (`byGroup`), and the tabs this student has business with. */
 export interface UnreadCounts {
   count: number;
   byGroup: Partial<Record<NoticeGroup, number>>;
+  tabs?: NoticeGroup[];
 }
 
 export const noticeKeys = {
@@ -123,11 +124,12 @@ export const noticeKeys = {
 };
 
 /** One page of a tab, or of every notice when no tab is given. */
-export function useNotices(page: number, group: NoticeGroup | null = null) {
+export function useNotices(page: number, group: NoticeGroup | null = null, enabled = true) {
   const query = group ? `&group=${group}` : "";
   return useQuery({
     queryKey: noticeKeys.list(page, group),
     queryFn: () => apiRequest<PageResponse<Notice>>(`/api/v1/me/notices?page=${page}&size=20${query}`),
+    enabled,
     refetchOnWindowFocus: true,
   });
 }

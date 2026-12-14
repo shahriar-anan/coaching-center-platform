@@ -41,7 +41,7 @@ import {
   type InstallmentKind,
 } from "./_components/installment-notice";
 import {
-  NOTICE_TABS,
+  visibleNoticeTabs,
   defaultNoticeTab,
   parseNoticeTab,
   groupFilter,
@@ -401,7 +401,7 @@ function NoticesView() {
 
       <Tabs
         ariaLabel={t("notices.tabs.label")}
-        tabs={NOTICE_TABS.map((group) => ({
+        tabs={visibleNoticeTabs(counts.data?.tabs, byGroup, tab).map((group) => ({
           value: group,
           label: t(`notices.tabs.${group}`),
           badge: group === "ALL" ? (counts.data?.count ?? 0) : (byGroup?.[group] ?? 0),

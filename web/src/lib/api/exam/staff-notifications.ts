@@ -25,8 +25,8 @@ export type StaffNotificationKind =
   | "INSTALLMENT_OVERDUE"
   | (string & {});
 
-/** The tabs of the notification centre that the API filters on. `OTHER` is every kind not in `INSTALLMENT`. */
-export type StaffNotificationGroup = "INSTALLMENT" | "OTHER";
+/** The areas of the notification centre that the API filters on. A tab shows only for an area the person has something in. */
+export type StaffNotificationGroup = "INSTALLMENT" | "PAY" | "OFFLINE" | "COURSES" | "BOOKSTORE" | "OTHER";
 
 /** The values a row's text needs. Names, amounts, counts and dates only; never an account number. */
 export type StaffNotificationPayload = Record<string, string | number | boolean | null>;
@@ -40,6 +40,8 @@ export interface StaffNotification {
   createdAt: string;
   /** Null while unread. */
   readAt: string | null;
+  /** A task nobody has finished yet. Finishing it clears it for every staff member. */
+  needsAction?: boolean;
 }
 
 /**
@@ -49,6 +51,10 @@ export interface StaffNotification {
 export interface StaffUnreadCount {
   count: number;
   byGroup?: Partial<Record<StaffNotificationGroup, number>>;
+  /** How many open tasks there are. */
+  needsAction?: number;
+  /** The areas the person has any notification in. */
+  tabs?: StaffNotificationGroup[];
 }
 
 /** The list page size. The API default is 20. */
@@ -56,13 +62,18 @@ export const STAFF_NOTIFICATION_PAGE = 20;
 
 export const staffNotificationKeys = {
   all: ["staffNotifications"] as const,
-  list: (page: number, unreadOnly: boolean, group?: StaffNotificationGroup) =>
-    ["staffNotifications", "list", page, unreadOnly ? "UNREAD" : "ALL", group ?? "ANY"] as const,
+  list: (page: number, unreadOnly: boolean, group?: StaffNotificationGroup, open = false) =>
+    ["staffNotifications", "list", page, unreadOnly ? "UNREAD" : "ALL", group ?? "ANY", open ? "OPEN" : "ANY"] as const,
   unread: () => ["staffNotifications", "unread"] as const,
 };
 
-/** One page of the signed-in person's notifications, newest first. `group` keeps one tab; absent means every kind. */
-export function staffNotificationsPath(page: number, unreadOnly: boolean, group?: StaffNotificationGroup): string {
+/** One page of the signed-in person's notifications, newest first. `group` keeps one area; `open` only unfinished tasks. */
+export function staffNotificationsPath(
+  page: number,
+  unreadOnly: boolean,
+  group?: StaffNotificationGroup,
+  open = false,
+): string {
   const query = new URLSearchParams({ page: String(page), size: String(STAFF_NOTIFICATION_PAGE) });
   if (unreadOnly) {
     query.set("unread", "true");
@@ -70,14 +81,24 @@ export function staffNotificationsPath(page: number, unreadOnly: boolean, group?
   if (group) {
     query.set("group", group);
   }
+  if (open) {
+    query.set("open", "true");
+  }
   return `/api/v1/me/staff-notifications?${query}`;
 }
 
-export function useStaffNotifications(page: number, unreadOnly: boolean, group?: StaffNotificationGroup) {
+export function useStaffNotifications(
+  page: number,
+  unreadOnly: boolean,
+  group?: StaffNotificationGroup,
+  open = false,
+  enabled = true,
+) {
   return useQuery({
-    queryKey: staffNotificationKeys.list(page, unreadOnly, group),
+    queryKey: staffNotificationKeys.list(page, unreadOnly, group, open),
     queryFn: ({ signal }) =>
-      apiRequest<PageResponse<StaffNotification>>(staffNotificationsPath(page, unreadOnly, group), { signal }),
+      apiRequest<PageResponse<StaffNotification>>(staffNotificationsPath(page, unreadOnly, group, open), { signal }),
+    enabled,
   });
 }
 

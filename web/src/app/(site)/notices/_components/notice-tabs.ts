@@ -3,8 +3,22 @@ import type { Notice, NoticeGroup } from "@/lib/api/exam/notices";
 /** A tab: All (every notice, newest first) or one group. */
 export type NoticeTab = NoticeGroup | "ALL";
 
-/** The tabs, in the order they show. All comes first (N1, Phase 4 A8). */
-export const NOTICE_TABS: readonly NoticeTab[] = ["ALL", "RESULTS", "EXAMS", "ANNOUNCEMENTS"];
+/** Every tab, in the order they show. All comes first (N1, Phase 4 A8). */
+export const NOTICE_TABS: readonly NoticeTab[] = ["ALL", "RESULTS", "EXAMS", "COURSES", "OFFLINE", "BOOKS", "ANNOUNCEMENTS"];
+
+/**
+ * The tabs this student sees: All, the areas the API says they have business with, any area with something unread, and the
+ * tab the URL already names, so a link into a tab never lands on a missing one.
+ */
+export function visibleNoticeTabs(
+  areas: readonly NoticeGroup[] | undefined,
+  unread: Partial<Record<NoticeGroup, number>> | undefined,
+  current: NoticeTab,
+): NoticeTab[] {
+  return NOTICE_TABS.filter(
+    (tab) => tab === "ALL" || tab === current || areas?.includes(tab) || (unread?.[tab] ?? 0) > 0,
+  );
+}
 
 /** The `tab` query value, or null when it is absent or not one of the tabs. */
 export function parseNoticeTab(value: string | null | undefined): NoticeTab | null {
@@ -26,11 +40,11 @@ export function defaultNoticeTab(): NoticeTab {
   return "ALL";
 }
 
-/** The coloured edge of a card: results in the success colour, exams in the accent, announcements muted. */
+/** The coloured edge of a card: results in the success colour, announcements muted, every other area in the accent. */
 export function tabEdgeClass(tab: NoticeGroup): string {
   if (tab === "RESULTS") return "border-l-ok";
-  if (tab === "EXAMS") return "border-l-accent";
-  return "border-l-muted";
+  if (tab === "ANNOUNCEMENTS") return "border-l-muted";
+  return "border-l-accent";
 }
 
 /** The payment history for a notice's exam, or for every payment when the notice names no exam (Phase 4, S4.6). */
