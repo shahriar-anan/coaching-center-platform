@@ -254,7 +254,7 @@ function ModulePageContent({ door, moduleId }: { door: Door; moduleId: string })
           <section
             ref={buyRef}
             aria-label={t("catalog.buyModule")}
-            className="grid gap-4 rounded-card border border-border bg-card p-5"
+            className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2"
           >
             {moduleOwned ? (
               <>

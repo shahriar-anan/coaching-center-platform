@@ -128,5 +128,11 @@ public enum StaffNotificationKind {
 	COURSE_QUESTION,
 
 	/** To the Master Admin: a System Admin's course payment waits for review. Payload: studentName, courseTitleEn, courseTitleBn, amount. */
-	COURSE_PAYMENT_TO_REVIEW
+	COURSE_PAYMENT_TO_REVIEW,
+
+	/** To the Master Admin and System Admins: a new book order needs action. Payload: orderNo, amount. */
+	BOOK_ORDER_NEW,
+
+	/** To the Master Admin and System Admins: a book's count fell to its low level or to zero. Payload: bookTitle, count. */
+	BOOK_STOCK_LOW
 }

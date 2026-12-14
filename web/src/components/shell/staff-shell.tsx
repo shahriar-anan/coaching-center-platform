@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Menu, LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useSession } from "@/lib/auth/session-context";
@@ -13,8 +13,10 @@ import { RoleChip, StaffProfileMenu } from "@/components/shell/staff-profile-men
 import { Button } from "@/components/ui/button";
 import { StaffQuickSearch } from "@/components/shell/staff-quick-search";
 import { Dialog } from "@/components/ui/dialog";
+import { Drawer } from "@/components/ui/drawer";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { usePendingChanges } from "@/lib/api/exam/staff-exams";
 import { usePendingReviewCount } from "@/lib/api/exam/staff-reviews";
 import { useStaffAttention } from "@/lib/api/exam/staff-attention";
@@ -23,6 +25,18 @@ import { offlineAdmissionEnabled } from "@/lib/config";
 import { canModerateReviews } from "@/components/staff/reviews/review-access";
 import { useRole } from "@/lib/auth/guards";
 import { StaffNotificationBell } from "@/components/staff/notifications/staff-notification-bell";
+
+/** Whether the page has scrolled down past a few pixels, so the header can show its shadow. The page scrolls the window. */
+function useScrolled(threshold = 4): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > threshold);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [threshold]);
+  return scrolled;
+}
 
 /**
  * The admin surface: a sidebar (240 px, or an 80 px icon rail the person can collapse; the choice is
@@ -34,6 +48,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const { session, logout } = useSession();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const scrolled = useScrolled();
   // The server renders the sidebar expanded; the browser reads the stored choice after the first render.
   const collapsed = useSyncExternalStore(subscribeNavCollapsed, currentNavCollapsed, () => false);
   const { canAuthor, canSeeStudents } = useRole();
@@ -70,7 +85,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
     >
       <StaffSidebar items={items} collapsed={collapsed} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} />
 
-      <Dialog open={drawerOpen} onOpenChange={setDrawerOpen} title={t("common.nav.menu")}>
+      <Drawer side="start" open={drawerOpen} onOpenChange={setDrawerOpen} title={t("common.nav.menu")}>
         <div className="grid gap-4 rounded-card bg-sidebar p-3 text-sidebar-text">
           {role ? <RoleChip role={role} /> : null}
           <nav aria-label={t("common.nav.main")}>
@@ -87,10 +102,10 @@ export function StaffShell({ children }: { children: ReactNode }) {
             {t("common.nav.logout")}
           </Button>
         </div>
-      </Dialog>
+      </Drawer>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-20 border-b border-border bg-card">
+        <header className={cn("sticky top-0 z-20 border-b border-border bg-card", fx.transition, scrolled && "fx:shadow-elev-1")}>
           <div className="flex min-h-14 items-center gap-2 px-4 md:px-6">
             <IconButton
               label={t("common.nav.openMenu")}

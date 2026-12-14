@@ -108,6 +108,8 @@ describe("landing reviews", () => {
 
   it("does not move the cards by itself (no autoplay)", async () => {
     // Only a plain timer is used to wait here: waitFor polls on an interval itself, which the spy would count.
+    // jsdom runs animation frames on an interval; the one-off reveal frame runs on a plain timer here so the spy sees only autoplay.
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => window.setTimeout(() => callback(0), 0));
     const interval = vi.spyOn(window, "setInterval");
     mockApi({ [`GET ${ROUTE}`]: [featured("r1"), featured("r2")] });
     renderWithProviders(<Reviews />, { user: null, locale: "en" });

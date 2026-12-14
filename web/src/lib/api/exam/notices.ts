@@ -71,6 +71,14 @@ export interface NoticeCourse {
   itemId: string | null;
 }
 
+/** The book order or book a bookstore notice names. */
+export interface NoticeShop {
+  orderId: string | null;
+  orderNo: string | null;
+  bookId: string | null;
+  bookTitle: string | null;
+}
+
 export interface Notice {
   id: string;
   kind: NoticeKind;
@@ -85,6 +93,8 @@ export interface Notice {
   installment?: NoticeInstallment | null;
   /** A course notice's course (the course kinds only). */
   course?: NoticeCourse | null;
+  /** Set on a bookstore notice only. */
+  shop?: NoticeShop | null;
   /** The join code of a join-code notice while it still works (V101). Left out on every other notice. */
   code?: string | null;
   /** Set on a written-result notice sent after an earlier one for the same paper (a correction was released). */
@@ -97,13 +107,14 @@ export interface Notice {
   group?: NoticeGroup;
 }
 
-/** The three tabs of the notices page (N1). */
-export type NoticeGroup = "RESULTS" | "EXAMS" | "ANNOUNCEMENTS";
+/** The areas of the notices page (N1). A student sees a tab only for the areas the API lists for them. */
+export type NoticeGroup = "RESULTS" | "EXAMS" | "COURSES" | "OFFLINE" | "BOOKS" | "ANNOUNCEMENTS";
 
-/** Unread notices in all (`count`) and in each tab (`byGroup`). */
+/** Unread notices in all (`count`) and in each tab (`byGroup`), and the tabs this student has business with. */
 export interface UnreadCounts {
   count: number;
   byGroup: Partial<Record<NoticeGroup, number>>;
+  tabs?: NoticeGroup[];
 }
 
 export const noticeKeys = {
@@ -113,11 +124,12 @@ export const noticeKeys = {
 };
 
 /** One page of a tab, or of every notice when no tab is given. */
-export function useNotices(page: number, group: NoticeGroup | null = null) {
+export function useNotices(page: number, group: NoticeGroup | null = null, enabled = true) {
   const query = group ? `&group=${group}` : "";
   return useQuery({
     queryKey: noticeKeys.list(page, group),
     queryFn: () => apiRequest<PageResponse<Notice>>(`/api/v1/me/notices?page=${page}&size=20${query}`),
+    enabled,
     refetchOnWindowFocus: true,
   });
 }

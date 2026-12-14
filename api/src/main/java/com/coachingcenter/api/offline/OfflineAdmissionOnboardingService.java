@@ -348,6 +348,7 @@ public class OfflineAdmissionOnboardingService {
 		a.setOnboardedAt(now);
 		admissions.saveAndFlush(a);
 		audit.record(AuditRecorder.OFFLINE_ADMISSION_ONBOARDED, AuditRecorder.OFFLINE_ADMISSION_ENTITY, id);
+		admin.completeTasks(id);
 
 		String[] titles = admin.itemTitles(id);
 		studentNotices.notice(a.getStudentId(), OfflineAdmissionNotices.ADMISSION_APPROVED, id.toString());
@@ -761,6 +762,7 @@ public class OfflineAdmissionOnboardingService {
 		a.setClosedReason(text);
 		admissions.saveAndFlush(a);
 		audit.record(AuditRecorder.OFFLINE_ADMISSION_CLOSED, AuditRecorder.OFFLINE_ADMISSION_ENTITY, id);
+		admin.completeTasks(id);
 		if (a.getStudentId() != null) {
 			studentNotices.notice(a.getStudentId(), OfflineAdmissionNotices.ADMISSION_CLOSED, id.toString());
 			studentNotices.mail(a.getStudentId(), OfflineAdmissionNotices.ADMISSION_CLOSED, a.getStudentId() + "/" + id,
@@ -837,6 +839,7 @@ public class OfflineAdmissionOnboardingService {
 				  or exists (select 1 from offline_result_rows where admission_id = ?)
 				""", Boolean.class, a.getId(), a.getId()));
 		audit.record(AuditRecorder.OFFLINE_ADMISSION_DELETED, AuditRecorder.OFFLINE_ADMISSION_ENTITY, id);
+		admin.completeTasks(a.getId());
 		if (keep) {
 			a.setReleasedRoll(roll);
 			a.setRollNo(null);

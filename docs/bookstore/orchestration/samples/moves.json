@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "id": "b1412e66-1b30-45c4-bcdc-eb640b32adc1",
+   "bookId": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+   "bookTitle": "The Code of Civil Procedure Explained",
+   "delta": 1,
+   "after": 50,
+   "reason": "RETURN",
+   "orderNo": "BK-000017",
+   "byName": "স্টাফ এক",
+   "at": "2026-12-13T17:17:17.710546Z"
+  },
+  {
+   "id": "d1870fad-1cf4-438d-b2b8-8aa10178f89e",
+   "bookId": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+   "bookTitle": "The Code of Civil Procedure Explained",
+   "delta": -1,
+   "after": 49,
+   "reason": "ORDER",
+   "orderNo": "BK-000017",
+   "byName": "স্টাফ এক",
+   "at": "2026-12-13T17:17:17.643365Z"
+  }
+ ],
+ "total": 15,
+ "page": 0,
+ "hasMore": false
+}

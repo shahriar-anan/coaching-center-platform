@@ -30,6 +30,7 @@ import com.coachingcenter.api.offline.OfflineFeeLedger.Admission;
 import com.coachingcenter.api.offline.OfflineFeeLedger.Payment;
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 /**
  * Monthly fee payments of an offline admission (plan sections 4.3, 5 and 6.1): recording, approval, rejection and voiding, and the
@@ -153,9 +154,9 @@ public class OfflineFeeService {
 			settle(paymentId, admissionId, amount, admission.studentId(), ONBOARDED.equals(admission.status()));
 		}
 		else {
-			notices.staff(StaffNotificationKind.OFFLINE_PAYMENT_PENDING, notices.masterAdmins(),
+			notices.task(StaffNotificationKind.OFFLINE_PAYMENT_PENDING, notices.masterAdmins(),
 					payload(ledger.personName(admissionId), amount, method, null), OfflineFeeRules.FEES_PAGE,
-					"OFFLINE_PAYMENT_PENDING:" + paymentId);
+					"OFFLINE_PAYMENT_PENDING:" + paymentId, StaffTasks.offlinePayment(paymentId));
 		}
 		audit.record(OfflineFeeRules.AUDIT_RECORDED, OfflineFeeRules.ENTITY_PAYMENT, paymentId);
 		return ledger.payment(paymentId).orElseThrow(OfflineFeeLedger::notFound);
@@ -180,6 +181,7 @@ public class OfflineFeeService {
 		}
 		String receiptNo = ledger.nextReceipt(payment.paidOn());
 		ledger.approve(paymentId, actor.userId(), clock.instant(), receiptNo);
+		notices.done(StaffTasks.offlinePayment(paymentId));
 		settle(paymentId, payment.admissionId(), payment.amount(), payment.studentId(), ONBOARDED.equals(locked.admission().status()));
 		notices.staff(StaffNotificationKind.OFFLINE_PAYMENT_APPROVED, List.of(payment.recordedBy()),
 				payload(payment.personName(), payment.amount(), payment.method(), null), OfflineFeeRules.FEES_PAGE,
@@ -198,6 +200,7 @@ public class OfflineFeeService {
 			throw state("Only a pending payment can be rejected. This one is " + payment.status().toLowerCase(Locale.ROOT) + ".");
 		}
 		ledger.reject(paymentId, actor.userId(), clock.instant(), text);
+		notices.done(StaffTasks.offlinePayment(paymentId));
 		notices.staff(StaffNotificationKind.OFFLINE_PAYMENT_REJECTED, List.of(payment.recordedBy()),
 				payload(payment.personName(), payment.amount(), payment.method(), StaffNotificationWriter.fitText(text)),
 				OfflineFeeRules.FEES_PAGE, "OFFLINE_PAYMENT_REJECTED:" + paymentId);

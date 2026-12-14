@@ -27,14 +27,14 @@ export function Switch({ checked, onCheckedChange, label, disabled, id, showLabe
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "relative inline-flex h-7 w-12 min-h-11 items-center rounded-full transition-colors duration-150 disabled:opacity-60",
+        "relative inline-flex h-7 w-12 min-h-11 items-center rounded-full fx-transition duration-150 disabled:opacity-60",
         checked ? "bg-action" : "bg-muted/60",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute top-1/2 size-5 -translate-y-1/2 rounded-full bg-card shadow transition-transform duration-150",
+          "absolute top-1/2 size-5 -translate-y-1/2 rounded-full bg-card shadow fx-transition ease-fx-in-out duration-200",
           checked ? "translate-x-6" : "translate-x-1",
         )}
       />

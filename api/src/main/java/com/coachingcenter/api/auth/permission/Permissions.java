@@ -26,6 +26,9 @@ public final class Permissions {
 	/** The Master Admin's configuration status page: names and yes or no only. */
 	public static final String SYSTEM_STATUS_READ = "SYSTEM_STATUS_READ";
 
+	/** Site-wide settings such as the homepage video (Master Admin only, 12 Dec 2026). */
+	public static final String SITE_SETTINGS = "SITE_SETTINGS";
+
 	public static final String BOOK_READ = "BOOK_READ";
 
 	public static final String BOOK_MANAGE = "BOOK_MANAGE";
@@ -191,6 +194,21 @@ public final class Permissions {
 
 	/** Accounting (plan 6.1): every accounting page and route. The Master Admin only; System Admins have none of it. */
 	public static final String ACCOUNTING = "ACCOUNTING";
+
+	/** Bookstore: read every staff bookstore page. The Master Admin and System Admin. */
+	public static final String SHOP_VIEW = "SHOP_VIEW";
+
+	/** Bookstore: drafts and catalogue edits, hidden storefront items, review approval. The Master Admin and System Admin. */
+	public static final String SHOP_EDIT = "SHOP_EDIT";
+
+	/** Bookstore: order steps without money, stock adjustments, customers. The Master Admin and System Admin. */
+	public static final String SHOP_ORDERS = "SHOP_ORDERS";
+
+	/** Bookstore: publish, hide, delete and show on the store. The Master Admin only. */
+	public static final String SHOP_PUBLISH = "SHOP_PUBLISH";
+
+	/** Bookstore: prices, discounts, cancel and refund, cash received, couriers, COD blocks, settings. The Master Admin only. */
+	public static final String SHOP_MONEY = "SHOP_MONEY";
 
 	private Permissions() {
 	}

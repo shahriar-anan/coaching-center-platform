@@ -1,0 +1,28 @@
+{
+ "summary": {
+  "average": 5.0,
+  "count": 1,
+  "histogram": [
+   0,
+   0,
+   0,
+   0,
+   1
+  ]
+ },
+ "items": [
+  {
+   "id": "5dcd1cb2-c3d0-4e06-962c-fde0017f1358",
+   "rating": 5,
+   "body": "Clear and useful.",
+   "authorName": "সুমন আহমেদ",
+   "createdAt": "2026-12-13T17:13:13.440061Z",
+   "mine": true,
+   "featured": true,
+   "status": "APPROVED"
+  }
+ ],
+ "hasMore": false,
+ "can": "YES",
+ "textAllowed": true
+}

@@ -33,6 +33,7 @@ import { cn } from "@/components/ui/cn";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { fx } from "@/components/ui/fx";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs } from "@/components/ui/tabs";
 import { BatchCover } from "@/components/public-admission/batch-parts";
@@ -553,7 +554,7 @@ function OfflineActivitiesTabs({ title }: { title?: string }) {
   const tab = params.tab === "mine" || params.tab === "offers" ? params.tab : admissions.length > 0 ? "mine" : "offers";
   return (
     <>
-      <PageHeader title={pageTitle} breadcrumbs={crumbs} />
+      <PageHeader title={pageTitle} breadcrumbs={crumbs} band />
       <div className="mb-5">
         <Tabs
           tabs={[
@@ -604,7 +605,11 @@ function MyBatchCards({ admissions }: { admissions: AdmissionView[] }) {
           <li key={admission.id} className="min-w-0">
             <Link
               href={`/offline-activities/batch/${admission.id}`}
-              className="group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent"
+              className={cn(
+                "group flex h-full min-w-0 flex-col overflow-hidden rounded-card border border-border bg-card fx-transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent",
+                fx.liftCard,
+                fx.press,
+              )}
             >
               <BatchCover
                 photoUrl={photoOf(admission.batchId)}
@@ -667,6 +672,7 @@ export function MyBatchPage({ admissionId }: { admissionId: string }) {
     <>
       <PageHeader
         title={name}
+        band
         breadcrumbs={[
           { label: t("catalog.home"), href: "/" },
           { label: activities, href: "/offline-activities?tab=mine" },
@@ -704,7 +710,7 @@ function MyAdmissionOnly({ title }: { title?: string }) {
     if (offers) {
       return (
         <>
-          <PageHeader title={pageTitle} breadcrumbs={crumbs} />
+          <PageHeader title={pageTitle} breadcrumbs={crumbs} band />
           <BatchOffers excludeBatchIds={[]} />
         </>
       );
@@ -720,7 +726,7 @@ function MyAdmissionOnly({ title }: { title?: string }) {
   }
   return (
     <>
-      <PageHeader title={pageTitle} breadcrumbs={crumbs} />
+      <PageHeader title={pageTitle} breadcrumbs={crumbs} band />
       <AdmissionSections admissions={admissions} />
       {offers ? <BatchOffers excludeBatchIds={admissions.map((item) => item.batchId).filter((id): id is string => Boolean(id))} /> : null}
     </>

@@ -87,7 +87,19 @@ public class LearnMyCoursesService {
 						: new LearnViews.ContinueItem(continueItem.id(), continueItem.titleEn(), continueItem.titleBn(), continueItem.kind()),
 				nextItem == null ? null
 						: new LearnViews.NextItem(nextItem.id(), nextItem.titleEn(), nextItem.titleBn(), nextItem.availableFrom(),
-								nextItem.live()));
+								nextItem.live()),
+				fromPackage(enrolment.id()));
+	}
+
+	/** The package that made the enrolment, when a package purchase made it. */
+	private LearnViews.PackageRef fromPackage(UUID enrolmentId) {
+		List<LearnViews.PackageRef> rows = jdbc.query("""
+				select p.id, p.title_en, p.title_bn
+				from lms_enrolments e join lms_package_orders o on o.id = e.package_order_id join lms_packages p on p.id = o.package_id
+				where e.id = ?
+				""", (rs, rowNum) -> new LearnViews.PackageRef(rs.getObject("id", UUID.class), rs.getString("title_en"),
+				rs.getString("title_bn")), enrolmentId);
+		return rows.isEmpty() ? null : rows.get(0);
 	}
 
 }

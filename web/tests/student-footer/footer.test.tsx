@@ -93,7 +93,9 @@ describe("site footer, full variant", () => {
   it("shows the payment methods strip with its alt text, and the social icons are named links", async () => {
     renderShell("/mcq", "en");
     const footer = await fullFooter();
-    expect(within(footer).getByAltText(en.payments.alt)).toHaveAttribute("src", expect.stringContaining("payment-methods.png"));
+    // Each gateway logo sits on its own chip, in a list that carries the strip's description.
+    const strip = within(footer).getByRole("list", { name: en.payments.alt });
+    expect(within(strip).getAllByRole("img").map((logo) => logo.getAttribute("alt"))).toEqual(["bKash", "Nagad", "Rocket", "Visa"]);
     const social = within(footer).getByRole("navigation", { name: "Social media" });
     for (const link of within(social).getAllByRole("link")) {
       expect(link).toHaveAttribute("target", "_blank");

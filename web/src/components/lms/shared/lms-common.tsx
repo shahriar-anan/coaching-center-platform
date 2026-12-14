@@ -7,6 +7,7 @@ import { useRole } from "@/lib/auth/guards";
 import { useSession } from "@/lib/auth/session-context";
 import { apiUrl } from "@/lib/config";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import type { PillTone } from "@/components/ui/pill";
 
 /** The staff role the course pages act as: the signed-in role, or null for a student or a visitor. */
@@ -52,12 +53,12 @@ export function useErrorText() {
 export function CourseCover({ src, title, className, band = false }: { src: string | null; title: string; className?: string; band?: boolean }) {
   const { t } = useLocale();
   return (
-    <div className={cn("relative w-full overflow-hidden bg-band text-on-band", band ? "h-40 lg:aspect-video lg:h-auto" : "aspect-video", className)}>
+    <div className={cn("relative w-full overflow-hidden bg-band text-on-band", band ? "h-40 lg:aspect-video lg:h-auto" : "aspect-video", fx.zoomFrame, className)}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={assetSrc(src)} alt={t("courses.coverAlt", { title })} loading="lazy" className="absolute inset-0 size-full object-cover" />
+        <img src={assetSrc(src)} alt={t("courses.coverAlt", { title })} loading="lazy" className={cn("absolute inset-0 size-full object-cover", fx.zoomImage)} />
       ) : (
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-band via-band to-accent/70">
+        <div aria-hidden="true" className={cn("absolute inset-0 bg-gradient-to-br from-band via-band to-accent/70", fx.zoomImage)}>
           <span className="absolute -end-8 -top-8 size-40 rounded-full bg-accent/20" />
           <span className="absolute -bottom-10 -start-6 size-32 rounded-full bg-on-band/10" />
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-4 text-center">

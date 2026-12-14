@@ -7,6 +7,12 @@ import { apiRequest } from "@/lib/api/client";
 export interface SiteStats {
   students: number;
   mentors: number;
+  /** Published exams and courses. Absent from an older API, so the cards for them stay hidden until it sends them. */
+  liveExams?: number;
+  courses?: number;
+  /** Classroom lectures already held, and the published offline batches. Also absent from an older API. */
+  liveClasses?: number;
+  offlineBatches?: number;
 }
 
 /** What the landing page shows while the counts load, or if they cannot be read. */

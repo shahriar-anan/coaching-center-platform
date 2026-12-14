@@ -105,6 +105,10 @@ public class PaymentRecordController {
 		if (listing && permissions.has(Permissions.STAFF_PAY_MANAGE)) {
 			kinds.add(PaymentRecordService.STAFF);
 		}
+		// Bookstore sales: for the Master Admin only (SHOP_MONEY), read-only.
+		if (listing && permissions.has(Permissions.SHOP_MONEY)) {
+			kinds.add(PaymentRecordService.BOOK);
+		}
 		if (kinds.isEmpty()) {
 			throw new ApiException(ErrorCode.ACCESS_DENIED, HttpStatus.FORBIDDEN, "Access is denied.");
 		}

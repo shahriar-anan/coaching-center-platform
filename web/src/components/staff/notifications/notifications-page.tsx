@@ -20,30 +20,32 @@ import {
   type StaffNotification,
 } from "@/lib/api/exam/staff-notifications";
 import { formatDateTime } from "@/lib/format";
-import { useRole } from "@/lib/auth/guards";
 import { notificationHref, notificationText } from "./notification-text";
 
-type Tab = "UNREAD" | "ALL" | "INSTALLMENT";
+/** The area tabs, in order. `OTHER` has no tab: it shows under All. */
+const AREAS = ["INSTALLMENT", "PAY", "OFFLINE", "COURSES", "BOOKSTORE"] as const;
+type Area = (typeof AREAS)[number];
+type Tab = "UNREAD" | "ALL" | "NEEDS_ACTION" | Area;
 
 /**
- * The staff notification list: an Unread tab and an All tab, "Mark all read", and one row per notification. The Installments
- * tab (Master Admin only) keeps the direct-enrolment kinds, with its own unread badge. Each row reads from its kind and payload,
- * and links to its page. Opening a row marks it read.
+ * The staff notification list: All, Unread, Needs action (tasks nobody has finished), a tab for each area the person has
+ * something in, "Mark all read", and one row per notification. Opening a row marks it read and goes to its page.
  */
 export function NotificationsPage() {
   const { t, locale } = useLocale();
   const { toast } = useToast();
-  const { isMasterAdmin } = useRole();
   const [tab, setTab] = useState<Tab>("ALL");
   const [page, setPage] = useState(0);
   const unreadOnly = tab === "UNREAD";
-  const installmentsOnly = tab === "INSTALLMENT";
-  const list = useStaffNotifications(page, unreadOnly, installmentsOnly ? "INSTALLMENT" : undefined);
+  const openOnly = tab === "NEEDS_ACTION";
+  const area = AREAS.find((value) => value === tab);
+  const list = useStaffNotifications(page, unreadOnly, area, openOnly);
   const unread = useStaffUnreadCount(true);
   const markOne = useMarkStaffNotificationRead();
   const markAll = useMarkAllStaffNotificationsRead();
   const unreadCount = unread.data?.count ?? 0;
-  const unreadInstallments = unread.data?.byGroup?.INSTALLMENT ?? 0;
+  const openCount = unread.data?.needsAction ?? 0;
+  const areas = AREAS.filter((value) => value === tab || unread.data?.tabs?.includes(value));
 
   function chooseTab(next: string) {
     setTab(next as Tab);
@@ -76,9 +78,12 @@ export function NotificationsPage() {
         tabs={[
           { value: "ALL", label: t("staffNotifications.tabs.ALL") },
           { value: "UNREAD", label: t("staffNotifications.tabs.UNREAD"), badge: unreadCount || undefined },
-          ...(isMasterAdmin
-            ? [{ value: "INSTALLMENT", label: t("staffNotifications.tabs.INSTALLMENT"), badge: unreadInstallments || undefined }]
-            : []),
+          { value: "NEEDS_ACTION", label: t("staffNotifications.tabs.NEEDS_ACTION"), badge: openCount || undefined },
+          ...areas.map((value) => ({
+            value,
+            label: t(`staffNotifications.tabs.${value}`),
+            badge: unread.data?.byGroup?.[value] || undefined,
+          })),
         ]}
       />
 
@@ -89,8 +94,8 @@ export function NotificationsPage() {
       ) : list.data.content.length === 0 ? (
         unreadOnly ? (
           <EmptyState title={t("staffNotifications.emptyUnread")} body={t("staffNotifications.emptyUnreadBody")} />
-        ) : installmentsOnly ? (
-          <EmptyState title={t("staffNotifications.emptyInstallments")} body={t("staffNotifications.emptyInstallmentsBody")} />
+        ) : openOnly ? (
+          <EmptyState title={t("staffNotifications.emptyOpen")} body={t("staffNotifications.emptyOpenBody")} />
         ) : (
           <EmptyState title={t("staffNotifications.empty")} body={t("staffNotifications.emptyBody")} />
         )
@@ -137,9 +142,14 @@ function NotificationRow({ notification, onOpen }: { notification: StaffNotifica
           {isUnread ? <span className="sr-only">{t("staffNotifications.unreadDot")}: </span> : null}
           {text}
         </span>
-        <time dateTime={notification.createdAt} className="text-meta text-muted">
-          {formatDateTime(notification.createdAt, locale)}
-        </time>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <time dateTime={notification.createdAt} className="text-meta text-muted">
+            {formatDateTime(notification.createdAt, locale)}
+          </time>
+          {notification.needsAction ? (
+            <span className="text-meta font-semibold text-accent">{t("staffNotifications.tabs.NEEDS_ACTION")}</span>
+          ) : null}
+        </span>
       </span>
     </Link>
   );

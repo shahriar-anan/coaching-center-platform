@@ -48,9 +48,10 @@ beforeEach(() => {
 describe("Courses door (like the exam door)", () => {
   it("shows the top-level categories with their counts, and Coming soon for an empty one", () => {
     renderWithProviders(<CoursesDoorPage />, { locale: "en" });
-    expect(screen.getByText("Law")).toBeInTheDocument();
+    // The names also appear in the category list beside the cards (from desktop width), so each shows more than once.
+    expect(screen.getAllByText("Law").length).toBeGreaterThan(0);
     expect(screen.getByText("1 subcategory · 3 courses")).toBeInTheDocument();
-    expect(screen.getByText("Maths")).toBeInTheDocument();
+    expect(screen.getAllByText("Maths").length).toBeGreaterThan(0);
     expect(screen.getByText(en.catalog.comingSoon)).toBeInTheDocument();
   });
 
@@ -75,28 +76,26 @@ describe("course category page", () => {
     expect(within(nav).getByRole("link", { name: "Bar exam" })).toHaveAttribute("href", "/courses/c/bar");
   });
 
-  it("takes in the subcategories' courses only when the switch is on", () => {
+  it("lists only the category's own courses, with no subcategory switch", () => {
     renderWithProviders(<CourseCategoryPage categoryId="law" />, { locale: "en" });
     expect(calls.courses.at(-1)).toEqual(["law", "", true, false]);
-    fireEvent.click(screen.getByRole("switch"));
-    expect(calls.courses.at(-1)).toEqual(["law", "", true, true]);
-  });
-
-  it("has no switch for a category without subcategories", () => {
-    renderWithProviders(<CourseCategoryPage categoryId="maths" />, { locale: "en" });
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
-  it("filters the list by the Free tab read from the URL", () => {
+  it("has no All, Free or Enrolled filter on the category page", () => {
     renderWithProviders(<CourseCategoryPage categoryId="maths" />, { locale: "en", route: "/courses/c/maths?view=FREE" });
-    expect(screen.queryAllByText("Paid course")).toHaveLength(0);
+    expect(screen.queryByRole("group", { name: en.catalog.view.label })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: en.catalog.view.enrolled })).not.toBeInTheDocument();
+    // Every course is listed, whatever the address says.
+    expect(screen.getAllByText("Paid course").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Free course").length).toBeGreaterThan(0);
   });
 
-  it("writes the tab to the URL when it is clicked", () => {
-    renderWithProviders(<CourseCategoryPage categoryId="maths" />, { locale: "en", route: "/courses/c/maths" });
-    fireEvent.click(screen.getByRole("button", { name: en.catalog.view.enrolled }));
-    expect(routerState.replace).toHaveBeenLastCalledWith("/courses/c/maths?view=ENROLLED", { scroll: false });
+  it("the Courses page shows the top-level categories as cards only, with no side list beside them", () => {
+    renderWithProviders(<CoursesDoorPage />, { locale: "en" });
+    expect(screen.queryByRole("navigation", { name: "Categories" })).not.toBeInTheDocument();
+    const cards = screen.getByRole("region", { name: en.catalog.categories });
+    expect(within(cards).getAllByRole("link")[0]).toHaveTextContent("Law");
   });
 
   it("says so for an unknown category", () => {

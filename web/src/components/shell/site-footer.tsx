@@ -13,6 +13,7 @@ import {
   YouTubeIcon,
 } from "@/components/shell/social-icons";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 /** Which footer a page shows. `none` renders nothing; the route decides it (see `footerVariant`). */
 export type FooterVariant = "full" | "none";
@@ -37,14 +38,24 @@ const SOCIAL_ICONS = {
   youtube: YouTubeIcon,
 } as const;
 
-/** The full footer copies the old site's footer: its navy, its darker bottom bar, and its sizes. */
-const OLD_NAVY = "#05325B";
-const OLD_NAVY_DARK = "#0a2540";
-const FOCUS = "rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#eab308]";
+/**
+ * The payment logos, the same files the purchase sheet shows (copied from the landing page's steps, not imported). Each is
+ * drawn on a white chip, so the colours hold up on either theme.
+ */
+const paymentLogos = [
+  { name: "bKash", src: "/brand/payment/bkash.svg", width: 72, height: 32 },
+  { name: "Nagad", src: "/brand/payment/nagad.svg", width: 73, height: 32 },
+  { name: "Rocket", src: "/brand/payment/rocket.png", width: 48, height: 32 },
+  { name: "Visa", src: "/brand/payment/visa.png", width: 48, height: 32 },
+];
+
+const FOCUS = "rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 /** One footer block: 320 px wide and padded on phones, its own width from 768 px. */
 const BLOCK = "grid w-80 max-w-full content-start gap-4 px-8 md:w-auto md:px-0";
-const HEADING = "text-2xl font-medium text-[#f3f4f6] lg:text-[1.75rem]";
-const ICON = "size-5 shrink-0 text-[#eab308]";
+const HEADING = "text-2xl font-medium text-on-band lg:text-[1.75rem]";
+const ICON = "size-5 shrink-0 text-accent";
+/** A footer link: it turns accent and nudges forward on hover. */
+const LINK = "fx-transition fx:hover:text-accent fx:hover:translate-x-0.5";
 /** The old site's outline pill buttons for the app stores. */
 const APP_BUTTON = "inline-flex h-10 items-center gap-2 rounded-full border border-current px-4 text-sm";
 /** The store links stay off until the app is published. Set to true on the day the store pages are live. */
@@ -52,9 +63,9 @@ const APP_AVAILABLE = false;
 const DEVELOPER_URL = "https://www.linkedin.com/in/shahriar-anan-a358562a3/";
 
 /**
- * The site footer. `full` is the old site's footer as it was: the logo, the contact details, the company links and the app
- * block on the navy band, the payment methods strip, then the social icons, copyright and credit on a darker bar. Every page
- * has it except the exam sitting page, as on the old site; the shell decides that from the route.
+ * The site footer. `full` is the site's footer: the logo, the contact details, the company links and the app block on the
+ * theme's navy band, the payment logos on white chips, then the social icons, copyright and credit. Every page has it except
+ * the exam sitting page; the shell decides that from the route.
  */
 /**
  * `tabBarInset` leaves room under the navy band for the student's phone tab bar, which is fixed to the bottom edge. The bar
@@ -70,8 +81,8 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
   const companyLinks = [...legalLinks, { href: "/about", label: t("common.footer.about") }];
 
   return (
-    <footer className={cn("text-[#e5e7eb]", tabBarInset && "pb-[var(--tabbar-h,0px)] lg:pb-0")}>
-      <div style={{ backgroundColor: OLD_NAVY }}>
+    <footer className={cn("text-on-band", tabBarInset && "pb-[var(--tabbar-h,0px)] lg:pb-0")}>
+      <div className="bg-band">
         {/* Phones: one centred column, each block 320 px wide. 768–1023 px: three columns without the logo. From 1024 px: the
             logo and the three blocks in four columns, as on the old site. */}
         <nav
@@ -95,7 +106,7 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail aria-hidden="true" className={ICON} strokeWidth={1.5} />
-                <a href={`mailto:${t("common.footer.email")}`} className={cn("break-all hover:text-white", FOCUS)}>
+                <a href={`mailto:${t("common.footer.email")}`} className={cn("break-all", LINK, FOCUS)}>
                   {t("common.footer.email")}
                 </a>
               </li>
@@ -117,7 +128,7 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
             <ul className="grid gap-2 text-[0.95rem]">
               {companyLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} prefetch={false} className={cn("hover:text-white", FOCUS)}>
+                  <Link href={link.href} prefetch={false} className={cn(LINK, FOCUS)}>
                     {link.label}
                   </Link>
                 </li>
@@ -133,11 +144,11 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
             <div className="flex flex-wrap gap-4">
               {APP_AVAILABLE ? (
                 <>
-                  <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "hover:bg-white hover:text-[#05325B]", FOCUS)}>
+                  <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "fx-transition hover:bg-on-band hover:text-band", FOCUS)}>
                     <AppleIcon className="size-4 shrink-0" />
                     {t("common.footer.appStore")}
                   </a>
-                  <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "hover:bg-white hover:text-[#05325B]", FOCUS)}>
+                  <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "fx-transition hover:bg-on-band hover:text-band", FOCUS)}>
                     <GooglePlayIcon className="size-4 shrink-0" />
                     {t("common.footer.googlePlay")}
                   </a>
@@ -160,19 +171,18 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
         </nav>
       </div>
 
-      {/* The old site's payment strip, edge to edge on a white band. */}
-      <div className="border-y border-white/20 bg-white">
-        <Image
-          src="/brand/payment-methods.png"
-          alt={t("common.payments.alt")}
-          width={9561}
-          height={314}
-          sizes="100vw"
-          className="h-auto w-full"
-        />
+      {/* The payment methods, each logo on a white chip, on the navy band. */}
+      <div className="border-y border-on-band/15 bg-band px-5 py-5">
+        <ul aria-label={t("common.payments.alt")} className="flex flex-wrap justify-center gap-3">
+          {paymentLogos.map((logo) => (
+            <li key={logo.name} className="rounded-control bg-white px-2 py-1">
+              <Image src={logo.src} alt={logo.name} width={logo.width} height={logo.height} className="h-8 w-auto" />
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div style={{ backgroundColor: OLD_NAVY_DARK }}>
+      <div className="bg-band">
         <div className="mx-auto grid max-w-[1920px] justify-items-center gap-2 px-10 py-4 md:grid-cols-3 md:items-center">
           <nav aria-label={t("common.footer.socialLabel")}>
             <ul className="flex items-center gap-3">
@@ -187,7 +197,11 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
                       rel="noopener noreferrer"
                       aria-label={label}
                       title={label}
-                      className={cn("flex size-6 items-center justify-center hover:text-white", FOCUS)}
+                      className={cn(
+                        "inline-flex size-10 items-center justify-center rounded-full bg-on-band/10 fx-transition fx:hover:bg-accent fx:hover:text-on-accent",
+                        fx.pressIcon,
+                        FOCUS,
+                      )}
                     >
                       <Icon className="size-4 lg:size-[1.1rem]" />
                     </a>
@@ -196,10 +210,10 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
               })}
             </ul>
           </nav>
-          <p className="text-center text-xs sm:text-sm">{t("common.footer.copyright")}</p>
-          <p className="text-[0.7rem] sm:text-xs">
+          <p className="text-center text-xs text-on-band/70 sm:text-sm">{t("common.footer.copyright")}</p>
+          <p className="text-[0.7rem] text-on-band/70 sm:text-xs">
             {t("common.footer.developedBy")}{" "}
-            <a href={DEVELOPER_URL} target="_blank" rel="noopener noreferrer" className={cn("hover:text-white hover:underline", FOCUS)}>
+            <a href={DEVELOPER_URL} target="_blank" rel="noopener noreferrer" className={cn("fx-transition fx:hover:text-accent hover:underline", FOCUS)}>
               {t("common.footer.developerName")}
             </a>
           </p>

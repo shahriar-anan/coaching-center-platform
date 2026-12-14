@@ -2,9 +2,10 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDownLeft, ArrowUpRight, Download, Scale, Rows3 } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Check, Download, Scale, Rows3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -47,9 +48,10 @@ import {
 import { FinanceTheme, SOURCE_COLOR } from "@/components/staff/finance/finance-theme";
 
 /** The streams in their groups, the order the page lists them in. */
-const STREAM_GROUPS: { key: "online" | "offline" | "staff" | "accounts"; sources: FinanceSource[] }[] = [
+const STREAM_GROUPS: { key: "online" | "offline" | "books" | "staff" | "accounts"; sources: FinanceSource[] }[] = [
   { key: "online", sources: ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "COURSE_REFUNDS", "OTHER_ONLINE"] },
   { key: "offline", sources: ["OFFLINE_FEES", "OFFLINE_INSTRUCTORS"] },
+  { key: "books", sources: ["BOOK_SALES", "BOOK_REFUNDS"] },
   { key: "staff", sources: ["STAFF_PAY"] },
   { key: "accounts", sources: ["ACCOUNTS_INCOME", "ACCOUNTS_EXPENSE"] },
 ];
@@ -283,12 +285,15 @@ export function FinanceEntriesPage() {
                         aria-pressed={on}
                         onClick={() => update({ sources: toggleSource(selected, available, source) })}
                         className={cn(
-                          "flex min-h-11 items-center justify-between gap-3 rounded-control border px-3 py-2 text-start transition-colors",
+                          "flex min-h-11 items-center justify-between gap-3 rounded-control border px-3 py-2 text-start fx-transition",
                           on ? "border-accent bg-accent/10" : "border-border bg-bg opacity-70 hover:opacity-100",
+                          fx.tint,
+                          fx.press,
                         )}
                       >
                         <span className="grid min-w-0 gap-0.5">
                           <span className="text-body text-text">
+                            {on ? <Check aria-hidden="true" className="me-1.5 inline-block size-4 align-middle" /> : null}
                             <Stream source={source} />
                           </span>
                           <span className="text-meta tabular-nums text-muted">

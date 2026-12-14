@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export type Column<T> = {
@@ -24,6 +25,8 @@ type TableProps<T> = {
   rows: T[];
   rowKey: (row: T) => string;
   onRowClick?: (row: T) => void;
+  /** Extra classes for one row: on the desktop `<tr>` and on the phone card. Write the classes out in full, for Tailwind. */
+  rowClassName?: (row: T) => string | undefined;
   loading?: boolean;
   empty?: ReactNode;
 };
@@ -33,7 +36,7 @@ type TableProps<T> = {
  * inside its own card; below 640 px each row becomes a stacked card with the
  * same fields and the same click action. The page itself never scrolls sideways.
  */
-export function Table<T>({ columns, rows, rowKey, onRowClick, loading, empty }: TableProps<T>) {
+export function Table<T>({ columns, rows, rowKey, onRowClick, rowClassName, loading, empty }: TableProps<T>) {
   if (loading && rows.length === 0) {
     return <Skeleton variant="rows" count={5} />;
   }
@@ -70,17 +73,20 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, loading, empty }: 
                 onClick={clickable ? () => onRowClick?.(row) : undefined}
                 className={cn(
                   "border-b border-border-control/60 last:border-0 even:bg-bg hover:bg-accent/10",
-                  clickable && "cursor-pointer",
+                  clickable && cn("cursor-pointer", fx.transition, fx.tint),
+                  rowClassName?.(row),
                 )}
               >
-                {columns.map((col) => (
+                {columns.map((col, index) => (
                   <td
                     key={col.key}
+                    // The hover bar sits on the first cell: a pseudo-element on a <tr> is laid out as an extra cell and shifts the row.
                     className={cn(
                       "px-4 py-4 align-middle",
                       col.width,
                       col.nowrap && "whitespace-nowrap",
                       col.align === "end" ? "text-end" : "text-start",
+                      clickable && index === 0 && fx.rowBar,
                     )}
                   >
                     {col.cell(row)}
@@ -98,7 +104,8 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, loading, empty }: 
             onClick={clickable ? () => onRowClick?.(row) : undefined}
             className={cn(
               "grid gap-2 rounded-card border border-border bg-card p-4",
-              clickable && "cursor-pointer active:bg-bg",
+              clickable && cn("cursor-pointer active:bg-bg", fx.transition, fx.press, fx.borderAccent),
+              rowClassName?.(row),
             )}
           >
             {columns.filter((col) => !col.mobileHidden).map((col) => (

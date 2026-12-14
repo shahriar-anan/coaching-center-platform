@@ -76,6 +76,10 @@ export const offlineAdmissionEnabled = offlineAdmissionFlag === "1" || offlineAd
 const coursesFlag = process.env.NEXT_PUBLIC_COURSES;
 export const coursesEnabled = coursesFlag === "1" || coursesFlag === "true";
 
+/** The bookstore (docs/bookstore). Off by default: pages answer 404 and no link shows. Pairs with SHOP_ENABLED on the API. */
+const shopFlag = process.env.NEXT_PUBLIC_SHOP;
+export const shopEnabled = shopFlag === "1" || shopFlag === "true";
+
 function currentOrigin(): string | null {
   if (typeof window === "undefined") {
     return null;

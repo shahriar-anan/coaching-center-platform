@@ -27,9 +27,15 @@ const catalog: typeof bn = {
   countWritten: "{n} written",
   countModules: "{n} packages",
   countExams: "{n} exams",
+  countModuleOne: "{n} package",
+  countExamOne: "{n} exam",
   countCategories: "{n} categories",
   tabCategories: "Categories",
   packages: {
+    kindLabel: "Package type",
+    kindExam: "Exam packages",
+    kindCourse: "Course packages",
+    courseEmptyBody: "Try another category or search word.",
     title: "Packages",
     category: "Category",
     allCategories: "All categories",
@@ -228,6 +234,13 @@ const catalog: typeof bn = {
     until: "until {date}",
     listLabel: "List price",
   },
+  card: {
+    details: "View details",
+  },
+  list: {
+    categories: "Categories",
+    all: "All",
+  },
   popular: {
     badge: "Popular",
     title: "Popular",
@@ -246,6 +259,7 @@ const catalog: typeof bn = {
     emptyPackages: "No packages in your Wish List yet",
     emptyPackagesBody: "Tap the star on a package to add it to your Wish List.",
     tabCourses: "Courses",
+    tabBooks: "Books",
     emptyCourses: "No courses in your Wish List yet",
     emptyCoursesBody: "Tap the heart on a course to add it to your Wish List.",
   },

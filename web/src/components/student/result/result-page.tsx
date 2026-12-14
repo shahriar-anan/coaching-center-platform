@@ -344,8 +344,9 @@ export function ResultPage({ examId }: { examId: string }) {
       {/* The retake request comes after the evaluated and submitted answer sheets, not before them. */}
       {written ? <RetakeRequestPanel examId={examId} enabled /> : null}
 
+      {/* The answer review is the paper: data-calm keeps the UI overhaul's effects off it. */}
       {!written && data.questions ? (
-        <section aria-labelledby="review-title" className="flex flex-col gap-3" style={textSize.style}>
+        <section data-calm="" aria-labelledby="review-title" className="flex flex-col gap-3" style={textSize.style}>
           <h2 id="review-title" className="text-section font-semibold text-text">
             {t("result.review.title")}
           </h2>

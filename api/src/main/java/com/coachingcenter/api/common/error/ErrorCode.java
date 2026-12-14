@@ -153,6 +153,8 @@ public enum ErrorCode {
 	LMS_REFUSED,
 	INTERNAL_ERROR,
 	/** An accounting refusal: the change is not allowed now. The message is the key accounting.errors.<key>. */
-	ACC_REFUSED
+	ACC_REFUSED,
+	/** A bookstore rule refused the action. The message is a shopErrors key the web translates. */
+	SHOP_REFUSED
 
 }

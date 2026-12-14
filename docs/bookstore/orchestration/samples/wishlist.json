@@ -1,0 +1,30 @@
+[
+ {
+  "id": "898c7ec9-4600-4a4d-bbe4-6793aba77ebd",
+  "title": "Penal Code Commentary",
+  "language": "BOTH",
+  "writers": [
+   {
+    "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+    "nameEn": "Sample Writer Nasrin",
+    "nameBn": "নমুনা লেখক নাসরিন"
+   }
+  ],
+  "publisher": "SYMAM LAW",
+  "coverUrl": "/api/v1/public/shop/books/898c7ec9-4600-4a4d-bbe4-6793aba77ebd/cover?v=1797181979114",
+  "price": {
+   "price": 640.0,
+   "listPrice": 720.0,
+   "discountPercent": 11,
+   "source": "SALE"
+  },
+  "availability": "IN_STOCK",
+  "badges": [
+   "NEW",
+   "SALE",
+   "OWN"
+  ],
+  "own": true,
+  "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+ }
+]

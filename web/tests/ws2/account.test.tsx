@@ -138,6 +138,7 @@ describe("notices", () => {
   it("shows the unread count on the bell", async () => {
     mockApi({ "GET /api/v1/me/notices/unread-count": { count: 3 } });
     renderWithProviders(<NoticeBell />, { user: fixtures.student, route: "/" });
-    expect(await screen.findByRole("link", { name: "নোটিফিকেশন, ৩টি নতুন নোটিশ" })).toHaveAttribute("href", "/notices");
+    await userEvent.click(await screen.findByRole("button", { name: "নোটিফিকেশন, ৩টি নতুন নোটিশ" }));
+    expect(await screen.findByRole("link", { name: "সব নোটিশ দেখুন" })).toHaveAttribute("href", "/notices");
   });
 });

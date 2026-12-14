@@ -11,9 +11,11 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CourseCover, coursePath, learnPath } from "@/components/lms/shared/lms-common";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
+import { coursePackagePath } from "./course-package-card";
 
 /** `/my-courses`: each course the student has, with progress, the next step and any money due (plan section 10). */
 export function MyCoursesPage() {
@@ -30,7 +32,7 @@ export function MyCoursesList() {
   const rows = query.data ?? [];
   return (
     <>
-      <PageHeader title={t("courses.myCourses")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("courses.myCourses") }]} />
+      <PageHeader title={t("courses.myCourses")} breadcrumbs={[{ label: t("catalog.home"), href: "/" }, { label: t("courses.myCourses") }]} band />
       {query.isPending ? (
         <Skeleton variant="card" count={2} />
       ) : query.isError ? (
@@ -39,8 +41,8 @@ export function MyCoursesList() {
         <EmptyState title={t("courses.mine.none")} body={t("courses.mine.noneBody")} action={<Button href="/courses">{t("courses.mine.browse")}</Button>} />
       ) : (
         <ul className="grid gap-5">
-          {rows.map((row) => (
-            <li key={row.course.id} className="grid gap-4 rounded-card border border-border bg-card p-4 md:grid-cols-[220px_minmax(0,1fr)]">
+          {rows.map((row, index) => (
+            <Reveal key={row.course.id} as="li" index={index} className="grid gap-4 rounded-card border border-border bg-card p-4 md:grid-cols-[220px_minmax(0,1fr)]">
               <Link href={coursePath(row.course.id)} className="block min-w-0">
                 <CourseCover src={row.course.coverUrl} title={pickTitle(row.course, locale)} className="rounded-control" />
               </Link>
@@ -48,6 +50,11 @@ export function MyCoursesList() {
                 <Link href={coursePath(row.course.id)} className="text-card-title font-bold leading-snug hover:text-text-accent">
                   {pickTitle(row.course, locale)}
                 </Link>
+                {row.fromPackage ? (
+                  <Link href={coursePackagePath(row.fromPackage.id)} className="w-fit text-meta font-medium text-text-accent underline-offset-2 hover:underline">
+                    {t("courses.packages.fromPackage", { title: pickTitle(row.fromPackage, locale) })}
+                  </Link>
+                ) : null}
                 <EnrolmentStatusLine enrolment={row.enrolment} />
                 <CourseProgress done={row.enrolment.progress.done} total={row.enrolment.progress.total} />
                 <div className="flex flex-wrap gap-2">
@@ -69,7 +76,7 @@ export function MyCoursesList() {
                 ) : null}
                 <EnrolmentPanel courseId={row.course.id} enrolment={row.enrolment} />
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}

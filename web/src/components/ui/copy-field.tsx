@@ -28,7 +28,7 @@ export function CopyField({ value, label }: { value: string; label: string }) {
         </code>
         <Button variant="secondary" onClick={copy}>
           {copied ? (
-            <Check aria-hidden="true" className="size-4" />
+            <Check aria-hidden="true" className="size-4 fx:animate-pop" />
           ) : (
             <Copy aria-hidden="true" className="size-4" />
           )}

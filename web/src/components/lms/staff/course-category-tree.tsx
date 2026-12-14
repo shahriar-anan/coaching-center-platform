@@ -6,6 +6,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber, pickTitle } from "@/lib/format";
 import { useErrorText, useLmsRole } from "@/components/lms/shared/lms-common";
+import { cn } from "@/components/ui/cn";
 import { useDeleteCategory, useOrderCategories, useStaffCategories } from "@/lib/api/lms/staff";
 import { childrenOf } from "@/lib/api/lms/category-tree";
 import type { LmsCategory } from "@/lib/api/lms/types";
@@ -17,6 +18,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
+import { fx } from "@/components/ui/fx";
 import { StatusPill } from "@/components/staff/catalog/status-pill";
 
 /** A course category is published when one of its own courses is, else a draft (as an exam category is by its modules). */
@@ -72,7 +74,7 @@ function Row({ all, category, depth, query, collapsed, onToggle, onMove, canEdit
             onClick={() => onToggle(category.id)}
             aria-expanded={isOpen}
             aria-label={isOpen ? t("courses.staff.hideSubcategories") : t("courses.staff.showSubcategories")}
-            className="inline-flex size-10 items-center justify-center rounded-control text-muted hover:bg-bg"
+            className={cn("inline-flex size-10 items-center justify-center rounded-control text-muted fx-transition hover:bg-bg", fx.tint, fx.pressIcon)}
           >
             {isOpen ? <ChevronDown aria-hidden="true" className="size-4" /> : <ChevronRight aria-hidden="true" className="size-4" />}
           </button>

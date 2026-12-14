@@ -2,6 +2,7 @@ import {
   Activity,
   Banknote,
   BookOpen,
+  Boxes,
   Calculator,
   CalendarClock,
   ClipboardCheck,
@@ -28,9 +29,24 @@ import {
   UserPlus,
   Users,
   Wallet,
+  Clapperboard,
+  FileText,
+  PenLine,
+  Book,
+  Images,
+  Percent,
+  Settings,
+  Star,
+  Store,
+  Truck,
+  Warehouse,
+  Layers,
+  Feather,
+  Contact,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/api/exam/types";
+import { shopEnabled } from "@/lib/config";
 
 export type StaffNavKey =
   | "dashboard"
@@ -53,6 +69,7 @@ export type StaffNavKey =
   | "reviews"
   | "retakeRequests"
   | "systemStatus"
+  | "homepageVideo"
   | "staffPay"
   | "myPay"
   | "admissions"
@@ -61,14 +78,33 @@ export type StaffNavKey =
   | "courses"
   | "courseCategories"
   | "courseInstructors"
+  | "coursePackages"
   | "accounting"
   | "finance"
-  | "paymentRecords";
+  | "paymentRecords"
+  | "blog"
+  | "materials"
+  | "shopOverview"
+  | "shopOrders"
+  | "shopBooks"
+  | "shopCategories"
+  | "shopTags"
+  | "shopWriters"
+  | "shopSets"
+  | "shopStorefront"
+  | "shopDiscounts"
+  | "shopStock"
+  | "shopReviews"
+  | "shopCustomers"
+  | "shopSettings";
 
-/** The sidebar groups, in the order they show. Group names are in `common.staffNavGroup`. */
-export type StaffNavGroup = "overview" | "catalog" | "exams" | "people" | "money" | "offline" | "admin";
+/**
+ * The sidebar groups, in the order they show. Group names are in `common.staffNavGroup`. Exams and Courses each have their own
+ * group (12 Dec 2026); the Courses group hides while the courses switch is off (staff-sidebar.tsx).
+ */
+export type StaffNavGroup = "overview" | "exams" | "courses" | "bookstore" | "people" | "money" | "offline" | "website" | "admin";
 
-export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "catalog", "exams", "people", "money", "offline", "admin"];
+export const STAFF_NAV_GROUP_ORDER: StaffNavGroup[] = ["overview", "exams", "courses", "bookstore", "people", "money", "offline", "website", "admin"];
 
 export type StaffNavAccess = Partial<Record<Exclude<Role, "STUDENT">, "full" | "read" | "assigned">>;
 
@@ -110,36 +146,14 @@ export const STAFF_NAV: StaffNavItem[] = [
   },
   {
     key: "categories",
-    group: "catalog",
+    group: "exams",
     href: "/staff/categories",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Tags,
   },
-  // Online courses (stage U): hidden in the sidebar while the courses switch is off (staff-sidebar.tsx).
-  {
-    key: "courses",
-    group: "catalog",
-    href: "/staff/courses",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "full" },
-    icon: BookOpen,
-  },
-  {
-    key: "courseCategories",
-    group: "catalog",
-    href: "/staff/courses/categories",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: Tags,
-  },
-  {
-    key: "courseInstructors",
-    group: "catalog",
-    href: "/staff/courses/instructors",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: UserCheck,
-  },
   {
     key: "modules",
-    group: "catalog",
+    group: "exams",
     href: "/staff/modules",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Package,
@@ -150,7 +164,7 @@ export const STAFF_NAV: StaffNavItem[] = [
   },
   {
     key: "exams",
-    group: "catalog",
+    group: "exams",
     href: "/staff/exams",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "assigned" },
     icon: ClipboardList,
@@ -175,18 +189,18 @@ export const STAFF_NAV: StaffNavItem[] = [
     icon: ClipboardCheck,
   },
   {
+    key: "retakeRequests",
+    group: "exams",
+    href: "/staff/retake-requests",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: RotateCcw,
+  },
+  {
     key: "announcements",
     group: "exams",
     href: "/staff/announcements",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Megaphone,
-  },
-  {
-    key: "noticeBoard",
-    group: "exams",
-    href: "/staff/notice-board",
-    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: Newspaper,
   },
   {
     key: "reviews",
@@ -196,11 +210,123 @@ export const STAFF_NAV: StaffNavItem[] = [
     icon: MessageSquareQuote,
   },
   {
-    key: "retakeRequests",
-    group: "exams",
-    href: "/staff/retake-requests",
+    key: "courses",
+    group: "courses",
+    href: "/staff/courses",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "full" },
+    icon: BookOpen,
+  },
+  {
+    key: "courseCategories",
+    group: "courses",
+    href: "/staff/courses/categories",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
-    icon: RotateCcw,
+    icon: Tags,
+  },
+  {
+    key: "coursePackages",
+    group: "courses",
+    href: "/staff/courses/packages",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Boxes,
+  },
+  {
+    key: "courseInstructors",
+    group: "courses",
+    href: "/staff/courses/instructors",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: UserCheck,
+  },
+  {
+    key: "shopOverview",
+    group: "bookstore",
+    href: "/staff/bookstore",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Store,
+  },
+  {
+    key: "shopOrders",
+    group: "bookstore",
+    href: "/staff/bookstore/orders",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Truck,
+  },
+  {
+    key: "shopBooks",
+    group: "bookstore",
+    href: "/staff/bookstore/books",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Book,
+  },
+  {
+    key: "shopCategories",
+    group: "bookstore",
+    href: "/staff/bookstore/categories",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Layers,
+  },
+  {
+    key: "shopTags",
+    group: "bookstore",
+    href: "/staff/bookstore/tags",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Tags,
+  },
+  {
+    key: "shopWriters",
+    group: "bookstore",
+    href: "/staff/bookstore/writers",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Feather,
+  },
+  {
+    key: "shopSets",
+    group: "bookstore",
+    href: "/staff/bookstore/sets",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Boxes,
+  },
+  {
+    key: "shopStorefront",
+    group: "bookstore",
+    href: "/staff/bookstore/storefront",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Images,
+  },
+  {
+    key: "shopDiscounts",
+    group: "bookstore",
+    href: "/staff/bookstore/discounts",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Percent,
+  },
+  {
+    key: "shopStock",
+    group: "bookstore",
+    href: "/staff/bookstore/stock",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Warehouse,
+  },
+  {
+    key: "shopReviews",
+    group: "bookstore",
+    href: "/staff/bookstore/reviews",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Star,
+  },
+  {
+    key: "shopCustomers",
+    group: "bookstore",
+    href: "/staff/bookstore/customers",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Contact,
+  },
+  {
+    key: "shopSettings",
+    group: "bookstore",
+    href: "/staff/bookstore/settings",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Settings,
   },
   {
     key: "students",
@@ -292,6 +418,34 @@ export const STAFF_NAV: StaffNavItem[] = [
     icon: Activity,
   },
   {
+    key: "noticeBoard",
+    group: "website",
+    href: "/staff/notice-board",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Newspaper,
+  },
+  {
+    key: "blog",
+    group: "website",
+    href: "/staff/blog",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: PenLine,
+  },
+  {
+    key: "materials",
+    group: "website",
+    href: "/staff/materials",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: FileText,
+  },
+  {
+    key: "homepageVideo",
+    group: "website",
+    href: "/staff/homepage-video",
+    access: { MASTER_ADMIN: "full" },
+    icon: Clapperboard,
+  },
+  {
     key: "myPay",
     group: "admin",
     href: "/staff/my-pay",
@@ -312,7 +466,8 @@ export function staffNavFor(role: Role | null | undefined): StaffNavItem[] {
   if (!role || role === "STUDENT") {
     return [];
   }
-  return STAFF_NAV.filter((item) => Boolean(item.access[role])).map((item) => {
+  // The bookstore group shows only while its switch is on.
+  return STAFF_NAV.filter((item) => Boolean(item.access[role]) && (shopEnabled || item.group !== "bookstore")).map((item) => {
     const children = item.children?.filter((child) => Boolean((child.access ?? item.access)[role]));
     const labelKey = item.roleLabels?.[role] ?? item.key;
     return { ...item, children: children?.length ? children : undefined, labelKey };
@@ -341,7 +496,7 @@ export function activeNavFor(pathname: string, items: StaffNavItem[]): { key: St
   }
   let best: StaffNavItem | null = null;
   for (const item of items) {
-    const matches = item.href === "/staff" ? pathname === "/staff" : pathname === item.href || pathname.startsWith(`${item.href}/`);
+    const matches = item.href === "/staff" || item.key === "shopOverview" ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
     if (matches && (!best || item.href.length > best.href.length)) {
       best = item;
     }

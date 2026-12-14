@@ -1,0 +1,87 @@
+{
+ "id": "a33a096d-e2c4-4bc8-8ed3-1ff85b5d9f57",
+ "orderNo": "BK-000014",
+ "createdAt": "2026-12-13T17:17:06.670622Z",
+ "status": "COLLECTED",
+ "buyerName": "Sample Student",
+ "phone": "+8801700000000",
+ "district": "Rajshahi",
+ "deliveryKind": "PICKUP",
+ "paymentKind": "PICKUP",
+ "total": 1610.0,
+ "due": 0.0,
+ "itemCount": 2,
+ "phoneConfirmed": false,
+ "risky": true,
+ "lines": [
+  {
+   "setId": "b10ba38b-b5ba-4151-81e3-e707bc1e62e9",
+   "title": "Bar Council set",
+   "unitPrice": 1050.0,
+   "listPrice": 1179.0,
+   "qty": 1,
+   "lineTotal": 1050.0
+  },
+  {
+   "bookId": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+   "title": "The Code of Civil Procedure Explained",
+   "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover",
+   "unitPrice": 560.0,
+   "listPrice": 650.0,
+   "qty": 1,
+   "lineTotal": 560.0
+  }
+ ],
+ "address": {
+  "recipientName": "Sample Student",
+  "phone": "+8801700000000",
+  "district": "Rajshahi",
+  "area": "Shaheb Bazar",
+  "addressLine": "House 1, Road 1"
+ },
+ "note": "smoke",
+ "subtotal": 1610.0,
+ "listTotal": 1829.0,
+ "deliveryFee": 0.0,
+ "paid": 1610.0,
+ "events": [
+  {
+   "kind": "CREATED",
+   "status": "PLACED",
+   "byName": "সুমন আহমেদ",
+   "at": "2026-12-13T17:17:06.670622Z"
+  },
+  {
+   "kind": "CONFIRM",
+   "status": "CONFIRMED",
+   "byName": "স্টাফ এক",
+   "at": "2026-12-13T17:17:17.510138Z"
+  },
+  {
+   "kind": "READY_FOR_PICKUP",
+   "status": "READY_FOR_PICKUP",
+   "byName": "স্টাফ এক",
+   "at": "2026-12-13T17:17:17.543992Z"
+  },
+  {
+   "kind": "COLLECT",
+   "status": "COLLECTED",
+   "note": "Cash received: 1610.00",
+   "byName": "স্টাফ এক",
+   "at": "2026-12-13T17:17:17.561147Z"
+  }
+ ],
+ "nextActions": [
+  "NOTE"
+ ],
+ "cashReceivedAt": "2026-12-13T17:17:17.561147Z",
+ "buyer": {
+  "userId": "50000000-0000-4000-8000-000000000001",
+  "name": "সুমন আহমেদ",
+  "orders": 19,
+  "delivered": 5,
+  "returned": 3,
+  "cancelled": 5,
+  "codBlocked": false
+ }
+}

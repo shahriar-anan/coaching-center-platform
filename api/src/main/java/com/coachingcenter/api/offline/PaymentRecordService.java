@@ -31,6 +31,7 @@ import com.coachingcenter.api.exams.InstallmentPlanService;
 import com.coachingcenter.api.lms.money.LmsOfficeService;
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -60,6 +61,12 @@ public class PaymentRecordService {
 	/** Staff pay (staff_ledger PAYMENT rows): listed, corrected on the Staff pay page (16 Nov). */
 	public static final String STAFF = "STAFF";
 
+	/**
+	 * Bookstore sales: the paid online payments and the cash received on delivery or at pickup, read-only and for the Master Admin only. A
+	 * correction is made on the order (the book plan), so the kind is not in {@link #KINDS}.
+	 */
+	public static final String BOOK = "BOOK";
+
 	/** Retired (accounting, R3): instructor payments moved to the accounting ledger. See {@link #CLASS}. */
 	public static final String OTHER = "OTHER";
 
@@ -76,7 +83,7 @@ public class PaymentRecordService {
 	static final Set<String> KINDS = Set.of(FEE, DIRECT, COURSE);
 
 	/** Money in and money out, as Finance counts them (16 Nov). */
-	static final Set<String> INCOME = Set.of(ONLINE, DIRECT, FEE, COURSE);
+	static final Set<String> INCOME = Set.of(ONLINE, DIRECT, FEE, COURSE, BOOK);
 
 	static final Set<String> EXPENSE = Set.of(STAFF);
 
@@ -232,6 +239,37 @@ public class PaymentRecordService {
 			where p.refund = false
 			""";
 
+	/**
+	 * Bookstore sales, in two parts: the online payments that were paid, and the cash received for each order (the order total less its
+	 * paid payments). A refunded order shows as REFUNDED with the amount given back.
+	 */
+	private static final String BOOK_ROWS = """
+			select 'BOOK' as kind, b.id, b.paid_on, b.amount, b.method, b.reference, null::varchar as note,
+			  case when b.refund_amount > 0 then 'REFUNDED' else 'APPROVED' end as status, b.order_code as receipt_no,
+			  b.person_name, null::uuid as batch_id, null::varchar as batch_name_en, null::varchar as batch_name_bn,
+			  null::uuid as instructor_id, null::varchar as instructor_name, '' as recorded_by_name,
+			  b.recorded_at, null::timestamptz as corrected_at,
+			  'BOOK' as item_type, null::uuid as item_id, b.order_code as item_en, b.order_code as item_bn,
+			  b.refund_amount as refunded_amount, null::uuid as item_category
+			from (
+			  select p.id, cast((p.paid_at at time zone 'Asia/Dhaka') as date) as paid_on, p.amount, 'ONLINE' as method,
+			    p.tran_id as reference, o.order_code, coalesce(sp.full_name, o.recipient_name, '') as person_name,
+			    p.paid_at as recorded_at, o.refund_amount
+			  from shop_payments p
+			  join shop_orders o on o.id = p.order_id
+			  left join student_profiles sp on sp.user_id = o.user_id
+			  where p.status = 'PAID' and p.paid_at is not null
+			  union all
+			  select o.id, cast((o.cash_received_at at time zone 'Asia/Dhaka') as date),
+			    o.total - coalesce((select sum(p.amount) from shop_payments p where p.order_id = o.id and p.status = 'PAID'), 0),
+			    'CASH', o.order_code, o.order_code, coalesce(sp.full_name, o.recipient_name, ''), o.cash_received_at, o.refund_amount
+			  from shop_orders o
+			  left join student_profiles sp on sp.user_id = o.user_id
+			  where o.cash_received_at is not null
+			) b
+			where b.amount > 0
+			""";
+
 	/** Staff pay: the payments on the staff ledger, a voided one shown as VOIDED (16 Nov). */
 	private static final String STAFF_ROWS = """
 			select 'STAFF' as kind, l.id, l.paid_on, l.amount, coalesce(l.method, 'CASH') as method, l.reference, l.note,
@@ -254,7 +292,7 @@ public class PaymentRecordService {
 	@Transactional(readOnly = true)
 	public List<PaymentRow> list(Set<String> kinds, Filters filters) {
 		List<String> parts = new ArrayList<>();
-		for (String kind : List.of(ONLINE, DIRECT, FEE, COURSE, STAFF)) {
+		for (String kind : List.of(ONLINE, DIRECT, FEE, COURSE, STAFF, BOOK)) {
 			boolean direction = filters.direction() == null || ("INCOME".equals(filters.direction()) ? INCOME : EXPENSE).contains(kind);
 			if (kinds.contains(kind) && (filters.kind() == null || filters.kind().equals(kind)) && direction) {
 				parts.add(switch (kind) {
@@ -262,6 +300,7 @@ public class PaymentRecordService {
 					case DIRECT -> DIRECT_ROWS;
 					case FEE -> FEE_ROWS;
 					case COURSE -> COURSE_ROWS;
+					case BOOK -> BOOK_ROWS;
 					default -> STAFF_ROWS;
 				});
 			}
@@ -413,7 +452,7 @@ public class PaymentRecordService {
 			Map<String, Object> payload = payload(kind, paymentId, after.amount(), null);
 			for (UUID master : jdbc.queryForList(MASTER_ADMINS, UUID.class)) {
 				staff.notify(master, StaffNotificationKind.PAYMENT_EDIT_PENDING, payload, PAGE_LINK + "?tab=waiting",
-						"PAYMENT_EDIT_PENDING:" + id + ":" + master);
+						"PAYMENT_EDIT_PENDING:" + id + ":" + master, StaffTasks.paymentEdit(id));
 			}
 		}
 		return edit(id);
@@ -434,6 +473,7 @@ public class PaymentRecordService {
 		jdbc.update("update payment_edits set status = 'FINALIZED', decided_by = ?, decided_at = ? where id = ?", actorId,
 				Timestamp.from(clock.instant()), editId);
 		audit.record(AuditRecorder.PAYMENT_EDIT_FINALIZED, AuditRecorder.PAYMENT_EDIT_ENTITY, editId);
+		staff.complete(StaffTasks.paymentEdit(editId));
 		staff.notify((UUID) row.get("requested_by"), StaffNotificationKind.PAYMENT_EDIT_FINALIZED, payload(kind, paymentId, after.amount(),
 				null), PAGE_LINK, "PAYMENT_EDIT_FINALIZED:" + editId);
 		return edit(editId);
@@ -450,6 +490,7 @@ public class PaymentRecordService {
 		jdbc.update("update payment_edits set status = 'REJECTED', decided_by = ?, decided_at = ?, decision_reason = ? where id = ?",
 				actorId, Timestamp.from(clock.instant()), reason, editId);
 		audit.record(AuditRecorder.PAYMENT_EDIT_REJECTED, AuditRecorder.PAYMENT_EDIT_ENTITY, editId);
+		staff.complete(StaffTasks.paymentEdit(editId));
 		String kind = (String) row.get("kind");
 		UUID paymentId = (UUID) row.get("payment_id");
 		Values after = values(json.readTree(String.valueOf(row.get("after_values"))));

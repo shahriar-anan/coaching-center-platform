@@ -1,0 +1,27 @@
+[
+ {
+  "id": "08c7f86d-2da0-4f2b-aa50-7871a4ca6dbc",
+  "kind": "MANUAL",
+  "titleEn": "Recommended by our teachers",
+  "titleBn": "শিক্ষকদের পছন্দ",
+  "bookIds": [
+   "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+   "898c7ec9-4600-4a4d-bbe4-6793aba77ebd",
+   "ee16ee43-794a-46ff-b160-1292a2780184",
+   "9b04a7b3-f6f5-411b-a5d9-054aefc7109f"
+  ],
+  "maxItems": 10,
+  "visible": true,
+  "position": 0
+ },
+ {
+  "id": "0e4c99fd-fa98-4c21-ac47-8fa5f7f19058",
+  "kind": "NEW",
+  "titleEn": "Newly added",
+  "titleBn": "নতুন যোগ হয়েছে",
+  "bookIds": [],
+  "maxItems": 10,
+  "visible": true,
+  "position": 1
+ }
+]

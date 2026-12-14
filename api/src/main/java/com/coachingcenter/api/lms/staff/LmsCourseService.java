@@ -32,6 +32,8 @@ import com.coachingcenter.api.lms.LmsExamGrants;
 import com.coachingcenter.api.lms.LmsNotices;
 import com.coachingcenter.api.lms.LmsStanding;
 import com.coachingcenter.api.lms.staff.LmsChangeList.Change;
+import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -71,6 +73,8 @@ public class LmsCourseService {
 
 	private final LmsNotices notices;
 
+	private final StaffNotificationWriter staffNotices;
+
 	private final LmsExamGrants examGrants;
 
 	private final AuditRecorder audit;
@@ -80,13 +84,15 @@ public class LmsCourseService {
 	private final Clock clock;
 
 	public LmsCourseService(JdbcTemplate jdbc, LmsDrafts drafts, LmsDraftChecks checks, LmsChangeList changes, LmsItemIndex index,
-			LmsNotices notices, LmsExamGrants examGrants, AuditRecorder audit, ObjectMapper json, Clock clock) {
+			LmsNotices notices, LmsExamGrants examGrants, StaffNotificationWriter staffNotices, AuditRecorder audit, ObjectMapper json,
+			Clock clock) {
 		this.jdbc = jdbc;
 		this.drafts = drafts;
 		this.checks = checks;
 		this.changes = changes;
 		this.index = index;
 		this.notices = notices;
+		this.staffNotices = staffNotices;
 		this.examGrants = examGrants;
 		this.audit = audit;
 		this.json = json;
@@ -282,6 +288,7 @@ public class LmsCourseService {
 	private void clearStaged(UUID id) {
 		drafts.clearStaged(id);
 		jdbc.update("update lms_courses set staged_by = null, staged_at = null where id = ?", id);
+		staffNotices.complete(StaffTasks.courseChanges(id));
 	}
 
 	/** The title, category, price and popular columns the lists read, copied from the live draft on every live write. */

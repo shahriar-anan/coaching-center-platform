@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { StatusPill, type CatalogStatusValue } from "@/components/staff/catalog/status-pill";
 import { ExamRow, type ExamAction } from "@/components/staff/exams/exam-row";
 import { GROUP_PAGE, readGroupOpen, writeGroupOpen, type ExamGroup } from "@/components/staff/exams/exam-groups";
@@ -67,7 +68,7 @@ export function ExamGroupSection({
           aria-controls={listId}
           aria-label={open ? t("staffExams.group.collapse") : t("staffExams.group.expand")}
           onClick={toggle}
-          className="grid min-h-11 min-w-11 place-items-center rounded-control text-text hover:bg-bg"
+          className={cn("grid min-h-11 min-w-11 place-items-center rounded-control text-text fx-transition hover:bg-bg", fx.tint, fx.pressIcon)}
         >
           <ChevronDown aria-hidden="true" className={cn("size-5 transition-transform", open ? "rotate-0" : "-rotate-90")} />
         </button>

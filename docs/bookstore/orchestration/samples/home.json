@@ -1,0 +1,795 @@
+{
+ "banners": [
+  {
+   "id": "ab6c25c2-7153-47f9-b541-325d69185455",
+   "titleEn": "Books for your next exam",
+   "titleBn": "পরের পরীক্ষার বই",
+   "subtitleEn": "Cash on delivery inside Rajshahi.",
+   "subtitleBn": "রাজশাহীর ভেতরে ক্যাশ অন ডেলিভারি।",
+   "imageUrl": "/api/v1/public/shop/banners/ab6c25c2-7153-47f9-b541-325d69185455/image",
+   "linkUrl": "/books/all"
+  }
+ ],
+ "sections": [
+  {
+   "id": "08c7f86d-2da0-4f2b-aa50-7871a4ca6dbc",
+   "kind": "MANUAL",
+   "titleEn": "Recommended by our teachers",
+   "titleBn": "শিক্ষকদের পছন্দ",
+   "books": [
+    {
+     "id": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+     "title": "The Code of Civil Procedure Explained",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover?v=1797182237710",
+     "price": {
+      "price": 560.0,
+      "listPrice": 650.0,
+      "discountPercent": 13,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "BEST",
+      "SALE",
+      "OWN"
+     ],
+     "rating": {
+      "average": 5.0,
+      "count": 1
+     },
+     "own": true,
+     "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81"
+    },
+    {
+     "id": "898c7ec9-4600-4a4d-bbe4-6793aba77ebd",
+     "title": "Penal Code Commentary",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/898c7ec9-4600-4a4d-bbe4-6793aba77ebd/cover?v=1797181979114",
+     "price": {
+      "price": 640.0,
+      "listPrice": 720.0,
+      "discountPercent": 11,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+    },
+    {
+     "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+     "title": "Bar Council MCQ Practice",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710",
+     "price": {
+      "price": 399.0,
+      "listPrice": 450.0,
+      "discountPercent": 11,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+    },
+    {
+     "id": "9b04a7b3-f6f5-411b-a5d9-054aefc7109f",
+     "title": "Judiciary Preliminary Digest",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/9b04a7b3-f6f5-411b-a5d9-054aefc7109f/cover?v=1797181979981",
+     "price": {
+      "price": 680.0,
+      "listPrice": 680.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+    }
+   ]
+  },
+  {
+   "id": "0e4c99fd-fa98-4c21-ac47-8fa5f7f19058",
+   "kind": "NEW",
+   "titleEn": "Newly added",
+   "titleBn": "নতুন যোগ হয়েছে",
+   "books": [
+    {
+     "id": "b251c8b3-9fc9-4b85-ba35-4da87cbf1c2f",
+     "title": "Constitution of Bangladesh Primer",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/b251c8b3-9fc9-4b85-ba35-4da87cbf1c2f/cover?v=1797181980483",
+     "price": {
+      "price": 350.0,
+      "listPrice": 390.0,
+      "discountPercent": 10,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81"
+    },
+    {
+     "id": "448bab7d-f9d5-4b36-9077-7a5956fbcd6e",
+     "title": "Legal English for Law Students",
+     "language": "EN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "Sample Press",
+     "coverUrl": "/api/v1/public/shop/books/448bab7d-f9d5-4b36-9077-7a5956fbcd6e/cover?v=1797181980312",
+     "price": {
+      "price": 300.0,
+      "listPrice": 300.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW"
+     ],
+     "own": false,
+     "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+    },
+    {
+     "id": "67bbb4de-bcd7-412e-b258-aff8ad1111af",
+     "title": "Judgment Writing Practice",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "c3ccb958-d6f2-449b-86f6-a9ddb66dd1e7",
+       "nameEn": "Sample Writer Haque",
+       "nameBn": "নমুনা লেখক হক"
+      }
+     ],
+     "publisher": "Sample Press",
+     "coverUrl": "/api/v1/public/shop/books/67bbb4de-bcd7-412e-b258-aff8ad1111af/cover?v=1797181980139",
+     "price": {
+      "price": 340.0,
+      "listPrice": 340.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW"
+     ],
+     "own": false,
+     "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+    },
+    {
+     "id": "9b04a7b3-f6f5-411b-a5d9-054aefc7109f",
+     "title": "Judiciary Preliminary Digest",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/9b04a7b3-f6f5-411b-a5d9-054aefc7109f/cover?v=1797181979981",
+     "price": {
+      "price": 680.0,
+      "listPrice": 680.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+    },
+    {
+     "id": "eb009cab-68bd-4123-9fb5-b75547e2fa28",
+     "title": "Viva Questions and Answers",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "Sample Press",
+     "coverUrl": "/api/v1/public/shop/books/eb009cab-68bd-4123-9fb5-b75547e2fa28/cover?v=1797181979809",
+     "price": {
+      "price": 260.0,
+      "listPrice": 260.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW"
+     ],
+     "own": false,
+     "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+    },
+    {
+     "id": "c0e916ee-503d-4417-9730-dde1024c64b4",
+     "title": "Bar Council Written Guide",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "c3ccb958-d6f2-449b-86f6-a9ddb66dd1e7",
+       "nameEn": "Sample Writer Haque",
+       "nameBn": "নমুনা লেখক হক"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/c0e916ee-503d-4417-9730-dde1024c64b4/cover?v=1797182237710",
+     "price": {
+      "price": 520.0,
+      "listPrice": 520.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+    },
+    {
+     "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+     "title": "Bar Council MCQ Practice",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710",
+     "price": {
+      "price": 399.0,
+      "listPrice": 450.0,
+      "discountPercent": 11,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+    },
+    {
+     "id": "21517283-1eff-4d36-b90d-44c67c20e8dc",
+     "title": "Evidence Act Made Clear",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/21517283-1eff-4d36-b90d-44c67c20e8dc/cover?v=1797181979375",
+     "price": {
+      "price": 350,
+      "listPrice": 380.0,
+      "discountPercent": 7,
+      "source": "CAMPAIGN"
+     },
+     "availability": "OUT_OF_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+    },
+    {
+     "id": "6a453c15-89e8-449b-b423-03149e6042e5",
+     "title": "Criminal Procedure Guide",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "c3ccb958-d6f2-449b-86f6-a9ddb66dd1e7",
+       "nameEn": "Sample Writer Haque",
+       "nameBn": "নমুনা লেখক হক"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/6a453c15-89e8-449b-b423-03149e6042e5/cover?v=1797181979248",
+     "price": {
+      "price": 515,
+      "listPrice": 560.0,
+      "discountPercent": 8,
+      "source": "CAMPAIGN"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+    },
+    {
+     "id": "898c7ec9-4600-4a4d-bbe4-6793aba77ebd",
+     "title": "Penal Code Commentary",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/898c7ec9-4600-4a4d-bbe4-6793aba77ebd/cover?v=1797181979114",
+     "price": {
+      "price": 640.0,
+      "listPrice": 720.0,
+      "discountPercent": 11,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+    }
+   ],
+   "seeAll": "sort=NEWEST"
+  },
+  {
+   "id": "af8f0d46-0d4b-40c2-a98a-197b69cf45ae",
+   "kind": "BEST",
+   "titleEn": "Best sellers",
+   "titleBn": "সর্বাধিক বিক্রীত",
+   "books": [
+    {
+     "id": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+     "title": "The Code of Civil Procedure Explained",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover?v=1797182237710",
+     "price": {
+      "price": 560.0,
+      "listPrice": 650.0,
+      "discountPercent": 13,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "BEST",
+      "SALE",
+      "OWN"
+     ],
+     "rating": {
+      "average": 5.0,
+      "count": 1
+     },
+     "own": true,
+     "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81"
+    }
+   ],
+   "seeAll": "sort=BEST"
+  },
+  {
+   "id": "f71147ee-2c62-4cc1-9755-a1c494a76534",
+   "kind": "SALE",
+   "titleEn": "On sale",
+   "titleBn": "ছাড়ের বই",
+   "books": [
+    {
+     "id": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+     "title": "The Code of Civil Procedure Explained",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/c5e90e7b-f33a-4614-88ad-a0a94dfc9207/cover?v=1797182237710",
+     "price": {
+      "price": 560.0,
+      "listPrice": 650.0,
+      "discountPercent": 13,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "BEST",
+      "SALE",
+      "OWN"
+     ],
+     "rating": {
+      "average": 5.0,
+      "count": 1
+     },
+     "own": true,
+     "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81"
+    },
+    {
+     "id": "ee16ee43-794a-46ff-b160-1292a2780184",
+     "title": "Bar Council MCQ Practice",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/ee16ee43-794a-46ff-b160-1292a2780184/cover?v=1797182237710",
+     "price": {
+      "price": 399.0,
+      "listPrice": 450.0,
+      "discountPercent": 11,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "3c1190b9-32d3-4093-a29e-50fee41bde1f"
+    },
+    {
+     "id": "898c7ec9-4600-4a4d-bbe4-6793aba77ebd",
+     "title": "Penal Code Commentary",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/898c7ec9-4600-4a4d-bbe4-6793aba77ebd/cover?v=1797181979114",
+     "price": {
+      "price": 640.0,
+      "listPrice": 720.0,
+      "discountPercent": 11,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+    },
+    {
+     "id": "b251c8b3-9fc9-4b85-ba35-4da87cbf1c2f",
+     "title": "Constitution of Bangladesh Primer",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/b251c8b3-9fc9-4b85-ba35-4da87cbf1c2f/cover?v=1797181980483",
+     "price": {
+      "price": 350.0,
+      "listPrice": 390.0,
+      "discountPercent": 10,
+      "source": "SALE"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81"
+    },
+    {
+     "id": "6a453c15-89e8-449b-b423-03149e6042e5",
+     "title": "Criminal Procedure Guide",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "c3ccb958-d6f2-449b-86f6-a9ddb66dd1e7",
+       "nameEn": "Sample Writer Haque",
+       "nameBn": "নমুনা লেখক হক"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/6a453c15-89e8-449b-b423-03149e6042e5/cover?v=1797181979248",
+     "price": {
+      "price": 515,
+      "listPrice": 560.0,
+      "discountPercent": 8,
+      "source": "CAMPAIGN"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+    },
+    {
+     "id": "21517283-1eff-4d36-b90d-44c67c20e8dc",
+     "title": "Evidence Act Made Clear",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/21517283-1eff-4d36-b90d-44c67c20e8dc/cover?v=1797181979375",
+     "price": {
+      "price": 350,
+      "listPrice": 380.0,
+      "discountPercent": 7,
+      "source": "CAMPAIGN"
+     },
+     "availability": "OUT_OF_STOCK",
+     "badges": [
+      "NEW",
+      "SALE",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd"
+    }
+   ],
+   "seeAll": "sale=true"
+  },
+  {
+   "id": "07d30208-7798-4ecf-a783-4347fa177a14",
+   "kind": "CATEGORY",
+   "titleEn": "Judiciary preparation",
+   "titleBn": "জুডিশিয়ারি প্রস্তুতি",
+   "books": [
+    {
+     "id": "448bab7d-f9d5-4b36-9077-7a5956fbcd6e",
+     "title": "Legal English for Law Students",
+     "language": "EN",
+     "writers": [
+      {
+       "id": "48e9f39c-957f-4434-9925-5838c2258165",
+       "nameEn": "Sample Writer Karim",
+       "nameBn": "নমুনা লেখক করিম"
+      }
+     ],
+     "publisher": "Sample Press",
+     "coverUrl": "/api/v1/public/shop/books/448bab7d-f9d5-4b36-9077-7a5956fbcd6e/cover?v=1797181980312",
+     "price": {
+      "price": 300.0,
+      "listPrice": 300.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW"
+     ],
+     "own": false,
+     "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+    },
+    {
+     "id": "67bbb4de-bcd7-412e-b258-aff8ad1111af",
+     "title": "Judgment Writing Practice",
+     "language": "BN",
+     "writers": [
+      {
+       "id": "c3ccb958-d6f2-449b-86f6-a9ddb66dd1e7",
+       "nameEn": "Sample Writer Haque",
+       "nameBn": "নমুনা লেখক হক"
+      }
+     ],
+     "publisher": "Sample Press",
+     "coverUrl": "/api/v1/public/shop/books/67bbb4de-bcd7-412e-b258-aff8ad1111af/cover?v=1797181980139",
+     "price": {
+      "price": 340.0,
+      "listPrice": 340.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW"
+     ],
+     "own": false,
+     "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+    },
+    {
+     "id": "9b04a7b3-f6f5-411b-a5d9-054aefc7109f",
+     "title": "Judiciary Preliminary Digest",
+     "language": "BOTH",
+     "writers": [
+      {
+       "id": "9b45ecb0-0fee-4b08-838b-aa024aa0b517",
+       "nameEn": "Sample Writer Nasrin",
+       "nameBn": "নমুনা লেখক নাসরিন"
+      }
+     ],
+     "publisher": "SYMAM LAW",
+     "coverUrl": "/api/v1/public/shop/books/9b04a7b3-f6f5-411b-a5d9-054aefc7109f/cover?v=1797181979981",
+     "price": {
+      "price": 680.0,
+      "listPrice": 680.0,
+      "discountPercent": 0,
+      "source": "LIST"
+     },
+     "availability": "IN_STOCK",
+     "badges": [
+      "NEW",
+      "OWN"
+     ],
+     "own": true,
+     "categoryId": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+    }
+   ],
+   "seeAll": "category=3b9b6d7b-b891-443b-8bfd-8b99d77b12e3"
+  }
+ ],
+ "categories": [
+  {
+   "id": "094c66b8-e5ac-4821-8114-fbc37a50dc81",
+   "titleEn": "Civil law",
+   "titleBn": "দেওয়ানি আইন",
+   "count": 5
+  },
+  {
+   "id": "39695dda-6419-4e03-8abe-dbff08be87dd",
+   "titleEn": "Criminal law",
+   "titleBn": "ফৌজদারি আইন",
+   "count": 3
+  },
+  {
+   "id": "3c1190b9-32d3-4093-a29e-50fee41bde1f",
+   "titleEn": "Bar Council preparation",
+   "titleBn": "বার কাউন্সিল প্রস্তুতি",
+   "count": 3
+  },
+  {
+   "id": "3b9b6d7b-b891-443b-8bfd-8b99d77b12e3",
+   "titleEn": "Judiciary preparation",
+   "titleBn": "জুডিশিয়ারি প্রস্তুতি",
+   "count": 3
+  }
+ ],
+ "tags": [
+  {
+   "id": "de2931e7-c030-4eae-8826-a6c576a8d772",
+   "titleEn": "Bar Council",
+   "titleBn": "বার কাউন্সিল",
+   "count": 5
+  },
+  {
+   "id": "121527b4-ef02-4659-9e21-a7bc6b89adb7",
+   "titleEn": "BJS",
+   "titleBn": "বিজেএস",
+   "count": 5
+  },
+  {
+   "id": "60466429-a108-43ab-9c54-951ac3716d52",
+   "titleEn": "LL.B.",
+   "titleBn": "এলএল.বি.",
+   "count": 4
+  }
+ ],
+ "info": {
+  "insideFee": 60,
+  "outsideFee": 120,
+  "insideDaysEn": "1–2 days",
+  "insideDaysBn": "১–২ দিন",
+  "outsideDaysEn": "2–4 days",
+  "outsideDaysBn": "২–৪ দিন",
+  "codEnabled": true,
+  "codAdvance": true,
+  "pickupEnabled": true,
+  "pickupAddressEn": "Binodpur Bazar, Motihar, Rajshahi",
+  "pickupAddressBn": "বিনোদপুর বাজার, মতিহার, রাজশাহী",
+  "pickupHoursEn": "10 AM – 6 PM",
+  "pickupHoursBn": "সকাল ১০টা – সন্ধ্যা ৬টা",
+  "reviewsEnabled": true,
+  "reviewsOnCards": true
+ }
+}

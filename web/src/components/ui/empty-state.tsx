@@ -22,7 +22,11 @@ export function EmptyState({
         className,
       )}
     >
-      {icon ? <div className="text-muted">{icon}</div> : null}
+      {icon ? (
+        <div className="text-muted">
+          <span className="inline-flex size-14 items-center justify-center rounded-full bg-accent/10 text-text-accent">{icon}</span>
+        </div>
+      ) : null}
       <h2 className="text-section text-text">{title}</h2>
       {body ? <p className="max-w-prose text-body text-muted">{body}</p> : null}
       {action ? <div className="pt-1">{action}</div> : null}

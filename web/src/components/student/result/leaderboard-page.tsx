@@ -39,6 +39,7 @@ export function LeaderboardPage({ examId }: { examId: string }) {
   const header = (
     <PageHeader
       title={exam.data ? pickTitle(exam.data, locale) : t("result.board.title")}
+      band
       breadcrumbs={[
         { label: t("result.hub.title"), href: "/results" },
         { label: t("result.page.title"), href: `/exam/${examId}/result` },
@@ -94,6 +95,13 @@ export function LeaderboardPage({ examId }: { examId: string }) {
     );
   }
 
+  // The top three get a gold, silver and bronze stripe on the start edge: on the first cell of a desktop row, on the phone card.
+  const podium: Record<number, string> = {
+    1: "[&>td:first-child]:shadow-[inset_4px_0_0_var(--accent)] max-sm:shadow-[inset_4px_0_0_var(--accent)]",
+    2: "[&>td:first-child]:shadow-[inset_4px_0_0_var(--muted)] max-sm:shadow-[inset_4px_0_0_var(--muted)]",
+    3: "[&>td:first-child]:shadow-[inset_4px_0_0_var(--warn)] max-sm:shadow-[inset_4px_0_0_var(--warn)]",
+  };
+
   const columns: Column<LeaderboardRow>[] = [
     { key: "rank", header: t("result.board.rank"), cell: (row) => n(row.rank), align: "end" },
     {
@@ -145,6 +153,7 @@ export function LeaderboardPage({ examId }: { examId: string }) {
             columns={columns}
             rows={board.data?.rows ?? []}
             rowKey={(row) => `${row.rank}-${row.name}`}
+            rowClassName={(row) => podium[row.rank]}
             loading={board.isPending}
             empty={<EmptyState title={t("result.board.empty")} />}
           />

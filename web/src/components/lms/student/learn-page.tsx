@@ -36,6 +36,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Field } from "@/components/ui/field";
+import { fx } from "@/components/ui/fx";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { Pill } from "@/components/ui/pill";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -398,7 +399,7 @@ function FileRow({ path, name, byteSize, downloadable }: { path: string; name: s
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control px-1.5 text-start hover:bg-bg"
+        className={cn("flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control px-1.5 text-start hover:bg-bg", fx.transition, fx.press)}
       >
         <FileText aria-hidden="true" className="size-5 shrink-0 text-accent" />
         <span className="grid min-w-0">

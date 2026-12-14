@@ -1,0 +1,9 @@
+[
+ {
+  "id": "e11ff336-f4f9-42bf-8602-44cd801080a8",
+  "name": "Sample Courier",
+  "trackingUrl": "https://example.com/track/{code}",
+  "active": true,
+  "position": 0
+ }
+]

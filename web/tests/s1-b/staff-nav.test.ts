@@ -29,7 +29,7 @@ function memoryStorage() {
 describe("staff navigation by role", () => {
   it("the master admin sees every item, with the create actions under packages and exams", () => {
     expect(keysFor("MASTER_ADMIN")).toEqual(
-      expect.arrayContaining(["announcements", "reviews", "instructors", "admins", "audit", "systemStatus"]),
+      expect.arrayContaining(["announcements", "reviews", "instructors", "admins", "audit", "systemStatus", "homepageVideo"]),
     );
     expect(childKeysFor("MASTER_ADMIN", "modules")).toEqual(["modulesAll", "modulesCreate"]);
     expect(childKeysFor("MASTER_ADMIN", "exams")).toEqual(["examsAll", "examsCreate"]);
@@ -41,6 +41,7 @@ describe("staff navigation by role", () => {
     // System Admins may announce and moderate reviews, as the Master Admin does.
     expect(keys).toEqual(expect.arrayContaining(["announcements", "reviews"]));
     expect(keys).not.toEqual(expect.arrayContaining(["instructors", "admins", "audit", "systemStatus"]));
+    expect(keys).not.toContain("homepageVideo");
     // The submitted papers are the Master Admin's and the teacher's, so the System Admin has no Submissions item.
     expect(keys).not.toContain("submissions");
     expect(childKeysFor("SYSTEM_ADMIN", "exams")).toEqual(["examsAll", "examsCreate"]);
@@ -49,7 +50,7 @@ describe("staff navigation by role", () => {
   it("an instructor sees only what they may open, and no create action", () => {
     const keys = keysFor("INSTRUCTOR");
     // The Packages item is gone for a teacher: the exams they teach are reached from Exams.
-    expect(keys).toEqual(["dashboard", "courses", "exams", "participation", "submissions", "reviews", "myPay", "account"]);
+    expect(keys).toEqual(["dashboard", "exams", "participation", "submissions", "reviews", "courses", "myPay", "account"]);
     expect(childKeysFor("INSTRUCTOR", "exams")).toEqual(["examsAll"]);
   });
 
@@ -65,9 +66,18 @@ describe("staff navigation by role", () => {
     expect(staffNavFor(undefined)).toEqual([]);
   });
 
-  it("the reviews item sits in the exams group after announcements and the notice board, and reads as read-only for a teacher", () => {
+  it("the Exams group holds the exam catalogue and marking, with reviews last and read-only for a teacher", () => {
     const exams = staffNavFor("MASTER_ADMIN").filter((item) => item.group === "exams").map((item) => item.key);
-    expect(exams).toEqual(["participation", "submissions", "announcements", "noticeBoard", "reviews", "retakeRequests"]);
+    expect(exams).toEqual([
+      "categories",
+      "modules",
+      "exams",
+      "participation",
+      "submissions",
+      "retakeRequests",
+      "announcements",
+      "reviews",
+    ]);
     const reviews = STAFF_NAV.find((item) => item.key === "reviews");
     expect(reviews?.access).toEqual({ MASTER_ADMIN: "full", SYSTEM_ADMIN: "full", INSTRUCTOR: "read" });
     expect(keysFor("STUDENT")).not.toContain("reviews");
@@ -75,7 +85,19 @@ describe("staff navigation by role", () => {
 
   it("groups the items in section order and leaves out the sections the role cannot see", () => {
     const groups = groupStaffNav(staffNavFor("INSTRUCTOR")).map((section) => section.group);
-    expect(groups).toEqual(["overview", "catalog", "exams", "admin"]);
+    expect(groups).toEqual(["overview", "exams", "courses", "admin"]);
+  });
+
+  it("the Courses group holds the course pages, with course packages for the two admins, and the notice board, blog and materials are under Website", () => {
+    const courses = staffNavFor("MASTER_ADMIN").filter((item) => item.group === "courses").map((item) => item.key);
+    expect(courses).toEqual(["courses", "courseCategories", "coursePackages", "courseInstructors"]);
+    expect(keysFor("SYSTEM_ADMIN")).toContain("coursePackages");
+    expect(keysFor("INSTRUCTOR")).not.toContain("coursePackages");
+    expect(STAFF_NAV.find((item) => item.key === "noticeBoard")?.group).toBe("website");
+    const website = staffNavFor("MASTER_ADMIN").filter((item) => item.group === "website").map((item) => item.key);
+    expect(website).toEqual(["noticeBoard", "blog", "materials", "homepageVideo"]);
+    expect(keysFor("SYSTEM_ADMIN")).toEqual(expect.arrayContaining(["blog", "materials"]));
+    expect(keysFor("INSTRUCTOR")).not.toContain("blog");
   });
 });
 

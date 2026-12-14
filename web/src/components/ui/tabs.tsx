@@ -46,10 +46,10 @@ export function Tabs({
             key={tab.value}
             value={tab.value}
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center text-label transition-colors duration-150 !outline-none focus-visible:bg-bg disabled:opacity-60",
+              "inline-flex min-h-11 shrink-0 items-center text-label fx-transition duration-150 !outline-none focus-visible:bg-bg disabled:opacity-60",
               pill
-                ? "min-h-9 rounded-full px-4 text-meta font-medium text-muted hover:text-text focus-visible:rounded-full data-[state=active]:bg-action data-[state=active]:text-on-action"
-                : "-mb-px border-b-2 border-transparent px-3 text-muted hover:text-text focus-visible:rounded-t-control data-[state=active]:border-action data-[state=active]:text-text",
+                ? "min-h-9 rounded-full px-4 text-meta font-medium text-muted hover:text-text focus-visible:rounded-full data-[state=active]:bg-action data-[state=active]:text-on-action fx:data-[state=active]:shadow-elev-1 fx:data-[state=active]:animate-fade-in fx:data-[state=inactive]:hover:bg-accent/10"
+                : "-mb-px border-b-2 border-transparent px-3 text-muted hover:text-text focus-visible:rounded-t-control data-[state=active]:border-action data-[state=active]:text-text fx:relative fx:data-[state=active]:border-transparent fx:after:absolute fx:after:inset-x-3 fx:after:-bottom-0.5 fx:after:h-0.5 fx:after:rounded-full fx:after:bg-action fx:after:scale-x-0 fx:after:transition-[scale] fx:after:duration-200 fx:data-[state=active]:after:scale-x-100 fx:hover:after:scale-x-50 fx:hover:after:bg-border fx:data-[state=active]:after:bg-action",
             )}
           >
             {tab.label}

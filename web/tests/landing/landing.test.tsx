@@ -90,15 +90,45 @@ describe("landing data", () => {
     expect(totals(tree)).toEqual({ modules: 3, mcq: 15, written: 4 });
   });
 
-  it("gives one card per top-level category with packages of the chosen type, priced by that type", () => {
-    // MCQ: the two MCQ packages; the written package sits in a subcategory and is left out.
+  it("gives one card per top-level category with packages of the chosen type, and no price from the packages", () => {
+    // MCQ: the two MCQ packages; the written package sits in a subcategory and is left out. Package prices never count.
     expect(categoryCards(tree, "MCQ")).toEqual([
-      expect.objectContaining({ id: "bjs", moduleCount: 2, examCount: 0, fromPrice: 399, href: "/mcq/c/bjs" }),
+      expect.objectContaining({ id: "bjs", moduleCount: 2, examCount: 0, fromPrice: null, hasFree: false, href: "/mcq/c/bjs" }),
     ]);
-    // Written: only the written package, under the subcategory, so its price is the written one.
     expect(categoryCards(tree, "WRITTEN")).toEqual([
-      expect.objectContaining({ id: "bjs", moduleCount: 1, fromPrice: 250, href: "/written/c/bjs" }),
+      expect.objectContaining({ id: "bjs", moduleCount: 1, fromPrice: null, href: "/written/c/bjs" }),
     ]);
+  });
+
+  it("prices a category from its single exams of the chosen type: the lowest charged price, skipping package-only exams", () => {
+    const priced = (id: string, examType: CategoryExam["examType"], pricing: Partial<NonNullable<CategoryExam["pricing"]>>) =>
+      ({
+        id,
+        examType,
+        titleEn: id,
+        titleBn: id,
+        pricing: { price: null, discountPercent: null, discountEndsAt: null, effectivePrice: null, free: false, moduleOnly: false, ...pricing },
+      }) as unknown as CategoryExam;
+    const nodes = [
+      category({
+        id: "law",
+        modules: [module({ id: "pkg", price: 50, mcqCount: 3 })],
+        exams: [priced("a", "MCQ", { price: 500, effectivePrice: 500 }), priced("w", "WRITTEN", { price: 100, effectivePrice: 100 })],
+        children: [
+          category({
+            id: "sub",
+            parentId: "law",
+            exams: [
+              priced("b", "MCQ", { price: 400, effectivePrice: 300, discountPercent: 25 }),
+              priced("c", "MCQ", { moduleOnly: true }),
+              priced("d", "MCQ", { free: true }),
+            ],
+          }),
+        ],
+      }),
+    ];
+    expect(categoryCards(nodes, "MCQ")).toEqual([expect.objectContaining({ id: "law", fromPrice: 300, hasFree: true })]);
+    expect(categoryCards(nodes, "WRITTEN")).toEqual([expect.objectContaining({ id: "law", fromPrice: 100, hasFree: false })]);
   });
 
   it("shows a category only under the type it has packages or exams of, and links to that type", () => {
@@ -177,7 +207,7 @@ describe("landing data", () => {
 });
 
 describe("LandingPage", () => {
-  it("shows the hero with the exam category doors, and leaves out upcoming exams when there are none", async () => {
+  it("shows the hero with its sign-up link and the two tracks, and leaves out upcoming exams when there are none", async () => {
     mockApi({
       "GET /api/v1/public/live-exam-categories": tree,
       "GET /api/v1/public/live-exams": { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0 },
@@ -189,15 +219,45 @@ describe("LandingPage", () => {
     expect(await screen.findByRole("heading", { name: bn.examsTitle })).toBeInTheDocument();
     expect(await screen.findAllByText(bn.categoryExplore)).not.toHaveLength(0);
     expect(await screen.findByRole("heading", { name: bn.packagesTitle })).toBeInTheDocument();
-    // The two doors sit under the exam categories heading in the hero.
-    expect(screen.getByRole("heading", { name: bn.categoriesTitle })).toBeInTheDocument();
+    // The two exams the school prepares for follow the hero, each with its own heading.
+    expect(screen.getByRole("heading", { name: bn.tracksTitle })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: new RegExp(bn.trackBjsShort) })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: new RegExp(bn.trackBarShort) })).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByRole("heading", { level: 3, name: bn.trackBjsTitle })).toBeInTheDocument();
     // The packages section's "see all" goes to the packages page.
     const packages = await screen.findByRole("region", { name: bn.packagesTitle });
     expect(within(packages).getByRole("link", { name: bn.seeAll })).toHaveAttribute("href", "/packages");
-    expect(screen.getByRole("link", { name: /MCQ.*দ্রুত অনুশীলন/ })).toHaveAttribute("href", "/mcq");
-    expect(screen.getByRole("link", { name: /Written.*লিখিত পরীক্ষা/ })).toHaveAttribute("href", "/written");
+    // The hero has one link: a visitor's way to an account.
+    expect(screen.getAllByRole("link", { name: bn.ctaSignUp })[0]).toHaveAttribute("href", "/register");
     expect(screen.queryByText("খালি ক্যাটাগরি")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("heading", { name: bn.upcomingTitle })).not.toBeInTheDocument());
+  });
+
+  it("shows the classroom photo in the hero until a homepage video is set", async () => {
+    mockApi({
+      "GET /api/v1/public/live-exam-categories": [],
+      "GET /api/v1/public/live-exams": { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0 },
+      "GET /api/v1/public/homepage-video": {},
+    });
+    renderWithProviders(<LandingPage />, { user: null, locale: "en" });
+    expect(await screen.findByRole("img", { name: en.photoAlt })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Play the video/ })).not.toBeInTheDocument();
+  });
+
+  it("puts the homepage video in the hero, loading the player only when play is pressed", async () => {
+    mockApi({
+      "GET /api/v1/public/live-exam-categories": [],
+      "GET /api/v1/public/live-exams": { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0 },
+      "GET /api/v1/public/homepage-video": { videoId: "abcDEF12345", title: "Welcome" },
+    });
+    const { container } = renderWithProviders(<LandingPage />, { user: null, locale: "en" });
+    const play = await screen.findByRole("button", { name: en.videoPlayNamed.replace("{title}", "Welcome") });
+    expect(screen.queryByRole("img", { name: en.photoAlt })).not.toBeInTheDocument();
+    expect(container.querySelector("iframe")).toBeNull();
+    await userEvent.click(play);
+    const player = screen.getByTitle("Welcome");
+    expect(player.tagName).toBe("IFRAME");
+    expect(player).toHaveAttribute("src", expect.stringContaining("https://www.youtube-nocookie.com/embed/abcDEF12345?autoplay=1"));
   });
 
   it("lists upcoming MCQ exams from the API", async () => {
@@ -323,11 +383,11 @@ describe("LandingPage", () => {
 
     const section = await screen.findByRole("region", { name: bn.examsTitle });
     expect(within(section).getByText(bn.categoriesSubtitle)).toBeInTheDocument();
-    // Two MCQ packages in the category, priced from 399: the count and the price show, and the card is a single link.
+    // Two MCQ packages in the category: the count shows, no "from" price (packages are priced in their own section), one link.
     const card = await within(section).findByRole("link", { name: new RegExp(bn.categoryExplore) });
     expect(card).toHaveAttribute("href", "/mcq/c/bjs");
     expect(within(card).getByText(bnCatalog.countModules.replace("{n}", "২"))).toBeInTheDocument();
-    expect(within(card).getByText(bn.categoryFrom.replace("{price}", formatMoney(399, "bn") ?? ""))).toBeInTheDocument();
+    expect(within(card).queryByText(bn.categoryFrom.replace("{price}", formatMoney(399, "bn") ?? ""))).not.toBeInTheDocument();
     expect(section.querySelectorAll("a a")).toHaveLength(0);
   });
 });

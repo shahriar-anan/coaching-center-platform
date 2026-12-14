@@ -104,7 +104,12 @@ public final class LearnViews {
 
 	/** {@code LmsMyCourse}. */
 	@JsonInclude(JsonInclude.Include.ALWAYS)
-	public record MyCourse(Card course, EnrolmentView enrolment, ContinueItem continueItem, NextItem nextItem) {
+	public record MyCourse(Card course, EnrolmentView enrolment, ContinueItem continueItem, NextItem nextItem, PackageRef fromPackage) {
+	}
+
+	/** The course package an enrolment came from (V115), or null for a course bought or given on its own. */
+	@JsonInclude(JsonInclude.Include.ALWAYS)
+	public record PackageRef(UUID id, String titleEn, String titleBn) {
 	}
 
 	@JsonInclude(JsonInclude.Include.ALWAYS)

@@ -4,27 +4,35 @@ import userEvent from "@testing-library/user-event";
 import { StudentShell } from "@/components/shell/student-shell";
 import { mockApi, renderWithProviders } from "../helpers";
 
-/** The eight entries of the main menu, in order. Exam is two exam types, so no entry is "Exam" itself. */
+/**
+ * The entries of the main menu, in order (the client's list of 12 Dec). Exam is two exam types, so no entry is "Exam" itself;
+ * Notices and Blog sit under Extra. The suite runs with the offline switch on, so the Admission form is there. Materials and
+ * Blog open a coming-soon page; Publications, Media and Resources are off the menu.
+ */
 const ENTRIES = [
-  { label: "Admission form", href: "/admission" },
   { label: "MCQ", href: "/mcq" },
   { label: "Written", href: "/written" },
   { label: "Packages", href: "/packages" },
+  { label: "Admission Form", href: "/admission" },
+  { label: "Materials", href: "/materials" },
   { label: "Notices", href: "/notice-board" },
-  { label: "Publications", href: "/publications" },
   { label: "Blog", href: "/blog" },
-  { label: "Media", href: "/media" },
-  { label: "Resources", href: "/resources" },
 ];
 
-function renderVisitorLanding() {
+function renderVisitor(route = "/") {
   mockApi({});
   renderWithProviders(
     <StudentShell>
       <p>page</p>
     </StudentShell>,
-    { route: "/", locale: "en" },
+    { route, locale: "en" },
   );
+}
+
+/** Opens the phone drawer and returns it. */
+async function openDrawer() {
+  await userEvent.click(await screen.findByRole("button", { name: "Menu" }));
+  return screen.findByRole("dialog", { name: "Menu" });
 }
 
 describe("main menu", () => {
@@ -33,65 +41,64 @@ describe("main menu", () => {
     window.localStorage.removeItem("theme");
   });
 
-  it("the phone Menu lists the eight entries with Exam split into MCQ and Written", async () => {
-    renderVisitorLanding();
-    await userEvent.click(await screen.findByRole("button", { name: "Menu" }));
-    const items = await screen.findAllByRole("menuitem");
-    expect(items.slice(0, ENTRIES.length).map((item) => [item.textContent, item.getAttribute("href")])).toEqual(
+  it("the phone Menu opens a drawer that lists the entries, with Exam split into MCQ and Written and an Extra group", async () => {
+    renderVisitor();
+    const drawer = await openDrawer();
+    const nav = within(drawer).getByRole("navigation", { name: "Main menu" });
+    expect(within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual(
       ENTRIES.map((entry) => [entry.label, entry.href]),
     );
+    expect(within(nav).getByText("Extra")).toBeInTheDocument();
   });
 
-  it("the language and theme switches are menu items after the entries", async () => {
-    renderVisitorLanding();
-    await userEvent.click(await screen.findByRole("button", { name: "Menu" }));
-    const items = await screen.findAllByRole("menuitem");
-    expect(items.slice(ENTRIES.length).map((item) => item.textContent)).toEqual(["বাংলায় দেখুন", "Switch to dark mode"]);
+  it("the drawer starts with log in and sign up, and ends with the language and theme switches", async () => {
+    renderVisitor();
+    const drawer = await openDrawer();
+    expect(within(drawer).getByRole("link", { name: "Log In" })).toHaveAttribute("href", "/login");
+    expect(within(drawer).getByRole("link", { name: "Sign Up" })).toHaveAttribute("href", "/register");
+    expect(within(drawer).getByRole("button", { name: "বাংলায় দেখুন" })).toBeInTheDocument();
+    expect(within(drawer).getByRole("button", { name: "Switch to dark mode" })).toBeInTheDocument();
   });
 
-  it("the theme switch works from the keyboard and closes the menu", async () => {
-    renderVisitorLanding();
-    const trigger = await screen.findByRole("button", { name: "Menu" });
-    trigger.focus();
+  it("the theme switch works from the keyboard", async () => {
+    renderVisitor();
+    const drawer = await openDrawer();
+    const theme = within(drawer).getByRole("button", { name: "Switch to dark mode" });
+    theme.focus();
     await userEvent.keyboard("{Enter}");
-    await screen.findAllByRole("menuitem");
-    await userEvent.keyboard("{End}");
-    expect(screen.getByRole("menuitem", { name: "Switch to dark mode" })).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(trigger).toHaveFocus();
+  });
+
+  it("a click on an entry closes the drawer", async () => {
+    renderVisitor();
+    const drawer = await openDrawer();
+    await userEvent.click(within(drawer).getByRole("link", { name: "Packages" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument());
   });
 
   it("visitors on an inner page get the same Menu button", async () => {
-    mockApi({});
-    renderWithProviders(
-      <StudentShell>
-        <p>page</p>
-      </StudentShell>,
-      { route: "/packages", locale: "en" },
-    );
+    renderVisitor("/packages");
     expect(await screen.findByRole("button", { name: "Menu" })).toBeInTheDocument();
   });
 
-  it("the desktop Exam button opens MCQ and Written, and the bar has no link straight to MCQ", async () => {
-    renderVisitorLanding();
+  it("the desktop Exams button opens a panel with MCQ and Written, and the bar has no link straight to MCQ", async () => {
+    renderVisitor();
     const bar = await screen.findByRole("navigation", { name: "Main menu" });
     expect(within(bar).queryByRole("link", { name: "Exams" })).not.toBeInTheDocument();
     expect(within(bar).getAllByRole("link").map((link) => link.getAttribute("href"))).not.toContain("/mcq");
 
     await userEvent.click(within(bar).getByRole("button", { name: "Exams" }));
-    const types = await screen.findAllByRole("menuitem");
-    expect(types.map((item) => item.getAttribute("href"))).toEqual(["/mcq", "/written"]);
+    const seeAll = await screen.findAllByRole("link", { name: "See all" });
+    expect(seeAll.map((link) => link.getAttribute("href"))).toEqual(["/mcq", "/written"]);
   });
 
   it("closes on Escape and gives focus back to the Menu button", async () => {
-    renderVisitorLanding();
+    renderVisitor();
     const trigger = await screen.findByRole("button", { name: "Menu" });
     await userEvent.click(trigger);
-    await screen.findAllByRole("menuitem");
+    await screen.findByRole("dialog", { name: "Menu" });
     await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
   });
 });

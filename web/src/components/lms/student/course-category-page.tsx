@@ -3,13 +3,14 @@
 import { useLocale } from "@/i18n/locale-context";
 import { pickTitle } from "@/lib/format";
 import { categoryChain, childrenOf, coursesCategoryHref } from "@/lib/api/lms/category-tree";
-import { useLmsCategories } from "@/lib/api/lms/hooks";
+import { useLmsCategories, useLmsPackages } from "@/lib/api/lms/hooks";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CategoryCard } from "./courses-door-page";
 import { CategoryCourses } from "./course-category-courses";
+import { CategoryPackages } from "./course-package-card";
 
 /**
  * `/courses/c/[categoryId]`: one course category. Breadcrumbs show the path from the Courses door, then its subcategory cards and the
@@ -18,6 +19,8 @@ import { CategoryCourses } from "./course-category-courses";
 export function CourseCategoryPage({ categoryId }: { categoryId: string }) {
   const { t, locale } = useLocale();
   const categories = useLmsCategories();
+  // Shares the cache with the packages section; a heading over the courses is drawn only when packages sit above them.
+  const packages = useLmsPackages({ category: categoryId });
   const all = categories.data ?? [];
   const chain = categoryChain(all, categoryId);
   const home = { label: t("catalog.home"), href: "/" };
@@ -75,6 +78,8 @@ export function CourseCategoryPage({ categoryId }: { categoryId: string }) {
           </div>
         </section>
       ) : null}
+      <CategoryPackages categoryId={node.id} />
+      {(packages.data ?? []).length > 0 ? <h2 className="mb-3 text-section font-bold">{t("courses.catalog.title")}</h2> : null}
       <CategoryCourses categoryId={node.id} hasChildren={children.length > 0} />
     </>
   );

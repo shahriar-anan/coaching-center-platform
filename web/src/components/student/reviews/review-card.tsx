@@ -80,7 +80,7 @@ function ReviewPanel({ kind, id, review }: { kind: ReviewKind; id: string; revie
   }
 
   const section = (children: ReactNode) => (
-    <section aria-labelledby={headingId} className="grid gap-3 rounded-card border border-border bg-card p-5">
+    <section aria-labelledby={headingId} className="grid gap-3 rounded-card border border-border bg-card p-5 fx-transition fx:hover:shadow-elev-2">
       <h2 id={headingId} className="text-section font-bold">
         {title}
       </h2>

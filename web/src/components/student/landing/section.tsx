@@ -2,19 +2,15 @@ import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 
 /**
- * One landing section: a heading, an optional line under it, and the content
- * in the wide column. `band` turns the section into the navy strip, and
- * `center` centres the heading as the old site does, with a short gold bar
- * under it. The page alternates two flat tones with no lines between them: `plain` is the page colour and `surface` a
- * white band (a faint navy lift on the dark page). A centred section puts its action ("See all") at the right edge from md up.
+ * One homepage section. The heading block is left-aligned, as a brief reads: a large title, a line under it, and the section's
+ * action ("See all", or a switch) at the end of the same row from md up. The page alternates two flat tones so each section
+ * reads as its own block: `plain` is the page colour and `surface` the card colour.
  */
 export function Section({
   id,
   title,
   subtitle,
   action,
-  band = false,
-  center = false,
   tone = "plain",
   children,
 }: {
@@ -22,39 +18,27 @@ export function Section({
   title: string;
   subtitle?: string;
   action?: ReactNode;
-  band?: boolean;
-  center?: boolean;
   tone?: "plain" | "surface";
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className={cn(
-        "px-4 py-10 md:py-12",
-        band ? "bg-band text-on-band" : tone === "surface" && "bg-card dark:bg-band/30",
-      )}
-    >
+    <section aria-labelledby={id} className={cn("px-4 py-12 md:py-16", tone === "surface" ? "bg-card bg-[image:var(--section-wash)]" : "bg-bg bg-[image:var(--section-wash-alt)]")}>
       <div className="mx-auto max-w-6xl">
-        <div
-          className={cn(
-            "relative mb-6 flex flex-wrap gap-3",
-            center ? "flex-col items-center text-center" : "items-end justify-between",
-          )}
-        >
+        <div className="mb-6 flex flex-col gap-3 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-8">
           <div className="max-w-2xl">
-            <h2 id={id} className="text-xl font-bold md:text-2xl">
+            <h2 id={id} className="font-display text-[24px] font-extrabold leading-tight tracking-[-0.01em] text-text md:text-[32px]">
               {title}
             </h2>
-            {center ? <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-12 rounded-full bg-accent" /> : null}
-            {subtitle ? (
-              <p className={cn("mt-2 text-body", band ? "text-on-band/80" : "text-muted")}>{subtitle}</p>
-            ) : null}
+            {subtitle ? <p className="mt-2 text-body text-muted">{subtitle}</p> : null}
           </div>
-          {action ? <div className={cn(center && "md:absolute md:bottom-1 md:end-0")}>{action}</div> : null}
+          {action ? <div className="shrink-0">{action}</div> : null}
         </div>
         {children}
       </div>
     </section>
   );
 }
+
+/** The "See all" link a section puts beside its heading: underlined text in the accent colour, with a 44 px tap area. */
+export const SEE_ALL_LINK =
+  "inline-flex min-h-11 items-center text-label font-bold text-text-accent underline decoration-2 underline-offset-[6px] hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";

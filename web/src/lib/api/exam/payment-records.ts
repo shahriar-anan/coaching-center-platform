@@ -19,11 +19,11 @@ export type PaymentKind = "FEE" | "DIRECT" | "COURSE";
  * Every money stream the page lists (16 Nov): online purchases through the gateway, direct enrolment, offline course fees (money in);
  * offline instructor pay and staff pay (money out).
  */
-export type RecordKind = PaymentKind | "ONLINE" | "STAFF";
+export type RecordKind = PaymentKind | "ONLINE" | "STAFF" | "BOOK";
 export type Direction = "INCOME" | "EXPENSE";
 /** What the money was for. */
-export type ItemType = "PACKAGE" | "EXAM" | "BATCH" | "CLASS" | "OTHER" | "STAFF" | "COURSE";
-export const INCOME_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "COURSE"];
+export type ItemType = "PACKAGE" | "EXAM" | "BATCH" | "CLASS" | "OTHER" | "STAFF" | "COURSE" | "BOOK";
+export const INCOME_KINDS: readonly RecordKind[] = ["ONLINE", "DIRECT", "FEE", "COURSE", "BOOK"];
 export const EXPENSE_KINDS: readonly RecordKind[] = ["STAFF"];
 export type PaymentMethod = "CASH" | "BKASH" | "NAGAD" | "ROCKET" | "BANK";
 export type PaymentRecordStatus = "PENDING" | "APPROVED" | "REJECTED" | "VOIDED" | "REFUNDED";

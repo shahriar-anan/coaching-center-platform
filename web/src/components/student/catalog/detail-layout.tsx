@@ -36,7 +36,7 @@ export function DetailLayout({
       <div className="order-3 grid min-w-0 gap-7 lg:col-start-1 lg:row-start-2">{children}</div>
       {/* On a phone the cover and the card are rows of the page; on desktop they are one sticky column. */}
       <div className="contents lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid lg:content-start lg:gap-4 lg:self-start">
-        <div className="order-1 min-w-0">{cover}</div>
+        <div className="order-1 min-w-0 overflow-hidden rounded-card shadow-elev-2">{cover}</div>
         <div className="order-4 min-w-0">{card}</div>
       </div>
     </div>

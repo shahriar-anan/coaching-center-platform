@@ -12,6 +12,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
+import { fx } from "@/components/ui/fx";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -31,6 +32,7 @@ import { CourseContents } from "./course-contents";
 import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment-panel";
 import { CourseReviews } from "./course-reviews";
 import { CourseRoutine } from "./course-routine";
+import { CoursePackagesBlock } from "./course-package-card";
 
 type CourseTab = "contents" | "about" | "routine" | "reviews";
 
@@ -58,7 +60,11 @@ function FavouriteToggle({ course }: { course: LmsCourseDetail }) {
       aria-pressed={on}
       aria-label={on ? t("courses.page.unfavourite") : t("courses.page.favourite")}
       onClick={() => favourite.mutate(!on)}
-      className="absolute end-0 top-0 flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted transition hover:text-accent"
+      className={cn(
+        "absolute end-0 top-0 flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted fx-transition hover:text-accent",
+        fx.tint,
+        fx.pressIcon,
+      )}
     >
       <Heart aria-hidden="true" className={cn("size-5", on && "fill-accent text-accent")} />
     </button>
@@ -88,7 +94,7 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
   if (enrolment && enrolment.status !== "REVOKED") {
     const ended = enrolment.status === "ENDED";
     return (
-      <section aria-label={t("courses.page.yourCourse")} className="grid gap-4 rounded-card border border-border bg-card p-5">
+      <section aria-label={t("courses.page.yourCourse")} className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2">
         <EnrolmentStatusLine enrolment={enrolment} />
         <CourseProgress done={enrolment.progress.done} total={enrolment.progress.total} />
         {next && !ended && enrolment.status !== "LOCKED" ? (
@@ -104,7 +110,7 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
   }
 
   return (
-    <section aria-label={t("courses.page.buy")} className="grid gap-4 rounded-card border border-border bg-card p-5">
+    <section aria-label={t("courses.page.buy")} className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2">
       <div className="grid gap-1">
         <span className="text-meta font-semibold uppercase tracking-wide text-muted">{free ? t("courses.page.freeCourse") : t("courses.page.fullCourse")}</span>
         <PriceLine label={priceLabel(course.pricing)} size="detail" />
@@ -146,7 +152,7 @@ function Instructors({ course }: { course: LmsCourseDetail }) {
         const name = locale === "bn" ? person.nameBn : person.nameEn;
         const bio = locale === "bn" ? person.bioBn : person.bioEn;
         return (
-          <li key={person.id} className="flex gap-3 rounded-card border border-border bg-card p-3">
+          <li key={person.id} className="flex gap-3 rounded-card border border-border bg-card p-3 fx-transition fx:hover:shadow-elev-2">
             {person.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={assetSrc(person.photoUrl)} alt="" className="size-14 shrink-0 rounded-full object-cover" />
@@ -266,6 +272,8 @@ export function CoursePage({ courseId }: { courseId: string }) {
               </div>
             </SectionCard>
           ) : null}
+
+          {enrolled ? null : <CoursePackagesBlock courseId={course.id} />}
 
           <Tabs tabs={tabs} value={tab} onChange={(value) => setTab(value as CourseTab)} ariaLabel={t("courses.page.tabsLabel")} wrap />
 

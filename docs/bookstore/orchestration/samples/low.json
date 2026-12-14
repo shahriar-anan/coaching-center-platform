@@ -1,0 +1,42 @@
+[
+ {
+  "id": "21517283-1eff-4d36-b90d-44c67c20e8dc",
+  "title": "Evidence Act Made Clear",
+  "writers": "Sample Writer Karim",
+  "categoryId": "39695dda-6419-4e03-8abe-dbff08be87dd",
+  "status": "PUBLISHED",
+  "coverUrl": "/api/v1/staff/shop/books/21517283-1eff-4d36-b90d-44c67c20e8dc/cover?v=1797181979375",
+  "listPrice": 380.0,
+  "price": {
+   "price": 350,
+   "listPrice": 380.0,
+   "discountPercent": 7,
+   "source": "CAMPAIGN"
+  },
+  "stockQty": 0,
+  "manualInStock": false,
+  "availability": "OUT_OF_STOCK",
+  "sold30": 0,
+  "updatedAt": "2026-12-13T17:12:59.375241Z"
+ },
+ {
+  "id": "1830e4a5-2e16-4f29-8d7d-4bb2782a0c62",
+  "title": "Limitation Act Handbook",
+  "writers": "Sample Writer Karim",
+  "categoryId": "094c66b8-e5ac-4821-8114-fbc37a50dc81",
+  "status": "PUBLISHED",
+  "coverUrl": "/api/v1/staff/shop/books/1830e4a5-2e16-4f29-8d7d-4bb2782a0c62/cover?v=1797181978965",
+  "listPrice": 220.0,
+  "price": {
+   "price": 220.0,
+   "listPrice": 220.0,
+   "discountPercent": 0,
+   "source": "LIST"
+  },
+  "stockQty": 3,
+  "manualInStock": false,
+  "availability": "LOW",
+  "sold30": 0,
+  "updatedAt": "2026-12-13T17:12:58.965539Z"
+ }
+]

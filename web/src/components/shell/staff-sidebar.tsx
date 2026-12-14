@@ -11,8 +11,9 @@ import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 
+// The dark sidebar keeps its own hover colour; the UI overhaul adds only the transition and the icon slide.
 const ROW =
-  "relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label text-sidebar-text transition-colors hover:bg-sidebar-hover";
+  "group relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label text-sidebar-text fx-transition hover:bg-sidebar-hover";
 const CURRENT = "bg-sidebar-active font-semibold text-sidebar-on-active hover:bg-sidebar-active";
 
 /** The bar on the left edge of the current item. Colour alone does not mark it, so screen readers also get `aria-current`. */
@@ -46,7 +47,7 @@ function NavEntry({
   const body = (
     <>
       {current ? <CurrentBar /> : null}
-      <Icon aria-hidden="true" className="size-5 shrink-0" />
+      <Icon aria-hidden="true" className="size-5 shrink-0 fx-transition fx:group-hover:translate-x-0.5" />
       {/* A long label (such as "Staff and online instructor pay") wraps onto a second line instead of being cut off. */}
       <span className={cn("min-w-0 flex-1 py-1.5 text-start leading-snug break-words line-clamp-2", collapsed && "sr-only")}>{label}</span>
       {badge}
@@ -67,29 +68,38 @@ function NavEntry({
           {body}
           <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
         </button>
-        {open ? (
-          <ul id={listId} className="mt-1 grid gap-1">
-            {item.children.map((child) => {
-              const selected = currentChild === child.key;
-              return (
-                <li key={child.key}>
-                  <Link
-                    href={child.href}
-                    prefetch
-                    onClick={onNavigate}
-                    aria-current={selected ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-control ps-11 pe-3 text-label text-sidebar-text transition-colors hover:bg-sidebar-hover",
-                      selected && "bg-sidebar-active font-semibold text-sidebar-on-active hover:bg-sidebar-active",
-                    )}
-                  >
-                    {t(`common.staffNav.${child.key}`)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
+        {/* The list always renders, so it can animate open and shut; `inert` keeps the closed links out of the tab order. */}
+        <div
+          className={cn(
+            "grid fx-transition fx:transition-[grid-template-rows,opacity] duration-200",
+            open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+          inert={!open}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <ul id={listId} className="mt-1 grid gap-1">
+              {item.children.map((child) => {
+                const selected = currentChild === child.key;
+                return (
+                  <li key={child.key}>
+                    <Link
+                      href={child.href}
+                      prefetch
+                      onClick={onNavigate}
+                      aria-current={selected ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-11 items-center rounded-control ps-11 pe-3 text-label text-sidebar-text transition-colors hover:bg-sidebar-hover",
+                        selected && "bg-sidebar-active font-semibold text-sidebar-on-active hover:bg-sidebar-active",
+                      )}
+                    >
+                      {t(`common.staffNav.${child.key}`)}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
       </>
     );
   }
@@ -180,11 +190,11 @@ export function StaffNavList({
                 count > 0 ? (
                   collapsed ? (
                     <>
-                      <span aria-hidden="true" className="absolute end-2 top-2 size-2.5 rounded-full bg-warn-fill" />
+                      <span key={count} aria-hidden="true" className="absolute end-2 top-2 size-2.5 rounded-full bg-warn-fill fx:animate-pop" />
                       <span className="sr-only">{countLabel}</span>
                     </>
                   ) : (
-                    <span className="min-w-6 rounded-full bg-warn-fill px-2 text-center text-pill font-bold tabular-nums text-on-warn">
+                    <span key={count} className="min-w-6 rounded-full bg-warn-fill px-2 text-center text-pill font-bold tabular-nums text-on-warn fx:animate-pop">
                       <span aria-hidden="true">{shown}</span>
                       <span className="sr-only">{countLabel}</span>
                     </span>

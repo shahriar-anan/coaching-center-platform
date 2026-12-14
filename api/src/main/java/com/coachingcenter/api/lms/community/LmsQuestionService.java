@@ -30,6 +30,8 @@ import com.coachingcenter.api.lms.LmsItemDraft;
 import com.coachingcenter.api.lms.LmsItemState;
 import com.coachingcenter.api.lms.LmsNotices;
 import com.coachingcenter.api.lms.LmsStanding;
+import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 /**
  * Q&amp;A under a class (plan D16, contracts section 3, preview store). A student asks while the class is open, reads while it is
@@ -76,18 +78,21 @@ public class LmsQuestionService {
 
 	private final LmsNotices notices;
 
+	private final StaffNotificationWriter staffNotices;
+
 	private final AuditRecorder audit;
 
 	private final Clock clock;
 
 	public LmsQuestionService(JdbcTemplate jdbcTemplate, LmsDrafts drafts, LmsAccess access, LmsCommunityGuard guard,
-			LmsNotices notices, AuditRecorder audit, Clock clock) {
+			LmsNotices notices, StaffNotificationWriter staffNotices, AuditRecorder audit, Clock clock) {
 		this.jdbcTemplate = jdbcTemplate;
 		this.jdbc = new NamedParameterJdbcTemplate(jdbcTemplate);
 		this.drafts = drafts;
 		this.access = access;
 		this.guard = guard;
 		this.notices = notices;
+		this.staffNotices = staffNotices;
 		this.audit = audit;
 		this.clock = clock;
 	}
@@ -153,6 +158,7 @@ public class LmsQuestionService {
 			throw LmsErrors.refuse("questionAnswered");
 		}
 		jdbcTemplate.update("update lms_questions set deleted_at = ? where id = ?", Timestamp.from(clock.instant()), questionId);
+		staffNotices.complete(StaffTasks.courseQuestion(questionId));
 	}
 
 	/** Every question of a course for staff, unanswered first, then newest first. An Instructor sees only their own courses. */
@@ -196,6 +202,7 @@ public class LmsQuestionService {
 				"insert into lms_answers (id, question_id, author_id, author_role, body, created_at) values (?, ?, ?, ?, ?, ?)",
 				UUID.randomUUID(), questionId, actor.userId(), actor.role().name(), body, Timestamp.from(clock.instant()));
 		audit.record(AUDIT_ANSWERED, AUDIT_ENTITY, questionId);
+		staffNotices.complete(StaffTasks.courseQuestion(questionId));
 		notices.questionAnswered(questionId);
 	}
 
@@ -207,6 +214,9 @@ public class LmsQuestionService {
 		jdbcTemplate.update("update lms_questions set hidden = ?, hidden_by = ?, hidden_at = ? where id = ?", hidden,
 				hidden ? actor.userId() : null, now, questionId);
 		audit.record(hidden ? AUDIT_HIDDEN : AUDIT_SHOWN, AUDIT_ENTITY, questionId);
+		if (hidden) {
+			staffNotices.complete(StaffTasks.courseQuestion(questionId));
+		}
 	}
 
 	/** The item's live copy, or 404 when it is not in a course's live draft or was never indexed. */

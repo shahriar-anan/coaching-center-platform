@@ -20,6 +20,8 @@ import { ErrorState } from "@/components/ui/error-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { StatusPill, type CatalogStatusValue } from "@/components/staff/catalog/status-pill";
 import { catalogErrorKey } from "@/components/staff/catalog/errors";
 
@@ -76,7 +78,7 @@ function Row({ node, depth, query, expanded, onToggle, canDelete }: RowProps) {
             onClick={() => onToggle(node.id)}
             aria-expanded={isOpen}
             aria-label={isOpen ? t("staffCatalog.categories.collapse") : t("staffCatalog.categories.expand")}
-            className="inline-flex size-10 items-center justify-center rounded-control text-muted hover:bg-bg"
+            className={cn("inline-flex size-10 items-center justify-center rounded-control text-muted fx-transition hover:bg-bg", fx.tint, fx.pressIcon)}
           >
             {isOpen ? <ChevronDown aria-hidden="true" className="size-4" /> : <ChevronRight aria-hidden="true" className="size-4" />}
           </button>

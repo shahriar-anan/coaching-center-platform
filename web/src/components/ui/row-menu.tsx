@@ -4,6 +4,8 @@ import Link from "next/link";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
+import { menuPanel } from "@/components/ui/menu";
 
 export type RowMenuItem = {
   label: string;
@@ -41,11 +43,15 @@ export function RowMenu({
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-50 grid min-w-44 gap-0.5 rounded-card border border-border bg-card p-1 shadow-lg"
+          className={cn("z-50 grid min-w-44 gap-0.5 rounded-card border border-border bg-card p-1 shadow-lg", menuPanel)}
         >
           {items.map((item) =>
             item.href && !item.disabled ? (
-              <DropdownMenu.Item key={item.label} asChild className={itemClass(item.tone, item.disabled)}>
+              <DropdownMenu.Item
+                key={item.label}
+                asChild
+                className={cn(itemClass(item.tone, item.disabled), fx.transition, fx.tint)}
+              >
                 <Link href={item.href} prefetch>
                   {item.label}
                 </Link>
@@ -55,7 +61,7 @@ export function RowMenu({
                 key={item.label}
                 disabled={item.disabled}
                 onSelect={() => item.onClick?.()}
-                className={itemClass(item.tone, item.disabled)}
+                className={cn(itemClass(item.tone, item.disabled), fx.transition, !item.disabled && fx.tint)}
               >
                 {item.label}
               </DropdownMenu.Item>

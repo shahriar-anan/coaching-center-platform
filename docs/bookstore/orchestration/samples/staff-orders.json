@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "id": "b6d2f697-c189-4bec-a777-c5b24cfbe858",
+   "orderNo": "BK-000019",
+   "createdAt": "2026-12-13T17:17:17.877536Z",
+   "status": "PLACED",
+   "buyerName": "Sample Student",
+   "phone": "+8801700000000",
+   "district": "Rajshahi",
+   "deliveryKind": "INSIDE",
+   "paymentKind": "COD",
+   "total": 1670.0,
+   "due": 1670.0,
+   "itemCount": 2,
+   "phoneConfirmed": false,
+   "risky": true
+  },
+  {
+   "id": "1f9c6653-d953-4fa1-a464-f5690496a085",
+   "orderNo": "BK-000018",
+   "createdAt": "2026-12-13T17:17:17.794408Z",
+   "status": "CANCELLED",
+   "buyerName": "Sample Student",
+   "phone": "+8801700000000",
+   "district": "Rajshahi",
+   "deliveryKind": "INSIDE",
+   "paymentKind": "COD",
+   "total": 1670.0,
+   "due": 1670.0,
+   "itemCount": 2,
+   "phoneConfirmed": false,
+   "risky": true
+  }
+ ],
+ "total": 19,
+ "page": 0,
+ "hasMore": false,
+ "counts": {
+  "AWAITING_PAYMENT": 4,
+  "PLACED": 2,
+  "CONFIRMED": 0,
+  "PACKED": 0,
+  "SHIPPED": 0,
+  "DELIVERED": 3,
+  "READY_FOR_PICKUP": 0,
+  "COLLECTED": 2,
+  "CANCELLED": 5,
+  "RETURNED": 3,
+  "EXPIRED": 0,
+  "NEEDS_ACTION": 2
+ }
+}

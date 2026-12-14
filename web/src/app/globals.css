@@ -2,6 +2,16 @@
 
 /* Self-hosted fonts (WS9 F8): the same families, weights and subsets as before, from web/src/app/fonts. */
 /* Kalpurush is the Bangla face of the old site (it sets it for all text); the file is the one the old site loads. */
+/* Plus Jakarta Sans (SIL Open Font License), Latin only: the homepage's English display face for headings and figures (12 Dec 2026).
+   Bangla letters fall through to the Bangla faces. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: "Kalpurush";
   font-style: normal;
@@ -97,6 +107,8 @@
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* UI overhaul: effects apply only outside an element marked data-calm (the exam paper). Write every new effect as fx:… */
+@custom-variant fx (&:not(:where([data-calm], [data-calm] *)));
 
 @theme inline {
   --color-bg: var(--bg);
@@ -118,6 +130,7 @@
   --color-warn-fill: var(--warn-fill);
   --color-danger: var(--danger);
   --color-band: var(--band);
+  --color-inset: var(--inset);
   --color-on-band: var(--on-band);
   --color-sidebar: var(--sidebar);
   --color-sidebar-text: var(--sidebar-text);
@@ -130,11 +143,18 @@
 
   --radius-card: var(--radius-card-value);
   --radius-control: var(--radius-control-value);
+  --shadow-elev-0: var(--elev-0);
+  --shadow-elev-1: var(--elev-1);
+  --shadow-elev-2: var(--elev-2);
+  --shadow-elev-3: var(--elev-3);
+  --shadow-halo: var(--halo);
 
   /* Latin letters use Inter, which is heavier and clearer than Kalpurush in light mode; Bangla falls back to Kalpurush. */
   --font-site: var(--font-inter), var(--font-bengali), var(--font-hind), system-ui, sans-serif;
   --font-bn: var(--font-bengali), var(--font-hind), system-ui, sans-serif;
   --font-latin: var(--font-inter), system-ui, sans-serif;
+  /* The homepage's display face: Plus Jakarta Sans for Latin letters, the Bangla faces for Bangla. */
+  --font-display: "Plus Jakarta Sans", var(--font-bengali), var(--font-hind), system-ui, sans-serif;
   --font-sans: var(--font-site);
 }
 
@@ -175,6 +195,45 @@
   --text-pill: 12px;
   --text-pill--line-height: 1.2;
   --text-pill--font-weight: 700;
+}
+
+/* UI overhaul: easing and animations. Durations are Tailwind's own (duration-150, -200, -500). */
+@theme {
+  --ease-fx: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-fx-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-fade-in: fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-out: fade-out 150ms ease-in both;
+  /* `backwards`, not `both`: after the entrance the element drops its transform, so a fixed child (the PDF viewer's full screen) is not trapped inside it. */
+  --animate-rise-in: rise-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-grow-in: grow-in 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-slide-down: slide-down 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-start: slide-in-start 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-end: slide-in-end 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-out-start: slide-out-start 200ms ease-in both;
+  --animate-slide-out-end: slide-out-end 200ms ease-in both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-pop: pop 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes grow-in { from { opacity: 0; transform: scale(0.96); } }
+  @keyframes slide-down { from { opacity: 0; transform: translateY(-6px); } }
+  @keyframes slide-in-start { from { transform: translateX(-100%); } }
+  @keyframes slide-in-end { from { transform: translateX(100%); } }
+  @keyframes slide-out-start { to { transform: translateX(-100%); } }
+  @keyframes slide-out-end { to { transform: translateX(100%); } }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+}
+
+/* Transitions every property the effects change. Pair with duration-* or ease-* to change speed or curve. */
+@utility fx-transition {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity,
+    box-shadow, transform, translate, scale, rotate;
+  transition-timing-function: var(--tw-ease, var(--ease-fx, cubic-bezier(0.16, 1, 0.3, 1)));
+  transition-duration: var(--tw-duration, 150ms);
 }
 
 [data-surface="staff"] {
@@ -220,6 +279,20 @@ html:lang(bn) {
 :root,
 [data-surface="site"] {
   --bg: #e3e8f0;
+  /* The homepage's lighter sections: a diagonal light from bright white at the top start through a cool blue to a warm hint of
+     the gold at the foot end, with a gold glow in the top end corner. It keeps a clear edge against the tinted sections. */
+  --section-wash:
+    radial-gradient(45% 60% at 100% 0%, rgb(200 150 46 / 0.14), transparent 70%),
+    radial-gradient(40% 50% at 0% 100%, rgb(59 108 196 / 0.07), transparent 70%),
+    linear-gradient(155deg, #ffffff 0%, #f3f6fb 40%, #e9eff8 72%, #f6ecd6 100%);
+  /* The homepage's tinted sections: the page colour, a touch lighter at the top end and a touch deeper at the foot start,
+     with a soft navy light low on the start side and a faint gold one high on the end side. */
+  --section-wash-alt:
+    radial-gradient(45% 55% at 0% 100%, rgb(20 33 61 / 0.08), transparent 70%),
+    radial-gradient(35% 45% at 100% 10%, rgb(200 150 46 / 0.08), transparent 70%),
+    linear-gradient(200deg, #edf1f7 0%, #e3e8f0 50%, #dbe2ed 100%);
+  /* Rows and cards that sit inside a lighter section: white here, the page colour in the dark theme. */
+  --inset: #ffffff;
   --card: #ffffff;
   --card-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 8px rgb(15 23 42 / 0.05);
   --text: #0f172a;
@@ -245,6 +318,10 @@ html:lang(bn) {
   --on-band: #f6f4ee;
   /* Text on the warn fill (unread badges): 6.1:1 on the darker orange. */
   --on-warn: #ffffff;
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgb(20 33 61 / 0.06), 0 2px 8px rgb(20 33 61 / 0.06);
+  --elev-2: 0 4px 10px rgb(20 33 61 / 0.08), 0 12px 28px rgb(20 33 61 / 0.12);
+  --elev-3: 0 10px 24px rgb(20 33 61 / 0.12), 0 24px 56px rgb(20 33 61 / 0.16);
 }
 
 /* Admin panel, light. A cool slate page with white cards and the navy action. Secondary text is slate-700: near-black,
@@ -281,6 +358,10 @@ html:lang(bn) {
   --sidebar-active: #2c4a6e;
   --sidebar-on-active: #ffffff;
   --sidebar-accent: #7eb0d8;
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 8px rgb(15 23 42 / 0.05);
+  --elev-2: 0 2px 6px rgb(15 23 42 / 0.08), 0 8px 20px rgb(15 23 42 / 0.08);
+  --elev-3: 0 8px 20px rgb(15 23 42 / 0.12), 0 20px 40px rgb(15 23 42 / 0.12);
 }
 
 /* Student site, dark. */
@@ -289,6 +370,13 @@ html:lang(bn) {
   :root:not([data-theme="light"]) [data-surface="site"] {
     --bg: #0e1424;
     --card: #172038;
+    --section-wash:
+      radial-gradient(45% 60% at 100% 0%, rgb(224 178 84 / 0.07), transparent 70%),
+      linear-gradient(155deg, #1a2440 0%, #172038 55%, #141c32 100%);
+    --section-wash-alt:
+      radial-gradient(45% 55% at 0% 100%, rgb(59 108 196 / 0.08), transparent 70%),
+      linear-gradient(200deg, #111a2e 0%, #0e1424 60%, #0c1220 100%);
+    --inset: #0e1424;
     --text: #eef0f6;
     --muted: #a3abc0;
     --accent: #e0b254;
@@ -308,6 +396,10 @@ html:lang(bn) {
     --on-band: #eef0f6;
   /* Text on the warn fill (unread badges). White reads on the orange in both themes. */
   --on-warn: #ffffff;
+    --elev-0: none;
+    --elev-1: 0 1px 2px rgb(0 0 0 / 0.30);
+    --elev-2: 0 4px 12px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
+    --elev-3: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
   }
 
   :root:not([data-theme="light"]) [data-surface="staff"] {
@@ -336,6 +428,10 @@ html:lang(bn) {
     --sidebar-active: #1c2c3e;
     --sidebar-on-active: #ffffff;
     --sidebar-accent: #7eb0d8;
+    --elev-0: none;
+    --elev-1: 0 1px 2px rgb(0 0 0 / 0.30);
+    --elev-2: 0 4px 12px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
+    --elev-3: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
   }
 }
 
@@ -360,6 +456,13 @@ html:lang(bn) {
 :root[data-theme="dark"] [data-surface="site"] {
   --bg: #0e1424;
   --card: #172038;
+  --section-wash:
+    radial-gradient(45% 60% at 100% 0%, rgb(224 178 84 / 0.07), transparent 70%),
+    linear-gradient(155deg, #1a2440 0%, #172038 55%, #141c32 100%);
+  --section-wash-alt:
+    radial-gradient(45% 55% at 0% 100%, rgb(59 108 196 / 0.08), transparent 70%),
+    linear-gradient(200deg, #111a2e 0%, #0e1424 60%, #0c1220 100%);
+  --inset: #0e1424;
   --text: #eef0f6;
   --muted: #a3abc0;
   --accent: #e0b254;
@@ -379,6 +482,10 @@ html:lang(bn) {
   --on-band: #eef0f6;
   /* Text on the warn fill (unread badges). White reads on the orange in both themes. */
   --on-warn: #ffffff;
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.30);
+  --elev-2: 0 4px 12px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elev-3: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
 :root[data-theme="dark"] [data-surface="staff"] {
@@ -407,6 +514,16 @@ html:lang(bn) {
   --sidebar-active: #1c2c3e;
   --sidebar-on-active: #ffffff;
   --sidebar-accent: #7eb0d8;
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.30);
+  --elev-2: 0 4px 12px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elev-3: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* The focus halo for text fields, from the surface's accent. */
+:root,
+[data-surface] {
+  --halo: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -417,6 +534,26 @@ html:lang(bn) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Scroll reveal (ui/reveal.tsx): hidden until the observer marks it shown. Never hidden in the paper or under reduced motion. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].is-shown,
+[data-calm] [data-reveal],
+[data-calm][data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

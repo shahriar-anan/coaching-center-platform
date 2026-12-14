@@ -12,6 +12,8 @@ import { formatMoney, formatNumber } from "@/lib/format";
 import { useLocale } from "@/i18n/locale-context";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Sheet } from "@/components/ui/sheet";
 import { PackageCover, coverSrc } from "@/components/ui/package/package-cover";
 import { IncludedList } from "@/components/student/catalog/included-list";
@@ -284,7 +286,7 @@ export function PurchaseSheet({
         {item.kind === "exam" && moduleOffer && onSwitchToModule ? (
           <p className="text-body text-muted">
             {t("purchase.compare", { price: formatMoney(moduleOffer.price, locale) ?? "" })}{" "}
-            <button type="button" className="font-semibold text-accent underline" onClick={onSwitchToModule}>
+            <button type="button" className={cn("font-semibold text-accent underline fx-transition", fx.tint, fx.press)} onClick={onSwitchToModule}>
               {t("purchase.switchToModule")}
             </button>
           </p>

@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,8 @@ public class StudentInboxService {
 			left join live_exams ie on ie.id = ig.exam_id
 			left join live_exam_modules im on im.id = ig.module_id
 			left join lms_courses lc on lc.id = n.lms_course_id
+			left join shop_orders so on so.id = n.shop_order_id
+			left join shop_books sb on sb.id = n.shop_book_id
 			where n.user_id = :me
 			  and (n.exam_id is null or e.id is not null)
 			  and (coalesce(e.module_id, n.module_id) is null or m.id is not null)
@@ -84,7 +87,8 @@ public class StudentInboxService {
 			  dp.amount as pay_amount, dp.paid_to_date as pay_paid, dp.due_after as pay_due, dp.next_due_on as pay_next_on,
 			  dp.receipt_no as pay_receipt,
 			  coalesce(ie.title_en, im.title_en) as inst_title_en, coalesce(ie.title_bn, im.title_bn) as inst_title_bn,
-			  n.lms_course_id, n.lms_item_id, lc.title_en as course_title_en, lc.title_bn as course_title_bn
+			  n.lms_course_id, n.lms_item_id, lc.title_en as course_title_en, lc.title_bn as course_title_bn,
+			  n.shop_order_id, so.order_code as shop_order_code, n.shop_book_id, sb.title as shop_book_title
 			""";
 
 	/** The course kinds that name a class (V112). Every other course kind carries the course only. */
@@ -94,6 +98,19 @@ public class StudentInboxService {
 	private final NamedParameterJdbcTemplate jdbc;
 
 	private final Clock clock;
+
+	/** The areas the student has records in. An order still waiting for its payment, or expired, is not business yet. */
+	private static final String BUSINESS = """
+			select 'EXAMS' where exists (select 1 from exam_module_purchases where student_id = :me)
+			  or exists (select 1 from live_exam_grants where student_id = :me)
+			  or exists (select 1 from live_exam_participants where student_id = :me)
+			union all
+			select 'COURSES' where exists (select 1 from lms_enrolments where student_id = :me and revoked_at is null)
+			union all
+			select 'OFFLINE' where exists (select 1 from offline_admissions where student_id = :me and deleted_at is null)
+			union all
+			select 'BOOKS' where exists (select 1 from shop_orders where user_id = :me and status not in ('AWAITING_PAYMENT', 'EXPIRED'))
+			""";
 
 	StudentInboxService(JdbcTemplate jdbc, Clock clock) {
 		this.jdbc = new NamedParameterJdbcTemplate(jdbc);
@@ -126,7 +143,20 @@ public class StudentInboxService {
 					byGroup.merge(NoticeGroup.of(rs.getString("kind")).name(), rs.getInt("total"), Integer::sum);
 				});
 		int count = byGroup.values().stream().mapToInt(Integer::intValue).sum();
-		return new UnreadCounts(count, byGroup);
+		return new UnreadCounts(count, byGroup, tabs(studentId));
+	}
+
+	/**
+	 * The areas this student has business with, so only their tabs show: what they bought, enrolled in, applied for or ordered,
+	 * plus any area they have a notice in (results and announcements come only as notices).
+	 */
+	private List<String> tabs(UUID studentId) {
+		MapSqlParameterSource params = new MapSqlParameterSource("me", studentId);
+		Set<NoticeGroup> areas = EnumSet.noneOf(NoticeGroup.class);
+		jdbc.queryForList("select distinct n.kind " + FROM, params, String.class)
+			.forEach(kind -> areas.add(NoticeGroup.of(kind)));
+		jdbc.queryForList(BUSINESS, params, String.class).forEach(name -> areas.add(NoticeGroup.valueOf(name)));
+		return areas.stream().map(Enum::name).toList();
 	}
 
 	@Transactional
@@ -194,7 +224,7 @@ public class StudentInboxService {
 		return new NoticeView(rs.getObject("id", UUID.class), kind, format(rs.getTimestamp("created_at").toInstant()),
 				readAt == null ? null : format(readAt.toInstant()), exam, score, maximum, passed, announcement,
 				rs.getBoolean("updated") ? Boolean.TRUE : null, NoticeGroup.of(kind).name(), installment(kind, rs), rs.getString("code"),
-				course(kind, rs));
+				course(kind, rs), shop(rs));
 	}
 
 	/**
@@ -208,6 +238,16 @@ public class StudentInboxService {
 		}
 		UUID itemId = COURSE_KINDS_WITH_ITEM.contains(kind) ? rs.getObject("lms_item_id", UUID.class) : null;
 		return new NoticeCourse(courseId, rs.getString("course_title_en"), rs.getString("course_title_bn"), itemId);
+	}
+
+	/** The book order or book a bookstore notice is about. Null for every other notice. */
+	private static NoticeShop shop(java.sql.ResultSet rs) throws java.sql.SQLException {
+		UUID orderId = rs.getObject("shop_order_id", UUID.class);
+		UUID bookId = rs.getObject("shop_book_id", UUID.class);
+		if (orderId == null && bookId == null) {
+			return null;
+		}
+		return new NoticeShop(orderId, rs.getString("shop_order_code"), bookId, rs.getString("shop_book_title"));
 	}
 
 	/**
@@ -263,11 +303,15 @@ public class StudentInboxService {
 	 */
 	public record NoticeView(UUID id, String kind, String createdAt, String readAt, NoticeExam exam, Integer score,
 			Integer maximum, Boolean passed, NoticeAnnouncement announcement, Boolean updated, String group,
-			NoticeInstallment installment, String code, NoticeCourse course) {
+			NoticeInstallment installment, String code, NoticeCourse course, NoticeShop shop) {
 	}
 
 	/** The course a course notice names. {@code itemId} is the class, for the kinds that name one, and null otherwise. */
 	public record NoticeCourse(UUID id, String titleEn, String titleBn, UUID itemId) {
+	}
+
+	/** The order ({@code orderId}, {@code orderNo}) or the book ({@code bookId}, {@code bookTitle}) a bookstore notice names. */
+	public record NoticeShop(UUID orderId, String orderNo, UUID bookId, String bookTitle) {
 	}
 
 	/**
@@ -278,8 +322,8 @@ public class StudentInboxService {
 			BigDecimal due, String receiptNo) {
 	}
 
-	/** {@code count} is every unread notice; {@code byGroup} counts them per tab (N1). */
-	public record UnreadCounts(int count, Map<String, Integer> byGroup) {
+	/** {@code count} is every unread notice; {@code byGroup} counts them per tab (N1); {@code tabs} are the tabs to show. */
+	public record UnreadCounts(int count, Map<String, Integer> byGroup, List<String> tabs) {
 	}
 
 	public record NoticeExam(UUID id, UUID moduleId, String examType, String titleEn, String titleBn, String liveAt,

@@ -1,110 +1,94 @@
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { address, email, mapUrl, officeHours, phones, socials, whatsappNumber } from "@/content/site-info";
+import { ArrowUpRight, Clock, Phone } from "lucide-react";
+import { facebookFind, officeHours, phones, whatsappNumber } from "@/content/site-info";
 import { useLocale } from "@/i18n/locale-context";
-import { Section } from "@/components/student/landing/section";
-import { FacebookIcon, LinkedInIcon, WhatsAppIcon, YouTubeIcon } from "@/components/shell/social-icons";
-import { cn } from "@/components/ui/cn";
+import { FacebookIcon, WhatsAppIcon } from "@/components/shell/social-icons";
 
-const link = "inline-flex min-h-9 items-center font-semibold text-text-accent underline underline-offset-4";
-/** The call and WhatsApp buttons: 44 px tall, full width in their column, with a visible focus ring. */
-const CALL_BUTTON =
-  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control px-4 text-body font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-const SOCIAL_LINK =
-  "inline-flex size-11 items-center justify-center rounded-control border border-border-control text-text hover:bg-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-
-/** The social links, with the same URLs as the site's facts in site-info.ts. The label is the footer's name for each. */
-const SOCIAL_LINKS = [
-  { key: "facebook", href: socials.facebook, Icon: FacebookIcon },
-  { key: "youtube", href: socials.youtube, Icon: YouTubeIcon },
-  { key: "linkedin", href: socials.linkedin, Icon: LinkedInIcon },
-] as const;
-
-/** One block of the panel: a small heading with its icon, then the details under it. */
-function InfoRow({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
+/**
+ * Help before signing up, as one navy panel: the question, a line on when to reach us and the office hours on the left, and on
+ * the right one row for each way to reach the office (the two phone numbers, WhatsApp and Facebook). Each row is the whole link;
+ * on hover its icon turns gold and the arrow moves. A faint arch, the hero's window shape, sits in the panel's corner. The
+ * address, email and other links stay in the footer, so the page does not say them twice.
+ */
+export function Contact() {
+  const { t } = useLocale();
   return (
-    <div className="grid gap-1">
-      <h3 className="flex items-center gap-2 text-body font-bold">
-        <Icon aria-hidden="true" className="size-5 shrink-0 text-text-accent" />
-        {title}
-      </h3>
-      <div className="grid gap-1 ps-7 text-body text-muted">{children}</div>
-    </div>
+    <section aria-labelledby="landing-help" className="bg-card bg-[image:var(--section-wash)] px-4 py-12 md:py-16">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-band text-on-band shadow-elev-3 ring-1 ring-white/10">
+        {/* Gold light at the top left and two arch outlines at the bottom right. Decorative. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_0%,color-mix(in_oklab,var(--accent)_20%,transparent),transparent_55%)]"
+        />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 -end-10 h-[340px] w-[240px] rounded-t-full border-[22px] border-white/[0.04]" />
+        <span aria-hidden="true" className="pointer-events-none absolute -bottom-28 end-[150px] hidden h-[260px] w-[170px] rounded-t-full border-[14px] border-white/[0.03] md:block" />
+
+        <div className="relative grid gap-8 p-6 sm:p-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-12 md:p-10">
+          <div className="flex flex-col">
+            <h2 id="landing-help" className="font-display text-[24px] font-extrabold leading-tight tracking-[-0.01em] md:text-[32px]">
+              {t("landing.helpTitle")}
+            </h2>
+            <p className="mt-3 max-w-md text-body text-on-band/75">{t("landing.helpSubtitle")}</p>
+            <p className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-white/[0.08] px-4 py-2 text-label ring-1 ring-white/10 md:mt-auto">
+              <Clock aria-hidden="true" className="size-4 shrink-0 text-accent" />
+              {t("landing.contactHours")}: <span className="font-bold tabular-nums">{officeHours}</span>
+            </p>
+          </div>
+
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {phones.map((phone) => (
+              <ContactRow key={phone.href} href={`tel:${phone.href}`} icon={<Phone className="size-5" />} label={t("landing.contactCall")}>
+                <span className="tabular-nums">{phone.display}</span>
+              </ContactRow>
+            ))}
+            <ContactRow href={`https://wa.me/${whatsappNumber}`} external icon={<WhatsAppIcon className="size-5" />} label={t("landing.contactWhatsapp")}>
+              <span className="tabular-nums">{phones[0].display}</span>
+            </ContactRow>
+            <ContactRow href={facebookFind} external icon={<FacebookIcon className="size-5" />} label="Facebook">
+              {t("landing.helpFacebookButton")}
+            </ContactRow>
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
-/**
- * The contact details in one compact panel of three columns (call, visit, connect) from large width; it stacks on phones and
- * the columns are separated by thin dividers.
- */
-export function Contact() {
-  const { t, locale } = useLocale();
+function ContactRow({
+  href,
+  external = false,
+  icon,
+  label,
+  children,
+}: {
+  href: string;
+  external?: boolean;
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
   return (
-    <Section id="landing-contact" title={t("landing.contactTitle")} center>
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-card border border-border bg-card shadow-sm md:grid-cols-2 lg:grid-cols-3">
-        <div className="grid content-start gap-3 p-5">
-          <h3 className="flex items-center gap-2 text-body font-bold">
-            <Phone aria-hidden="true" className="size-5 shrink-0 text-text-accent" />
-            {t("landing.contactCall")}
-          </h3>
-          <div className="grid gap-2">
-            {phones.map((phone) => (
-              <a
-                key={phone.href}
-                href={`tel:${phone.href}`}
-                className={cn(CALL_BUTTON, "border border-border-control text-text hover:bg-bg")}
-              >
-                {phone.display}
-              </a>
-            ))}
-            <a
-              href={`https://wa.me/${whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(CALL_BUTTON, "bg-action text-on-action hover:opacity-90")}
-            >
-              <WhatsAppIcon className="size-5" />
-              {t("landing.contactWhatsapp")}
-            </a>
-          </div>
-        </div>
-
-        <div className="grid content-start gap-4 border-t border-border p-5 md:border-s md:border-t-0">
-          <InfoRow icon={MapPin} title={t("landing.contactAddress")}>
-            <p>{locale === "bn" ? address.bn : address.en}</p>
-            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={link}>
-              {t("landing.contactMap")}
-            </a>
-          </InfoRow>
-          <InfoRow icon={Clock} title={t("landing.contactHours")}>
-            <p>{officeHours}</p>
-          </InfoRow>
-        </div>
-
-        <div className="grid content-start gap-4 border-t border-border p-5 md:col-span-2 lg:col-span-1 lg:border-s lg:border-t-0">
-          <InfoRow icon={Mail} title={t("landing.contactEmail")}>
-            <a href={`mailto:${email}`} className={cn(link, "break-all")}>
-              {email}
-            </a>
-          </InfoRow>
-          <div className="grid gap-2">
-            <h3 className="text-body font-bold">{t("landing.contactFollow")}</h3>
-            <ul className="flex flex-wrap gap-2">
-              {SOCIAL_LINKS.map(({ key, href, Icon }) => {
-                const label = t(`common.footer.${key}`);
-                return (
-                  <li key={key}>
-                    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className={SOCIAL_LINK}>
-                      <Icon className="size-5" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </Section>
+    <li>
+      <a
+        href={href}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className="group flex h-full min-h-20 items-center gap-4 rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/10 fx-transition duration-300 hover:bg-white/[0.09] hover:ring-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent fx-transition duration-300 group-hover:bg-accent group-hover:text-band"
+        >
+          {icon}
+        </span>
+        <span className="grid min-w-0 gap-0.5">
+          <span className="text-meta text-on-band/65">{label}</span>{" "}
+          <span className="truncate font-display text-[18px] font-extrabold tracking-tight md:text-[20px]">{children}</span>
+        </span>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="ms-auto size-5 shrink-0 text-on-band/35 fx-transition duration-300 group-hover:text-accent fx:group-hover:-translate-y-0.5 fx:group-hover:translate-x-0.5 rtl:-scale-x-100"
+        />
+      </a>
+    </li>
   );
 }

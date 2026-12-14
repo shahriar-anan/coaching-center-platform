@@ -302,6 +302,13 @@ public class AuditRecorder {
 
 	public static final String LIVE_EXAM_REVIEW_ENTITY = "LIVE_EXAM_REVIEW";
 
+	/** The homepage video was set or removed (site settings, 12 Dec 2026). */
+	public static final String HOMEPAGE_VIDEO_SET = "HOMEPAGE_VIDEO_SET";
+
+	public static final String HOMEPAGE_VIDEO_REMOVE = "HOMEPAGE_VIDEO_REMOVE";
+
+	public static final String SITE_SETTING_ENTITY = "SITE_SETTING";
+
 	public static final String SITE_NOTICE_CREATE = "SITE_NOTICE_CREATE";
 
 	public static final String SITE_NOTICE_UPDATE = "SITE_NOTICE_UPDATE";

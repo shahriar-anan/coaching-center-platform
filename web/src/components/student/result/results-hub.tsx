@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { EmptyState } from "@/components/ui/empty-state";
+import { fx } from "@/components/ui/fx";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pill } from "@/components/ui/pill";
@@ -23,6 +25,13 @@ type Tab = "results" | "marking" | "other";
 /** A score the student may see, or a script that never got in: the Results tab. */
 function isResult(row: MyExamResult): boolean {
   return row.resultVisible || row.status === "FAILED_TO_SUBMIT";
+}
+
+/** The stripe on the start edge of a result row: green when passed, red when failed, grey while it waits. */
+function stripeOf(row: MyExamResult, tab: Tab): string {
+  if (tab === "results" && row.passed === true) return "bg-ok";
+  if (tab === "results" && row.passed === false) return "bg-danger";
+  return "bg-border";
 }
 
 /**
@@ -50,7 +59,7 @@ export function ResultsHub() {
   const visible = tab === "results" ? resultRows : tab === "marking" ? markingRows : otherRows;
   const passedCount = resultRows.filter((row) => row.passed === true).length;
 
-  const header = <PageHeader title={t("result.hub.title")} />;
+  const header = <PageHeader title={t("result.hub.title")} band />;
 
   if (list.isPending) {
     return (
@@ -121,7 +130,14 @@ export function ResultsHub() {
             const moduleTitle = pickTitle({ titleEn: row.moduleTitleEn, titleBn: row.moduleTitleBn }, locale);
             return (
               <li key={row.examId}>
-                <div className="group relative grid gap-3 rounded-card border border-border bg-card p-4 transition-colors hover:border-accent hover:bg-text/[0.06]">
+                <div
+                  className={cn(
+                    "group relative grid gap-3 overflow-hidden rounded-card border border-border bg-card p-4 ps-5 fx-transition hover:border-accent hover:bg-text/[0.06]",
+                    fx.liftCard,
+                    fx.press,
+                  )}
+                >
+                  <span aria-hidden="true" className={cn("absolute inset-y-0 start-0 w-1", stripeOf(row, tab))} />
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="grid min-w-0 gap-0.5">
                       {moduleTitle ? <p className="text-meta text-muted">{moduleTitle}</p> : null}

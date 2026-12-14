@@ -11,6 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import { NoticeEditor } from "@/components/staff/notice-board/notice-editor";
 import { noticeTitle } from "@/components/notice-board/notice-text";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 import { useRole } from "@/lib/auth/guards";
 import { useFormat } from "@/lib/format/use-format";
@@ -95,7 +97,7 @@ export function NoticeBoardPage() {
                   <button
                     type="button"
                     onClick={() => setEditing(notice)}
-                    className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-text/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                    className={cn("flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start fx-transition hover:bg-text/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent", fx.tint, fx.rowBar)}
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-label font-medium text-text">

@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -376,7 +377,7 @@ export function AddExamsDialog({
                     type="button"
                     aria-label={t("staffCatalog.moduleExams.addExams.removePick", { name: pickTitle(exam) })}
                     onClick={() => setSelected((prev) => deselectIds(prev, [exam.id]))}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-field"
+                    className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-control fx-transition hover:bg-field", fx.tint, fx.pressIcon)}
                   >
                     <X aria-hidden="true" className="size-4" />
                   </button>

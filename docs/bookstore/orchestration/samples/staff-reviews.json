@@ -1,0 +1,20 @@
+{
+ "items": [
+  {
+   "id": "5dcd1cb2-c3d0-4e06-962c-fde0017f1358",
+   "rating": 5,
+   "body": "Clear and useful.",
+   "authorName": "সুমন আহমেদ",
+   "createdAt": "2026-12-13T17:13:13.440061Z",
+   "mine": false,
+   "featured": true,
+   "status": "APPROVED",
+   "bookId": "c5e90e7b-f33a-4614-88ad-a0a94dfc9207",
+   "bookTitle": "The Code of Civil Procedure Explained",
+   "userId": "50000000-0000-4000-8000-000000000001"
+  }
+ ],
+ "total": 1,
+ "page": 0,
+ "hasMore": false
+}

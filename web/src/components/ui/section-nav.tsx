@@ -3,6 +3,7 @@
 import { Check, CircleAlert, Circle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 
 export type SectionNavItem = {
   id: string;
@@ -39,7 +40,11 @@ export function SectionNav({ sections }: { sections: SectionNavItem[] }) {
             <li key={section.id} data-state={section.state} className="shrink-0 md:shrink">
               <a
                 href={`#${section.target ?? section.id}`}
-                className="flex min-h-11 items-center gap-2 rounded-control border border-border px-3 text-label text-text outline-none hover:bg-bg focus-visible:outline-accent md:min-h-10 md:border-0"
+                className={cn(
+                  "flex min-h-11 items-center gap-2 rounded-control border border-border px-3 text-label text-text outline-none hover:bg-bg focus-visible:outline-accent md:min-h-10 md:border-0",
+                  fx.transition,
+                  fx.tint,
+                )}
               >
                 <Icon aria-hidden="true" className={cn("size-4 shrink-0", TONE[section.state])} />
                 <span className="min-w-0 truncate">{section.label}</span>

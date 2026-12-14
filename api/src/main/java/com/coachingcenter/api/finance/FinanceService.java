@@ -58,6 +58,12 @@ public class FinanceService {
 	/** Refunds of course enrolments, counted as an expense, so a course's net income is payments less refunds. */
 	public static final String COURSE_REFUNDS = "COURSE_REFUNDS";
 
+	/** Bookstore sales: online payments paid, and cash received on delivery or at pickup. Counted as income (book plan). */
+	public static final String BOOK_SALES = "BOOK_SALES";
+
+	/** Bookstore refunds, counted as an expense, dated on the day the refund was last recorded. */
+	public static final String BOOK_REFUNDS = "BOOK_REFUNDS";
+
 	/** Payments and spending of the accounting groups that expense money and count in Finance (accounting plan 4.7). */
 	public static final String ACCOUNTS_EXPENSE = "ACCOUNTS_EXPENSE";
 
@@ -65,7 +71,7 @@ public class FinanceService {
 	public static final String ACCOUNTS_INCOME = "ACCOUNTS_INCOME";
 
 	public static final List<String> ALL = List.of(ONLINE_ORDERS, DIRECT_ENROLMENT, OFFLINE_FEES, OTHER_ONLINE, STAFF_PAY,
-			OFFLINE_INSTRUCTORS, ACCOUNTS_EXPENSE, ACCOUNTS_INCOME, COURSE_PAYMENTS, COURSE_REFUNDS);
+			OFFLINE_INSTRUCTORS, ACCOUNTS_EXPENSE, ACCOUNTS_INCOME, COURSE_PAYMENTS, COURSE_REFUNDS, BOOK_SALES, BOOK_REFUNDS);
 
 	static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
 
@@ -190,6 +196,42 @@ public class FinanceService {
 					where e.kind = 'INCOME' and e.status = 'ACTIVE' and g.direction = 'INCOME' and g.in_finance
 					  and e.entry_date between ? and ?
 					""");
+
+	/**
+	 * The two bookstore sources, kept apart from {@link #PARTS}, which is full at ten entries. Sales are read by the paid date of each online
+	 * payment (Dhaka), and the cash on delivery or at pickup by the day it was received, as the order total less its paid payments. Refunds
+	 * are read by the day of the order's last REFUND event. Each select has one date predicate with two placeholders.
+	 */
+	private static final Map<String, String> BOOK_PARTS = Map.of(BOOK_SALES, """
+			select 'BOOK_SALES' as source, s.paid_on as paid_on, 'Book order ' || s.order_code as description,
+			  s.amount as amount, 'INCOME' as direction, s.reference as reference, s.id as id, cast(null as uuid) as batch_id
+			from (
+			  select cast((p.paid_at at time zone 'Asia/Dhaka') as date) as paid_on, o.order_code as order_code, p.amount as amount,
+			    p.tran_id as reference, p.id as id
+			  from shop_payments p
+			  join shop_orders o on o.id = p.order_id
+			  where p.status = 'PAID' and p.paid_at is not null
+			  union all
+			  select cast((o.cash_received_at at time zone 'Asia/Dhaka') as date), o.order_code,
+			    o.total - coalesce((select sum(p.amount) from shop_payments p where p.order_id = o.id and p.status = 'PAID'), 0),
+			    o.order_code, o.id
+			  from shop_orders o
+			  where o.cash_received_at is not null
+			) s
+			where s.paid_on between ? and ? and s.amount > 0
+			""", BOOK_REFUNDS, """
+			select 'BOOK_REFUNDS' as source, s.paid_on as paid_on, 'Book refund ' || s.order_code as description,
+			  s.amount as amount, 'EXPENSE' as direction, s.order_code as reference, s.id as id, cast(null as uuid) as batch_id
+			from (
+			  select cast((max(e.created_at) at time zone 'Asia/Dhaka') as date) as paid_on, o.order_code as order_code,
+			    o.refund_amount as amount, o.id as id
+			  from shop_orders o
+			  join shop_order_events e on e.order_id = o.id and e.kind = 'REFUND'
+			  where o.refund_amount > 0
+			  group by o.id
+			) s
+			where s.paid_on between ? and ?
+			""");
 
 	/** The column each source filters by when a batch is chosen. */
 	private static final Map<String, String> BATCH_COLUMN = Map.of(OFFLINE_FEES, "a.batch_id", OFFLINE_INSTRUCTORS, "e.batch_id",
@@ -346,7 +388,7 @@ public class FinanceService {
 		List<String> parts = new ArrayList<>();
 		List<Object> args = new ArrayList<>();
 		for (String source : query.sources()) {
-			String sql = PARTS.get(source);
+			String sql = PARTS.containsKey(source) ? PARTS.get(source) : BOOK_PARTS.get(source);
 			parts.add(query.batchId() == null ? sql : sql + " and " + BATCH_COLUMN.get(source) + " = ?");
 			args.add(query.from());
 			args.add(query.to());
@@ -490,7 +532,7 @@ public class FinanceService {
 
 	private static String direction(String source) {
 		return STAFF_PAY.equals(source) || OFFLINE_INSTRUCTORS.equals(source) || ACCOUNTS_EXPENSE.equals(source)
-				|| COURSE_REFUNDS.equals(source) ? EXPENSE : INCOME;
+				|| COURSE_REFUNDS.equals(source) || BOOK_REFUNDS.equals(source) ? EXPENSE : INCOME;
 	}
 
 	private static Totals totals(List<Entry> entries) {

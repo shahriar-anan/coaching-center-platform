@@ -27,6 +27,8 @@ import com.coachingcenter.api.lms.LmsErrors;
 import com.coachingcenter.api.lms.LmsExamGrants;
 import com.coachingcenter.api.lms.LmsNotices;
 import com.coachingcenter.api.lms.LmsStanding;
+import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 /**
  * The staff's money and access writes (contracts section 3, money and access; plan sections 7 and 10): an office payment, void, review,
@@ -69,6 +71,8 @@ public class LmsOfficeService {
 
 	private final LmsNotices notices;
 
+	private final StaffNotificationWriter staffNotices;
+
 	private final LmsAfterCommit afterCommit;
 
 	private final AuditRecorder audit;
@@ -76,11 +80,12 @@ public class LmsOfficeService {
 	private final Clock clock;
 
 	public LmsOfficeService(JdbcTemplate jdbc, LmsEnrolmentReader enrolments, LmsExamGrants examGrants, LmsNotices notices,
-			LmsAfterCommit afterCommit, AuditRecorder audit, Clock clock) {
+			LmsAfterCommit afterCommit, StaffNotificationWriter staffNotices, AuditRecorder audit, Clock clock) {
 		this.jdbc = jdbc;
 		this.enrolments = enrolments;
 		this.examGrants = examGrants;
 		this.notices = notices;
+		this.staffNotices = staffNotices;
 		this.afterCommit = afterCommit;
 		this.audit = audit;
 		this.clock = clock;
@@ -201,6 +206,7 @@ public class LmsOfficeService {
 				where id = ? and voided_at is null
 				""", actorId, text, paymentId);
 		audit.record(ACTION_PAYMENT_VOID, ENTITY_PAYMENT, paymentId);
+		staffNotices.complete(StaffTasks.coursePayment(paymentId));
 		examGrants.sync(enrolmentId);
 	}
 
@@ -211,6 +217,7 @@ public class LmsOfficeService {
 		jdbc.update("update lms_payments set review_status = 'REVIEWED', reviewed_by = ?, reviewed_at = now() where id = ?",
 				actorId, paymentId);
 		audit.record(ACTION_PAYMENT_REVIEW, ENTITY_PAYMENT, paymentId);
+		staffNotices.complete(StaffTasks.coursePayment(paymentId));
 	}
 
 	/** Changes when the enrolment's access ends: the day's last day in Dhaka, or no end. A day already past is refused. */

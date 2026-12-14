@@ -5,13 +5,14 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 
-export type ComingSoonKey = "publications" | "blog" | "media" | "resources";
+export type ComingSoonKey = "publications" | "blog" | "media" | "resources" | "materials";
 
 const LABEL = {
   publications: "landing.navPublications",
   blog: "landing.navBlog",
   media: "landing.navMedia",
   resources: "landing.navResources",
+  materials: "landing.navMaterials",
 } as const;
 
 /** A holding page for a landing menu item that has no content yet. */

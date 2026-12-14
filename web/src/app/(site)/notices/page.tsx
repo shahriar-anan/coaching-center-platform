@@ -21,6 +21,7 @@ import { formatDateTime, formatNumber, pickTitle } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { examPath, modulePath } from "@/components/student/catalog/catalog-helpers";
 import { DoorActions } from "@/components/student/catalog/door-actions";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -40,7 +41,7 @@ import {
   type InstallmentKind,
 } from "./_components/installment-notice";
 import {
-  NOTICE_TABS,
+  visibleNoticeTabs,
   defaultNoticeTab,
   parseNoticeTab,
   groupFilter,
@@ -179,7 +180,7 @@ function AnnouncementRow({ notice, onOpen }: { notice: Notice; onOpen: (notice: 
           <span className={CHIP}>{scope}</span>
           {body ? <p className="line-clamp-2 whitespace-pre-line text-body text-muted">{body}</p> : null}
           {/* The button covers the card (a stretched hit area), so a tap anywhere opens the full announcement. */}
-          <button type="button" onClick={show} className={cn(ACTION, "w-fit after:absolute after:inset-0 after:content-['']")}>
+          <button type="button" onClick={show} className={cn(ACTION, "w-fit after:absolute after:inset-0 after:content-['']", fx.transition, fx.tint, fx.press)}>
             {t("notices.readAnnouncement")}
             <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
           </button>
@@ -273,7 +274,11 @@ function NoticeRow({ notice, tab, onOpen }: { notice: Notice; tab: NoticeGroup; 
     return <InstallmentRow notice={notice} onOpen={onOpen} />;
   }
   const unread = isMissing(notice.readAt);
-  const title = notice.exam ? pickTitle(notice.exam, locale) : notice.course ? pickTitle(notice.course, locale) : "";
+  const title = notice.exam
+    ? pickTitle(notice.exam, locale)
+    : notice.course
+      ? pickTitle(notice.course, locale)
+      : (notice.shop?.bookTitle ?? notice.shop?.orderNo ?? "");
   const kindLabel = kindWord(notice.kind, t, notice.updated === true);
   const href = noticeHref(notice);
   const startsAt = notice.exam?.liveAt && STARTS_KINDS.has(notice.kind) ? notice.exam.liveAt : null;
@@ -331,7 +336,7 @@ function NoticeRow({ notice, tab, onOpen }: { notice: Notice; tab: NoticeGroup; 
               <ChevronRight aria-hidden="true" className="size-4 rtl:rotate-180" />
             </Link>
           ) : unread ? (
-            <button type="button" onClick={() => onOpen(notice)} className={ACTION}>
+            <button type="button" onClick={() => onOpen(notice)} className={cn(ACTION, fx.transition, fx.tint, fx.press)}>
               {t("notices.markRead")}
             </button>
           ) : null}
@@ -384,6 +389,7 @@ function NoticesView() {
     <>
       <PageHeader
         title={t("notices.title")}
+        band
         actions={
           anyUnread ? (
             <Button variant="secondary" loading={markAll.isPending} onClick={markTab} className="min-h-10">
@@ -395,7 +401,7 @@ function NoticesView() {
 
       <Tabs
         ariaLabel={t("notices.tabs.label")}
-        tabs={NOTICE_TABS.map((group) => ({
+        tabs={visibleNoticeTabs(counts.data?.tabs, byGroup, tab).map((group) => ({
           value: group,
           label: t(`notices.tabs.${group}`),
           badge: group === "ALL" ? (counts.data?.count ?? 0) : (byGroup?.[group] ?? 0),

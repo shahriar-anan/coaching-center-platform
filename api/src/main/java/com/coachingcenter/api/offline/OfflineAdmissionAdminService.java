@@ -45,6 +45,7 @@ import com.coachingcenter.api.exams.OfflineAccessGrants;
 import com.coachingcenter.api.files.LocalFileStorage;
 import com.coachingcenter.api.staffnotifications.StaffNotificationKind;
 import com.coachingcenter.api.staffnotifications.StaffNotificationWriter;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 import com.coachingcenter.api.users.StudentPhotoRepository;
 import com.coachingcenter.api.users.User;
 import com.coachingcenter.api.users.StudentPhotoService;
@@ -558,6 +559,7 @@ public class OfflineAdmissionAdminService {
 			submissions.saveAndFlush(latest);
 		});
 		audit.record(AuditRecorder.OFFLINE_ADMISSION_CHANGES_REQUESTED, AuditRecorder.OFFLINE_ADMISSION_ENTITY, id);
+		completeTasks(id);
 		if (a.getStudentId() == null) {
 			sendReopenLink(a, text, now);
 			return view(a);
@@ -603,10 +605,11 @@ public class OfflineAdmissionAdminService {
 		a.setReadyAt(now);
 		admissions.saveAndFlush(a);
 		audit.record(AuditRecorder.OFFLINE_ADMISSION_READY, AuditRecorder.OFFLINE_ADMISSION_ENTITY, id);
+		staffNotices.complete(StaffTasks.admissionReview(id));
 		Map<String, String> payload = Map.of("personName", personName(a));
 		for (UUID master : masterAdminIds()) {
 			staffNotices.notify(master, StaffNotificationKind.ADMISSION_READY, payload, link(id),
-					"ADMISSION_READY:" + id + ":" + now.toEpochMilli() + ":" + master);
+					"ADMISSION_READY:" + id + ":" + now.toEpochMilli() + ":" + master, StaffTasks.admissionOnboard(id));
 		}
 		return view(a);
 	}
@@ -629,11 +632,18 @@ public class OfflineAdmissionAdminService {
 		a.setReadyAt(null);
 		admissions.saveAndFlush(a);
 		audit.record(AuditRecorder.OFFLINE_ADMISSION_BACK_TO_REVIEW, AuditRecorder.OFFLINE_ADMISSION_ENTITY, id);
+		staffNotices.complete(StaffTasks.admissionOnboard(id));
 		if (readyBy != null && !readyBy.equals(actorId)) {
 			staffNotices.notify(readyBy, StaffNotificationKind.ADMISSION_RETURNED, Map.of("personName", personName(a)), link(id),
 					"ADMISSION_RETURNED:" + id + ":" + now.toEpochMilli() + ":" + readyBy);
 		}
 		return view(a);
+	}
+
+	/** Clears both admission tasks: the form was sent back, or the admission closed or deleted. */
+	void completeTasks(UUID admissionId) {
+		staffNotices.complete(StaffTasks.admissionReview(admissionId));
+		staffNotices.complete(StaffTasks.admissionOnboard(admissionId));
 	}
 
 	// ---- signed copy and photo --------------------------------------------------------------------------------------------

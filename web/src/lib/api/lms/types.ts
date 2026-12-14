@@ -256,7 +256,7 @@ export type LmsEnrolmentStatus = "COMPLETED" | "ACTIVE" | "DUE_SOON" | "OVERDUE"
 
 export type LmsEnrolmentPlan = "FULL" | "INSTALMENT" | "CUSTOM" | "FREE";
 
-export type LmsEnrolmentSource = "ORDER" | "MANUAL" | "BATCH";
+export type LmsEnrolmentSource = "ORDER" | "MANUAL" | "BATCH" | "PACKAGE";
 
 export interface LmsEnrolmentView {
   id: string;
@@ -316,6 +316,8 @@ export interface LmsMyCourse {
   continueItem: { id: string; titleEn: string; titleBn: string; kind: LmsItemKind } | null;
   /** The next dated item still to open. */
   nextItem: { id: string; titleEn: string; titleBn: string; at: string; live: boolean } | null;
+  /** The course package this enrolment came from (V115), or null. */
+  fromPackage?: { id: string; titleEn: string; titleBn: string } | null;
 }
 
 /** `GET /api/v1/me/lms/items/{id}`: the learn page of one item. */
@@ -591,3 +593,88 @@ export interface LmsYoutubeCheck {
 }
 
 export type { PriceView };
+
+/* ------------------------------------------------------------------ course packages (docs/courses/course-packages-plan.md) */
+
+/** A course package on the website: two or more published courses at one price. */
+export interface LmsPackage {
+  id: string;
+  categoryId: string | null;
+  titleEn: string;
+  titleBn: string;
+  descriptionEn: string;
+  descriptionBn: string;
+  coverUrl: string | null;
+  pricing: PriceView;
+  /** The courses' own prices added up: what they cost bought one by one. */
+  worth: number;
+  popular: boolean;
+  courses: LmsCourseCard[];
+  /** The courses of it the signed-in student already holds; buying is refused while there is one. */
+  heldCourseIds: string[];
+  signedIn: boolean;
+}
+
+export interface LmsPackageOrderLine {
+  courseId: string;
+  titleEn: string;
+  titleBn: string;
+  amount: number;
+  receiptNo: string;
+}
+
+export interface LmsPackageOrderResult {
+  tranId: string;
+  status: "SUCCEEDED" | "FAILED" | "CANCELLED" | "INITIATED";
+  amount: number;
+  packageId: string;
+  titleEn: string;
+  titleBn: string;
+  courses: LmsPackageOrderLine[];
+}
+
+/** A course of a package on the staff screens, or one the editor may add. */
+export interface LmsStaffPackageCourse {
+  id: string;
+  titleEn: string;
+  titleBn: string;
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  price: number;
+  categoryId: string | null;
+}
+
+export interface LmsStaffPackage {
+  id: string;
+  categoryId: string | null;
+  titleEn: string;
+  titleBn: string;
+  descriptionEn: string;
+  descriptionBn: string;
+  coverUrl: string | null;
+  price: number;
+  discountPercent: number | null;
+  discountEndsAt: string | null;
+  popular: boolean;
+  status: "DRAFT" | "PUBLISHED";
+  position: number;
+  courses: LmsStaffPackageCourse[];
+  worth: number;
+  soldCount: number;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LmsPackageInput {
+  categoryId: string | null;
+  titleEn: string;
+  titleBn: string;
+  descriptionEn: string;
+  descriptionBn: string;
+  coverUrl: string | null;
+  price: number;
+  discountPercent: number | null;
+  discountEndsAt: string | null;
+  popular: boolean;
+  courseIds: string[];
+}

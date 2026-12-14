@@ -72,7 +72,7 @@ export function CourseReviews({ courseId, canReview }: { courseId: string; canRe
       ) : (
         <ul className="grid gap-3">
           {(reviews.data ?? []).map((review) => (
-            <li key={review.id} className="grid gap-1.5 rounded-card border border-border bg-card p-4">
+            <li key={review.id} className="grid gap-1.5 rounded-card border border-border bg-card p-4 fx-transition fx:hover:shadow-elev-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">{review.authorName}</span>
                 <span className="text-meta text-muted">{formatDate(review.createdAt, locale, { year: "auto" })}</span>

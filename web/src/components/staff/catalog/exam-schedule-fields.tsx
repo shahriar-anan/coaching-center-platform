@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
+import { Check } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { DateTimeInput } from "@/components/ui/date-time-input";
 import { Field } from "@/components/ui/field";
 import { NumberInput } from "@/components/ui/number-input";
@@ -48,10 +50,14 @@ export function ExamScheduleFields({ exam, form, set, errors, disabled, context 
                 disabled={disabled || modeLocked}
                 onClick={() => set("mode", mode)}
                 className={cn(
-                  "min-h-11 rounded-control px-4 text-label font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-label font-medium fx-transition disabled:cursor-not-allowed disabled:opacity-60",
                   selected ? "bg-action text-on-action" : "text-text hover:bg-card",
+                  fx.press,
+                  // The tint is for the option not chosen; the chosen one keeps its fill. Neither shows while the mode is locked.
+                  !selected && !(disabled || modeLocked) && fx.tint,
                 )}
               >
+                {selected ? <Check aria-hidden="true" className="size-4" /> : null}
                 {t(`staffCatalog.examMeta.mode.${mode}`)}
               </button>
             );

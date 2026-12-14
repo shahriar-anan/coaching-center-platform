@@ -25,9 +25,15 @@ const catalog = {
   countWritten: "{n}টি Written",
   countModules: "{n}টি প্যাকেজ",
   countExams: "{n}টি পরীক্ষা",
+  countModuleOne: "{n}টি প্যাকেজ",
+  countExamOne: "{n}টি পরীক্ষা",
   countCategories: "{n}টি ক্যাটাগরি",
   tabCategories: "ক্যাটাগরি",
   packages: {
+    kindLabel: "প্যাকেজের ধরন",
+    kindExam: "পরীক্ষার প্যাকেজ",
+    kindCourse: "কোর্স প্যাকেজ",
+    courseEmptyBody: "অন্য ক্যাটাগরি বা শব্দ দিয়ে আবার খুঁজে দেখুন।",
     title: "প্যাকেজ",
     category: "ক্যাটাগরি",
     allCategories: "সব ক্যাটাগরি",
@@ -226,6 +232,13 @@ const catalog = {
     until: "{date} পর্যন্ত",
     listLabel: "তালিকা মূল্য",
   },
+  card: {
+    details: "বিস্তারিত দেখুন",
+  },
+  list: {
+    categories: "ক্যাটাগরি",
+    all: "সব",
+  },
   popular: {
     badge: "জনপ্রিয়",
     title: "জনপ্রিয়",
@@ -244,6 +257,7 @@ const catalog = {
     emptyPackages: "Wish List-এ এখনো কোনো প্যাকেজ নেই",
     emptyPackagesBody: "কোনো প্যাকেজে তারকা-চিহ্নে চাপ দিলে তা Wish List-এ যোগ হবে।",
     tabCourses: "কোর্স",
+    tabBooks: "বই",
     emptyCourses: "Wish List-এ এখনো কোনো কোর্স নেই",
     emptyCoursesBody: "কোনো কোর্সে হার্ট-চিহ্নে চাপ দিলে তা Wish List-এ যোগ হবে।",
   },
