@@ -1,47 +1,175 @@
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowUpRight, Check, Gavel, Scale } from "lucide-react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Briefcase,
+  Check,
+  FileText,
+  Gavel,
+  GraduationCap,
+  Landmark,
+  Scale,
+  ShieldCheck,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { coursesEnabled } from "@/lib/config";
-import { useLocale } from "@/i18n/locale-context";
+import { useLocale, type Locale } from "@/i18n/locale-context";
+import bnLanding from "@/i18n/messages/bn/landing";
+import enLanding from "@/i18n/messages/en/landing";
 import { Section } from "@/components/student/landing/section";
+import { usePrepTracks, type PrepTrack, type PrepTrackIcon, type PrepTracks } from "@/lib/api/content/prep-tracks";
+import { coursesCategoryHref } from "@/lib/api/lms/category-tree";
 
-type TrackKey = "Bjs" | "Bar";
+/** The landing strings, in either language. The preview in the staff editor asks for the language it shows, not the page's. */
+type Copy = typeof bnLanding;
 
-const TRACKS: { key: TrackKey; icon: LucideIcon }[] = [
-  { key: "Bjs", icon: Gavel },
-  { key: "Bar", icon: Scale },
-];
+/** One way into an exam track: a link with its label. */
+type ViewLink = { href: string; label: string };
+
+/** One track as the homepage draws it, whichever source it came from. */
+type ViewTrack = {
+  id: string;
+  icon: LucideIcon;
+  short: string;
+  tag: string;
+  title: string;
+  lead: string;
+  points: string[];
+  links: ViewLink[];
+};
+
+type ViewModel = { title: string; subtitle: string; tracks: ViewTrack[] };
+
+export const TRACK_ICONS: Record<PrepTrackIcon, LucideIcon> = {
+  gavel: Gavel,
+  scale: Scale,
+  landmark: Landmark,
+  "book-open": BookOpen,
+  "graduation-cap": GraduationCap,
+  briefcase: Briefcase,
+  "file-text": FileText,
+  "shield-check": ShieldCheck,
+};
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
+/** Today's two built-in tracks. They show until an admin saves a version, so nothing changes on screen before then. */
+const BUILT_IN: {
+  id: string;
+  icon: LucideIcon;
+  short: keyof Copy;
+  tag: keyof Copy;
+  title: keyof Copy;
+  lead: keyof Copy;
+  points: (keyof Copy)[];
+}[] = [
+  {
+    id: "Bjs",
+    icon: Gavel,
+    short: "trackBjsShort",
+    tag: "trackBjsTag",
+    title: "trackBjsTitle",
+    lead: "trackBjsLead",
+    points: ["trackBjs1", "trackBjs2", "trackBjs3", "trackBjs4", "trackBjs5"],
+  },
+  {
+    id: "Bar",
+    icon: Scale,
+    short: "trackBarShort",
+    tag: "trackBarTag",
+    title: "trackBarTitle",
+    lead: "trackBarLead",
+    points: ["trackBar1", "trackBar2", "trackBar3", "trackBar4", "trackBar5"],
+  },
+];
+
+function builtInModel(copy: Copy): ViewModel {
+  const links: ViewLink[] = [
+    { href: "/exams", label: copy.trackExamsLink },
+    ...(coursesEnabled ? [{ href: "/courses", label: copy.trackCoursesLink }] : []),
+    { href: "/packages", label: copy.trackPackagesLink },
+  ];
+  return {
+    title: copy.tracksTitle,
+    subtitle: copy.tracksSubtitle,
+    tracks: BUILT_IN.map((track) => ({
+      id: track.id,
+      icon: track.icon,
+      short: copy[track.short],
+      tag: copy[track.tag],
+      title: copy[track.title],
+      lead: copy[track.lead],
+      points: track.points.map((key) => copy[key]),
+      links,
+    })),
+  };
+}
+
+/** The links a saved track shows. A course link is left out while the courses switch is off. */
+function linksFor(track: PrepTrack, copy: Copy): ViewLink[] {
+  const links: ViewLink[] = [];
+  if (track.examLink.show) {
+    const id = track.examLink.categoryId;
+    const href = id ? (track.examLink.type === "WRITTEN" ? `/written/c/${id}` : `/mcq/c/${id}`) : "/exams";
+    links.push({ href, label: copy.trackExamsLink });
+  }
+  if (track.courseLink.show && coursesEnabled) {
+    links.push({
+      href: track.courseLink.categoryId ? coursesCategoryHref(track.courseLink.categoryId) : "/courses",
+      label: copy.trackCoursesLink,
+    });
+  }
+  if (track.packagesLink.show) {
+    links.push({ href: "/packages", label: copy.trackPackagesLink });
+  }
+  return links;
+}
+
+function savedModel(data: PrepTracks, locale: Locale, copy: Copy): ViewModel {
+  const pick = (en: string, bn: string) => (locale === "bn" ? bn : en);
+  const pickList = (en: string[], bn: string[]) => (locale === "bn" ? bn : en);
+  return {
+    title: pick(data.titleEn, data.titleBn),
+    subtitle: pick(data.subtitleEn, data.subtitleBn),
+    tracks: data.tracks.map((track) => ({
+      id: track.id,
+      icon: TRACK_ICONS[track.icon] ?? Gavel,
+      short: pick(track.shortEn, track.shortBn),
+      tag: pick(track.tagEn, track.tagBn),
+      title: pick(track.titleEn, track.titleBn),
+      lead: pick(track.leadEn, track.leadBn),
+      points: pickList(track.bulletsEn, track.bulletsBn),
+      links: linksFor(track, copy),
+    })),
+  };
+}
+
 /**
- * One of the two choices on the left: the exam's icon, its short name, and what it leads to. The chosen one is navy with a gold
+ * One of the choices on the left: the exam's icon, its short name, and what it leads to. The chosen one is navy with a gold
  * edge and its arrow turned; the other lifts and takes a gold border on hover.
  */
 function TrackTab({
   track,
-  icon: Icon,
   selected,
   onSelect,
   onKeyDown,
   tabRef,
 }: {
-  track: TrackKey;
-  icon: LucideIcon;
+  track: ViewTrack;
   selected: boolean;
   onSelect: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
   tabRef: (node: HTMLButtonElement | null) => void;
 }) {
-  const { t } = useLocale();
+  const Icon = track.icon;
   return (
     <button
       ref={tabRef}
       type="button"
       role="tab"
-      id={`landing-track-tab-${track}`}
+      id={`landing-track-tab-${track.id}`}
       aria-selected={selected}
       aria-controls="landing-track-panel"
       tabIndex={selected ? 0 : -1}
@@ -73,8 +201,8 @@ function TrackTab({
         <Icon className="size-6" />
       </span>
       <span className="grid min-w-0 flex-1">
-        <span className="font-display text-lg font-extrabold leading-tight">{t(`landing.track${track}Short`)}</span>
-        <span className={cn("text-meta", selected ? "text-on-band/75" : "text-muted")}>{t(`landing.track${track}Tag`)}</span>
+        <span className="font-display text-lg font-extrabold leading-tight">{track.short}</span>
+        <span className={cn("text-meta", selected ? "text-on-band/75" : "text-muted")}>{track.tag}</span>
       </span>
       <ArrowUpRight
         aria-hidden="true"
@@ -88,17 +216,16 @@ function TrackTab({
 }
 
 /**
- * The chosen exam in full: a large faint icon in the corner, the full name, who it is for, five points that rise in one after
- * another each time the choice changes, and the two ways into its exams.
+ * The chosen track in full: a large faint icon in the corner, the full name, who it is for, its points that rise in one after
+ * another each time the choice changes, and the ways into its exams.
  */
-function TrackPanel({ track, icon: Icon }: { track: TrackKey; icon: LucideIcon }) {
-  const { t } = useLocale();
-  const points = [1, 2, 3, 4, 5].map((n) => t(`landing.track${track}${n}`));
+function TrackPanel({ track }: { track: ViewTrack }) {
+  const Icon = track.icon;
   return (
     <div
       role="tabpanel"
       id="landing-track-panel"
-      aria-labelledby={`landing-track-tab-${track}`}
+      aria-labelledby={`landing-track-tab-${track.id}`}
       className="relative h-full overflow-hidden rounded-card border border-border bg-card p-6 md:p-8"
     >
       {/* A soft gold light and the exam's icon, large and faint, in the top corner. Decorative. */}
@@ -109,15 +236,13 @@ function TrackPanel({ track, icon: Icon }: { track: TrackKey; icon: LucideIcon }
       <Icon aria-hidden="true" className="pointer-events-none absolute -end-6 -top-6 size-44 rotate-12 text-accent/10" strokeWidth={1.25} />
 
       {/* Keyed by the track, so the content plays its entrance again when the choice changes. */}
-      <div key={track} className="relative">
-        <h3 className="font-display text-[20px] font-extrabold leading-snug fx:animate-rise-in md:text-[22px]">
-          {t(`landing.track${track}Title`)}
-        </h3>
-        <p className="mt-1.5 max-w-xl text-body text-muted fx:animate-rise-in">{t(`landing.track${track}Lead`)}</p>
+      <div key={track.id} className="relative">
+        <h3 className="font-display text-[20px] font-extrabold leading-snug fx:animate-rise-in md:text-[22px]">{track.title}</h3>
+        <p className="mt-1.5 max-w-xl text-body text-muted fx:animate-rise-in">{track.lead}</p>
         <ul className="mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-          {points.map((point, index) => (
+          {track.points.map((point, index) => (
             <li
-              key={point}
+              key={`${track.id}-${index}`}
               className="flex gap-3 text-body fx:animate-rise-in"
               style={{ animationDelay: `${80 + index * 60}ms` }}
             >
@@ -130,13 +255,9 @@ function TrackPanel({ track, icon: Icon }: { track: TrackKey; icon: LucideIcon }
         </ul>
         {/* The way in: the exams first (solid), then the courses and the packages. Courses only while the courses switch is on. */}
         <div className="mt-7 flex flex-wrap gap-3">
-          {[
-            { href: "/exams", label: t("landing.trackExamsLink") },
-            ...(coursesEnabled ? [{ href: "/courses", label: t("landing.trackCoursesLink") }] : []),
-            { href: "/packages", label: t("landing.trackPackagesLink") },
-          ].map((link, index) => (
+          {track.links.map((link, index) => (
             <Link
-              key={link.href}
+              key={`${link.href}-${index}`}
               href={link.href}
               prefetch={false}
               className={cn(
@@ -157,49 +278,58 @@ function TrackPanel({ track, icon: Icon }: { track: TrackKey; icon: LucideIcon }
 }
 
 /**
- * "What are you preparing for?": the two exams as a chooser. The choices sit on the left (stacked above the panel on phones), the
- * chosen exam in full on the right. Tabs follow the ARIA tabs pattern: arrow keys move between them, Home and End jump to the ends.
+ * "What are you preparing for?": the choices as a chooser. The choices sit on the left (stacked above the panel on phones), the
+ * chosen one in full on the right. Tabs follow the ARIA tabs pattern: arrow keys move between them, Home and End jump to the ends.
+ * The text comes from the saved section, or from the built-in text while none is saved. The staff editor's preview uses it too.
  */
-export function Tracks() {
-  const { t } = useLocale();
-  const [chosen, setChosen] = useState<TrackKey>("Bjs");
-  const tabs = useRef<Record<TrackKey, HTMLButtonElement | null>>({ Bjs: null, Bar: null });
-  const current = TRACKS.find((track) => track.key === chosen) ?? TRACKS[0];
+export function PrepTracksView({ data, locale }: { data: PrepTracks | null; locale: Locale }) {
+  const copy = locale === "bn" ? bnLanding : enLanding;
+  const view = data && data.tracks.length > 0 ? savedModel(data, locale, copy) : builtInModel(copy);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const current = view.tracks.find((track) => track.id === chosen) ?? view.tracks[0];
 
   const move = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const index = TRACKS.findIndex((track) => track.key === chosen);
+    const index = view.tracks.findIndex((track) => track.id === current.id);
+    const count = view.tracks.length;
     let next = index;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % TRACKS.length;
-    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + TRACKS.length) % TRACKS.length;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % count;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + count) % count;
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = TRACKS.length - 1;
+    else if (event.key === "End") next = count - 1;
     else return;
     event.preventDefault();
-    const key = TRACKS[next].key;
-    setChosen(key);
-    tabs.current[key]?.focus();
+    const id = view.tracks[next].id;
+    setChosen(id);
+    tabs.current[id]?.focus();
   };
 
   return (
-    <Section id="landing-tracks" title={t("landing.tracksTitle")} subtitle={t("landing.tracksSubtitle")}>
+    <Section id="landing-tracks" title={view.title} subtitle={view.subtitle}>
       <div className="grid gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] md:gap-6">
-        <div role="tablist" aria-label={t("landing.tracksLabel")} aria-orientation="vertical" className="grid content-start gap-3">
-          {TRACKS.map((track) => (
+        <div role="tablist" aria-label={copy.tracksLabel} aria-orientation="vertical" className="grid content-start gap-3">
+          {view.tracks.map((track) => (
             <TrackTab
-              key={track.key}
-              track={track.key}
-              icon={track.icon}
-              selected={track.key === chosen}
-              onSelect={() => setChosen(track.key)}
+              key={track.id}
+              track={track}
+              selected={track.id === current.id}
+              onSelect={() => setChosen(track.id)}
               onKeyDown={move}
               tabRef={(node) => {
-                tabs.current[track.key] = node;
+                tabs.current[track.id] = node;
               }}
             />
           ))}
         </div>
-        <TrackPanel track={current.key} icon={current.icon} />
+        <TrackPanel track={current} />
       </div>
     </Section>
   );
+}
+
+/** The homepage section: the saved text, or the built-in text while none is saved or it is still loading. */
+export function Tracks() {
+  const { locale } = useLocale();
+  const prepTracks = usePrepTracks();
+  return <PrepTracksView data={prepTracks.data ?? null} locale={locale} />;
 }

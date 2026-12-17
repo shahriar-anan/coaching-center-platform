@@ -108,6 +108,7 @@ const common = {
     retakeRequests: "Retake requests",
     systemStatus: "System status",
     homepageVideo: "Homepage video",
+    prepTracks: "Preparation Tracks",
     orders: "Pending orders",
     dashboard: "Dashboard",
     categories: "Exam categories",

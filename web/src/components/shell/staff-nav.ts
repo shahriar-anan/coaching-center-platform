@@ -14,6 +14,7 @@ import {
   HandCoins,
   Landmark,
   LayoutDashboard,
+  ListChecks,
   Megaphone,
   MessageSquareQuote,
   Newspaper,
@@ -70,6 +71,7 @@ export type StaffNavKey =
   | "retakeRequests"
   | "systemStatus"
   | "homepageVideo"
+  | "prepTracks"
   | "staffPay"
   | "myPay"
   | "admissions"
@@ -444,6 +446,13 @@ export const STAFF_NAV: StaffNavItem[] = [
     href: "/staff/homepage-video",
     access: { MASTER_ADMIN: "full" },
     icon: Clapperboard,
+  },
+  {
+    key: "prepTracks",
+    group: "website",
+    href: "/staff/prep-tracks",
+    access: { MASTER_ADMIN: "full" },
+    icon: ListChecks,
   },
   {
     key: "myPay",
