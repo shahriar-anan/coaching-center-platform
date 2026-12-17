@@ -35,19 +35,20 @@ import { youtubeThumb } from "@/components/content/blog/blog-links";
 
 const LIST = "/staff/blog";
 
-type Form = { language: BlogLanguage; title: string; summary: string; body: string; youtubeUrl: string };
+type Form = { language: BlogLanguage; title: string; summary: string; writerName: string; body: string; youtubeUrl: string };
 
 function formOf(post: StaffBlogPost): Form {
   return {
     language: post.language,
     title: post.title,
     summary: post.summary ?? "",
+    writerName: post.writerName ?? "",
     body: post.body ?? "",
     youtubeUrl: post.youtubeId ? `https://www.youtube.com/watch?v=${post.youtubeId}` : "",
   };
 }
 
-const EMPTY: Form = { language: "BN", title: "", summary: "", body: "", youtubeUrl: "" };
+const EMPTY: Form = { language: "BN", title: "", summary: "", writerName: "", body: "", youtubeUrl: "" };
 
 /** The editor for a new post (`?kind=`) or an existing one (`id`). An article has a main content and a cover; a video has a link. */
 export function BlogStaffEditor({ id, kindParam }: { id?: string; kindParam?: string }) {
@@ -88,6 +89,7 @@ function Editor({ current, kind }: { current?: StaffBlogPost; kind: BlogKind }) 
       language: form.language,
       title: form.title.trim(),
       summary: form.summary.trim() || null,
+      writerName: isArticle ? form.writerName.trim() || null : null,
       body: isArticle ? form.body : null,
       youtubeUrl: isArticle ? null : form.youtubeUrl.trim() || null,
     };
@@ -227,6 +229,12 @@ function Editor({ current, kind }: { current?: StaffBlogPost; kind: BlogKind }) 
           <Field label={t("blog.staff.fieldSummary")} hint={t("blog.staff.optional")}>
             <Textarea value={form.summary} onChange={(event) => set({ summary: event.target.value })} rows={2} maxLength={600} />
           </Field>
+
+          {isArticle ? (
+            <Field label={t("blog.staff.fieldWriter")}>
+              <TextInput value={form.writerName} onChange={(event) => set({ writerName: event.target.value })} maxLength={120} />
+            </Field>
+          ) : null}
 
           {isArticle ? (
             <RichTextEditor label={t("blog.staff.fieldBody")} value={form.body} onChange={(body) => set({ body })} />

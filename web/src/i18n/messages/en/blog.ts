@@ -2,7 +2,7 @@ import type bn from "../bn/blog";
 
 /** The blog (docs/ui-overhaul/blog-materials-plan.md, section 3): the public pages, the sharing menu, and the staff pages. */
 const blog: typeof bn = {
-  title: "Blog",
+  title: "Blog & Case Study",
   headline: "Law, explained plainly",
   purpose:
     "Clear explanations of legal topics, the courts and the legal profession, and notes for BJS and Bar Council candidates. Written articles and videos from the SYMAM LAW team.",
@@ -26,6 +26,8 @@ const blog: typeof bn = {
   article: "Article",
   video: "Video",
   readMinutes: "{n} min read",
+  views: "{count} views",
+  byWriter: "By {name}",
   like: "Like",
   liked: "Liked",
   likeCount: "{n} likes",
@@ -100,7 +102,7 @@ const blog: typeof bn = {
     colComments: "Comments",
   },
   staff: {
-    title: "Blog",
+    title: "Blog & Case Study",
     lead: "Write articles and add YouTube videos. A draft stays hidden until it is published.",
     newArticle: "New article",
     newVideo: "New video",
@@ -122,6 +124,7 @@ const blog: typeof bn = {
     languageHelp: "Each post is written in one language, and readers see that language's mark on it.",
     fieldTitle: "Title",
     fieldSummary: "Short description",
+    fieldWriter: "Writer Name (Optional)",
     fieldBody: "Main content",
     fieldCover: "Cover picture",
     coverHelp: "JPEG, PNG or WebP, up to 8 MB.",

@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Heart } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber } from "@/lib/format";
-import { useBlogLike, type BlogCard } from "@/lib/api/content/blog";
+import { shownCount, useBlogLike, type BlogCard } from "@/lib/api/content/blog";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/components/ui/cn";
 
 /**
  * The like button: a heart and the count. Anyone may like (a visitor's like is kept per browser). Pressing it again takes the like
- * back. The count shown is the server's answer, so it is never guessed.
+ * back. The count is the server's real answer plus the display offset (`shownCount`); the stored number never changes.
  */
 export function LikeButton({ card }: { card: Pick<BlogCard, "id" | "liked" | "likeCount"> }) {
   const { t, locale } = useLocale();
@@ -42,7 +42,7 @@ export function LikeButton({ card }: { card: Pick<BlogCard, "id" | "liked" | "li
     >
       <Heart aria-hidden="true" className={cn("size-4", shown.liked && "fill-accent text-accent")} />
       <span>{shown.liked ? t("blog.liked") : t("blog.like")}</span>
-      <span className="tabular-nums text-muted">{formatNumber(shown.likeCount, locale)}</span>
+      <span className="tabular-nums text-muted">{formatNumber(shownCount(shown.likeCount), locale)}</span>
     </button>
   );
 }

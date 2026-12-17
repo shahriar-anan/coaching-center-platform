@@ -2,7 +2,7 @@ import type { MessageTree } from "../types";
 
 /** The blog (docs/ui-overhaul/blog-materials-plan.md, section 3): the public pages, the sharing menu, and the staff pages. */
 const blog = {
-  title: "ব্লগ",
+  title: "ব্লগ ও কেস স্টাডি",
   headline: "আইন, সহজ ভাষায়",
   purpose:
     "আইনের বিভিন্ন বিষয়, আদালত ও আইন পেশা নিয়ে সহজ ব্যাখ্যা, আর বিজেএস ও বার কাউন্সিল পরীক্ষার্থীদের জন্য নোট। সিম্যাম ল-এর টিমের লেখা ও ভিডিও।",
@@ -26,6 +26,8 @@ const blog = {
   article: "লেখা",
   video: "ভিডিও",
   readMinutes: "পড়তে {n} মিনিট",
+  views: "{count} বার দেখা হয়েছে",
+  byWriter: "লেখক: {name}",
   like: "পছন্দ",
   liked: "পছন্দ করেছেন",
   likeCount: "{n} জন পছন্দ করেছেন",
@@ -100,7 +102,7 @@ const blog = {
     colComments: "মন্তব্য",
   },
   staff: {
-    title: "ব্লগ",
+    title: "ব্লগ ও কেস স্টাডি",
     lead: "লেখা লিখুন ও ইউটিউব ভিডিও যোগ করুন। খসড়া প্রকাশ না হওয়া পর্যন্ত সাইটে দেখা যাবে না।",
     newArticle: "নতুন লেখা",
     newVideo: "নতুন ভিডিও",
@@ -122,6 +124,7 @@ const blog = {
     languageHelp: "প্রতিটি পোস্ট এক ভাষায় লেখা হয়। পাঠক সেই ভাষার চিহ্ন দেখবেন।",
     fieldTitle: "শিরোনাম",
     fieldSummary: "সংক্ষিপ্ত বিবরণ",
+    fieldWriter: "লেখকের নাম (ঐচ্ছিক)",
     fieldBody: "মূল লেখা",
     fieldCover: "কভার ছবি",
     coverHelp: "JPEG, PNG বা WebP, সর্বোচ্চ ৮ মেগাবাইট।",

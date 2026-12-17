@@ -1,11 +1,12 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, Play } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { apiUrl } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
-import { usePublicBlog, usePublicBlogPost, type BlogCard } from "@/lib/api/content/blog";
+import { useCountView, usePublicBlog, usePublicBlogPost, type BlogCard } from "@/lib/api/content/blog";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,13 +16,25 @@ import { isNotFoundError } from "@/lib/api/errors";
 import { LikeButton } from "@/components/content/blog/like-button";
 import { ShareMenu } from "@/components/content/blog/share-menu";
 import { BlogComments } from "@/components/content/blog/blog-comments";
-import { ArticleCard } from "@/components/content/blog/post-cards";
+import { ArticleCard, ViewsMark } from "@/components/content/blog/post-cards";
 import { postDate, youtubeThumb } from "@/components/content/blog/blog-links";
 
-/** One post. An article shows its cover, its main content and the buttons; a video, which has no page of its own in the list, shows its thumbnail and a button to YouTube. */
+/**
+ * One post. An article shows its cover and its main content; a video shows its thumbnail and a Play button that opens YouTube in a
+ * new tab. Every open of this page counts one view, for both kinds.
+ */
 export function BlogPostPage({ id }: { id: string }) {
   const { t, locale } = useLocale();
   const post = usePublicBlogPost(id);
+  const { mutate: countView } = useCountView(id);
+
+  // One view per open. The ref remembers the post already counted, so React's double mount in development counts once.
+  const counted = useRef<string | null>(null);
+  useEffect(() => {
+    if (counted.current === id) return;
+    counted.current = id;
+    countView();
+  }, [id, countView]);
 
   if (post.isPending) return <Skeleton variant="card" count={2} />;
   if (post.isError) {
@@ -46,7 +59,9 @@ export function BlogPostPage({ id }: { id: string }) {
           <Pill tone="accent">{isVideo ? t("blog.video") : t("blog.article")}</Pill>
           {card.pinned ? <Pill tone="muted">{t("blog.pinned")}</Pill> : null}
           <span>{postDate(card.publishedAt, locale)}</span>
+          {card.writerName ? <span>{t("blog.byWriter", { name: card.writerName })}</span> : null}
           {card.readMinutes ? <span>{t("blog.readMinutes", { n: formatNumber(card.readMinutes, locale) })}</span> : null}
+          <ViewsMark viewCount={card.viewCount} />
           <span>{card.language === "BN" ? t("blog.languageBn") : t("blog.languageEn")}</span>
         </div>
         <h1 className="mt-3 font-display text-[28px] font-extrabold leading-tight tracking-[-0.01em] text-text md:text-[38px]">{card.title}</h1>
@@ -70,7 +85,7 @@ export function BlogPostPage({ id }: { id: string }) {
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
         <LikeButton card={card} />
-        <ShareMenu kind={card.kind} id={card.id} title={card.title} youtubeId={card.youtubeId} />
+        <ShareMenu id={card.id} title={card.title} />
       </div>
 
       <BlogComments postId={card.id} />
@@ -80,14 +95,18 @@ export function BlogPostPage({ id }: { id: string }) {
   );
 }
 
-/** The video's thumbnail with a button to open it on YouTube. The player is YouTube's own page. */
+/**
+ * The video's thumbnail with Play. Play opens the video on YouTube in a new tab, and counts a view first. The player is YouTube's own
+ * page.
+ */
 function VideoPanel({ card }: { card: BlogCard }) {
   const { t } = useLocale();
+  const { mutate: countView } = useCountView(card.id);
   if (!card.youtubeId) return null;
   const href = `https://www.youtube.com/watch?v=${card.youtubeId}`;
   return (
     <div className="mt-8">
-      <a href={href} target="_blank" rel="noopener noreferrer" className="group relative block aspect-video w-full overflow-hidden rounded-card border border-border bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => countView()} className="group relative block aspect-video w-full overflow-hidden rounded-card border border-border bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail */}
         <img src={youtubeThumb(card.youtubeId)} alt={card.title} className="absolute inset-0 size-full object-cover" />
         <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
@@ -96,7 +115,7 @@ function VideoPanel({ card }: { card: BlogCard }) {
           </span>
         </span>
       </a>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-text-accent hover:underline">
+      <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => countView()} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-text-accent hover:underline">
         {t("blog.watchOnYoutube")}
       </a>
     </div>
