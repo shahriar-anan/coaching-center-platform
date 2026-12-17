@@ -2,48 +2,84 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Bell, CalendarDays, CircleUserRound, ClipboardList, GraduationCap, Home, LayoutDashboard, Star, Trophy, type LucideIcon } from "lucide-react";
+import { BookOpen, Bell, CalendarDays, CircleUserRound, ClipboardList, FileText, GraduationCap, Home, LayoutDashboard, Newspaper, PenLine, ShoppingBag, Star, Trophy, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { Logo } from "@/components/shell/logo";
 import { cn } from "@/components/ui/cn";
 import { useUnreadCount } from "@/lib/api/exam/notices";
 import { formatNumber } from "@/lib/format";
-import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
+import { coursesEnabled, offlineAdmissionEnabled, shopEnabled } from "@/lib/config";
 
-type StudentNavKey = "dashboard" | "myBatches" | "home" | "myExams" | "results" | "routine" | "notices" | "favourites" | "account" | "courses" | "myCourses";
+type StudentNavKey =
+  | "dashboard"
+  | "myBatches"
+  | "home"
+  | "myExams"
+  | "results"
+  | "routine"
+  | "notices"
+  | "favourites"
+  | "account"
+  | "courses"
+  | "myCourses"
+  | "noticeBoard"
+  | "blog"
+  | "materials"
+  | "bookstore";
 // `match` is the path that marks the item current, for a link that carries a query.
 type StudentNavItem = { href: string; key: StudentNavKey; icon: LucideIcon; match?: string };
-type StudentNavGroup = "study" | "personal";
+type StudentNavGroup = "overview" | "exams" | "courses" | "offline" | "site" | "account";
 
 /**
- * The student's pages, grouped as the staff sidebar groups its own. Every item links to a live page; exam pages
- * (the paper, the detail pages, MCQ and Written) are reached from Home and My exams, so they are not listed here.
+ * The student's pages, in groups. Every item links to a live page; exam pages (the paper, the detail pages, MCQ and Written)
+ * are reached from Home and My exams, so they are not listed here. A group whose items are all switched off is not shown.
  */
 const GROUPS: { group: StudentNavGroup; items: StudentNavItem[] }[] = [
   {
-    group: "study",
+    group: "overview",
     items: [
       // 16 Nov: Dashboard is the student's own page (login lands there); Home is the site's landing page.
       { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
-      // 17 Nov: the student's offline batches, while offline admission is on.
-      ...(offlineAdmissionEnabled
-        ? [{ href: "/offline-activities?tab=mine", key: "myBatches", icon: GraduationCap, match: "/offline-activities" } satisfies StudentNavItem]
-        : []),
       { href: "/", key: "home", icon: Home },
-      // Stage U: the courses, while the courses switch is on.
-      ...(coursesEnabled
-        ? [
-            { href: "/courses", key: "courses", icon: BookOpen, match: "/courses" } satisfies StudentNavItem,
-            { href: "/my-courses", key: "myCourses", icon: GraduationCap } satisfies StudentNavItem,
-          ]
-        : []),
+    ],
+  },
+  {
+    group: "exams",
+    items: [
       { href: "/my-modules", key: "myExams", icon: ClipboardList },
       { href: "/results", key: "results", icon: Trophy },
       { href: "/routine", key: "routine", icon: CalendarDays },
     ],
   },
   {
-    group: "personal",
+    // Stage U: the courses, while the courses switch is on.
+    group: "courses",
+    items: coursesEnabled
+      ? [
+          { href: "/courses", key: "courses", icon: BookOpen, match: "/courses" },
+          { href: "/my-courses", key: "myCourses", icon: GraduationCap },
+        ]
+      : [],
+  },
+  {
+    // 17 Nov: the student's offline batches, while offline admission is on.
+    group: "offline",
+    items: offlineAdmissionEnabled
+      ? [{ href: "/offline-activities?tab=mine", key: "myBatches", icon: GraduationCap, match: "/offline-activities" }]
+      : [],
+  },
+  {
+    group: "site",
+    items: [
+      { href: "/notice-board", key: "noticeBoard", icon: Newspaper },
+      { href: "/blog", key: "blog", icon: PenLine },
+      { href: "/materials", key: "materials", icon: FileText },
+      // The bookstore, while the shop switch is on.
+      ...(shopEnabled ? [{ href: "/books", key: "bookstore", icon: ShoppingBag } satisfies StudentNavItem] : []),
+    ],
+  },
+  {
+    group: "account",
     items: [
       { href: "/notices", key: "notices", icon: Bell },
       { href: "/wishlist", key: "favourites", icon: Star },
@@ -113,7 +149,7 @@ export function StudentNavList({ collapsed = false, onNavigate }: { collapsed?: 
   };
   return (
     <div className="grid gap-4">
-      {GROUPS.map(({ group, items }) => (
+      {GROUPS.filter(({ items }) => items.length > 0).map(({ group, items }) => (
         <section key={group} aria-labelledby={`student-nav-${group}${idSuffix}`} className="grid gap-1">
           <h2
             id={`student-nav-${group}${idSuffix}`}
