@@ -67,11 +67,7 @@ const DEVELOPER_URL = "https://www.linkedin.com/in/shahriar-anan-a358562a3/";
  * theme's navy band, the payment logos on white chips, then the social icons, copyright and credit. Every page has it except
  * the exam sitting page; the shell decides that from the route.
  */
-/**
- * `tabBarInset` leaves room under the navy band for the student's phone tab bar, which is fixed to the bottom edge. The bar
- * stays on screen, so the footer's last links are padded clear of it rather than the bar hiding while the footer shows.
- */
-export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = {}) {
+export function SiteFooter() {
   const { t } = useLocale();
   const legalLinks = [
     { href: "/terms", label: t("common.footer.terms") },
@@ -81,7 +77,7 @@ export function SiteFooter({ tabBarInset = false }: { tabBarInset?: boolean } = 
   const companyLinks = [...legalLinks, { href: "/about", label: t("common.footer.about") }];
 
   return (
-    <footer className={cn("text-on-band", tabBarInset && "pb-[var(--tabbar-h,0px)] lg:pb-0")}>
+    <footer className="text-on-band">
       <div className="bg-band">
         {/* Phones: one centred column, each block 320 px wide. 768–1023 px: three columns without the logo. From 1024 px: the
             logo and the three blocks in four columns, as on the old site. */}
