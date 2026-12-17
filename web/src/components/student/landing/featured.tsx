@@ -54,7 +54,7 @@ export function Featured() {
   const kind: Kind = both ? chosen : courseCards.length > 0 && examCards.length === 0 && !isPending ? "course" : "exam";
   const subtitle = t(kind === "course" ? "landing.packagesSubtitleCourse" : "landing.packagesSubtitle");
   const action = (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
       {both ? <KindSwitch value={kind} onChange={setChosen} /> : null}
       <Link href={kind === "course" ? "/packages?kind=course" : "/packages"} className={SEE_ALL_LINK}>
         {t("landing.seeAll")}
@@ -64,7 +64,7 @@ export function Featured() {
 
   if (isPending) {
     return (
-      <Section id="landing-packages" title={title} subtitle={subtitle} action={action}>
+      <Section id="landing-packages" title={title} subtitle={subtitle} action={action} tone="surface" align="center">
         <Skeleton variant="card" count={2} />
       </Section>
     );
@@ -73,7 +73,7 @@ export function Featured() {
 
   if (kind === "course") {
     return (
-      <Section id="landing-packages" title={title} subtitle={subtitle} action={action}>
+      <Section id="landing-packages" title={title} subtitle={subtitle} action={action} tone="surface" align="center">
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {courseCards.map((pack) => (
             <li key={pack.id} className="min-w-0">
@@ -88,7 +88,7 @@ export function Featured() {
 
   // One column on phones, two from 640 px, four from 1024 px; the cards start at the left edge, under the heading.
   return (
-    <Section id="landing-packages" title={title} subtitle={subtitle} action={action}>
+    <Section id="landing-packages" title={title} subtitle={subtitle} action={action} tone="surface" align="center">
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {
           const type = card.mcq && card.mcq > 0 ? "MCQ" : "WRITTEN";

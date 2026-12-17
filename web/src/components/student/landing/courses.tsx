@@ -104,7 +104,7 @@ export function LandingCourses() {
   const title = t("landing.coursesTitle");
   const subtitle = t("landing.coursesSubtitle");
   const action = (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
       <ViewSwitch value={view} onChange={setView} />
       <Link href="/courses" className={SEE_ALL_LINK}>
         {t("landing.seeAll")}
@@ -114,7 +114,7 @@ export function LandingCourses() {
 
   if (courses.isPending || (view === "all" && categories.isPending)) {
     return (
-      <Section id="landing-courses" title={title} subtitle={subtitle} action={action} tone="surface">
+      <Section id="landing-courses" title={title} subtitle={subtitle} action={action} align="center">
         <Skeleton variant="card" count={2} />
       </Section>
     );
@@ -172,7 +172,7 @@ export function LandingCourses() {
   }
 
   return (
-    <Section id="landing-courses" title={title} subtitle={subtitle} action={action} tone="surface">
+    <Section id="landing-courses" title={title} subtitle={subtitle} action={action} align="center">
       {body}
     </Section>
   );

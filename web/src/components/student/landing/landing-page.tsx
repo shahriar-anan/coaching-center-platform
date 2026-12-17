@@ -1,4 +1,3 @@
-import { Closing } from "@/components/student/landing/closing";
 import { Contact } from "@/components/student/landing/contact";
 import { LandingCourses } from "@/components/student/landing/courses";
 import { BookstoreHomeRow } from "@/components/shop/store/home-row";
@@ -15,9 +14,9 @@ import { Upcoming } from "@/components/student/landing/upcoming";
 
 /**
  * The home page for a visitor who is not a signed-in student. The shell draws it full width (see StudentShell). The navy hero and
- * its figures come first, then the two exams the school prepares for, the exam categories, packages, courses, offline admission (a navy band), the next live exams,
- * how to start, reviews, help and the closing band. Each data section hides itself when it has no data (courses also hide when the
- * courses switch is off).
+ * its figures come first, then the two exams the school prepares for, the exam categories, the courses, the packages, offline
+ * admission (a navy band), the next live exams, how to start, reviews and help. Each data section hides itself when it has no data
+ * (courses also hide when the courses switch is off).
  */
 export function LandingPage({ viewer = "visitor" }: { viewer?: HeroViewer }) {
   return (
@@ -26,15 +25,14 @@ export function LandingPage({ viewer = "visitor" }: { viewer?: HeroViewer }) {
       <Numbers />
       <Tracks />
       <ExamCategories />
-      <Featured />
       <LandingCourses />
+      <Featured />
       {shopEnabled ? <BookstoreHomeRow /> : null}
       <OfflineAdmission />
       <Upcoming />
       <Steps />
       <Reviews />
       <Contact />
-      <Closing />
     </div>
   );
 }
