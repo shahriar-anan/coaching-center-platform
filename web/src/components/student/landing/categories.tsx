@@ -133,7 +133,7 @@ export function ExamCategories() {
   // Wait for the other type too when the chosen one is empty, so the section does not flash the empty line before it hides.
   if (chosen.isPending || (cards.length === 0 && other.isPending)) {
     return (
-      <Section id="landing-exams" title={title} subtitle={subtitle} tone="surface" action={<TypeSwitch value={type} onChange={setType} />}>
+      <Section id="landing-exams" title={title} subtitle={subtitle} tone="surface" align="center" action={<TypeSwitch value={type} onChange={setType} />}>
         <Skeleton variant="card" count={2} />
       </Section>
     );
@@ -141,7 +141,7 @@ export function ExamCategories() {
   if (cards.length === 0 && categoryCards(other.data ?? [], otherType).length === 0) return null;
 
   return (
-    <Section id="landing-exams" title={title} subtitle={subtitle} tone="surface" action={<TypeSwitch value={type} onChange={setType} />}>
+    <Section id="landing-exams" title={title} subtitle={subtitle} tone="surface" align="center" action={<TypeSwitch value={type} onChange={setType} />}>
       {cards.length === 0 ? (
         <p className="text-body text-muted">
           {t("landing.categoriesEmpty", { type: t(landingTypeKey(type)) })}
