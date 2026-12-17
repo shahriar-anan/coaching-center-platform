@@ -158,7 +158,7 @@ public class PrepTracksService {
 		if (link == null || !link.show()) {
 			return new CourseLink(false, null);
 		}
-		return new CourseLink(true, categoryId(link.categoryId(), at + ".categoryId", "course_categories"));
+		return new CourseLink(true, categoryId(link.categoryId(), at + ".categoryId", "lms_categories"));
 	}
 
 	/** A category id that must exist and not be deleted, or null when the link goes to all of them. */
