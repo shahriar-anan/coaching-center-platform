@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { Check, X } from "lucide-react";
 import type { SittingQuestion } from "@/lib/api/exam/sitting";
 import type { Locale } from "@/i18n/locale-context";
 
@@ -90,18 +91,21 @@ export const McqQuestion = memo(function McqQuestion({
           const picked = selectedOptionIds.includes(option.id);
           const isCorrect = reviewing && option.correct === true;
           const isWrongChoice = reviewing && picked && option.correct === false;
-          const border = isCorrect
-            ? "border-ok"
+          // The correct option and the student's wrong choice are solid colour with white text, so the row's own
+          // ink does not apply to them. The icons carry the same meaning without colour.
+          const solid = isCorrect || isWrongChoice;
+          const tone = isCorrect
+            ? "border-ok-solid bg-ok-solid text-white"
             : isWrongChoice
-              ? "border-warn"
+              ? "border-danger-solid bg-danger-solid text-white"
               : picked
-                ? "border-accent"
-                : "border-border";
+                ? "border-accent bg-bg text-text"
+                : "border-border bg-bg text-text";
           const letter = letters[position] ?? "";
           return (
             <li
               key={option.id}
-              className={`flex min-h-11 w-full items-center gap-2 rounded-control border-2 bg-bg px-2 py-1 text-text ${border} ${stemFace}`}
+              className={`flex min-h-11 w-full items-center gap-2 rounded-control border-2 px-2 py-1 ${tone} ${stemFace}`}
             >
               <button
                 type="button"
@@ -110,14 +114,24 @@ export const McqQuestion = memo(function McqQuestion({
                 aria-label={`${letter} ${option.text}`}
                 disabled={!editable || locked}
                 onClick={() => onPick(question.id, option.id)}
-                className={`grid size-11 shrink-0 place-items-center border-2 text-meta font-semibold transition-colors disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${multi ? "rounded-sm" : "rounded-full"} ${picked ? "border-accent bg-accent text-on-accent" : "border-border bg-card text-text"}`}
+                className={`grid size-11 shrink-0 place-items-center border-2 text-meta font-semibold transition-colors disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${multi ? "rounded-sm" : "rounded-full"} ${solid ? "border-white bg-transparent text-white" : picked ? "border-accent bg-accent text-on-accent" : "border-border bg-card text-text"}`}
               >
                 <span aria-hidden="true">{letter}</span>
               </button>
               <span className="min-w-0 flex-1 break-words px-1 py-2" style={paperFont}>{option.text}</span>
               {picked && !reviewing ? <span className="shrink-0 pe-2 text-meta font-semibold">{labels.selected}</span> : null}
-              {isCorrect ? <span className="shrink-0 pe-2 text-meta font-semibold text-ok">{labels.correct}</span> : null}
-              {isWrongChoice ? <span className="shrink-0 pe-2 text-meta font-semibold text-warn">{labels.yourAnswer}</span> : null}
+              {isCorrect ? (
+                <span className="flex shrink-0 items-center gap-1 pe-2 text-meta font-semibold text-white">
+                  <Check aria-hidden="true" className="size-4" />
+                  {labels.correct}
+                </span>
+              ) : null}
+              {isWrongChoice ? (
+                <span className="flex shrink-0 items-center gap-1 pe-2 text-meta font-semibold text-white">
+                  <X aria-hidden="true" className="size-4" />
+                  {labels.yourAnswer}
+                </span>
+              ) : null}
             </li>
           );
         })}
