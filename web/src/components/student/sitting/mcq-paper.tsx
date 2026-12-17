@@ -26,7 +26,6 @@ import {
   SAVE_DEBOUNCE_MS,
   answerErrorKey,
   answerPayload,
-  toggleFlag,
   toggleOption,
   writeBackup,
   type Selection,
@@ -90,20 +89,16 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
   const paperLabels = useMemo<PaperLabels>(
     () => ({
       selected: t("sitting.paper.selected"),
-      mark: t("sitting.paper.mark"),
-      marked: t("sitting.paper.marked"),
-      marks: (marks: number) => t("sitting.paper.marks", { marks: formatNumber(marks, paperDigits) }),
       selectAll: t("sitting.paper.selectAll"),
       confirm: t("sitting.paper.confirm"),
       final: t("sitting.paper.final"),
     }),
-    [t, paperDigits],
+    [t],
   );
 
   const [selection, setSelection] = useState<Selection>(() =>
     mergeSelection(serverSelection, null, readBackup(bKey)),
   );
-  const [flagged, setFlagged] = useState<string[]>(() => readBackup(bKey)?.flagged ?? []);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [announcement, setAnnouncement] = useState("");
   const [gridOpen, setGridOpen] = useState(false);
@@ -132,7 +127,6 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
   // --- Autosave: one request in flight, latest selection always wins -------------------------
 
   const selectionRef = useRef(selection);
-  const flaggedRef = useRef(flagged);
   const dirtyRef = useRef(false);
   const attemptRef = useRef(0);
   const closedRef = useRef(false);
@@ -262,7 +256,7 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
       }
       selectionRef.current = next;
       setSelection(next);
-      writeBackup(bKey, { selection: next, flagged: flaggedRef.current, savedAt: Date.now() });
+      writeBackup(bKey, { selection: next, savedAt: Date.now() });
       scheduleSave();
     },
     [bKey, changeable, editable, multiAnswer, scheduleSave],
@@ -295,20 +289,6 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
       }
     },
     [confirmRemote, editable],
-  );
-
-  const flag = useCallback(
-    (questionId: string) => {
-      if (!editable) {
-        return;
-      }
-      const next = toggleFlag(flaggedRef.current, questionId);
-      flaggedRef.current = next;
-      setFlagged(next);
-      // The flag stays on this device only; it never goes to the server.
-      writeBackup(bKey, { selection: selectionRef.current, flagged: next, savedAt: Date.now() });
-    },
-    [bKey, editable],
   );
 
   // --- Deadline and warnings ----------------------------------------------------------------
@@ -350,9 +330,6 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
   const submit = useSubmitExam(exam.id);
   const answeredCount = Object.keys(selection).length;
   const unanswered = questions.length - answeredCount;
-  const flaggedNumbers = questions
-    .map((question, index) => (flagged.includes(question.id) ? index + 1 : null))
-    .filter((value): value is number => value !== null);
 
   const doSubmit = async () => {
     setSubmitError(false);
@@ -430,25 +407,18 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
             <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
               {questions.map((question, index) => {
                 const answered = selection[question.id] !== undefined;
-                const isFlagged = flagged.includes(question.id);
                 return (
                   <button
                     key={question.id}
                     type="button"
                     onClick={() => jumpTo(index + 1)}
-                    aria-label={`${t("sitting.grid.goTo", { number: n(index + 1) })}${answered ? `, ${t("sitting.grid.answered")}` : ""}${isFlagged ? `, ${t("sitting.grid.flagged")}` : ""}`}
+                    aria-label={`${t("sitting.grid.goTo", { number: n(index + 1) })}${answered ? `, ${t("sitting.grid.answered")}` : ""}`}
                     data-answered={answered ? "true" : undefined}
-                    data-flagged={isFlagged ? "true" : undefined}
-                    className={`min-h-11 border tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--paper-ink)] ${paperClass.line} ${
+                    className={`min-h-11 border-[1.5px] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--paper-ink)] ${paperClass.line} ${
                       answered ? `${paperClass.fill} ${paperClass.onFill}` : `${paperClass.paper} ${paperClass.ink}`
-                    } ${isFlagged ? "border-[4px]" : "border-[1.5px]"} ${paperClass.meta}`}
+                    } ${paperClass.meta}`}
                   >
                     {n(index + 1)}
-                    {isFlagged ? (
-                      <span aria-hidden="true" className="ms-0.5">
-                        ⚑
-                      </span>
-                    ) : null}
                   </button>
                 );
               })}
@@ -486,14 +456,12 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
                   selectedOptionIds={selection[question.id] ?? NO_OPTIONS}
                   locked={lockedIds.has(question.id)}
                   confirming={confirmingId === question.id}
-                  flagged={flagged.includes(question.id)}
                   paperLanguage={paperLanguage}
                   editable={editable}
                   labels={paperLabels}
                   questionLabel={t("sitting.paper.question", { number: n(index + 1) })}
                   letters={letters}
                   onPick={pick}
-                  onFlag={flag}
                   onConfirm={changeable ? undefined : confirmAnswer}
                 />
               ))}
@@ -524,7 +492,6 @@ export function McqPaper({ exam, studentId, studentLine, startedAt, deadlineAt, 
         <SubmitDialog
           answered={answeredCount}
           unanswered={Math.max(0, unanswered)}
-          flaggedNumbers={flaggedNumbers.map((value) => n(value)).join(", ")}
           note={changeable ? t("sitting.submit.note") : t("sitting.paper.finalAnswers")}
           busy={submitting}
           failed={submitError}
@@ -593,7 +560,6 @@ function SubmitDialog({
   answered,
   note,
   unanswered,
-  flaggedNumbers,
   busy,
   failed,
   onCancel,
@@ -603,7 +569,6 @@ function SubmitDialog({
 }: {
   answered: number;
   unanswered: number;
-  flaggedNumbers: string;
   note: string;
   busy: boolean;
   failed: boolean;
@@ -642,7 +607,6 @@ function SubmitDialog({
         <p className={`mt-2 ${paperClass.body}`}>
           {t("sitting.submit.counts", { answered: n(answered), unanswered: n(unanswered) })}
         </p>
-        {flaggedNumbers ? <p className={`mt-2 ${paperClass.meta}`}>{t("sitting.submit.flagged", { numbers: flaggedNumbers })}</p> : null}
         <p className={`mt-2 ${paperClass.meta} ${paperClass.muted}`}>{note}</p>
         {failed ? (
           <p role="alert" className={`mt-3 border p-2 font-semibold ${paperClass.line} ${paperClass.ink}`}>

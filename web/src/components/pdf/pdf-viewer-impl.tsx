@@ -50,7 +50,7 @@ export type PdfViewerProps = {
 import { cachedPdf, rememberPdf } from "./pdf-blob-cache";
 import { PdfSkeleton } from "./pdf-skeleton";
 import { PdfWatermark, pageStrip } from "./pdf-watermark";
-import { clampZoom, MIN_ZOOM, ZOOM_STEP } from "./zoom";
+import { clampZoom, ZOOM_STEP } from "./zoom";
 
 export const PDF_WORKER_SRC = "/pdf.worker.min.mjs";
 
@@ -366,8 +366,8 @@ export function PdfViewerImpl({
             aria-label={full ? t("sitting.pdf.exitFullScreen") : t("sitting.pdf.fullScreen")}
             aria-pressed={full}
             onClick={() => {
-              // Full screen opens at 50% so a whole page is in view; leaving it does not change the zoom.
-              if (!full) setZoom(MIN_ZOOM);
+              // Full screen opens at 80%, so the text reads at a comfortable size; leaving it does not change the zoom.
+              if (!full) setZoom(0.8);
               setFull((value) => !value);
             }}
           >

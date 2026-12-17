@@ -33,6 +33,7 @@ const result = {
   },
   written: {
     tabsLabel: "লিখিত উত্তরপত্র",
+    tabQuestion: "প্রশ্নপত্র",
     tabEvaluated: "মূল্যায়িত উত্তরপত্র",
     tabSubmitted: "জমা দেওয়া উত্তরপত্র",
     noMarked: "মূল্যায়িত উত্তরপত্র এখনো পাওয়া যায়নি।",
@@ -44,6 +45,7 @@ const result = {
     viewMarked: "মূল্যায়ন করা খাতা দেখুন",
     hideMarked: "খাতাটি বন্ধ করুন",
     markedScript: "মূল্যায়ন করা খাতা",
+    questionPaper: "প্রশ্নপত্র",
     yourAnswer: "আপনার জমা দেওয়া উত্তরপত্র",
     viewAnswer: "আপনার উত্তরপত্র দেখুন",
     hideAnswer: "উত্তরপত্রটি বন্ধ করুন",

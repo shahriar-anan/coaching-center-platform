@@ -33,6 +33,7 @@ const result = {
   },
   written: {
     tabsLabel: "Written paper",
+    tabQuestion: "Question Paper",
     tabEvaluated: "Evaluated paper",
     tabSubmitted: "Submitted paper",
     noMarked: "The evaluated paper is not available yet.",
@@ -44,6 +45,7 @@ const result = {
     viewMarked: "View marked script",
     hideMarked: "Close the script",
     markedScript: "Marked script",
+    questionPaper: "Question paper",
     yourAnswer: "Your submitted answer",
     viewAnswer: "View your answer",
     hideAnswer: "Close your answer",

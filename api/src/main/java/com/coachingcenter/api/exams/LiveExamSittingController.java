@@ -139,6 +139,16 @@ public class LiveExamSittingController {
 		return privatePdf(PdfResponses.choose(viewCopies, stored, original));
 	}
 
+	/**
+	 * The question paper the student sat, for the result page, once the exam has ended. It is view only: the original is never
+	 * offered for download, and the response is inline and not cached.
+	 */
+	@GetMapping("/api/v1/live-exams/{id}/my-question-pdf")
+	public ResponseEntity<Resource> myQuestionPdf(@PathVariable UUID id) {
+		requireStudent();
+		return privatePdf(PdfResponses.choose(viewCopies, sittings.pastQuestionPdf(id, actorId()), false));
+	}
+
 	/** A PDF only the signed-in reader may see: shown inline, never cached, only framed by our own sites. */
 	private ResponseEntity<Resource> privatePdf(Path pdf) {
 		return PdfResponses.body(PdfResponses.ok(pdf)

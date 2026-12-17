@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { Check, X } from "lucide-react";
 import type { SittingQuestion } from "@/lib/api/exam/sitting";
 import type { Locale } from "@/i18n/locale-context";
 
@@ -19,7 +20,6 @@ export function resolvePaperLanguage(value: "BN" | "EN" | "BOTH" | null | undefi
 
 export type OptionLabels = {
   selected: string;
-  flag: string;
   yourAnswer: string;
   correct: string;
   explanation: string;
@@ -33,7 +33,6 @@ type Props = {
   index: number;
   /** The chosen option ids: one for a single-answer question, any number for a multi-answer one. */
   selectedOptionIds: string[];
-  flagged: boolean;
   paperLanguage: PaperLanguage;
   /** Only true while the paper accepts taps. */
   editable: boolean;
@@ -48,7 +47,6 @@ type Props = {
   questionLabel: string;
   letters: readonly string[];
   onPick: (questionId: string, optionId: string) => void;
-  onFlag: (questionId: string) => void;
   /** Given on an exam whose answers cannot change. A multi-answer question then shows Confirm. */
   onConfirm?: (questionId: string) => void;
 };
@@ -62,7 +60,6 @@ export const McqQuestion = memo(function McqQuestion({
   question,
   index,
   selectedOptionIds,
-  flagged,
   paperLanguage,
   editable,
   reviewing,
@@ -72,7 +69,6 @@ export const McqQuestion = memo(function McqQuestion({
   questionLabel,
   letters,
   onPick,
-  onFlag,
   onConfirm,
 }: Props) {
   const stemFace = paperLanguage === "BN" ? "font-bn" : "font-latin";
@@ -87,19 +83,7 @@ export const McqQuestion = memo(function McqQuestion({
       data-question-index={index}
       className="scroll-mt-40 rounded-card border border-border bg-card p-4"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-label font-semibold text-muted">{questionLabel}</h3>
-        {editable ? (
-          <button
-            type="button"
-            aria-pressed={flagged}
-            onClick={() => onFlag(question.id)}
-            className="min-h-11 rounded-control px-3 text-meta text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            {flagged ? `✓ ${labels.flag}` : labels.flag}
-          </button>
-        ) : null}
-      </div>
+      <h3 className="text-label font-semibold text-muted">{questionLabel}</h3>
       <p className={`mt-2 leading-relaxed text-text ${stemFace}`} style={paperFont}>{question.stem}</p>
       {multi ? <p className="mt-2 text-meta font-semibold text-muted">{labels.selectAll}</p> : null}
       <ul className="mt-3 flex flex-col gap-2" role={multi ? "group" : "radiogroup"} aria-label={questionLabel}>
@@ -107,18 +91,21 @@ export const McqQuestion = memo(function McqQuestion({
           const picked = selectedOptionIds.includes(option.id);
           const isCorrect = reviewing && option.correct === true;
           const isWrongChoice = reviewing && picked && option.correct === false;
-          const border = isCorrect
-            ? "border-ok"
+          // The correct option and the student's wrong choice are solid colour with white text, so the row's own
+          // ink does not apply to them. The icons carry the same meaning without colour.
+          const solid = isCorrect || isWrongChoice;
+          const tone = isCorrect
+            ? "border-ok-solid bg-ok-solid text-white"
             : isWrongChoice
-              ? "border-warn"
+              ? "border-danger-solid bg-danger-solid text-white"
               : picked
-                ? "border-accent"
-                : "border-border";
+                ? "border-accent bg-bg text-text"
+                : "border-border bg-bg text-text";
           const letter = letters[position] ?? "";
           return (
             <li
               key={option.id}
-              className={`flex min-h-11 w-full items-center gap-2 rounded-control border-2 bg-bg px-2 py-1 text-text ${border} ${stemFace}`}
+              className={`flex min-h-11 w-full items-center gap-2 rounded-control border-2 px-2 py-1 ${tone} ${stemFace}`}
             >
               <button
                 type="button"
@@ -127,14 +114,24 @@ export const McqQuestion = memo(function McqQuestion({
                 aria-label={`${letter} ${option.text}`}
                 disabled={!editable || locked}
                 onClick={() => onPick(question.id, option.id)}
-                className={`grid size-11 shrink-0 place-items-center border-2 text-meta font-semibold transition-colors disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${multi ? "rounded-sm" : "rounded-full"} ${picked ? "border-accent bg-accent text-on-accent" : "border-border bg-card text-text"}`}
+                className={`grid size-11 shrink-0 place-items-center border-2 text-meta font-semibold transition-colors disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${multi ? "rounded-sm" : "rounded-full"} ${solid ? "border-white bg-transparent text-white" : picked ? "border-accent bg-accent text-on-accent" : "border-border bg-card text-text"}`}
               >
                 <span aria-hidden="true">{letter}</span>
               </button>
               <span className="min-w-0 flex-1 break-words px-1 py-2" style={paperFont}>{option.text}</span>
               {picked && !reviewing ? <span className="shrink-0 pe-2 text-meta font-semibold">{labels.selected}</span> : null}
-              {isCorrect ? <span className="shrink-0 pe-2 text-meta font-semibold text-ok">{labels.correct}</span> : null}
-              {isWrongChoice ? <span className="shrink-0 pe-2 text-meta font-semibold text-warn">{labels.yourAnswer}</span> : null}
+              {isCorrect ? (
+                <span className="flex shrink-0 items-center gap-1 pe-2 text-meta font-semibold text-white">
+                  <Check aria-hidden="true" className="size-4" />
+                  {labels.correct}
+                </span>
+              ) : null}
+              {isWrongChoice ? (
+                <span className="flex shrink-0 items-center gap-1 pe-2 text-meta font-semibold text-white">
+                  <X aria-hidden="true" className="size-4" />
+                  {labels.yourAnswer}
+                </span>
+              ) : null}
             </li>
           );
         })}

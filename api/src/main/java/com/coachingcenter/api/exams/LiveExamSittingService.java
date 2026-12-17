@@ -356,10 +356,13 @@ public class LiveExamSittingService {
 					.orElse(null)
 				: null;
 		boolean answerPdf = LiveExam.WRITTEN.equals(exam.getExamType()) && participant.getAnswerStoredFileName() != null;
+		// The question paper tab shows once the paper is open to the student and its file is on disk (see pastQuestionPdf).
+		String questionStored = pastPaperOpen(exam, participant, now) ? paperFile(exam, participant.getQuestionPaperId()) : null;
+		boolean questionPdf = questionStored != null && java.nio.file.Files.isRegularFile(files.resolve(questionStored));
 		return new ReviewedResult(score, maximum(exam, participant), passed, participant.getStatus(), questionViews, comment,
 				evaluatedPdf, LiveExamParticipant.legacyKind(participant.getKind()), participant.getKind(),
 				participant.getAttemptNo(), leaderboards.positionOf(exam, participant), grant, exam.getTitleEn(),
-				exam.getTitleBn(), exam.getExamType(), passPercent(exam, participant), answerPdf, null);
+				exam.getTitleBn(), exam.getExamType(), passPercent(exam, participant), answerPdf, questionPdf, null);
 	}
 
 	/** The student's own attempts, oldest first. */
@@ -489,6 +492,31 @@ public class LiveExamSittingService {
 			throw notFound();
 		}
 		return storedFile(stored);
+	}
+
+	/**
+	 * The question paper the student sat, once the exam has ended: at the exam's {@code endsAt}, or at the student's own
+	 * deadline when the exam has no {@code endsAt}. The controller serves it view only, with no download. 404 when there is
+	 * no sitting or no paper file; before the paper opens, the sitting is not open.
+	 */
+	@Transactional(readOnly = true)
+	public Path pastQuestionPdf(UUID examId, UUID studentId) {
+		LiveExam exam = requireExam(examId);
+		LiveExamParticipant participant = latest(examId, studentId).orElseThrow(this::notFound);
+		if (!pastPaperOpen(exam, participant, clock.instant())) {
+			throw notOpen();
+		}
+		String stored = paperFile(exam, participant.getQuestionPaperId());
+		if (stored == null) {
+			throw notFound();
+		}
+		return storedFile(stored);
+	}
+
+	/** Whether the student's paper is open to them: the exam's {@code endsAt} has passed, or their own deadline when there is none. */
+	private static boolean pastPaperOpen(LiveExam exam, LiveExamParticipant participant, Instant now) {
+		Instant opensAt = exam.getEndsAt() != null ? exam.getEndsAt() : participant.getDeadlineAt();
+		return !now.isBefore(opensAt);
 	}
 
 	/**
@@ -1056,7 +1084,7 @@ public class LiveExamSittingService {
 			String comment, Boolean evaluatedPdf, String kind, String attemptKind, int attemptNo,
 			LiveExamLeaderboardService.Position position, LiveExamEvaluationService.RetakeGrantView retakeGrant,
 			String examTitleEn, String examTitleBn, String examType, Integer passPercent, boolean answerPdf,
-			String reviewOpensAt) {
+			boolean questionPdf, String reviewOpensAt) {
 	}
 
 	/** One of the student's attempts. New route, so it carries {@code attemptKind} alone. */

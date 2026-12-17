@@ -10,10 +10,6 @@ import { paperClass, paperFaceClass } from "./paper-theme";
 export type PaperLabels = {
   /** Read to a screen reader for a chosen option. */
   selected: string;
-  /** The mark-for-review button, before and after marking. */
-  mark: string;
-  marked: string;
-  marks: (marks: number) => string;
   selectAll: string;
   confirm: string;
   final: string;
@@ -24,7 +20,6 @@ type Props = {
   index: number;
   /** The chosen option ids: one for a single-answer question, any number for a multi-answer one. */
   selectedOptionIds: string[];
-  flagged: boolean;
   paperLanguage: PaperLanguage;
   /** Only true while the paper accepts taps. */
   editable: boolean;
@@ -37,22 +32,19 @@ type Props = {
   questionLabel: string;
   letters: readonly string[];
   onPick: (questionId: string, optionId: string) => void;
-  onFlag: (questionId: string) => void;
   /** Given on an exam whose answers cannot change. A multi-answer question then shows Confirm. */
   onConfirm?: (questionId: string) => void;
 };
 
 /**
- * One question on the printed paper: the number and stem on one line with the marks at the right end, then the
- * options as a vertical list. The bubble is the answer control (a circle for one answer, a square for "select all
- * that apply"), with a 44 px tap area; the row itself does not take taps. Memoized so that a tap re-renders only
- * the question that changed.
+ * One question on the printed paper: the number and stem on one line, then the options as a vertical list. The
+ * bubble is the answer control (a circle for one answer, a square for "select all that apply"), with a 44 px tap
+ * area; the row itself does not take taps. Memoized so that a tap re-renders only the question that changed.
  */
 export const PaperQuestion = memo(function PaperQuestion({
   question,
   index,
   selectedOptionIds,
-  flagged,
   paperLanguage,
   editable,
   locked = false,
@@ -61,7 +53,6 @@ export const PaperQuestion = memo(function PaperQuestion({
   questionLabel,
   letters,
   onPick,
-  onFlag,
   onConfirm,
 }: Props) {
   const face = paperFaceClass(paperLanguage);
@@ -82,20 +73,6 @@ export const PaperQuestion = memo(function PaperQuestion({
             {question.stem}
           </span>
         </p>
-        <div className={`ms-auto flex shrink-0 items-center gap-4 ${paperClass.meta} ${paperClass.ink}`}>
-          <span className="tabular-nums">[{labels.marks(question.marks)}]</span>
-          {editable ? (
-            <button
-              type="button"
-              aria-pressed={flagged}
-              onClick={() => onFlag(question.id)}
-              className="min-h-11 px-1 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--paper-ink)]"
-            >
-              <span aria-hidden="true">⚑ </span>
-              {flagged ? labels.marked : labels.mark}
-            </button>
-          ) : null}
-        </div>
       </div>
       {multi ? <p className={`mt-2 ps-7 italic ${paperClass.meta} ${paperClass.muted}`}>{labels.selectAll}</p> : null}
       <ul className="mt-3 ps-7" role={multi ? "group" : "radiogroup"} aria-label={questionLabel}>

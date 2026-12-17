@@ -23,7 +23,7 @@ import { useNotice } from "@/lib/notices/use-notice";
 import { apiBlob } from "@/lib/api/client";
 import { ApiError, isUnknownItemError } from "@/lib/api/errors";
 import { studentHome } from "@/lib/config";
-import { answerPdfPath, evaluatedPdfPath, originalPdfPath, useLeaderboard, useSittingResult, useStudentExam, type SittingPosition } from "@/lib/api/exam/sitting";
+import { answerPdfPath, evaluatedPdfPath, myQuestionPdfPath, originalPdfPath, useLeaderboard, useSittingResult, useStudentExam, type SittingPosition } from "@/lib/api/exam/sitting";
 import { formatDateTime, formatNumber, pickTitle } from "@/lib/format";
 import { isMissing } from "@/lib/api/missing";
 import { useServerNow } from "@/lib/time/clock";
@@ -33,6 +33,7 @@ const LETTERS_EN = ["A", "B", "C", "D", "E", "F"] as const;
 
 type Outcome = "right" | "wrong" | "skipped" | "withheld";
 type ReviewFilter = "all" | Outcome;
+type PaperTab = "question" | "evaluated" | "submitted";
 
 /** Right, wrong or not answered, from the saved selection and the correct flag the server sends after the deadline. */
 /**
@@ -91,7 +92,7 @@ export function ResultPage({ examId }: { examId: string }) {
   // The merit list is empty until it opens; once it is, the student's own row gives their rank.
   const board = useLeaderboard(examId);
   const mine = board.data?.rows.find((row) => row.mine) ?? null;
-  const [paperTab, setPaperTab] = useState<"evaluated" | "submitted">("evaluated");
+  const [paperTab, setPaperTab] = useState<PaperTab>("evaluated");
   // Scopes the viewer's in-memory copies to this visit of the page: switching the two tabs reuses the downloads, while
   // a later visit (after a retake, say) fetches the latest attempt again.
   const [pdfScope] = useState(() => Math.random().toString(36).slice(2));
@@ -185,7 +186,6 @@ export function ResultPage({ examId }: { examId: string }) {
 
   const labels: OptionLabels = {
     selected: t("sitting.paper.selected"),
-    flag: t("sitting.paper.flag"),
     yourAnswer: t("result.review.yourAnswer"),
     correct: t("result.review.correct"),
     explanation: t("result.review.explanation"),
@@ -295,19 +295,29 @@ export function ResultPage({ examId }: { examId: string }) {
         </Card>
       ) : null}
 
-      {written && (data.answerPdf || data.evaluatedPdf) ? (
+      {written && (data.questionPdf || data.answerPdf || data.evaluatedPdf) ? (
         <section className="grid gap-4">
           <Tabs
             ariaLabel={t("result.written.tabsLabel")}
             variant="pill"
             tabs={[
+              ...(data.questionPdf ? [{ value: "question", label: t("result.written.tabQuestion") }] : []),
               { value: "evaluated", label: t("result.written.tabEvaluated") },
               { value: "submitted", label: t("result.written.tabSubmitted") },
             ]}
             value={paperTab}
-            onChange={(value) => setPaperTab(value as "evaluated" | "submitted")}
+            onChange={(value) => setPaperTab(value as PaperTab)}
           />
-          {paperTab === "evaluated" ? (
+          {/* The question paper is view only: no download, and it is not offered before the exam has ended. */}
+          {paperTab === "question" ? (
+            <PdfViewer
+              load={(options) => apiBlob(myQuestionPdfPath(examId), options)}
+              cacheKey={`${myQuestionPdfPath(examId)}#${pdfScope}`}
+              fileKind="question"
+              studentLine={studentLine}
+              label={t("result.written.questionPaper")}
+            />
+          ) : paperTab === "evaluated" ? (
             <div className="grid gap-4">
               {published && data.evaluatedPdf ? (
                 <PdfViewer
@@ -386,7 +396,6 @@ export function ResultPage({ examId }: { examId: string }) {
                 question={item.question}
                 index={item.number}
                 selectedOptionIds={item.question.options.filter((option) => option.selected === true).map((option) => option.id)}
-                flagged={false}
                 paperLanguage={paperScript}
                 editable={false}
                 reviewing
@@ -394,7 +403,6 @@ export function ResultPage({ examId }: { examId: string }) {
                 questionLabel={t("result.review.question", { number: n(item.number) })}
                 letters={letters}
                 onPick={() => undefined}
-                onFlag={() => undefined}
               />
             </div>
           ))}
