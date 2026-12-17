@@ -53,6 +53,8 @@ public class BlogStaffService {
 
 	static final int MAX_SUMMARY = 600;
 
+	static final int MAX_WRITER_NAME = 120;
+
 	/** The largest cover the admin may upload; the image pipeline re-encodes it. */
 	static final long MAX_COVER_UPLOAD_BYTES = 8L * 1024 * 1024;
 
@@ -63,10 +65,11 @@ public class BlogStaffService {
 			"(?:youtu\\.be/|youtube(?:-nocookie)?\\.com/(?:watch\\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})");
 
 	private static final String SELECT = """
-			select p.id, p.kind, p.language, p.title, p.summary, %s as body, p.youtube_id, p.cover_stored_name, p.status, p.pinned,
-			       p.published_at, p.created_at, p.updated_at,
+			select p.id, p.kind, p.language, p.title, p.summary, p.writer_name, %s as body, p.youtube_id, p.cover_stored_name,
+			       p.status, p.pinned, p.published_at, p.created_at, p.updated_at,
 			       (select count(*) from blog_likes l where l.post_id = p.id) as like_count,
-			       (select count(*) from blog_comments c where c.post_id = p.id and c.deleted_at is null) as comment_count
+			       (select count(*) from blog_comments c where c.post_id = p.id and c.deleted_at is null) as comment_count,
+			       p.view_count
 			from blog_posts p
 			""";
 
@@ -95,14 +98,18 @@ public class BlogStaffService {
 		this.youtube = youtube;
 	}
 
-	/** What the editor sends. A video sends {@code youtubeUrl}; an article sends {@code body}. */
-	public record PostInput(String kind, String language, String title, String summary, String body, String youtubeUrl) {
+	/**
+	 * What the editor sends. A video sends {@code youtubeUrl}; an article sends {@code body}. {@code writerName} is optional and is
+	 * kept for articles only.
+	 */
+	public record PostInput(String kind, String language, String title, String summary, String body, String youtubeUrl,
+			String writerName) {
 	}
 
 	/** One post as the staff screens show it. {@code body} is null in the list. */
-	public record StaffPost(UUID id, String kind, String language, String title, String summary, String body, String youtubeId,
-			String coverUrl, String status, boolean pinned, Instant publishedAt, Instant createdAt, Instant updatedAt,
-			long likeCount, long commentCount) {
+	public record StaffPost(UUID id, String kind, String language, String title, String summary, String writerName, String body,
+			String youtubeId, String coverUrl, String status, boolean pinned, Instant publishedAt, Instant createdAt,
+			Instant updatedAt, long likeCount, long commentCount, long viewCount) {
 	}
 
 	/** The pinned posts first, then the newest. Either filter may be null. */
@@ -136,9 +143,10 @@ public class BlogStaffService {
 		UUID id = UUID.randomUUID();
 		UUID actor = actorId();
 		jdbc.update("""
-				insert into blog_posts (id, kind, language, title, summary, body, youtube_id, status, created_by, updated_by)
-				values (?, ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?)
-				""", id, clean.kind(), clean.language(), clean.title(), clean.summary(), clean.body(), clean.youtubeId(), actor, actor);
+				insert into blog_posts (id, kind, language, title, summary, writer_name, body, youtube_id, status, created_by, updated_by)
+				values (?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?)
+				""", id, clean.kind(), clean.language(), clean.title(), clean.summary(), clean.writerName(), clean.body(),
+				clean.youtubeId(), actor, actor);
 		audit.record("BLOG_POST_CREATED", ENTITY, id);
 		return find(id);
 	}
@@ -150,9 +158,11 @@ public class BlogStaffService {
 		requireFor(row.status());
 		Clean clean = clean(input, row);
 		jdbc.update("""
-				update blog_posts set language = ?, title = ?, summary = ?, body = ?, youtube_id = ?, updated_by = ?, updated_at = now()
+				update blog_posts set language = ?, title = ?, summary = ?, writer_name = ?, body = ?, youtube_id = ?, updated_by = ?,
+				    updated_at = now()
 				where id = ?
-				""", clean.language(), clean.title(), clean.summary(), clean.body(), clean.youtubeId(), actorId(), id);
+				""", clean.language(), clean.title(), clean.summary(), clean.writerName(), clean.body(), clean.youtubeId(),
+				actorId(), id);
 		audit.record("BLOG_POST_UPDATED", ENTITY, id);
 		return find(id);
 	}
@@ -295,7 +305,8 @@ public class BlogStaffService {
 	private record Row(String kind, String status, String body, String coverStoredName, String youtubeId) {
 	}
 
-	private record Clean(String kind, String language, String title, String summary, String body, String youtubeId) {
+	private record Clean(String kind, String language, String title, String summary, String writerName, String body,
+			String youtubeId) {
 	}
 
 	private Row lock(UUID id) {
@@ -334,13 +345,14 @@ public class BlogStaffService {
 		String title = text(input.title(), "title", MAX_TITLE, true);
 		String summary = text(input.summary(), "summary", MAX_SUMMARY, false);
 		if ("VIDEO".equals(kind)) {
-			return new Clean(kind, language, title, summary, null, videoId(input.youtubeUrl(), existing));
+			return new Clean(kind, language, title, summary, null, null, videoId(input.youtubeUrl(), existing));
 		}
+		String writerName = text(input.writerName(), "writerName", MAX_WRITER_NAME, false);
 		String body = sanitizer.clean(input.body() == null ? "" : input.body().trim());
 		if (!hasText(body)) {
 			throw validation("body", "Write the main content.");
 		}
-		return new Clean(kind, language, title, summary, body, null);
+		return new Clean(kind, language, title, summary, writerName, body, null);
 	}
 
 	/** The video's id. A link to the video already saved is not checked with YouTube again. */
@@ -387,9 +399,9 @@ public class BlogStaffService {
 		String cover = rs.getString("cover_stored_name") == null ? null
 				: "/api/v1/staff/blog/posts/" + id + "/cover?v=" + rs.getTimestamp("updated_at").getTime();
 		return new StaffPost(id, rs.getString("kind"), rs.getString("language"), rs.getString("title"), rs.getString("summary"),
-				rs.getString("body"), rs.getString("youtube_id"), cover, rs.getString("status"), rs.getBoolean("pinned"),
-				instant(rs, "published_at"), instant(rs, "created_at"), instant(rs, "updated_at"), rs.getLong("like_count"),
-				rs.getLong("comment_count"));
+				rs.getString("writer_name"), rs.getString("body"), rs.getString("youtube_id"), cover, rs.getString("status"),
+				rs.getBoolean("pinned"), instant(rs, "published_at"), instant(rs, "created_at"), instant(rs, "updated_at"),
+				rs.getLong("like_count"), rs.getLong("comment_count"), rs.getLong("view_count"));
 	}
 
 	private static Instant instant(ResultSet rs, String column) throws SQLException {

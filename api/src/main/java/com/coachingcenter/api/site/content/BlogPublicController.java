@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,12 +18,14 @@ import com.coachingcenter.api.site.content.BlogPublicService.CoverRef;
 import com.coachingcenter.api.site.content.BlogPublicService.LikeState;
 import com.coachingcenter.api.site.content.BlogPublicService.Page;
 import com.coachingcenter.api.site.content.BlogPublicService.Post;
+import com.coachingcenter.api.site.content.BlogPublicService.ViewState;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * The public blog (no sign-in). Reading is `GET /api/v1/public/**`, which the security rules already allow; liking is a PUT and a
- * DELETE that SecurityConfig allows by name. The browser's random id comes in the {@code X-Browser-Id} header.
+ * DELETE that SecurityConfig allows by name, and so is counting a view (a POST). The browser's random id comes in the
+ * {@code X-Browser-Id} header.
  */
 @RestController
 public class BlogPublicController {
@@ -68,6 +71,12 @@ public class BlogPublicController {
 	@DeleteMapping("/api/v1/public/blog/posts/{id}/like")
 	public LikeState unlike(@PathVariable UUID id, @RequestHeader(value = "X-Browser-Id", required = false) String browserId) {
 		return blog.unlike(id, browserId);
+	}
+
+	/** Counts one view (an open of the post page, or a press of Play). No sign-in; the page is 404 unless it is published. */
+	@PostMapping("/api/v1/public/blog/posts/{id}/view")
+	public ViewState view(@PathVariable UUID id) {
+		return blog.countView(id);
 	}
 
 	/** The caller's network address: the first of X-Forwarded-For when the proxy sets it, else the socket's. */
