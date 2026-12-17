@@ -1,0 +1,593 @@
+# Client UI changes, December 2026: build plan (v2)
+
+v2 written 18 Dec 2026 for implementing agents (Haiku). Each agent reads **§0 and its own section only**.
+
+---
+
+## 0. Rules for every agent (read all of these)
+
+1. **Work only in your worktree**, named in your task message. Never `cd` into `F:\coaching-center-platform`, and never edit files outside your worktree.
+2. **Edit only the files your section lists.** If you think another file must change, stop. Say so in your final report and do not edit it. The one exception: a new file you create inside the folders your section names.
+3. **Run no tests.** No `vitest`, `npm test`, `mvnw test`, `mvnw verify` and no IT. Tests come in a later wave.
+4. **Checks you must run before you commit:**
+   - Web: `cd web` and run `node node_modules/typescript/bin/tsc --noEmit -p .`. It must print nothing.
+   - Web: `node node_modules/eslint/bin/eslint.js <the files you changed>`. It must report no errors.
+   - API, only if you changed Java or SQL: `cd api` and run `./mvnw -q -DskipTests compile` (Git Bash) or `.\mvnw.cmd -q -DskipTests compile` (PowerShell). It must succeed.
+5. **Do not start dev servers and do not open a browser**, unless your section says so.
+6. **Do not change feature switches** (`SHOP`, `COURSES`, `OFFLINE_ADMISSION` and `lib/config.ts`). The bookstore stays off.
+7. **Messages:**
+   - Every new string goes into `web/src/i18n/messages/en/<file>.ts` and `web/src/i18n/messages/bn/<file>.ts`, with the same key in both.
+   - The `en` file is typed `typeof bn`, so a key missing from either file fails the typecheck.
+   - Write Bangla as natural Bangla using the terms already in the files. Do not translate word for word. Where this plan gives the Bangla, use it exactly.
+8. **Capitals:** write new English titles, headings, menu items and tab labels in Title Case. Leave small words (a, an, the, and, or, of, in, on, at, to, for, by, with) lowercase unless they come first. Write sentences in normal case.
+9. **Code style:**
+   - Copy the style of the file you are in: tabs or spaces, comment style, `cn(...)`, `useLocale()` and `t("ns.key")`.
+   - Use the theme tokens (`bg-card`, `text-text`, `text-muted`, `bg-accent`, `text-on-accent`, `bg-ok`, `bg-danger`, `border-border`) and no raw hex colours.
+   - Keep 44 px tap targets (`min-h-11`).
+10. **Commit** on your branch when your section is done, in small commits. Use a plain-English message, ended with this line:
+    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+    **Do not push. Do not merge.**
+11. **Final report**, your last message:
+    - the files changed;
+    - the commits;
+    - the output of every check;
+    - anything you could not do, and why.
+
+    Do not claim a check passed unless you ran it and saw it pass.
+
+---
+
+## 1. Decisions (settled; do not reopen)
+
+| # | Decision |
+|---|---|
+| 1 | English titles, headings, menus and tabs in Title Case. A separate wave (G) converts the existing strings. You only write *new* strings that way. |
+| 2 | Menu "Blog" → **"Blog & Case Study"** (bn **"ব্লগ ও কেস স্টাডি"**). "Extra" → **"More"** (bn **"আরও"**). |
+| 3 | Optional article writer name, shown only when set. |
+| 4 | "What are you preparing for?" can be edited by Master Admin: 1 to 4 choices, English and Bangla, with a live preview. |
+| 5 | A video card opens `/blog/[id]`. Play on that page opens YouTube in a new tab. Share and Copy link give the `/blog/[id]` address for videos too. |
+| 6 | Likes and views are **shown** as the real number + 100. Only the display adds 100; the stored number does not change. |
+| 7 | A view is counted on every post-page open and every Play press. No sign-in is needed and there is no limit. |
+| 8 | Homepage order: Tracks, Exam categories, **Courses**, **Packages**. Those three sections have centred titles. |
+| 9 | The "Begin your preparation today" band is removed. |
+| 10 | The phone bottom tab bar is removed. Notifications stay in the menu, with the unread count. The header bell stays. |
+| 11 | Homepage desktop: the top bar stays, made taller, with a bigger logo. Homepage phone: the menu button sits at the left and opens a drawer from the left, styled like the student drawer. |
+| 12 | The student menu has more sections and gains Notice Board, Blog & Case Study and Materials. Library and Bookstore appear only when `shopEnabled`. |
+| 13 | MCQ review: the correct option is solid green with white text; the student's wrong choice is solid red with white text. |
+| 14 | The MCQ paper loses the "[n marks]" label, the Mark / Review Later buttons, the review-later state, the grid markers and the submit line. |
+| 15 | The written result page gets a "Question Paper" tab, first, before "Evaluated Paper" and "Submitted Paper". It is view only, with no download. It appears only after the exam ends: `endsAt`, or the student's own deadline when the exam has no `endsAt`. |
+| 16 | A PDF in full screen opens at 80%. |
+| 17 | Every large upload shows a progress bar with a percentage. |
+| 18 | The admin sidebar group headings are bigger and clearly separated. |
+| 19 | The footer is light in light mode and navy in dark mode. |
+
+## 2. Design items kept open (no agent builds these yet)
+| Code | Item |
+|---|---|
+| D-1 | Dashboard redesign, including the student menu group heading style |
+| D-2 | A stylish SYMAM LAW wordmark |
+| D-3 | Category and subcategory headers |
+| D-4 | Retake request panel |
+| D-5 | All / Free / Live / Archived tabs on phones |
+| D-6 | The full-screen PDF zoom fix on phones (W0 analyses it) |
+
+**Nobody touches these files in Wave 1:**
+- `retake-request-panel.tsx`
+- `exam-view-tabs.tsx`
+- `home-page.tsx` (the dashboard), except as agent A's §A says
+- the category header components
+
+---
+
+## 3. Waves and branches
+
+- **Integration branch:** `feat/client-ui-dec`, from `demo/client-review` at `1d902b0f`. Only the orchestrator merges into it.
+- **Wave 1, five build agents and one analysis agent, in parallel:**
+
+  | Agent | Worktree | Branch |
+  |---|---|---|
+  | A | `F:\cc-wt\cui-a` | `cui/a-shell` |
+  | B | `F:\cc-wt\cui-b` | `cui/b-home` |
+  | C | `F:\cc-wt\cui-c` | `cui/c-tracks` |
+  | D | `F:\cc-wt\cui-d` | `cui/d-blog` |
+  | F | `F:\cc-wt\cui-f` | `cui/f-exams` |
+  | W0 (analysis) | read-only, main checkout | none |
+
+- **Wave 2:** E (uploads) and the agreed D-items.
+- **Wave 3:** G (Title Case), alone.
+- **Wave 4:** tests, after Shahriar's go.
+- **Wave 5:** release, after Shahriar's go.
+
+**Migration numbers:** **V120** belongs to D. C needs no migration. Nobody else adds one.
+
+---
+
+## §A. Shell, menus, header, footer, admin sidebar (agent A)
+
+**Your files** (only these):
+- `web/src/components/shell/student-shell.tsx`
+- `web/src/components/shell/site-menu.tsx`
+- `web/src/components/shell/student-sidebar.tsx`
+- `web/src/components/shell/logo.tsx`
+- `web/src/components/shell/site-footer.tsx`
+- `web/src/components/shell/staff-sidebar.tsx`
+- `web/src/components/shell/nav-panels.tsx`
+- `web/src/i18n/messages/{en,bn}/common.ts` (keys `nav`, `studentNavGroup` only)
+- `web/src/i18n/messages/{en,bn}/landing.ts` (keys `navExtra`, `navBlog` only)
+
+### A1. Remove the phone tab bar (`student-shell.tsx`)
+- Delete the `TabItem` type, `TABS`, the `TabBar` function, `hidesTabBar`, `tabBarVars` and the `showTabs` variable, with every use of them:
+  - `data-tabbar`;
+  - `style={showTabs ? tabBarVars : undefined}`;
+  - the `showTabs && "pb-[calc(5rem+...)]..."` class;
+  - `{showTabs ? <TabBar /> : null}`;
+  - `tabBarInset={showTabs}`.
+- Remove imports that are no longer used.
+- `SiteFooter` is called with no props.
+- In `site-footer.tsx`, remove the `tabBarInset` prop and its class.
+- Leave `bottom-[var(--tabbar-h,0px)]` in other files alone; it falls back to 0.
+- Leave `common.nav.tabs` in the messages; Wave G may remove it.
+
+### A2. Student menu sections (`student-sidebar.tsx`)
+1. Change `StudentNavGroup` to `"overview" | "exams" | "courses" | "offline" | "site" | "account"`.
+2. Make `GROUPS` exactly this, in this order. Skip a group whose items are all switched off.
+
+   | Group | Items (key, href, icon) | Shown when |
+   |---|---|---|
+   | overview | `dashboard` `/dashboard` LayoutDashboard; `home` `/` Home | always |
+   | exams | `myExams` `/my-modules` ClipboardList; `results` `/results` Trophy; `routine` `/routine` CalendarDays | always |
+   | courses | `courses` `/courses` BookOpen (match `/courses`); `myCourses` `/my-courses` GraduationCap | `coursesEnabled` |
+   | offline | `myBatches` `/offline-activities?tab=mine` School (match `/offline-activities`) | `offlineAdmissionEnabled` |
+   | site | `noticeBoard` `/notice-board` Newspaper; `blog` `/blog` PenLine; `materials` `/materials` FileText; `bookstore` `/books` ShoppingBag (only when `shopEnabled`) | always (bookstore only with the shop) |
+   | account | `notices` `/notices` Bell; `favourites` `/wishlist` Star; `account` `/account` CircleUserRound | always |
+
+3. Add these message keys under `common.nav`:
+
+   | Key | en | bn |
+   |---|---|---|
+   | `noticeBoard` | "Notice Board" | "নোটিশ বোর্ড" |
+   | `blog` | "Blog & Case Study" | "ব্লগ ও কেস স্টাডি" |
+   | `materials` | "Materials" | "ম্যাটেরিয়ালস" |
+   | `bookstore` | "Bookstore" | "বইঘর" |
+
+   `StudentNavKey` must include them.
+4. Replace `common.studentNavGroup`:
+
+   | Key | en | bn |
+   |---|---|---|
+   | `overview` | "Overview" | "এক নজরে" |
+   | `exams` | "Exams" | "পরীক্ষা" |
+   | `courses` | "Courses" | "কোর্স" |
+   | `offline` | "Offline Batch" | "অফলাইন ব্যাচ" |
+   | `site` | "Read and Learn" | "পড়ুন ও জানুন" |
+   | `account` | "Account" | "অ্যাকাউন্ট" |
+
+   Delete `study` and `personal`, then search the codebase (`grep -rn "studentNavGroup" web/src`) to confirm nothing else uses them.
+5. Keep the group heading's look as it is (D-1 restyles it later). Keep the counts: `notices` shows the unread count and `results` shows `byGroup.RESULTS`.
+
+### A3. Homepage and visitor menu on phones (`site-menu.tsx`, `student-shell.tsx`)
+1. In `SiteMenu`:
+   - Replace the text button with an `IconButton` that has a `Menu` icon (`label={t("common.nav.openMenu")}`), and give it the class `xl:hidden`.
+   - The `Drawer` gets `side="start"`.
+2. In the drawer:
+   - Show the items as sections, styled like `StudentNavList`: a small heading per group and icon rows (`min-h-11`, `gap-3`, rounded, `hover:bg-bg`, the current page with `bg-accent/10 font-semibold`).
+   - Sections:
+     - **Exams**: MCQ `/mcq` ListChecks; Written `/written` PenLine.
+     - **Learn**: Courses (only `coursesEnabled`) BookOpen; Packages Package; Admission Form (only `offlineAdmissionEnabled`) School.
+     - **More**: Materials FileText (or, with `shopEnabled`, Bookstore ShoppingBag + Free Materials FileText); Notice Board Newspaper; Blog & Case Study PenLine.
+   - Section headings use `landing.navExam`, the new `common.nav.learn` (en "Learn", bn "শিখুন") and `landing.navExtra`.
+   - Keep Log In and Sign Up at the top and the language and theme pills in the footer, as now.
+3. `useSiteNav()` keeps feeding the desktop bar. Only rename its labels (A5). Keep the item type unchanged, so the desktop bar is unaffected.
+4. In `StudentShell`'s header:
+   - Where `SiteMenu` renders (`wide || !signedIn`), move it so it comes **before** the `<Logo>`, at the left.
+   - On `/` for a signed-in **student**, show the student drawer instead of `SiteMenu`: the same `Drawer side="start"` with `StudentNavList` that `drawerApplies` uses.
+   - The simplest way: when `wide && student && !pending`, render the drawer and its `IconButton` the same as the `drawerApplies` branch, with the button class `xl:hidden`.
+   - Staff on `/` keep `SiteMenu`.
+5. Desktop (xl and up): nothing changes except A4.
+
+### A4. Taller homepage header, bigger logo (`student-shell.tsx`, `logo.tsx`)
+1. Header row: `h-16` stays on every page except `/`. On `/` (`wide`) use `h-16 lg:h-20`.
+2. `Logo` gets a new prop `size?: "md" | "lg"` (default `"md"`):
+   - `lg` makes the mark `h-11 sm:h-14 lg:h-16`.
+   - `lg` makes the wordmark `text-lg sm:text-xl lg:text-2xl font-bold tracking-tight`.
+   - The shell passes `size="lg"` only when `wide`.
+3. Do not change the wordmark's font (D-2).
+
+### A5. Labels (`landing.ts`)
+
+| Key | en | bn |
+|---|---|---|
+| `navExtra` | "More" | "আরও" |
+| `navBlog` | "Blog & Case Study" | "ব্লগ ও কেস স্টাডি" |
+
+Rename the `ExtraPanel` comments if needed; keep its name.
+
+### A6. Footer follows the theme (`site-footer.tsx`)
+`data-theme` is always set on `<html>`, so the `dark:` variant works. Change the classes so light mode is light and dark mode stays as it is now:
+
+| Now | Becomes |
+|---|---|
+| `text-on-band` (on `<footer>`) | `text-text dark:text-on-band` |
+| `bg-band` (all three blocks) | `bg-card dark:bg-band` |
+| the top block | gets an added `border-t border-border dark:border-transparent` |
+| `border-on-band/15` | `border-border dark:border-on-band/15` |
+| `text-on-band/70` | `text-muted dark:text-on-band/70` |
+| `bg-on-band/10` | `bg-bg dark:bg-on-band/10` |
+| `hover:bg-on-band hover:text-band` | `hover:bg-text hover:text-card dark:hover:bg-on-band dark:hover:text-band` |
+
+- Check `HEADING`, `LINK` and `ICON` at the top of the file and convert any `on-band` or `band` uses the same way.
+- Logo: render `/brand/logo-light.png` with `dark:hidden` and `/brand/logo-dark.png` with `hidden dark:block`, the way `logo.tsx` does.
+- The payment chips stay on `bg-white`.
+
+### A7. Admin sidebar group headings (`staff-sidebar.tsx`, near line 166)
+1. Each group `<section>`: add `border-t border-sidebar-line pt-3 first:border-t-0 first:pt-0`.
+2. Heading `<h2>` class: `px-3 pb-1 text-[0.8125rem] font-bold tracking-wide text-sidebar-text` instead of `text-pill font-semibold uppercase tracking-wide text-sidebar-muted`. Keep `collapsed && "sr-only"`.
+3. Before the heading text, add `<span aria-hidden="true" className="me-2 inline-block h-3.5 w-1 rounded-full bg-accent align-[-2px]" />`.
+4. The group labels stay in `common.staffNavGroup`; Wave G sets their capitals.
+
+**Done when:**
+- typecheck is clean;
+- lint is clean on the changed files;
+- `grep -rn "TabBar\|tabBarInset\|hidesTabBar" web/src` finds nothing;
+- `grep -rn "studentNavGroup.study\|studentNavGroup.personal" web/src` finds nothing.
+
+---
+
+## §B. Homepage sections (agent B)
+
+**Your files:**
+- `web/src/components/student/landing/landing-page.tsx`
+- `section.tsx`, `categories.tsx`, `courses.tsx`, `featured.tsx` and `closing.tsx`, in the same folder
+
+1. In `landing-page.tsx`:
+   - Move `<LandingCourses />` up so the order is `Tracks, ExamCategories, LandingCourses, Featured, BookstoreHomeRow, OfflineAdmission, Upcoming, Steps, Reviews, Contact`.
+   - Remove `<Closing />` and its import.
+   - Update the doc comment to match.
+2. Delete `closing.tsx`, but only if `grep -rn "landing/closing" web/src` finds nothing else. Leave its message keys; Wave G cleans them.
+3. Add `align?: "start" | "center"` (default `"start"`) to `Section` in `section.tsx`. When it is `"center"`, the heading block is:
+
+   ```tsx
+   <div className="mb-6 flex flex-col items-center gap-4 text-center md:mb-8">
+     <div className="max-w-2xl">
+       <h2 ...same classes...>{title}</h2>
+       {subtitle ? <p className="mt-2 text-body text-muted">{subtitle}</p> : null}
+       <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-14 rounded-full bg-accent" />
+     </div>
+     {action ? <div className="flex flex-wrap items-center justify-center gap-3">{action}</div> : null}
+   </div>
+   ```
+
+   The `"start"` branch stays exactly as it is.
+4. Pass `align="center"` to every `<Section` in `categories.tsx`, `courses.tsx` and `featured.tsx`, including the loading, empty and error returns.
+5. Tones, so the sections still alternate:
+
+   | File | Tone |
+   |---|---|
+   | `categories.tsx` | stays `surface` |
+   | `courses.tsx` | becomes `plain` (remove `tone="surface"`) |
+   | `featured.tsx` | becomes `tone="surface"` |
+
+6. An `action` that holds a switch plus "See all": check that it still wraps neatly when centred. If the switch and the link sit in one fragment, wrap them in a `<div className="flex flex-wrap items-center justify-center gap-3">`.
+
+**Done when:**
+- typecheck is clean;
+- lint is clean;
+- `grep -n "<Section" ` on the three files shows `align="center"` on every match.
+
+---
+
+## §C. "What are you preparing for?" from data (agent C)
+
+**Storage:** one row in the existing `site_settings` table (V114: `setting_key VARCHAR(64) PRIMARY KEY, value TEXT`), key `homepage.prep_tracks`, holding JSON. **No migration.** While the row is missing, the API returns `null` and the homepage shows today's built-in text.
+
+**Your files:**
+- API, new: `api/src/main/java/com/coachingcenter/api/site/PrepTracksController.java`, `PrepTracksService.java`. Copy `HomepageVideoController.java` / `HomepageVideoService.java` in the same package; they are short and are your template.
+- Web:
+  - `web/src/components/student/landing/tracks.tsx`
+  - new `web/src/lib/api/content/prep-tracks.ts`
+  - new `web/src/components/staff/site/prep-tracks-editor.tsx` (check that `components/staff/site/` exists; it holds the homepage-video editor)
+  - new `web/src/app/(staff)/staff/prep-tracks/page.tsx` (copy `app/(staff)/staff/homepage-video/page.tsx`)
+  - new `web/src/i18n/messages/{en,bn}/prepTracks.ts`
+  - `web/src/i18n/messages/en.ts`, `bn.ts` (register the namespace like the others)
+  - `web/src/components/shell/staff-nav.ts` (one entry)
+  - `web/src/i18n/messages/{en,bn}/common.ts`: **only** add `prepTracks` inside `staffNav`
+
+### C1. JSON shape (Java records and TS types must match)
+
+```json
+{
+  "titleEn": "What Are You Preparing For?", "titleBn": "আপনি কোন পরীক্ষার প্রস্তুতি নিচ্ছেন?",
+  "subtitleEn": "...", "subtitleBn": "...",
+  "tracks": [
+    {
+      "id": "uuid string, made by the editor",
+      "icon": "gavel",
+      "shortEn": "BJS", "shortBn": "বিজেএস",
+      "tagEn": "...", "tagBn": "...",
+      "titleEn": "...", "titleBn": "...",
+      "leadEn": "...", "leadBn": "...",
+      "bulletsEn": ["..."], "bulletsBn": ["..."],
+      "examLink": { "show": true, "categoryId": null, "type": null },
+      "courseLink": { "show": true, "categoryId": null },
+      "packagesLink": { "show": true }
+    }
+  ]
+}
+```
+
+- `icon` is one of: `gavel`, `scale`, `landmark`, `book-open`, `graduation-cap`, `briefcase`, `file-text`, `shield-check`. They map to the lucide icons of the same names.
+- `examLink.type` is `"MCQ"` or `"WRITTEN"` when `categoryId` is set.
+- Link targets:
+
+  | Link | Target |
+  |---|---|
+  | exam, with a category | `/mcq/c/{id}` or `/written/c/{id}` |
+  | exam, without a category | `/exams` |
+  | course, with a category | `/courses/c/{id}` |
+  | course, without a category | `/courses` |
+  | packages | `/packages` |
+  | course link while `coursesEnabled` is false | never shown |
+
+### C2. API
+- `GET /api/v1/public/homepage/prep-tracks` returns the JSON or `null`. It is already public: `GET /api/v1/public/**` is permitted.
+- `GET /api/v1/staff/homepage/prep-tracks` returns the JSON or `null`, and needs `SITE_NOTICE_PUBLISH`.
+- `PUT /api/v1/staff/homepage/prep-tracks` replaces the whole document, needs `SITE_NOTICE_PUBLISH` (Master Admin only), and returns the saved JSON.
+  - Validate with the project's existing validation exception, the one `HomepageVideoService` or `BlogStaffService` uses:
+
+    | Field | Rule |
+    |---|---|
+    | tracks | 1 to 4 |
+    | each short name | 1 to 40 chars |
+    | each tag | at most 80 chars |
+    | each title | 1 to 120 chars |
+    | each lead | at most 300 chars |
+    | bullets | 0 to 8 per language, each 1 to 160 chars |
+    | icon | in the list |
+    | heading | 1 to 120 chars |
+    | subtitle | at most 200 chars |
+    | category IDs | when set, the category exists |
+
+    For the existence check, use a `select exists(...)` on the exam and course category tables. Find their names with `grep -rn "CREATE TABLE.*categor" api/src/main/resources/db/migration`.
+  - Record an audit entry with `audit.record("HOMEPAGE_PREP_TRACKS_SET", AuditRecorder.SITE_SETTING_ENTITY, null)`.
+- `DELETE /api/v1/staff/homepage/prep-tracks` restores the built-in text by deleting the row. It needs `SITE_NOTICE_PUBLISH` and records the audit entry `HOMEPAGE_PREP_TRACKS_RESET`.
+- Parse and write the JSON with the Jackson `ObjectMapper` bean (constructor injection).
+
+### C3. Homepage (`tracks.tsx`)
+- Load with a React Query hook `usePrepTracks()` from `prep-tracks.ts`, which uses `apiRequest`, as the homepage video's hook does. Find it with `grep -rn "homepage-video" web/src/lib`.
+- Pick the `En` or `Bn` fields by `locale`.
+- When the data is `null` or still loading, render today's built-in content from `landing.*` exactly as now. Keep the current code path as the fallback, so nothing changes on screen before an admin saves.
+- Keep today's layout, tab behaviour, keyboard handling and motion exactly. Only the data source changes.
+- Export the presentational part as `PrepTracksView({ data, locale })`, so the editor can use it for its preview.
+
+### C4. Staff editor (`/staff/prep-tracks`)
+- Staff nav entry in `staff-nav.ts`: key `prepTracks`, group `website`, href `/staff/prep-tracks`, access `{ MASTER_ADMIN: "full" }`, icon `ListChecks`. Place it after `homepageVideo`. Add the `"prepTracks"` key to the nav key union.
+- `common.staffNav.prepTracks`: en "Preparation Tracks", bn "প্রস্তুতির ট্র্যাক".
+- The page has a `PageHeader` with breadcrumbs (Dashboard → Preparation Tracks), and two columns from `lg` (stacked on phones).
+
+**Left column, the form:**
+- Heading and subtitle, each with English and Bangla fields side by side (stacked on phones).
+- A list of track cards, each with:
+  - its number, and up/down buttons (`IconButton`, disabled at the ends);
+  - Delete, behind a `ConfirmDialog`;
+  - the icon picker: a row of 8 toggle buttons with `aria-pressed`;
+  - short name, tag, title and lead fields in En and Bn;
+  - a bullet editor per language: rows with a text input, up/down and remove, plus an "Add Point" button turned off at 8;
+  - an exam link toggle plus a category select. The options come from the existing staff exam category list hook, labelled "MCQ · name" / "Written · name", with the first option "All Exams".
+  - a course link toggle plus a course category select from the existing course category hook, with the first option "All Courses". It is hidden while `coursesEnabled` is false.
+  - a packages link toggle.
+- An "Add Track" button, turned off at 4, with a hint "Up to 4 tracks".
+
+**Right column:**
+- A sticky live preview using `PrepTracksView`, with an English / Bangla switch.
+
+**Saving:**
+- Save (primary) sends the PUT; Discard resets to the loaded data; "Restore Default" sends the DELETE behind a `ConfirmDialog`.
+- Use the project's unsaved-changes guard, the same way another staff editor does (`grep -rn "useUnsavedChanges\|UnsavedChanges" web/src/components/staff | head`).
+- When nothing is saved yet, the form starts from today's built-in text in both languages. Read the built-in strings from both message sets: `useLocale` may expose `messages`; if not, import `bn/landing` and `en/landing` directly.
+- Client-side checks mirror §C2; show field errors with the project's `Field` component. Show server validation errors on their fields where the API names the field, and in a toast otherwise.
+
+**Messages:**
+- All editor strings go in `prepTracks.ts`, in Title Case for labels and headings and natural Bangla.
+- **Done when:** typecheck is clean, lint is clean, and the API compiles.
+
+---
+
+## §D. Blog & Case Study (agent D)
+
+**Your files:**
+- API:
+  - `api/src/main/resources/db/migration/V120__blog_writer_and_views.sql` (new)
+  - `api/src/main/java/com/coachingcenter/api/site/content/BlogPublicService.java`, `BlogPublicController.java`, `BlogStaffService.java`, `BlogStaffController.java` if needed, `ContentSupport.java` if the records live there
+  - `api/src/main/java/com/coachingcenter/api/auth/config/SecurityConfig.java` (one line)
+- Web:
+  - `web/src/components/content/blog/*`
+  - `web/src/lib/api/content/blog.ts`
+  - `web/src/i18n/messages/{en,bn}/blog.ts`
+
+### D1. Migration V120
+
+```sql
+-- Optional writer name on articles, and a view count (client UI changes, Dec 2026).
+ALTER TABLE blog_posts ADD COLUMN writer_name VARCHAR(120) NULL;
+ALTER TABLE blog_posts ADD COLUMN view_count BIGINT NOT NULL DEFAULT 0;
+```
+
+### D2. API
+- **Staff input:**
+  - Add an optional `writerName` to the post input record. Trim it, and store an empty value as null.
+  - It is at most 120 chars, and allowed only on an `ARTICLE`; for a `VIDEO`, store null.
+  - The staff post view returns `writerName` and `viewCount`.
+- **Public card:**
+  - Add `String writerName` and `long viewCount` to `BlogPublicService.Card`, and select `p.writer_name` and `p.view_count` in `SELECT`.
+  - Keep the record order sensible and update every constructor call.
+- **New endpoint:** `POST /api/v1/public/blog/posts/{id}/view`:
+  - runs `update blog_posts set view_count = view_count + 1 where id = ? and status = 'PUBLISHED' and deleted_at is null`;
+  - returns `{ "viewCount": n }` for that post;
+  - returns 404 when nothing was updated, using the same not-found helper the service already uses.
+- **`SecurityConfig`:** next to the blog like lines, add `.requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/public/blog/posts/*/view").permitAll()`.
+- Likes are unchanged on the server.
+
+### D3. Web types and hooks (`blog.ts`)
+- Add `writerName: string | null` and `viewCount: number` to `BlogCard` and `StaffBlogPost`.
+- Add `writerName?: string | null` to `BlogPostInput`.
+- Add `useCountView()`, a mutation that POSTs `/view`. It fires and forgets: errors are ignored and there is no toast.
+- Add `export const SHOWN_COUNT_BASE = 100;` and `export function shownCount(n: number) { return n + SHOWN_COUNT_BASE; }`.
+
+### D4. Display
+- **Like button** (`like-button.tsx`): show `shownCount(likeCount)` wherever the number appears, including the aria labels. Like and unlike keep working on the real count.
+- **Views:** show `Eye` + `shownCount(viewCount)` on both card kinds, next to the date line, and in the post page meta. Add the key `blog.views`: en "{count} views", bn "{count} বার দেখা হয়েছে". Format numbers with `formatNumber(..., locale)`.
+- **Writer name:**
+  - Shown on article cards (under the title, `text-meta text-muted`) and on the post page meta.
+  - Format: en "By {name}", bn "লেখক: {name}", key `blog.byWriter`.
+  - Shown only when `writerName` is set.
+  - Staff editor (`blog-staff-editor.tsx`): a "Writer Name (Optional)" field (en) / "লেখকের নাম (ঐচ্ছিক)" (bn), for articles only, with max length 120. Add it to `Form`, its defaults and the save input.
+
+### D5. Video post page
+- `VideoCard` in `post-cards.tsx`: both the thumbnail link and the title link go to `/blog/${card.id}` using `next/link`, with no `target`. Update the doc comment.
+- `VideoPanel` in `blog-post-page.tsx`:
+  - Keep the thumbnail plus Play.
+  - Clicking it opens YouTube in a new tab (unchanged), **and** calls `countView.mutate()` before the browser follows the link. Use `onClick`; do not `preventDefault`.
+  - The "Watch on YouTube" link counts a view the same way.
+- On the post page, count one view on mount, for every kind:
+  - Run it in a `useEffect` keyed on `id`, with a `useRef` guard so React Strict Mode's double mount in dev counts once.
+  - After a count, update the cached post's `viewCount` with `queryClient.setQueryData`, or just invalidate.
+
+### D6. Share link (`blog-links.ts`, `share-menu.tsx`)
+- `shareTarget` returns `${base}/blog/${id}` for every kind. Remove the YouTube branch.
+- `ShareMenu` no longer needs `youtubeId`. Remove the prop and update its callers.
+- Update the doc comments ("A video shares its YouTube link" is no longer true).
+
+### D7. Names
+- Change the public blog page title and heading in `blog.ts` messages from "Blog" to "Blog & Case Study" (bn "ব্লগ ও কেস স্টাডি").
+- Leave the staff page title as is, unless it reads "Blog" alone; if so, use the same rename.
+
+**Done when:**
+- typecheck is clean, lint is clean, and the API compiles;
+- `grep -rn "youtube.com/watch" web/src/components/content/blog/post-cards.tsx` finds nothing.
+
+---
+
+## §F. Exams, student side (agent F)
+
+**Your files:**
+- Web:
+  - `web/src/components/student/sitting/mcq-paper.tsx`, `paper-question.tsx`, `mcq-question.tsx`, `selection.ts`
+  - `web/src/components/student/result/result-page.tsx`
+  - `web/src/components/pdf/pdf-viewer-impl.tsx`
+  - `web/src/lib/api/exam/sitting.ts`
+  - `web/src/lib/api/exam/*` result types, wherever the result view type lives (`grep -rn "evaluatedPdf" web/src/lib/api`)
+  - `web/src/i18n/messages/{en,bn}/sitting.ts`, `result.ts`
+- API:
+  - `api/src/main/java/com/coachingcenter/api/exams/LiveExamSittingService.java`, `LiveExamSittingController.java`
+  - the result view record that has `answerPdf` / `evaluatedPdf` (`LiveExamEvaluationService.java` near line 647, and where `LiveExamSittingService.java` near line 344 builds it)
+
+### F1. Remove the review markers from the MCQ paper
+- **`paper-question.tsx`:**
+  - Delete the `<span className="tabular-nums">[{labels.marks(...)}]</span>` and the whole flag `<button>`.
+  - If the right-hand `<div>` is then empty, delete it.
+  - Remove the props `flagged` and `onFlag`, and the labels `mark`, `marked` and `marks` from its labels type.
+- **`mcq-question.tsx`:**
+  - Delete the flag button (lines ~93–100) and the props `flagged` / `onFlag`, and the `flag` label.
+  - **Keep** the `reviewing` styles (see F2).
+  - If it shows a per-question marks label, delete that as well.
+- **`mcq-paper.tsx`:**
+  - Delete the `flagged` state, `flaggedRef`, the `flag` callback, `flaggedNumbers` and their uses.
+  - In the grid, delete `isFlagged`, `data-flagged` and the thick-border branch; always use `border-[1.5px]`. Remove the flagged part of the aria label and the flagged icon.
+  - Delete the `flaggedNumbers` prop and its `<p>` in the submit dialog.
+  - Remove `toggleFlag` from the imports, and the `mark`, `marked` and `marks` entries from `paperLabels`.
+  - Backups: `writeBackup` gets `{ selection, savedAt }`.
+- **`selection.ts`:**
+  - Remove `flagged` from the backup type and from `writeBackup`'s input.
+  - `readBackup` ignores any old `flagged` field.
+  - Delete `toggleFlag`.
+- **`result-page.tsx`:** remove the `flagged={false}` and `onFlag={() => undefined}` props.
+- **Messages:** delete `sitting.paper.flag`, `mark`, `marked`, `sitting.grid.flagged` and `sitting.submit.flagged` from en and bn, after `grep -rn` shows no other use. Keep `sitting.paper.marks` if anything else still uses it; otherwise delete it too.
+
+### F2. Solid review colours (`mcq-question.tsx`, around lines 105–140)
+- When `isCorrect`, the option row gets `border-ok bg-ok text-white`.
+- When `isWrongChoice`, it gets `border-danger bg-danger text-white`.
+- Inner text, letter, "Correct answer" and "Your answer" labels inside those rows must be white too. Replace `text-ok` / `text-danger` / `text-muted` inside them with `text-white`, and set any letter circle to `border-white text-white`.
+- The paper theme's ink colours must not override them: check `paperClass` uses in the row, and skip them when the row is correct or wrong.
+- Keep a non-colour cue on both:
+  - correct: a `Check` icon (lucide) before the "Correct answer" label;
+  - wrong: an `X` icon with the label `result.review.yourAnswer`. If that label is not already shown in the row, add it.
+- Contrast check: `--ok` is `#2f9e44` (light) and `#40c057` (dark); white on `#40c057` is too weak. Do the following:
+  - In `web/src/app/globals.css`, in the two dark blocks, add `--ok-solid: #2b8a3e;`. Add `--ok-solid: #2f9e44;` in the light `:root` block, and `--danger-solid: #b42318;` in both.
+  - Next to the existing `--color-ok` line, add `--color-ok-solid: var(--ok-solid);` and `--color-danger-solid: var(--danger-solid);`.
+  - Use `bg-ok-solid` / `border-ok-solid` and `bg-danger-solid` / `border-danger-solid`.
+  - Add `web/src/app/globals.css` to your file list for this step only.
+
+### F3. Question Paper tab on the written result page
+**API:**
+- In `LiveExamSittingService`, add `public Path pastQuestionPdf(UUID examId, UUID studentId)`:
+  - The student's latest participant for the exam (`latest(examId, studentId)`); 404 if there is none.
+  - `endsAt = exam.getEndsAt()`. When it is not null, the paper is open once `now >= endsAt`. When it is null, use `participant.getDeadlineAt()`. Before that, throw `notOpen()`.
+  - The file is `paperFile(exam, participant.getQuestionPaperId())`; 404 when null. Return `storedFile(stored)`.
+- In `LiveExamSittingController`, add `GET /api/v1/live-exams/{id}/my-question-pdf`:
+  - `requireStudent()`, then `privatePdf(PdfResponses.choose(viewCopies, sittings.pastQuestionPdf(id, actorId()), false))`.
+  - Never serve the original, so there is no download.
+- In the result view record, add `boolean questionPdf`. It is true when the paper rule above passes and a file exists. Set it where the record is built (`LiveExamSittingService` near line 344), and pass `false` everywhere else the record is built (`grep -rn "new .*Result(" api/src/main/java/com/coachingcenter/api/exams`).
+
+**Web:**
+- In `sitting.ts`, add `export function myQuestionPdfPath(examId: string) { return \`/api/v1/live-exams/${examId}/my-question-pdf\`; }`.
+- Add `questionPdf: boolean` to the result type.
+- In `result-page.tsx`:
+  - The tabs block shows when `written && (data.questionPdf || data.answerPdf || data.evaluatedPdf)`.
+  - Tabs, in order: `question` ("Question Paper", only when `data.questionPdf`), `evaluated`, `submitted`.
+  - `paperTab` type: `"question" | "evaluated" | "submitted"`. The default stays `evaluated`.
+  - The question tab renders:
+
+    ```tsx
+    <PdfViewer
+      load={(o) => apiBlob(myQuestionPdfPath(examId), o)}
+      cacheKey={`${myQuestionPdfPath(examId)}#${pdfScope}`}
+      fileKind="question"
+      studentLine={studentLine}
+      label={t("result.written.questionPaper")}
+    />
+    ```
+
+    with no `allowDownload` and no `download`.
+- **Messages:**
+
+  | Key | en | bn |
+  |---|---|---|
+  | `result.written.tabQuestion` | "Question Paper" | "প্রশ্নপত্র" |
+  | `result.written.questionPaper` | "Question paper" | "প্রশ্নপত্র" |
+
+### F4. Full screen at 80% (`pdf-viewer-impl.tsx`, near line 369)
+Where full screen sets the zoom to `0.5`, use `0.8`, and update the comment. Do nothing else in this file (D-6 is later).
+
+**Done when:**
+- typecheck is clean, lint is clean, and the API compiles;
+- `grep -rn "toggleFlag\|onFlag\|flaggedNumbers" web/src` finds nothing.
+
+---
+
+## §W0. Analysis only (agent W0, no code changes)
+
+**Goal:** find why a PDF in full screen cannot be zoomed on a phone (D-6), and take screenshots for the design talks.
+
+1. **Read** `web/src/components/pdf/pdf-viewer-impl.tsx`, especially:
+   - full screen (around line 200);
+   - the pinch handler (around line 650);
+   - the overlay's scroll container;
+   - every `touch-action` and `overscroll` class.
+
+   Also read the viewport settings (`web/src/app/layout.tsx`: `viewport`, `maximum-scale`, `user-scalable`) and `web/src/components/ui/dialog.tsx` (a viewer inside a dialog).
+2. **Write** `docs/client-ui-dec/W0-PDF-ZOOM.md`:
+   - the likely causes, each with file:line, ranked;
+   - how each one breaks pinch or the zoom buttons on iOS Safari and Android Chrome;
+   - a proposed fix (code described, not applied);
+   - what a real-device check must confirm.
+3. **Screenshots**, only if a dev server is already answering on `http://localhost:3000` (check with `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000`). Do not start servers.
+   - Use the Playwright browser tools at 390×844 and 1440×900, in light and dark.
+   - Pages:
+     - `/dashboard` (signed in as `student1@example.com` / `root1234`, sample DB);
+     - an exam category page under `/mcq`;
+     - a course category page under `/courses`;
+     - an exam list with the All / Free / Live / Archived tabs.
+   - Save them to `docs/client-ui-dec/shots/` and list them in the report.
+   - If no server answers, say so and skip this step.
+
+**Do not edit any file except the report and the screenshots.**
