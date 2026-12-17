@@ -163,11 +163,12 @@ export function StaffNavList({
         .map((section) => ({ ...section, items: coursesEnabled ? section.items : section.items.filter((item) => !item.key.startsWith("course")) }))
         .filter((section) => section.items.length > 0)
         .map(({ group, items: groupItems }) => (
-        <section key={group} aria-labelledby={`staff-nav-${group}`} className="grid gap-1">
+        <section key={group} aria-labelledby={`staff-nav-${group}`} className="grid gap-1 border-t border-sidebar-line pt-3 first:border-t-0 first:pt-0">
           <h2
             id={`staff-nav-${group}`}
-            className={cn("px-3 pt-1 text-pill font-semibold uppercase tracking-wide text-sidebar-muted", collapsed && "sr-only")}
+            className={cn("px-3 pb-1 text-[0.8125rem] font-bold tracking-wide text-sidebar-text", collapsed && "sr-only")}
           >
+            <span aria-hidden="true" className="me-2 inline-block h-3.5 w-1 rounded-full bg-accent align-[-2px]" />
             {t(`common.staffNavGroup.${group}`)}
           </h2>
           {collapsed ? <hr aria-hidden="true" className="mx-2 border-sidebar-line" /> : null}

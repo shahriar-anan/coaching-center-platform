@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Bell, BookOpen, CalendarDays, CircleUserRound, GraduationCap, Home, LayoutDashboard, ListChecks, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Receipt, Star, Trophy, Package } from "lucide-react";
+import { Bell, CalendarDays, CircleUserRound, GraduationCap, Home, LayoutDashboard, ListChecks, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Receipt, Star, Package } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useSession } from "@/lib/auth/session-context";
 import { offlineAdmissionEnabled, staffHome, shopEnabled } from "@/lib/config";
@@ -23,27 +23,13 @@ import { CartButton } from "@/components/shop/buy/cart-button";
 import { CoursesPanel, ExamsPanel, ExtraPanel, navBar, navBarOn } from "@/components/shell/nav-panels";
 import { NoticeBell } from "@/components/student/notice-bell";
 import { ProfileAvatar } from "@/components/student/profile-avatar";
-import { formatNumber } from "@/lib/format";
-import { useUnreadCount } from "@/lib/api/exam/notices";
 import { IconButton } from "@/components/ui/icon-button";
 import { Drawer } from "@/components/ui/drawer";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { UnsavedChangesDialog } from "@/components/shell/unsaved-changes-dialog";
 import { cn } from "@/components/ui/cn";
-import { fx } from "@/components/ui/fx";
 import { admissionRedirect, isLockedOut } from "@/lib/admission/gate";
 import { useMyAdmissions } from "@/lib/api/exam/my-admission";
-
-type TabItem = { href: string; key: "dashboard" | "myExams" | "results" | "notices" | "account"; icon: typeof Home };
-
-// 16 Nov: the first tab is the student's dashboard; the logo and the landing page's own links lead to "/".
-const TABS: TabItem[] = [
-  { href: "/dashboard", key: "dashboard", icon: Home },
-  { href: "/my-modules", key: "myExams", icon: BookOpen },
-  { href: "/results", key: "results", icon: Trophy },
-  { href: "/notices", key: "notices", icon: Bell },
-  { href: "/account", key: "account", icon: CircleUserRound },
-];
 
 /**
  * The student's top bar (S1.1, plan Q2). The bottom bar takes over below the large breakpoint. MCQ and Written are reached
@@ -56,7 +42,7 @@ const TOP_LINKS: { href: string; key: "dashboard" | "myExams" | "results" | "rou
   { href: "/routine", key: "routine" },
 ];
 
-/** Routes where the paper is on screen: no tab bar, so it never covers the questions. */
+/** Routes where the paper is on screen: no footer and no side menu, so nothing covers the questions. */
 const SITTING_PATH = /^\/exam\/[^/]+\/sit(\/|$)/;
 
 /** Exam pages (the paper, the detail pages and the MCQ and Written lists): the side menu stays off them. */
@@ -142,10 +128,6 @@ const COURSE_CATEGORY_PATH = /^\/courses\/c\//;
 /** The sign-in pages: from desktop width up they take the 1024 px column, for the two-column layout (U4c). */
 const AUTH_PATH = /^\/(login|register|forgot-password|reset-password|activate|code|set-phone)(\/|$)/;
 
-function hidesTabBar(pathname: string): boolean {
-  return SITTING_PATH.test(pathname);
-}
-
 /**
  * Which footer a route shows: none on the exam sitting page (a timed paper, no exits), the full footer on every other page of
  * the student host, signed in or not, as on the old site. The staff and admin hosts have no footer.
@@ -153,12 +135,6 @@ function hidesTabBar(pathname: string): boolean {
 export function footerVariant(pathname: string): FooterVariant {
   return SITTING_PATH.test(pathname) ? "none" : "full";
 }
-
-/** The tab bar is 3.5 rem plus the safe area. A sticky action bar sits above it (WS9 FN-2). */
-const tabBarVars = {
-  "--tabbar-h": "calc(3.5rem + env(safe-area-inset-bottom))",
-  "--sticky-pb": "0.75rem",
-} as CSSProperties;
 
 function isActive(pathname: string, href: string): boolean {
   // A course package page lives under /courses but belongs to Packages in the menu.
@@ -272,60 +248,6 @@ function MenuLink({
   );
 }
 
-/** The phone tab bar. It stays on screen; the footer leaves room for it (see `SiteFooter`'s `tabBarInset`). */
-function TabBar() {
-  const { t, locale } = useLocale();
-  const pathname = usePathname() ?? "/";
-  // Same query as the header bell, so the badge costs no extra request.
-  const { data: unread } = useUnreadCount();
-  const unreadCount = unread?.count ?? 0;
-  return (
-    <nav
-      aria-label={t("common.nav.tabs")}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
-    >
-      <ul className="mx-auto grid h-14 max-w-[760px] grid-cols-5">
-        {TABS.map((tab) => {
-          const active = isActive(pathname, tab.href);
-          const Icon = tab.icon;
-          return (
-            <li key={tab.href}>
-              <Link
-                href={tab.href}
-                prefetch
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-full flex-col items-center justify-center gap-0.5 text-pill font-medium fx-transition",
-                  fx.press,
-                  active ? "text-text-accent" : "text-muted",
-                )}
-              >
-                {/* The current tab's icon sits in a pill: a second cue beside the colour. */}
-                <span className={cn("relative inline-flex", active && "rounded-full px-4 py-1 fx:bg-accent/15 fx:animate-grow-in")}>
-                  <Icon aria-hidden="true" className={cn("size-5", active && "text-accent")} />
-                  {tab.key === "notices" && unreadCount > 0 ? (
-                    <span
-                      key={unreadCount}
-                      aria-hidden="true"
-                      className="absolute -end-2 -top-1.5 flex min-w-4 items-center justify-center rounded-full bg-warn-fill px-1 text-pill text-on-warn tabular-nums fx:animate-pop"
-                    >
-                      {formatNumber(unreadCount, locale)}
-                    </span>
-                  ) : null}
-                </span>
-                {t(`common.nav.${tab.key}`)}
-                {tab.key === "notices" && unreadCount > 0 ? (
-                  <>{" "}<span className="sr-only">{t("common.unreadNotices", { count: formatNumber(unreadCount, locale) })}</span></>
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
 /** The student's top bar, from desktop width up (S1.1). Visitors and staff never see it. */
 function StudentLinks({ className }: { className?: string }) {
   const { t } = useLocale();
@@ -411,7 +333,7 @@ function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
 }
 
 /**
- * The student surface: a header, a footer and, on phones, a bottom tab bar for signed-in students.
+ * The student surface: a header and a footer.
  * Most pages use a 1024 px frame. The exam and package detail pages keep their own
  * wide frame, and the home page for everyone who is not a signed-in student is drawn wide too.
  * Pages render their content only.
@@ -450,7 +372,6 @@ export function StudentShell({ children }: { children: ReactNode }) {
       delete root.dataset.calm;
     };
   }, [sitting]);
-  const showTabs = student && !hidesTabBar(pathname) && !pending;
   // "/" is the landing page for everyone (16 Nov): full width, with no side menu, for a signed-in student too.
   const wide = pathname === "/";
   const coursePage = COURSE_PAGE_PATH.test(pathname);
@@ -482,9 +403,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
   // first render the menu is expanded; the browser then reads the stored choice, as the staff menu does.
   const collapsed = useSyncExternalStore(subscribeStudentNavCollapsed, currentStudentNavCollapsed, () => false);
   const header = useHeaderHidden();
-  // Below desktop width the side menu opens as a drawer from the header's menu button (17 Nov). Not on the landing page,
-  // whose own site menu is there, nor on the paper.
-  const drawerApplies = student && !pending && !wide && !SITTING_PATH.test(pathname);
+  // Below desktop width the side menu opens as a drawer from the header's menu button (17 Nov). On the landing page the same
+  // drawer takes the place of the site menu for a signed-in student (below 1280 px). Not on the paper.
+  const drawerApplies = student && !pending && !SITTING_PATH.test(pathname);
+  // The site menu sits at the header's start edge below 1280 px: for visitors on every page, and for staff on the landing page.
+  const siteMenu = !signedIn || (wide && !drawerApplies);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // The header stays shown while the drawer is open, as it does for the other menus.
   function openDrawer(open: boolean) {
@@ -496,8 +419,6 @@ export function StudentShell({ children }: { children: ReactNode }) {
     <div
       data-surface="site"
       data-calm={sitting ? "" : undefined}
-      data-tabbar={showTabs ? "true" : undefined}
-      style={showTabs ? tabBarVars : undefined}
       className="flex min-h-dvh bg-bg text-text"
     >
       <a
@@ -524,7 +445,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
           header.scrolled && "fx:shadow-elev-1",
         )}
       >
-        <div className={cn("mx-auto flex h-16 w-full items-center justify-between gap-2 px-4 max-[379px]:px-3", headerColumn)}>
+        <div className={cn("mx-auto flex h-16 w-full items-center justify-between gap-2 px-4 max-[379px]:px-3", wide && "lg:h-20", headerColumn)}>
           {/* IconButton sets inline-flex itself, which beats a plain "hidden", so the hide below lg is a responsive variant. */}
           {sidebarApplies ? (
             <IconButton
@@ -541,11 +462,22 @@ export function StudentShell({ children }: { children: ReactNode }) {
               icon={<Menu aria-hidden="true" className="size-5" />}
               aria-expanded={drawerOpen}
               onClick={() => openDrawer(true)}
-              className="shrink-0 lg:hidden"
+              className={cn("shrink-0", wide ? "xl:hidden" : "lg:hidden")}
             />
           ) : null}
+          {/* The site menu comes first on the start edge, below 1280 px (A3), so the logo follows it. */}
+          {siteMenu ? <SiteMenu onOpenChange={header.pin} /> : null}
           {/* The side menu carries the logo from desktop width up, so the header shows it only where there is no menu. */}
-          <Logo phoneMark className={cn(wideNav && "xl:shrink-0", sidebarApplies && "lg:hidden", drawerApplies && "max-lg:me-auto")} />
+          <Logo
+            phoneMark
+            size={wide ? "lg" : "md"}
+            className={cn(
+              wideNav && "xl:shrink-0",
+              sidebarApplies && "lg:hidden",
+              drawerApplies && (wide ? "max-xl:me-auto" : "max-lg:me-auto"),
+              siteMenu && "max-xl:me-auto",
+            )}
+          />
           {wideNav ? <WideNav onOpenChange={header.pin} /> : null}
           {student && !pending && !wide ? <StudentLinks className={sidebarApplies ? "lg:hidden" : undefined} /> : null}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -556,8 +488,6 @@ export function StudentShell({ children }: { children: ReactNode }) {
               <LocalePill />
               <ThemePill />
             </span>
-            {/* Visitors get the site menu on every page below 1280 px; the landing page shows it to signed-in staff too. */}
-            {wide || !signedIn ? <SiteMenu onOpenChange={header.pin} /> : null}
             <UserMenu onOpenChange={header.pin} />
           </div>
         </div>
@@ -568,15 +498,13 @@ export function StudentShell({ children }: { children: ReactNode }) {
           "mx-auto w-full flex-1",
           // The wide landing page sets its own gutters and column per section.
           !bleed && (theatre ? "max-w-7xl px-4 pt-4 pb-10" : roomy ? "max-w-5xl px-4 pt-6 pb-10" : "max-w-[760px] px-4 pt-6 pb-10"),
-          showTabs && "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-10",
         )}
       >
         {/* Lists and cards sit in a centred 768 px column; the sitting paper keeps the full frame. */}
         {roomy && !theatre && !SITTING_PATH.test(pathname) ? <div className={cn("mx-auto w-full max-w-3xl", wideList && "lg:max-w-5xl")}>{content}</div> : content}
       </main>
-      {footer !== "none" ? <SiteFooter tabBarInset={showTabs} /> : null}
+      {footer !== "none" ? <SiteFooter /> : null}
       </div>
-      {showTabs ? <TabBar /> : null}
       <UnsavedChangesDialog />
     </div>
   );

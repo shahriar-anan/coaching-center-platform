@@ -168,8 +168,8 @@ export function CoursesPanel({
 }
 
 /**
- * The Extra entry in the desktop header: a small panel with the pages that do not need a place of their own in the bar (Notices,
- * Blog). Each link closes the panel as it is followed.
+ * The More entry in the desktop header: a small panel with the pages that do not need a place of their own in the bar (Notices,
+ * Blog and Case Study). Each link closes the panel as it is followed.
  */
 export function ExtraPanel({
   label,
