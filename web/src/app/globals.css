@@ -312,7 +312,7 @@ html:lang(bn) {
   --ok-text: #1a6b42;
   --danger: #b42318;
   /* Solid review fills (MCQ answers): white text on them is AA for the bold label. */
-  --ok-solid: #2f9e44;
+  --ok-solid: #1f7a35;
   --danger-solid: #b42318;
   --radius-card-value: 16px;
   --radius-control-value: 12px;
@@ -395,7 +395,7 @@ html:lang(bn) {
     --ok: #40c057;
     --ok-text: #40c057;
     --danger: #f97066;
-    --ok-solid: #2b8a3e;
+    --ok-solid: #237a36;
     --danger-solid: #b42318;
     --action: #e0b254;
     --on-action: #14213d;
@@ -483,7 +483,7 @@ html:lang(bn) {
   --ok: #40c057;
   --ok-text: #40c057;
   --danger: #f97066;
-  --ok-solid: #2b8a3e;
+  --ok-solid: #237a36;
   --danger-solid: #b42318;
   --action: #e0b254;
   --on-action: #14213d;
