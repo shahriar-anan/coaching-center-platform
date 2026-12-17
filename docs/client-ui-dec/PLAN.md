@@ -591,3 +591,103 @@ Where full screen sets the zoom to `0.5`, use `0.8`, and update the comment. Do 
    - If no server answers, say so and skip this step.
 
 **Do not edit any file except the report and the screenshots.**
+
+---
+
+## §V. Browser verification (Playwright), after all build waves
+
+**When:** after Waves 1, 2 and 3 are merged into `feat/client-ui-dec`, and before the vitest and API tests of Wave 4. The Wave 4 line "a browser check of every item" is replaced by this section. Shahriar asked for it on 18 Dec 2026.
+
+**Who:** one agent at a time (no parallel browsers on the same servers). It reports a pass or fail for every row below, with a screenshot name as evidence. A row is only "pass" if it was seen in the browser. Anything not reached is "not checked", never "pass".
+
+### V0. Setup (from `F:\cc-wt\cui-main`, never the main checkout)
+1. API on port 8092, started in its own process (`Start-Process` on `mvnw.cmd`, see the dev-server note): env `SERVER_PORT=8092`, `COURSES_ENABLED=true`, `OFFLINE_ADMISSION_ENABLED=true`, **no shop switch**, database `coaching_center_sample`, `FILE_STORAGE_DIR=F:\coaching-center-platform\api\var\files`. Flyway applies **V120** to the sample DB on start; confirm in the log. The worktree needs `api/.env` (git-ignored): copy it from the main checkout, never print or log its contents.
+2. Web on port 3000: `node node_modules/next/dist/bin/next dev --webpack -p 3000` in `cui-main\web`, with `web/.env.development.local` holding `NEXT_PUBLIC_COURSES=1` and `NEXT_PUBLIC_OFFLINE_ADMISSION=1` and **no** `NEXT_PUBLIC_SHOP`. If an existing route 404s, delete `web/.next/dev` and restart.
+3. Accounts (sample DB): student `student1@example.com` / `root1234`; System Admin `staff1@example.com` / `root1234`; Master Admin `master@example.com` (password from `api/.env`, typed by the agent into the login form only, never written anywhere).
+4. Sample content: make sure the DB has at least 2 exam categories, 2 course categories, a published article with and without a writer name, a published video post, a finished MCQ exam the student sat, a finished **written** exam with a question paper, a submitted script and an evaluated script, and one live (not yet ended) written exam. Seed through the API or the staff screens if missing. Note what was seeded in the report.
+5. No real payment, no email sending changes, no edits to production-like data. Stop the servers started here when done, by their process IDs only.
+
+### V1. Matrix
+Run every row at **1440×900 and 390×844**, in **light and dark**, in **English and Bangla**, unless the row says otherwise. Save screenshots to `docs/client-ui-dec/shots/v/` named `<row>-<viewport>-<theme>-<lang>.png`. After each page load, read the browser console and network: **any console error or failed request (other than expected 401s on signed-out pages) fails the row.**
+
+### V2. Checks, by change
+
+**Visitor (signed out)**
+
+| ID | Page | Expected result |
+|---|---|---|
+| V-01 | `/` | Section order after the hero: numbers, preparation tracks, exam categories, courses, packages, offline admission, upcoming exams, how to start, reviews, contact. There is no "Begin your preparation today" band at the bottom. |
+| V-02 | `/` | The Exam categories, Courses and Packages titles are centred, with the gold underline; subtitle centred; the section's switch or "See all" is centred under it. Check at 390 px that nothing overflows. |
+| V-03 | `/` | Packages: the Exam packages / Course packages switch works and keeps its state while the cards change. |
+| V-04 | `/` | Tone alternates between sections (no two neighbours with the same background), both themes. |
+| V-05 | `/` desktop | Header is taller (about 80 px) and the logo mark and the name are visibly larger. Top bar links still fit at 1280 and 1440 wide, with no wrapping. (Wordmark font is D-2, not checked yet.) |
+| V-06 | `/` phone | Menu button is an icon at the **left** of the header. It opens a drawer from the **left** with sections (Exams, Learn, More), icon rows, Log In and Sign Up at the top, language and theme switches at the bottom. Escape and the close button close it; focus returns to the button. |
+| V-07 | `/` phone drawer | Items: MCQ, Written, Courses, Packages, Admission Form, Materials, Notice Board, **Blog & Case Study**. **No** Library or Bookstore entry (shop is off). Every link goes to a page that loads. |
+| V-08 | `/` desktop bar | The menu reads **More** (not "Extra") and, inside it, Notice Board and **Blog & Case Study**. Bangla reads আরও and ব্লগ ও কেস স্টাডি. |
+| V-09 | footer, every public page | Light mode: light footer with dark readable text, visible logo, payment chips legible, social icons visible, link hover works. Dark mode: navy as before. Check contrast by eye on every block. |
+| V-10 | `/` | The preparation section shows the built-in BJS and Bar Council text before anything is saved (identical to today), in both languages. |
+
+**Blog & Case Study**
+
+| ID | Page | Expected result |
+|---|---|---|
+| V-11 | `/blog` | Page title and heading say "Blog & Case Study". Cards show likes and views starting from 100 (a post with 0 real likes shows 100). |
+| V-12 | `/blog` | An article **with** a writer name shows "By {name}" on the card and the post page; one **without** shows nothing extra and looks like before. |
+| V-13 | `/blog` | Clicking a **video** card (thumbnail or title) opens `/blog/{id}` on the same site, not YouTube. |
+| V-14 | `/blog/{video id}` | The page shows the video thumbnail with a Play button. Pressing Play opens YouTube in a **new tab** and the view count goes up by 1 after reload. The "Watch on YouTube" link does the same. |
+| V-15 | `/blog/{any id}` | Opening the page adds exactly 1 view (reload twice and see +1 each time; no double count on first load). Works signed out and signed in. |
+| V-16 | `/blog` and a post | Like, then unlike: the shown number goes 100 → 101 → 100. A signed-out visitor can like. |
+| V-17 | Share menu on a **video** post and card | Copy Link puts `…/blog/{id}` on the clipboard (read it back with the page's clipboard API or by pasting into a field), **not** a YouTube address. Facebook / WhatsApp / X / LinkedIn / Telegram links in the menu contain the `/blog/{id}` address. Opening the copied link lands on the video post page. |
+| V-18 | `/blog` article card share | Unchanged: shares the article page. |
+| V-19 | `/staff/blog` (System Admin) | Article editor has the optional Writer Name field (max 120); video editor does not. Saving with it empty works. Saving with it filled shows it publicly after publish (Master Admin publishes). |
+
+**Student, signed in (`student1`)**
+
+| ID | Page | Expected result |
+|---|---|---|
+| V-20 | any student page, phone | **No bottom tab bar.** Page content reaches the bottom with no empty strip; sticky action bars (for example on an exam detail page) still sit at the bottom edge. |
+| V-21 | any student page, phone | Header menu button at the left opens the drawer with sections: Overview, Exams, Courses, Offline Batch (only if the student has the offline item switched on), Read and Learn, Account. Notifications is inside it with the unread badge when there are unread notices. The header bell is still there and shows the count. |
+| V-22 | drawer and desktop sidebar | **Read and Learn** holds Notice Board, Blog & Case Study, Materials. **No** Library and **no** Bookstore anywhere. Every item opens a page that loads; the current page is highlighted. |
+| V-23 | desktop sidebar | Sections are visible with their headings, and collapsing the sidebar still works (headings hidden, dividers shown). |
+| V-24 | `/` signed in as student, phone | Same drawer as the dashboard, from the left, same button position. Desktop keeps the top bar. |
+| V-25 | footer on student pages | No extra padding gap at the bottom on phones. |
+
+**Exams**
+
+| ID | Page | Expected result |
+|---|---|---|
+| V-26 | MCQ sitting (start a live or practice MCQ) | Every question shows **no** "[n marks]" label and **no** Mark button. The question-number grid has no flagged style. The submit dialog has no "Marked to review later" line. Selecting options and submitting still work. |
+| V-27 | MCQ sitting reload | After picking answers and reloading, the answers are kept (the backup still works without the flags). Also with an old backup in `localStorage` that still has a `flagged` field: no error. |
+| V-28 | MCQ result review (after the deadline) | The correct option is a **solid green block with white text** and a check icon; the student's wrong choice is a **solid red block with white text** and a cross icon. A right answer the student picked shows green only. Check the text is readable (contrast) in light and dark, English and Bangla, on a multi-answer question too. |
+| V-29 | written result, exam ended | Tabs in order: **Question Paper**, Evaluated Paper, Submitted Paper. The Question Paper tab shows the PDF inline with **no Download button** and no download in the viewer toolbar. Evaluated and Submitted still behave as before (with download). |
+| V-30 | written result, exam **not yet ended** | No Question Paper tab, and a direct GET of `/api/v1/live-exams/{id}/my-question-pdf` as that student returns an error (not the PDF). Record the status code. |
+| V-31 | `my-question-pdf` as another student / signed out | Refused (401 or 403/404). |
+| V-32 | any PDF viewer, **full screen**, 1440 and 390 | Opens at **80%** (the zoom label reads 80%), a whole page width is readable. Zoom in and out still work; leaving full screen does not change the zoom. (The phone pinch problem is D-6 and is only noted here: report what happens, do not fix.) |
+
+**Admin**
+
+| ID | Page | Expected result |
+|---|---|---|
+| V-33 | `/staff` sidebar (Master Admin), 1440 and a 768 tablet width | Group headings are larger and bold with a gold bar, with a divider line between groups, readable in light and dark. Collapsed sidebar: headings hidden, still no overlap. |
+| V-34 | `/staff/prep-tracks` (Master Admin) | The page exists in the Website group. System Admin does not see the entry, and opening the URL as System Admin is refused. |
+| V-35 | editor | Initial form shows today's built-in text in English and Bangla. Add Track works up to 4 then is disabled; delete asks for confirmation; up/down ordering works; icon picker has 8 choices; bullets can be added (max 8), reordered, removed; exam, course and packages link toggles and category selects work; the course controls are hidden when courses are off. |
+| V-36 | editor validation | Empty short name or title, or a 41-char short name, is refused with a message on the field. A fifth track cannot be added. |
+| V-37 | editor preview | The live preview updates as you type and the English / Bangla switch changes it. |
+| V-38 | save then `/` | After Save, the homepage shows the edited tracks in the current language, in order, with the chosen icons and bullets and working links: exam link opens the chosen category, course link the chosen category, packages link `/packages`. Unticked links are not shown. Reload keeps it. |
+| V-39 | Restore Default | After confirming, the homepage shows the built-in text again. |
+| V-40 | unsaved changes | Leaving the editor with edits shows the unsaved-changes dialog. |
+
+**Regression sweep (quick pass on both viewports, signed in and out)**
+`/exams`, `/mcq`, `/written`, `/courses`, `/packages`, `/materials`, `/notice-board`, `/results`, `/routine`, `/account`, `/dashboard`, `/login`, `/register`: each loads with no console error, no horizontal scroll, no overlapping header. `/books` must still be unreachable from every menu (shop off).
+
+### V3. Not checked here (named, so nobody assumes they were)
+- D-1 to D-6 designs (dashboard, wordmark font, category headers, retake panel, phone tabs, phone PDF pinch) until they are built.
+- Real-device iOS/Android behaviour. Playwright emulation only approximates touch; anything about phone pinch needs a real phone.
+- Title Case (Wave G) is checked in V4 below once G is merged.
+- Payments, email, production data.
+
+### V4. After Wave G
+Re-run V-01, V-08, V-11, V-21, V-29, V-33 and V-35 in English, and look at ten more pages for any English title or heading that is not Title Case, or a sentence that was wrongly changed (hints, errors, body text must stay in normal case). Bangla must look unchanged.
+
+### V5. Report
+`docs/client-ui-dec/V-REPORT.md`: one table of every ID with pass, fail or not checked, the viewport/theme/language tried, the screenshot name, and for each fail the observed result, the expected result and the likely file. Failures go back to the owner section's agent as a fix task; the whole failing row is re-run afterwards.
