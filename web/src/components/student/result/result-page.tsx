@@ -185,7 +185,6 @@ export function ResultPage({ examId }: { examId: string }) {
 
   const labels: OptionLabels = {
     selected: t("sitting.paper.selected"),
-    flag: t("sitting.paper.flag"),
     yourAnswer: t("result.review.yourAnswer"),
     correct: t("result.review.correct"),
     explanation: t("result.review.explanation"),
@@ -386,7 +385,6 @@ export function ResultPage({ examId }: { examId: string }) {
                 question={item.question}
                 index={item.number}
                 selectedOptionIds={item.question.options.filter((option) => option.selected === true).map((option) => option.id)}
-                flagged={false}
                 paperLanguage={paperScript}
                 editable={false}
                 reviewing
@@ -394,7 +392,6 @@ export function ResultPage({ examId }: { examId: string }) {
                 questionLabel={t("result.review.question", { number: n(item.number) })}
                 letters={letters}
                 onPick={() => undefined}
-                onFlag={() => undefined}
               />
             </div>
           ))}

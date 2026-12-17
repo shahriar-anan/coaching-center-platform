@@ -19,7 +19,6 @@ export function resolvePaperLanguage(value: "BN" | "EN" | "BOTH" | null | undefi
 
 export type OptionLabels = {
   selected: string;
-  flag: string;
   yourAnswer: string;
   correct: string;
   explanation: string;
@@ -33,7 +32,6 @@ type Props = {
   index: number;
   /** The chosen option ids: one for a single-answer question, any number for a multi-answer one. */
   selectedOptionIds: string[];
-  flagged: boolean;
   paperLanguage: PaperLanguage;
   /** Only true while the paper accepts taps. */
   editable: boolean;
@@ -48,7 +46,6 @@ type Props = {
   questionLabel: string;
   letters: readonly string[];
   onPick: (questionId: string, optionId: string) => void;
-  onFlag: (questionId: string) => void;
   /** Given on an exam whose answers cannot change. A multi-answer question then shows Confirm. */
   onConfirm?: (questionId: string) => void;
 };
@@ -62,7 +59,6 @@ export const McqQuestion = memo(function McqQuestion({
   question,
   index,
   selectedOptionIds,
-  flagged,
   paperLanguage,
   editable,
   reviewing,
@@ -72,7 +68,6 @@ export const McqQuestion = memo(function McqQuestion({
   questionLabel,
   letters,
   onPick,
-  onFlag,
   onConfirm,
 }: Props) {
   const stemFace = paperLanguage === "BN" ? "font-bn" : "font-latin";
@@ -87,19 +82,7 @@ export const McqQuestion = memo(function McqQuestion({
       data-question-index={index}
       className="scroll-mt-40 rounded-card border border-border bg-card p-4"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-label font-semibold text-muted">{questionLabel}</h3>
-        {editable ? (
-          <button
-            type="button"
-            aria-pressed={flagged}
-            onClick={() => onFlag(question.id)}
-            className="min-h-11 rounded-control px-3 text-meta text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            {flagged ? `✓ ${labels.flag}` : labels.flag}
-          </button>
-        ) : null}
-      </div>
+      <h3 className="text-label font-semibold text-muted">{questionLabel}</h3>
       <p className={`mt-2 leading-relaxed text-text ${stemFace}`} style={paperFont}>{question.stem}</p>
       {multi ? <p className="mt-2 text-meta font-semibold text-muted">{labels.selectAll}</p> : null}
       <ul className="mt-3 flex flex-col gap-2" role={multi ? "group" : "radiogroup"} aria-label={questionLabel}>

@@ -8,7 +8,6 @@ export type Selection = Record<string, string[]>;
 
 export type Backup = {
   selection: Selection;
-  flagged: string[];
   savedAt: number;
 };
 
@@ -45,13 +44,13 @@ export function readBackup(key: string): Backup | null {
     if (!raw) {
       return null;
     }
-    const parsed = JSON.parse(raw) as { selection?: unknown; flagged?: unknown; savedAt?: unknown };
+    // A `flagged` field from a backup written before review markers were removed is ignored.
+    const parsed = JSON.parse(raw) as { selection?: unknown; savedAt?: unknown };
     if (!parsed || typeof parsed.selection !== "object" || parsed.selection === null) {
       return null;
     }
     return {
       selection: normaliseSelection(parsed.selection),
-      flagged: Array.isArray(parsed.flagged) ? parsed.flagged.filter((id): id is string => typeof id === "string") : [],
       savedAt: typeof parsed.savedAt === "number" ? parsed.savedAt : 0,
     };
   } catch {
@@ -133,10 +132,6 @@ export function toggleOption(
     next[questionId] = chosen;
   }
   return next;
-}
-
-export function toggleFlag(flagged: string[], questionId: string): string[] {
-  return flagged.includes(questionId) ? flagged.filter((id) => id !== questionId) : [...flagged, questionId];
 }
 
 /**
