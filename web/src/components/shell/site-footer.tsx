@@ -52,7 +52,7 @@ const paymentLogos = [
 const FOCUS = "rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 /** One footer block: 320 px wide and padded on phones, its own width from 768 px. */
 const BLOCK = "grid w-80 max-w-full content-start gap-4 px-8 md:w-auto md:px-0";
-const HEADING = "text-2xl font-medium text-on-band lg:text-[1.75rem]";
+const HEADING = "text-2xl font-medium text-text dark:text-on-band lg:text-[1.75rem]";
 const ICON = "size-5 shrink-0 text-accent";
 /** A footer link: it turns accent and nudges forward on hover. */
 const LINK = "fx-transition fx:hover:text-accent fx:hover:translate-x-0.5";
@@ -77,8 +77,8 @@ export function SiteFooter() {
   const companyLinks = [...legalLinks, { href: "/about", label: t("common.footer.about") }];
 
   return (
-    <footer className="text-on-band">
-      <div className="bg-band">
+    <footer className="text-text dark:text-on-band">
+      <div className="border-t border-border bg-card dark:border-transparent dark:bg-band">
         {/* Phones: one centred column, each block 320 px wide. 768–1023 px: three columns without the logo. From 1024 px: the
             logo and the three blocks in four columns, as on the old site. */}
         <nav
@@ -87,7 +87,8 @@ export function SiteFooter() {
         >
           <div className="flex w-full justify-center md:hidden lg:flex lg:w-auto">
             <Link href="/" aria-label={t("common.brand.home")} className={FOCUS}>
-              <Image src="/brand/logo-dark.png" alt="" width={300} height={300} className="size-32 lg:size-40" />
+              <Image src="/brand/logo-light.png" alt="" width={300} height={300} className="size-32 lg:size-40 dark:hidden" />
+              <Image src="/brand/logo-dark.png" alt="" width={300} height={300} className="hidden size-32 lg:size-40 dark:block" />
             </Link>
           </div>
 
@@ -140,11 +141,11 @@ export function SiteFooter() {
             <div className="flex flex-wrap gap-4">
               {APP_AVAILABLE ? (
                 <>
-                  <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "fx-transition hover:bg-on-band hover:text-band", FOCUS)}>
+                  <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "fx-transition hover:bg-text hover:text-card dark:hover:bg-on-band dark:hover:text-band", FOCUS)}>
                     <AppleIcon className="size-4 shrink-0" />
                     {t("common.footer.appStore")}
                   </a>
-                  <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "fx-transition hover:bg-on-band hover:text-band", FOCUS)}>
+                  <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className={cn(APP_BUTTON, "fx-transition hover:bg-text hover:text-card dark:hover:bg-on-band dark:hover:text-band", FOCUS)}>
                     <GooglePlayIcon className="size-4 shrink-0" />
                     {t("common.footer.googlePlay")}
                   </a>
@@ -168,7 +169,7 @@ export function SiteFooter() {
       </div>
 
       {/* The payment methods, each logo on a white chip, on the navy band. */}
-      <div className="border-y border-on-band/15 bg-band px-5 py-5">
+      <div className="border-y border-border bg-card dark:border-on-band/15 dark:bg-band px-5 py-5">
         <ul aria-label={t("common.payments.alt")} className="flex flex-wrap justify-center gap-3">
           {paymentLogos.map((logo) => (
             <li key={logo.name} className="rounded-control bg-white px-2 py-1">
@@ -178,7 +179,7 @@ export function SiteFooter() {
         </ul>
       </div>
 
-      <div className="bg-band">
+      <div className="bg-card dark:bg-band">
         <div className="mx-auto grid max-w-[1920px] justify-items-center gap-2 px-10 py-4 md:grid-cols-3 md:items-center">
           <nav aria-label={t("common.footer.socialLabel")}>
             <ul className="flex items-center gap-3">
@@ -194,7 +195,7 @@ export function SiteFooter() {
                       aria-label={label}
                       title={label}
                       className={cn(
-                        "inline-flex size-10 items-center justify-center rounded-full bg-on-band/10 fx-transition fx:hover:bg-accent fx:hover:text-on-accent",
+                        "inline-flex size-10 items-center justify-center rounded-full bg-bg dark:bg-on-band/10 fx-transition fx:hover:bg-accent fx:hover:text-on-accent",
                         fx.pressIcon,
                         FOCUS,
                       )}
@@ -206,8 +207,8 @@ export function SiteFooter() {
               })}
             </ul>
           </nav>
-          <p className="text-center text-xs text-on-band/70 sm:text-sm">{t("common.footer.copyright")}</p>
-          <p className="text-[0.7rem] text-on-band/70 sm:text-xs">
+          <p className="text-center text-xs text-muted dark:text-on-band/70 sm:text-sm">{t("common.footer.copyright")}</p>
+          <p className="text-[0.7rem] text-muted dark:text-on-band/70 sm:text-xs">
             {t("common.footer.developedBy")}{" "}
             <a href={DEVELOPER_URL} target="_blank" rel="noopener noreferrer" className={cn("fx-transition fx:hover:text-accent hover:underline", FOCUS)}>
               {t("common.footer.developerName")}
