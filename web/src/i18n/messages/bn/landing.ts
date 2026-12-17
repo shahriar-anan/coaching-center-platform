@@ -8,7 +8,7 @@ const landing = {
   navExam: "এক্সাম",
   navExtra: "আরও",
   navPackages: "প্যাকেজ",
-  navNotices: "নোটিশ",
+  navNotices: "নোটিশ বোর্ড",
   navPublications: "প্রকাশনা",
   navBlog: "ব্লগ ও কেস স্টাডি",
   navMedia: "মিডিয়া",

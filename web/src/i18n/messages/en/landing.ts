@@ -10,7 +10,7 @@ const landing: typeof bn = {
   navExam: "Exams",
   navExtra: "More",
   navPackages: "Packages",
-  navNotices: "Notices",
+  navNotices: "Notice Board",
   navPublications: "Publications",
   navBlog: "Blog & Case Study",
   navMedia: "Media",
