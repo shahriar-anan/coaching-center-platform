@@ -17,6 +17,7 @@ import bnHome from "./bn/home";
 import bnLanding from "./bn/landing";
 import bnSitting from "./bn/sitting";
 import bnResult from "./bn/result";
+import bnPrepTracks from "./bn/prepTracks";
 import bnReviews from "./bn/reviews";
 import bnAnnouncements from "./bn/announcements";
 import bnStaffCatalog from "./bn/staffCatalog";
@@ -62,6 +63,7 @@ import enHome from "./en/home";
 import enLanding from "./en/landing";
 import enSitting from "./en/sitting";
 import enResult from "./en/result";
+import enPrepTracks from "./en/prepTracks";
 import enReviews from "./en/reviews";
 import enAnnouncements from "./en/announcements";
 import enStaffCatalog from "./en/staffCatalog";
@@ -121,6 +123,7 @@ export const bn: MessageTree = merge(bnLegacy as MessageTree, {
   landing: bnLanding,
   sitting: bnSitting,
   result: bnResult,
+  prepTracks: bnPrepTracks,
   reviews: bnReviews,
   announcements: bnAnnouncements,
   staffCatalog: bnStaffCatalog,
@@ -167,6 +170,7 @@ export const en: MessageTree = merge(enLegacy as MessageTree, {
   landing: enLanding,
   sitting: enSitting,
   result: enResult,
+  prepTracks: enPrepTracks,
   reviews: enReviews,
   announcements: enAnnouncements,
   staffCatalog: enStaffCatalog,
