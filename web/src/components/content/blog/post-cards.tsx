@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Play } from "lucide-react";
+import { Eye, Play } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { apiUrl } from "@/lib/config";
 import { formatNumber } from "@/lib/format";
-import type { BlogCard } from "@/lib/api/content/blog";
+import { shownCount, type BlogCard } from "@/lib/api/content/blog";
 import { cn } from "@/components/ui/cn";
 import { fx } from "@/components/ui/fx";
 import { Pill } from "@/components/ui/pill";
@@ -21,7 +21,18 @@ function LanguageMark({ language }: { language: BlogCard["language"] }) {
   return <span className="text-meta font-semibold text-muted">{language === "BN" ? t("blog.languageBn") : t("blog.languageEn")}</span>;
 }
 
-/** A written post: the cover (or a plain navy panel with the title), the title, the short description and the date. */
+/** The view count: an eye and the number a visitor sees (the real count plus the display offset). */
+export function ViewsMark({ viewCount }: { viewCount: number }) {
+  const { t, locale } = useLocale();
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Eye aria-hidden="true" className="size-3.5" />
+      {t("blog.views", { count: formatNumber(shownCount(viewCount), locale) })}
+    </span>
+  );
+}
+
+/** A written post: the cover (or a plain navy panel with the title), the title, the writer's name if set, the short description and the date. */
 export function ArticleCard({ card }: { card: BlogCard }) {
   const { t, locale } = useLocale();
   return (
@@ -49,26 +60,30 @@ export function ArticleCard({ card }: { card: BlogCard }) {
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
           <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent fx-transition">{card.title}</p>
+          {card.writerName ? <p className="text-meta text-muted">{t("blog.byWriter", { name: card.writerName })}</p> : null}
           {card.summary ? <p className="line-clamp-3 text-meta leading-relaxed text-muted">{card.summary}</p> : null}
           <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-meta tabular-nums text-muted">
             <span>{postDate(card.publishedAt, locale)}</span>
             {card.readMinutes ? <span>{t("blog.readMinutes", { n: formatNumber(card.readMinutes, locale) })}</span> : null}
+            <ViewsMark viewCount={card.viewCount} />
             <LanguageMark language={card.language} />
           </p>
         </div>
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3">
         <LikeButton card={card} />
-        <ShareMenu kind="ARTICLE" id={card.id} title={card.title} youtubeId={null} />
+        <ShareMenu id={card.id} title={card.title} />
       </div>
     </article>
   );
 }
 
-/** A video post: a big YouTube thumbnail with a play button. Clicking it, or the title, opens the video on YouTube. */
+/**
+ * A video post: a big YouTube thumbnail with a play button. Clicking the thumbnail or the title opens the post page, where Play
+ * opens the video on YouTube in a new tab.
+ */
 export function VideoCard({ card }: { card: BlogCard }) {
   const { t, locale } = useLocale();
-  const youtube = card.youtubeId ? `https://www.youtube.com/watch?v=${card.youtubeId}` : "#";
   return (
     <article
       className={cn(
@@ -76,7 +91,7 @@ export function VideoCard({ card }: { card: BlogCard }) {
         fx.liftCard,
       )}
     >
-      <a href={youtube} target="_blank" rel="noopener noreferrer" className={cn("relative block aspect-video w-full overflow-hidden rounded-t-card bg-black", FOCUS)}>
+      <Link href={`/blog/${card.id}`} className={cn("relative block aspect-video w-full overflow-hidden rounded-t-card bg-black", FOCUS)}>
         {card.youtubeId ? (
           // eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, loaded straight from YouTube
           <img src={youtubeThumb(card.youtubeId)} alt={card.title} loading="lazy" className="absolute inset-0 size-full object-cover" />
@@ -91,20 +106,21 @@ export function VideoCard({ card }: { card: BlogCard }) {
             <Pill tone="accent">{t("blog.pinned")}</Pill>
           </span>
         ) : null}
-      </a>
+      </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-        <a href={youtube} target="_blank" rel="noopener noreferrer" className={cn("line-clamp-2 rounded text-card-title font-bold leading-snug text-text hover:text-text-accent", FOCUS)}>
+        <Link href={`/blog/${card.id}`} className={cn("line-clamp-2 rounded text-card-title font-bold leading-snug text-text hover:text-text-accent", FOCUS)}>
           {card.title}
-        </a>
+        </Link>
         {card.summary ? <p className="line-clamp-3 text-meta leading-relaxed text-muted">{card.summary}</p> : null}
         <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-meta tabular-nums text-muted">
           <span>{postDate(card.publishedAt, locale)}</span>
+          <ViewsMark viewCount={card.viewCount} />
           <LanguageMark language={card.language} />
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3">
         <LikeButton card={card} />
-        <ShareMenu kind="VIDEO" id={card.id} title={card.title} youtubeId={card.youtubeId} />
+        <ShareMenu id={card.id} title={card.title} />
       </div>
     </article>
   );

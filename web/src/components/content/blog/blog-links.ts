@@ -7,11 +7,8 @@ export const FOLLOW_LINKS: { youtube: string | null; facebook: string | null } =
   facebook: null,
 };
 
-/** The address a post shares: the YouTube video for a video post, or the article's own page. */
-export function shareTarget(kind: "ARTICLE" | "VIDEO", id: string, youtubeId: string | null, base: string): string {
-  if (kind === "VIDEO" && youtubeId) {
-    return `https://www.youtube.com/watch?v=${youtubeId}`;
-  }
+/** The address a post shares: its page on this site, for an article and a video alike. */
+export function shareTarget(id: string, base: string): string {
   return `${base}/blog/${id}`;
 }
 

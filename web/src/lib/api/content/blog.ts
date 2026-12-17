@@ -13,11 +13,15 @@ export type BlogCard = {
   language: BlogLanguage;
   title: string;
   summary: string | null;
+  /** The optional writer name; null unless the post has one (articles only). */
+  writerName: string | null;
   youtubeId: string | null;
   coverUrl: string | null;
   pinned: boolean;
   publishedAt: string | null;
   likeCount: number;
+  /** The real view count. Show it with `shownCount`. */
+  viewCount: number;
   liked: boolean;
   readMinutes: number | null;
 };
@@ -25,6 +29,7 @@ export type BlogCard = {
 export type BlogPost = { card: BlogCard; body: string | null };
 export type BlogPage = { items: BlogCard[]; hasMore: boolean };
 export type BlogLike = { liked: boolean; likeCount: number };
+export type BlogViews = { viewCount: number };
 
 /** A post as the staff screens show it. */
 export type StaffBlogPost = {
@@ -33,6 +38,7 @@ export type StaffBlogPost = {
   language: BlogLanguage;
   title: string;
   summary: string | null;
+  writerName: string | null;
   body: string | null;
   youtubeId: string | null;
   coverUrl: string | null;
@@ -43,6 +49,7 @@ export type StaffBlogPost = {
   updatedAt: string;
   likeCount: number;
   commentCount: number;
+  viewCount: number;
 };
 
 export type BlogPostInput = {
@@ -52,7 +59,16 @@ export type BlogPostInput = {
   summary: string | null;
   body: string | null;
   youtubeUrl: string | null;
+  writerName?: string | null;
 };
+
+/** Likes and views are shown with this many added to the real number. The stored numbers do not change. */
+export const SHOWN_COUNT_BASE = 100;
+
+/** The number a visitor sees for a real like or view count. */
+export function shownCount(n: number) {
+  return n + SHOWN_COUNT_BASE;
+}
 
 export const blogKeys = {
   public: ["blog", "public"] as const,
@@ -100,6 +116,23 @@ export function useBlogLike() {
     mutationFn: ({ id, liked }: { id: string; liked: boolean }) =>
       apiRequest<BlogLike>(`/api/v1/public/blog/posts/${id}/like`, { method: liked ? "DELETE" : "PUT", headers: headers() }),
     onSuccess: () => client.invalidateQueries({ queryKey: blogKeys.public }),
+  });
+}
+
+/**
+ * Counts one view of a post: each open of the post page and each press of Play. Fire and forget: nothing waits for it, a
+ * failure is ignored, and nothing is shown. The post's cached count is set to the saved number.
+ */
+export function useCountView(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiRequest<BlogViews>(`/api/v1/public/blog/posts/${id}/view`, { method: "POST" }),
+    onSuccess: (views) => {
+      client.setQueryData<BlogPost>(blogKeys.post(id), (old) =>
+        old ? { ...old, card: { ...old.card, viewCount: views.viewCount } } : old,
+      );
+    },
+    onError: () => undefined,
   });
 }
 

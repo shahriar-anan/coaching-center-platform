@@ -39,7 +39,7 @@ public class BlogPublicService {
 
 	private static final String SELECT = """
 			select p.id, p.kind, p.language, p.title, p.summary, %s as body, p.youtube_id, p.cover_stored_name, p.pinned,
-			       p.published_at, p.updated_at,
+			       p.published_at, p.updated_at, p.writer_name, p.view_count,
 			       (select count(*) from blog_likes l where l.post_id = p.id) as like_count,
 			       exists (select 1 from blog_likes l where l.post_id = p.id and l.voter_key in (?, ?)) as liked,
 			       case when p.kind = 'ARTICLE' then coalesce(
@@ -55,9 +55,13 @@ public class BlogPublicService {
 		this.jdbc = jdbc;
 	}
 
-	/** A post in the list: the same as the page without the main content. */
-	public record Card(UUID id, String kind, String language, String title, String summary, String youtubeId, String coverUrl,
-			boolean pinned, Instant publishedAt, long likeCount, boolean liked, Integer readMinutes) {
+	/** A post in the list: the same as the page without the main content. {@code writerName} is null unless set. */
+	public record Card(UUID id, String kind, String language, String title, String summary, String writerName, String youtubeId,
+			String coverUrl, boolean pinned, Instant publishedAt, long likeCount, long viewCount, boolean liked, Integer readMinutes) {
+	}
+
+	/** The view count after a view is counted. */
+	public record ViewState(long viewCount) {
 	}
 
 	/** The post page: the card and the main content. */
@@ -141,6 +145,21 @@ public class BlogPublicService {
 		return state(id, keys);
 	}
 
+	/**
+	 * Counts one view of a published post. Every open and every play counts; no sign-in and no limit. The stored number is the real
+	 * count; the page adds its display offset itself.
+	 */
+	@Transactional
+	public ViewState countView(UUID id) {
+		int updated = jdbc.update(
+				"update blog_posts set view_count = view_count + 1 where id = ? and status = 'PUBLISHED' and deleted_at is null", id);
+		if (updated == 0) {
+			throw notFound();
+		}
+		Long count = jdbc.queryForObject("select view_count from blog_posts where id = ?", Long.class, id);
+		return new ViewState(count == null ? 0 : count);
+	}
+
 	/** Takes the caller's like back, from the account and from this browser. */
 	@Transactional
 	public LikeState unlike(UUID id, String browserId) {
@@ -201,8 +220,9 @@ public class BlogPublicService {
 		Integer minutes = rs.wasNull() ? null : Math.max(1, (int) Math.ceil(words / (double) WORDS_PER_MINUTE));
 		var published = rs.getTimestamp("published_at");
 		return new Card(id, rs.getString("kind"), rs.getString("language"), rs.getString("title"), rs.getString("summary"),
-				rs.getString("youtube_id"), cover, rs.getBoolean("pinned"), published == null ? null : published.toInstant(),
-				rs.getLong("like_count"), rs.getBoolean("liked"), minutes);
+				rs.getString("writer_name"), rs.getString("youtube_id"), cover, rs.getBoolean("pinned"),
+				published == null ? null : published.toInstant(), rs.getLong("like_count"), rs.getLong("view_count"),
+				rs.getBoolean("liked"), minutes);
 	}
 
 }

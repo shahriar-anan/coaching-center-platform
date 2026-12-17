@@ -8,14 +8,14 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/components/ui/cn";
 import { shareLinks, shareTarget } from "@/components/content/blog/blog-links";
 import { FacebookIcon, LinkedInIcon, WhatsAppIcon } from "@/components/shell/social-icons";
-import type { BlogKind } from "@/lib/api/content/blog";
 
 /**
- * The share menu of a post (blog and materials plan, 3.3). A video shares its YouTube link; an article shares its page. Facebook,
- * WhatsApp, X, LinkedIn and Telegram open their own share pages; "Copy link" copies the address; "More apps" opens the phone's
- * own share sheet where the phone has one, which reaches Instagram, Messenger and the other installed apps.
+ * The share menu of a post (blog and materials plan, 3.3). Every post, article or video, shares its page on this site, so the link
+ * always opens the post. Facebook, WhatsApp, X, LinkedIn and Telegram open their own share pages; "Copy link" copies the address;
+ * "More apps" opens the phone's own share sheet where the phone has one, which reaches Instagram, Messenger and the other installed
+ * apps.
  */
-export function ShareMenu({ kind, id, title, youtubeId }: { kind: BlogKind; id: string; title: string; youtubeId: string | null }) {
+export function ShareMenu({ id, title }: { id: string; title: string }) {
   const { t } = useLocale();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -42,7 +42,7 @@ export function ShareMenu({ kind, id, title, youtubeId }: { kind: BlogKind; id: 
 
   function url(): string {
     const base = siteUrl || (typeof window !== "undefined" ? window.location.origin : "");
-    return shareTarget(kind, id, youtubeId, base);
+    return shareTarget(id, base);
   }
 
   async function copy() {
