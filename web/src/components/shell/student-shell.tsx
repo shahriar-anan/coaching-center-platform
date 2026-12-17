@@ -403,9 +403,11 @@ export function StudentShell({ children }: { children: ReactNode }) {
   // first render the menu is expanded; the browser then reads the stored choice, as the staff menu does.
   const collapsed = useSyncExternalStore(subscribeStudentNavCollapsed, currentStudentNavCollapsed, () => false);
   const header = useHeaderHidden();
-  // Below desktop width the side menu opens as a drawer from the header's menu button (17 Nov). Not on the landing page,
-  // whose own site menu is there, nor on the paper.
-  const drawerApplies = student && !pending && !wide && !SITTING_PATH.test(pathname);
+  // Below desktop width the side menu opens as a drawer from the header's menu button (17 Nov). On the landing page the same
+  // drawer takes the place of the site menu for a signed-in student (below 1280 px). Not on the paper.
+  const drawerApplies = student && !pending && !SITTING_PATH.test(pathname);
+  // The site menu sits at the header's start edge below 1280 px: for visitors on every page, and for staff on the landing page.
+  const siteMenu = !signedIn || (wide && !drawerApplies);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // The header stays shown while the drawer is open, as it does for the other menus.
   function openDrawer(open: boolean) {
@@ -443,7 +445,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
           header.scrolled && "fx:shadow-elev-1",
         )}
       >
-        <div className={cn("mx-auto flex h-16 w-full items-center justify-between gap-2 px-4 max-[379px]:px-3", headerColumn)}>
+        <div className={cn("mx-auto flex h-16 w-full items-center justify-between gap-2 px-4 max-[379px]:px-3", wide && "lg:h-20", headerColumn)}>
           {/* IconButton sets inline-flex itself, which beats a plain "hidden", so the hide below lg is a responsive variant. */}
           {sidebarApplies ? (
             <IconButton
@@ -460,11 +462,22 @@ export function StudentShell({ children }: { children: ReactNode }) {
               icon={<Menu aria-hidden="true" className="size-5" />}
               aria-expanded={drawerOpen}
               onClick={() => openDrawer(true)}
-              className="shrink-0 lg:hidden"
+              className={cn("shrink-0", wide ? "xl:hidden" : "lg:hidden")}
             />
           ) : null}
+          {/* The site menu comes first on the start edge, below 1280 px (A3), so the logo follows it. */}
+          {siteMenu ? <SiteMenu onOpenChange={header.pin} /> : null}
           {/* The side menu carries the logo from desktop width up, so the header shows it only where there is no menu. */}
-          <Logo phoneMark className={cn(wideNav && "xl:shrink-0", sidebarApplies && "lg:hidden", drawerApplies && "max-lg:me-auto")} />
+          <Logo
+            phoneMark
+            size={wide ? "lg" : "md"}
+            className={cn(
+              wideNav && "xl:shrink-0",
+              sidebarApplies && "lg:hidden",
+              drawerApplies && (wide ? "max-xl:me-auto" : "max-lg:me-auto"),
+              siteMenu && "max-xl:me-auto",
+            )}
+          />
           {wideNav ? <WideNav onOpenChange={header.pin} /> : null}
           {student && !pending && !wide ? <StudentLinks className={sidebarApplies ? "lg:hidden" : undefined} /> : null}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -475,8 +488,6 @@ export function StudentShell({ children }: { children: ReactNode }) {
               <LocalePill />
               <ThemePill />
             </span>
-            {/* Visitors get the site menu on every page below 1280 px; the landing page shows it to signed-in staff too. */}
-            {wide || !signedIn ? <SiteMenu onOpenChange={header.pin} /> : null}
             <UserMenu onOpenChange={header.pin} />
           </div>
         </div>
