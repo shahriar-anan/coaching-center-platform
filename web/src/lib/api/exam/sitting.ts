@@ -108,6 +108,8 @@ export type ReviewedResult = {
   evaluatedPdf: boolean | null;
   /** True when the attempt has a submitted answer script the student can open (API: `answerPdf`). Never for MCQ. */
   answerPdf?: boolean;
+  /** True when the student's question paper can be read now: the exam has ended and the paper is on file (API: `questionPdf`). */
+  questionPdf?: boolean;
   /** Where the attempt stands on the merit list, for the position line (API: `position`). Null when there is none. */
   position?: SittingPosition | null;
   /** The exam's own fields, so the result page can stand alone when the exam read is refused (an archived exam). */
@@ -312,6 +314,11 @@ export function questionPdfPath(examId: string) {
 
 export function evaluatedPdfPath(examId: string) {
   return `/api/v1/live-exams/${examId}/evaluated-pdf`;
+}
+
+/** The student's own question paper, view only, once the exam has ended (no download). */
+export function myQuestionPdfPath(examId: string) {
+  return `/api/v1/live-exams/${examId}/my-question-pdf`;
 }
 
 /**
