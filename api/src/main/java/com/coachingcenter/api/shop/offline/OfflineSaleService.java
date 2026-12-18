@@ -68,6 +68,9 @@ public class OfflineSaleService {
 	/** The highest unit price a line may have. */
 	static final BigDecimal MAX_PRICE = new BigDecimal("999999.99");
 
+	/** The largest sale total the database column holds (NUMERIC(12,2)). */
+	static final BigDecimal MAX_TOTAL = new BigDecimal("9999999999.99");
+
 	/** Rows on a list page, when the caller gives no size. */
 	static final int PAGE = 50;
 
@@ -181,6 +184,9 @@ public class OfflineSaleService {
 		}
 		total = total.setScale(2, RoundingMode.HALF_UP);
 		listTotal = listTotal.setScale(2, RoundingMode.HALF_UP);
+		if (total.compareTo(MAX_TOTAL) > 0 || listTotal.compareTo(MAX_TOTAL) > 0) {
+			throw ShopSupport.validation("lines", "This sale is too large. Split it into two sales.");
+		}
 
 		Long saleNo = jdbc.queryForObject("select nextval('shop_offline_sale_no_seq')", Long.class);
 		String saleCode = "OFS-" + String.format("%06d", saleNo);
