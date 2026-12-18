@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useRef } from "react";
-import { CalendarClock, CreditCard, Lock, UserPlus, type LucideIcon } from "lucide-react";
+import { CalendarClock, ChevronRight, CreditCard, Lock, UserPlus, type LucideIcon } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { formatNumber } from "@/lib/format";
 import { Section } from "@/components/student/landing/section";
@@ -21,10 +21,10 @@ const paymentLogos = [
 const ICONS: LucideIcon[] = [UserPlus, CreditCard, CalendarClock];
 
 /**
- * Three steps read left to right. Each sits under an arched navy badge, the hero's courthouse-window shape, and a gold rule runs
- * through the badges. When the row first scrolls into view the rule draws across and the steps rise in one after another; that
- * is the section's one piece of motion. Hovering a step turns its badge gold. On phones the steps stack without the rule. Under
- * them, the payment logos the gateway accepts.
+ * Three steps in one wide card, read left to right: a big step number, the step's icon in a small tile, then the title and the
+ * line under it. Thin dividers split the card, with a round arrow on each divider to show the order. When the row first scrolls
+ * into view a blue bar draws across the top of each step in turn; that is the section's one piece of motion. On phones the steps
+ * stack and the arrows are left out. Under them, the payment logos the gateway accepts.
  */
 export function Steps() {
   const { t, locale } = useLocale();
@@ -37,37 +37,41 @@ export function Steps() {
   ];
   return (
     <Section id="landing-steps" title={t("landing.stepsTitle")} tone="surface">
-      <ol ref={row} className="relative grid gap-6 md:grid-cols-3">
-        {/* The rule through the badge centres, drawn once the steps are in view. Decorative. */}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-[16.67%] top-12 hidden h-0.5 bg-border md:block">
-          <span
-            className={cn(
-              "block h-full origin-left bg-accent rtl:origin-right fx:transition-transform fx:duration-1000 fx:ease-out",
-              shown ? "scale-x-100" : "fx:scale-x-0",
-            )}
-          />
-        </span>
+      <ol
+        ref={row}
+        className="relative grid divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card shadow-elev-1 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse"
+      >
         {steps.map((step, index) => {
           const Icon = ICONS[index];
           return (
-            <li
-              key={step.title}
-              className={cn("group relative flex flex-col items-center text-center", shown ? "fx:animate-rise-in" : "fx:opacity-0")}
-              style={{ animationDelay: `${150 + index * 220}ms`, animationDuration: "500ms" }}
-            >
+            <li key={step.title} className="relative p-6 md:p-8">
               <span
                 aria-hidden="true"
-                className="relative z-10 grid h-24 w-[76px] place-items-center rounded-t-full rounded-b-xl bg-band text-accent shadow-elev-2 ring-8 ring-card fx-transition duration-300 group-hover:bg-accent group-hover:text-band fx:group-hover:-translate-y-1"
-              >
-                <Icon className="mt-3 size-8" strokeWidth={1.6} />
-              </span>
-              <div className="mt-5 w-full flex-1 rounded-card border border-border bg-inset px-5 pb-6 pt-5 fx-transition duration-300 group-hover:border-accent/60 group-hover:shadow-elev-2">
-                <span className="text-label font-extrabold text-text-accent">
-                  {t("landing.stepNumber", { n: formatNumber(index + 1, locale) })}
+                className={cn(
+                  "absolute inset-x-0 top-0 h-1 origin-left bg-accent rtl:origin-right fx:transition-transform fx:duration-700 fx:ease-out",
+                  shown ? "scale-x-100" : "fx:scale-x-0",
+                )}
+                style={{ transitionDelay: `${150 + index * 250}ms` }}
+              />
+              <div className="flex items-start justify-between gap-4">
+                <span aria-hidden="true" className="font-display text-[52px] font-extrabold leading-none text-text-accent">
+                  {formatNumber(index + 1, locale)}
                 </span>
-                <h3 className="mt-1.5 font-display text-[19px] font-extrabold leading-snug md:text-[20px]">{step.title}</h3>
-                <p className="mx-auto mt-2 max-w-[32ch] text-body text-muted">{step.body}</p>
+                <span aria-hidden="true" className="grid size-12 place-items-center rounded-2xl bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent">
+                  <Icon className="size-6" strokeWidth={1.75} />
+                </span>
               </div>
+              <span className="sr-only">{t("landing.stepNumber", { n: formatNumber(index + 1, locale) })}</span>
+              <h3 className="mt-5 font-display text-[20px] font-extrabold leading-snug">{step.title}</h3>
+              <p className="mt-2 max-w-[34ch] text-body text-muted">{step.body}</p>
+              {index < steps.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute end-0 top-1/2 z-10 hidden size-9 -translate-y-1/2 translate-x-1/2 place-items-center rounded-full border border-border bg-card text-text-accent shadow-elev-1 md:grid rtl:-translate-x-1/2"
+                >
+                  <ChevronRight className="size-4 rtl:rotate-180" />
+                </span>
+              ) : null}
             </li>
           );
         })}
