@@ -126,9 +126,11 @@ export function DiscountsPage() {
             <Button size="sm" variant="ghost" onClick={() => setEditing(row)}>
               {t("shopCatalogAdmin.common.edit")}
             </Button>
-            <Button size="sm" variant="danger" onClick={() => setDeleting(row)}>
-              {t("shopCatalogAdmin.common.delete")}
-            </Button>
+            {can.delete ? (
+              <Button size="sm" variant="danger" onClick={() => setDeleting(row)}>
+                {t("shopCatalogAdmin.common.delete")}
+              </Button>
+            ) : null}
           </span>
         ) : null,
     },

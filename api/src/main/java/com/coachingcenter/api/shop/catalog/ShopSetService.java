@@ -147,7 +147,7 @@ public class ShopSetService {
 
 	@Transactional
 	public void delete(UUID id) {
-		access.require(Permissions.SHOP_PUBLISH);
+		access.require(Permissions.SHOP_DELETE);
 		locked(id);
 		jdbc.update("update shop_sets set deleted_at = now(), updated_at = now() where id = ?", id);
 		audit.record("SHOP_SET_DELETED", ENTITY, id);

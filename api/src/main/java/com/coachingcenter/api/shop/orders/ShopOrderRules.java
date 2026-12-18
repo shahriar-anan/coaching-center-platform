@@ -33,7 +33,7 @@ final class ShopOrderRules {
 
 	static final String ADDRESS = "ADDRESS";
 
-	/** The kinds that move money, and so need the Master Admin ({@code SHOP_MONEY}). */
+	/** The kinds that move money ({@code SHOP_MONEY}, held by both admins). */
 	static final List<String> MONEY = List.of(CANCEL, REFUND, CASH_RECEIVED);
 
 	/** Every kind a staff request may name. */

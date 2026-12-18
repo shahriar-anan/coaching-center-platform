@@ -204,11 +204,14 @@ public final class Permissions {
 	/** Bookstore: order steps without money, stock adjustments, customers. The Master Admin and System Admin. */
 	public static final String SHOP_ORDERS = "SHOP_ORDERS";
 
-	/** Bookstore: publish, hide, delete and show on the store. The Master Admin only. */
+	/** Bookstore: publish, hide and show on the store. The Master Admin and System Admin. */
 	public static final String SHOP_PUBLISH = "SHOP_PUBLISH";
 
-	/** Bookstore: prices, discounts, cancel and refund, cash received, couriers, COD blocks, settings. The Master Admin only. */
+	/** Bookstore: prices, discounts, cancel and refund, cash received, couriers, COD blocks, settings. The Master Admin and System Admin. */
 	public static final String SHOP_MONEY = "SHOP_MONEY";
+
+	/** Bookstore deletes: books, sets, categories, tags, writers, reviews, banners, sections, discounts, couriers, COD blocks. Master Admin only. */
+	public static final String SHOP_DELETE = "SHOP_DELETE";
 
 	private Permissions() {
 	}

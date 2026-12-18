@@ -17,7 +17,7 @@ import com.coachingcenter.api.shop.ShopSupport;
 
 /**
  * The couriers the staff ship with. A courier that an order still uses cannot be deleted (courierInUse); it is deactivated instead. Couriers
- * are money settings: the Master Admin changes them.
+ * are money settings: both admins change them.
  */
 @Service
 public class ShopCouriers {
@@ -70,7 +70,7 @@ public class ShopCouriers {
 	/** Soft-deletes a courier no order uses. A courier in use is refused: deactivate it instead. */
 	@Transactional
 	public void delete(UUID id) {
-		access.require(Permissions.SHOP_MONEY);
+		access.require(Permissions.SHOP_DELETE);
 		find(id);
 		Long used = jdbc.queryForObject("select count(*) from shop_orders where courier_id = :id",
 				new MapSqlParameterSource("id", id), Long.class);

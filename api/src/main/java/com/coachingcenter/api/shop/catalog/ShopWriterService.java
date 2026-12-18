@@ -97,7 +97,7 @@ public class ShopWriterService {
 	/** Soft delete. A writer that a live book still names is refused. */
 	@Transactional
 	public void delete(UUID id) {
-		access.require(Permissions.SHOP_PUBLISH);
+		access.require(Permissions.SHOP_DELETE);
 		lock(id);
 		Long used = jdbc.queryForObject("""
 				select count(*) from shop_book_writers bw join shop_books b on b.id = bw.book_id

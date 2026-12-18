@@ -9,8 +9,8 @@ import com.coachingcenter.api.auth.permission.PermissionScope;
 import com.coachingcenter.api.auth.permission.Permissions;
 
 /**
- * Who may do what in the bookstore. The Master Admin and System Admin view, edit drafts and handle orders; only the Master Admin
- * publishes and touches money. Students get nothing here: their own orders are checked by ownership.
+ * Who may do what in the bookstore. The Master Admin and System Admin do everything (edit, publish, prices and money, orders); only
+ * the Master Admin deletes. Instructors and students get nothing here: a student's own orders are checked by ownership.
  */
 @Component
 public class ShopPermissionContributor implements PermissionContributor {
@@ -21,9 +21,10 @@ public class ShopPermissionContributor implements PermissionContributor {
 			registry.grant(role, Permissions.SHOP_VIEW, PermissionScope.ANY);
 			registry.grant(role, Permissions.SHOP_EDIT, PermissionScope.ANY);
 			registry.grant(role, Permissions.SHOP_ORDERS, PermissionScope.ANY);
+			registry.grant(role, Permissions.SHOP_PUBLISH, PermissionScope.ANY);
+			registry.grant(role, Permissions.SHOP_MONEY, PermissionScope.ANY);
 		}
-		registry.grant(Role.MASTER_ADMIN, Permissions.SHOP_PUBLISH, PermissionScope.ANY);
-		registry.grant(Role.MASTER_ADMIN, Permissions.SHOP_MONEY, PermissionScope.ANY);
+		registry.grant(Role.MASTER_ADMIN, Permissions.SHOP_DELETE, PermissionScope.ANY);
 	}
 
 }

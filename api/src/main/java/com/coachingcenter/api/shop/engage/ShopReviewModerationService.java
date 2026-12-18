@@ -18,7 +18,7 @@ import com.coachingcenter.api.shop.ShopSupport;
 
 /**
  * Staff moderation of reviews. Both admins approve, hide and feature a review (SHOP_EDIT); only the Master Admin deletes one
- * (SHOP_PUBLISH). Every change is written to the audit log.
+ * (SHOP_DELETE). Every change is written to the audit log.
  */
 @Service
 public class ShopReviewModerationService {
@@ -109,7 +109,7 @@ public class ShopReviewModerationService {
 
 	@Transactional
 	public void delete(UUID reviewId) {
-		access.require(Permissions.SHOP_PUBLISH);
+		access.require(Permissions.SHOP_DELETE);
 		int changed = jdbc.update("delete from shop_reviews where id = ?", reviewId);
 		if (changed == 0) {
 			throw ShopSupport.notFound();

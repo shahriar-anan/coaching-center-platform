@@ -105,7 +105,7 @@ public class ShopTaxonomyService {
 	/** Soft delete. A list row that books still use is refused. */
 	@Transactional
 	public void delete(Kind kind, UUID id) {
-		access.require(Permissions.SHOP_PUBLISH);
+		access.require(Permissions.SHOP_DELETE);
 		lock(kind, id);
 		Long used = jdbc.queryForObject("select (" + kind.usage + ") from " + kind.table + " t where t.id = ?", Long.class, id);
 		if (used != null && used > 0) {

@@ -125,7 +125,7 @@ export function BannersPanel() {
               {t("shopCatalogAdmin.common.edit")}
             </Button>
           ) : null}
-          {can.publish ? (
+          {can.delete ? (
             <Button size="sm" variant="danger" onClick={() => setDeleting(row)}>
               {t("shopCatalogAdmin.common.delete")}
             </Button>

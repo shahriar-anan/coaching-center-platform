@@ -414,7 +414,7 @@ export function BookAside({
             {t("shopCatalogAdmin.common.duplicate")}
           </Button>
         ) : null}
-        {book && can.publish ? (
+        {book && can.delete ? (
           <Button variant="danger" disabled={busy} onClick={onDelete}>
             {t("shopCatalogAdmin.common.delete")}
           </Button>
