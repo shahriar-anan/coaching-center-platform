@@ -168,7 +168,7 @@ export function StaffNavList({
             id={`staff-nav-${group}`}
             className={cn("mb-1 flex", collapsed && "sr-only")}
           >
-            <span className="inline-flex items-center rounded-control bg-[#c8962e] px-3.5 py-1.5 font-display text-label font-extrabold text-[#14213d]">
+            <span className="inline-flex items-center rounded-control bg-[#e9f0fa] px-3.5 py-1.5 font-display text-label font-extrabold text-[#0b2644]">
               {t(`common.staffNavGroup.${group}`)}
             </span>
           </h2>
