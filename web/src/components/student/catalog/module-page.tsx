@@ -301,7 +301,7 @@ function ModulePageContent({ door, moduleId }: { door: Door; moduleId: string })
             wrap
           />
 
-          {activeTab === "exams" && list.length > 0 ? (
+          {activeTab === "exams" && (list.length > 4 || view !== "ALL") ? (
             <ExamViewTabs value={view} onChange={setView} />
           ) : null}
 

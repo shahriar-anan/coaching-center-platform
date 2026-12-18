@@ -30,16 +30,14 @@ export function useExamViewParam(): [ExamView, (next: ExamView) => void] {
 
 /**
  * "All · Free · Live · Archived" as one segmented control, the look of the type filter. Pressed state is announced with
- * aria-pressed. It is a pill row; with `stacked` (the category sidebar) it is a vertical list from lg.
+ * aria-pressed. It is a pill row on every screen width.
  */
 export function ExamViewTabs({
   value,
   onChange,
-  stacked = false,
 }: {
   value: ExamView;
   onChange: (next: ExamView) => void;
-  stacked?: boolean;
 }) {
   const { t } = useLocale();
   const options: { value: ExamView; label: string }[] = [
@@ -55,7 +53,6 @@ export function ExamViewTabs({
       className={cn(
         segmentGroupClasses,
         "items-center self-start",
-        stacked && "lg:flex lg:w-full lg:flex-col lg:items-stretch lg:rounded-card lg:p-2",
       )}
     >
       {options.map((option) => {
@@ -69,7 +66,6 @@ export function ExamViewTabs({
             className={cn(
               "inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               segmentClasses(active),
-              stacked && "lg:min-h-10 lg:rounded-control lg:text-left",
             )}
           >
             {option.label}

@@ -32,6 +32,9 @@ export function ComingSoonCard() {
  * coming-soon note (decision D-b). From lg the tabs and the switch are a left column and the list sits beside it; below lg
  * they are one row above the list.
  */
+/** More exams than this and the All / Free / Live / Archived tabs appear. */
+const TABS_MIN_EXAMS = 4;
+
 export function CategoryExams(props: { categoryId: string; door: Door; hasChildren: boolean }) {
   return (
     // The tab reads the URL, so the list sits inside a Suspense boundary for the static build (as the packages page does).
@@ -64,14 +67,19 @@ function CategoryExamsList({ categoryId, door, hasChildren }: { categoryId: stri
       ? { title: t("catalog.categoryExams.empty"), body: t("catalog.categoryExams.emptyBody") }
       : { title: t(examViewEmptyKey(view)), body: t("catalog.examView.emptyHint") };
 
+  // The tabs are for a long list: they show once there are more than four exams (or a second page), and stay while a tab other
+  // than All is open so the student can get back. A short list needs no filter.
+  const showTabs = view !== "ALL" || rows.length > TABS_MIN_EXAMS || query.hasNextPage;
+  const showToolbar = showTabs || hasChildren;
+
   // The tabs stay on screen while a new list loads, so the tab that was clicked keeps its focus.
   return (
-    <section className="grid gap-3 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-x-6">
+    <section className="grid gap-3">
       <h2 className="sr-only">{t("catalog.categoryExams.title")}</h2>
-      {/* One toolbar row: the tabs on the left, the switch on the right. On a phone the switch wraps under the tabs; from lg the tabs stack above the switch in the left column. */}
-      <div className="lg:sticky lg:top-20 lg:col-start-1 lg:row-start-1">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:flex-col lg:items-stretch lg:gap-3">
-          <ExamViewTabs value={view} onChange={setView} stacked />
+      {/* One toolbar row, the same on a phone and a desktop: the tabs on the left, the switch on the right. */}
+      {showToolbar ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          {showTabs ? <ExamViewTabs value={view} onChange={setView} /> : <span />}
           {hasChildren ? (
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-body text-muted">
               <input
@@ -85,10 +93,9 @@ function CategoryExamsList({ categoryId, door, hasChildren }: { categoryId: stri
             </label>
           ) : null}
         </div>
-      </div>
+      ) : null}
 
-      {/* The list beside the tabs from lg. Its own gap matches the section's, so the spacing is the same on a phone. */}
-      <div className="grid min-w-0 gap-3 lg:col-start-2 lg:row-start-1">
+            <div className="grid min-w-0 gap-3">
         {query.isPending ? (
           <Skeleton variant="card" count={2} />
         ) : empty ? (
