@@ -79,8 +79,9 @@ export function ArticleCard({ card }: { card: BlogCard }) {
 }
 
 /**
- * A video post: a big YouTube thumbnail with a play button. Clicking the thumbnail or the title opens the post page, where Play
- * opens the video on YouTube in a new tab.
+ * A video post: a big YouTube thumbnail with a play button, the title, the short description and the date. Like a written post,
+ * the whole top of the card is one link to the post page, where Play opens the video on YouTube in a new tab; Like and Share sit
+ * outside the link.
  */
 export function VideoCard({ card }: { card: BlogCard }) {
   const { t, locale } = useLocale();
@@ -91,33 +92,33 @@ export function VideoCard({ card }: { card: BlogCard }) {
         fx.liftCard,
       )}
     >
-      <Link href={`/blog/${card.id}`} className={cn("relative block aspect-video w-full overflow-hidden rounded-t-card bg-black", FOCUS)}>
-        {card.youtubeId ? (
-          // eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, loaded straight from YouTube
-          <img src={youtubeThumb(card.youtubeId)} alt={card.title} loading="lazy" className="absolute inset-0 size-full object-cover" />
-        ) : null}
-        <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
-          <span className="grid size-16 place-items-center rounded-full bg-accent text-on-accent shadow-elev-3 ring-8 ring-accent/25 fx-transition duration-300 fx:group-hover:scale-110">
-            <Play className="size-7 fill-current" />
+      <Link href={`/blog/${card.id}`} className={cn("flex min-w-0 flex-1 flex-col", FOCUS)}>
+        <div className="relative aspect-video w-full overflow-hidden rounded-t-card bg-black">
+          {card.youtubeId ? (
+            // eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail, loaded straight from YouTube
+            <img src={youtubeThumb(card.youtubeId)} alt={card.title} loading="lazy" className="absolute inset-0 size-full object-cover" />
+          ) : null}
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
+            <span className="grid size-16 place-items-center rounded-full bg-accent text-on-accent shadow-elev-3 ring-8 ring-accent/25 fx-transition duration-300 fx:group-hover:scale-110">
+              <Play className="size-7 fill-current" />
+            </span>
           </span>
-        </span>
-        {card.pinned ? (
-          <span className="absolute start-3 top-3">
-            <Pill tone="accent">{t("blog.pinned")}</Pill>
-          </span>
-        ) : null}
+          {card.pinned ? (
+            <span className="absolute start-3 top-3">
+              <Pill tone="accent">{t("blog.pinned")}</Pill>
+            </span>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+          <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent fx-transition">{card.title}</p>
+          {card.summary ? <p className="line-clamp-3 text-meta leading-relaxed text-muted">{card.summary}</p> : null}
+          <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-meta tabular-nums text-muted">
+            <span>{postDate(card.publishedAt, locale)}</span>
+            <ViewsMark viewCount={card.viewCount} />
+            <LanguageMark language={card.language} />
+          </p>
+        </div>
       </Link>
-      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-        <Link href={`/blog/${card.id}`} className={cn("line-clamp-2 rounded text-card-title font-bold leading-snug text-text hover:text-text-accent", FOCUS)}>
-          {card.title}
-        </Link>
-        {card.summary ? <p className="line-clamp-3 text-meta leading-relaxed text-muted">{card.summary}</p> : null}
-        <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-meta tabular-nums text-muted">
-          <span>{postDate(card.publishedAt, locale)}</span>
-          <ViewsMark viewCount={card.viewCount} />
-          <LanguageMark language={card.language} />
-        </p>
-      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3">
         <LikeButton card={card} />
         <ShareMenu id={card.id} title={card.title} />
