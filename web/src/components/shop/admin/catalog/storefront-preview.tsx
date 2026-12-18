@@ -21,22 +21,20 @@ import { dhakaToday } from "./book-form";
 import { useShopCan } from "./shop-can";
 import { useStaffImageUrl } from "./staff-file";
 
-/** A banner in the preview: its picture (fetched with the sign-in token) and its words. */
+/** A banner in the preview: its 4:3 picture (fetched with the sign-in token) as the home's hero shows it, with its title under it. */
 function PreviewBanner({ banner }: { banner: BannerView }) {
   const { locale } = useLocale();
   const url = useStaffImageUrl(banner.imageUrl);
   const title = titleOf(banner, locale);
-  const subtitle = locale === "bn" ? banner.subtitleBn || banner.subtitleEn : banner.subtitleEn || banner.subtitleBn;
   return (
-    <figure className="relative aspect-[16/7] overflow-hidden rounded-card bg-band text-on-band">
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={title} className="absolute inset-0 size-full object-cover" />
-      ) : null}
-      <figcaption className="absolute inset-x-0 bottom-0 grid gap-1 bg-gradient-to-t from-band/90 p-4">
-        <span className="text-card-title font-extrabold">{title}</span>
-        {subtitle ? <span className="text-meta">{subtitle}</span> : null}
-      </figcaption>
+    <figure className="grid gap-1.5">
+      <span className="block aspect-[4/3] overflow-hidden rounded-card bg-band">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt={title} className="size-full object-cover" />
+        ) : null}
+      </span>
+      <figcaption className="text-meta text-muted">{title}</figcaption>
     </figure>
   );
 }
@@ -88,9 +86,13 @@ export function PreviewPanel() {
       {home.isError ? <ErrorState error={home.error} onRetry={() => void home.refetch()} /> : null}
       {data ? (
         <div className="grid gap-6">
-          {data.banners.map((banner) => (
-            <PreviewBanner key={banner.id} banner={banner} />
-          ))}
+          {data.banners.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {data.banners.map((banner) => (
+                <PreviewBanner key={banner.id} banner={banner} />
+              ))}
+            </div>
+          ) : null}
           {data.sections.map((section) => (
             <PreviewSection key={section.id} section={section} />
           ))}

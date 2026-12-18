@@ -6,6 +6,7 @@ const shopCommon = {
   by: "লেখক: {writers}",
   seeAll: "সব দেখুন",
   addToCart: "কার্টে যোগ করুন",
+  notifyMe: "স্টকে এলে জানান",
   buyNow: "এখনই কিনুন",
   details: "বিস্তারিত",
   availability: {

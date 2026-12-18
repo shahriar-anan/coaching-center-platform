@@ -7,7 +7,7 @@ import { X } from "lucide-react";
 import { BookCard } from "@/components/shop/kit/book-card";
 import { ShelfRow } from "@/components/shop/kit/shelf-row";
 import { ShopEmpty } from "@/components/shop/kit/shop-empty";
-import { titleOf, writerName } from "@/components/shop/kit/shop-text";
+import { FREE_BOOKS, titleOf, writerName } from "@/components/shop/kit/shop-text";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { ErrorState } from "@/components/ui/error-state";
@@ -28,9 +28,34 @@ import {
 } from "@/lib/api/shop/store";
 import type { Facets } from "@/lib/api/shop/types";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { MaterialsList } from "@/components/content/materials/materials-page";
 import { FilterPanel } from "./browse-filters";
 
 const BROWSE = "/books/browse";
+
+const showButton = (active: boolean) =>
+  cn(
+    "flex min-h-11 w-full items-center rounded-control px-3 text-left text-label fx-transition duration-150",
+    active ? "bg-accent/15 font-bold text-text" : "text-text hover:bg-bg",
+  );
+
+/** The first filter: books for sale, or the free PDFs. Changing it starts the list afresh. */
+function ShowChoice({ free, onChange }: { free: boolean; onChange: (free: boolean) => void }) {
+  const { t } = useLocale();
+  return (
+    <div role="group" aria-label={t("shopStore.browse.show")} className="grid gap-2">
+      <p className="text-meta font-bold uppercase tracking-wide text-muted">{t("shopStore.browse.show")}</p>
+      <div className="grid gap-0.5">
+        <button type="button" aria-pressed={!free} onClick={() => onChange(false)} className={showButton(!free)}>
+          {t("shopStore.browse.forSale")}
+        </button>
+        <button type="button" aria-pressed={free} onClick={() => onChange(true)} className={showButton(free)}>
+          {t("shopStore.browse.free")}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function addressFor(filters: BookFilters): string {
   const query = bookParams(filters).toString();
@@ -153,6 +178,7 @@ export function BrowsePage() {
   const router = useRouter();
   const params = useSearchParams();
   const filters = parseBookFilters(params);
+  const free = params.get("type") === "free";
   const [sheetOpen, setSheetOpen] = useState(false);
   const books = useBooks(filters);
 
@@ -168,6 +194,49 @@ export function BrowsePage() {
     router.replace(addressFor(next), { scroll: false });
   }
 
+  function choose(nextFree: boolean) {
+    if (nextFree === free) return;
+    router.replace(nextFree ? FREE_BOOKS : BROWSE, { scroll: false });
+  }
+
+  if (free) {
+    return (
+      <div className="grid gap-6">
+        <header className="grid gap-1">
+          <h1 className="text-title font-extrabold text-text">{t("shopStore.browse.freeTitle")}</h1>
+          <p className="text-body text-muted">{t("shopStore.browse.freeLead")}</p>
+        </header>
+        <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <aside aria-label={t("shopStore.browse.filters")} className="hidden lg:block">
+            <ShowChoice free onChange={choose} />
+          </aside>
+          <div className="grid min-w-0 content-start gap-4">
+            <div className="lg:hidden">
+              <Button variant="secondary" onClick={() => setSheetOpen(true)}>
+                {t("shopStore.browse.filters")}
+              </Button>
+            </div>
+            <MaterialsList wide={false} />
+          </div>
+        </div>
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title={t("shopStore.browse.filters")}>
+          <div className="grid gap-6">
+            <ShowChoice
+              free
+              onChange={(next) => {
+                setSheetOpen(false);
+                choose(next);
+              }}
+            />
+            <Button fullWidth variant="secondary" onClick={() => setSheetOpen(false)}>
+              {t("shopStore.browse.close")}
+            </Button>
+          </div>
+        </Sheet>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-6">
       <header className="grid gap-4">
@@ -180,7 +249,8 @@ export function BrowsePage() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside aria-label={t("shopStore.browse.filters")} className="hidden lg:block">
+        <aside aria-label={t("shopStore.browse.filters")} className="hidden lg:grid lg:content-start lg:gap-6">
+          <ShowChoice free={false} onChange={choose} />
           <FilterPanel filters={filters} facets={facets} onChange={update} />
         </aside>
 
@@ -236,6 +306,13 @@ export function BrowsePage() {
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title={t("shopStore.browse.filters")}>
         <div className="grid gap-6">
+          <ShowChoice
+            free={false}
+            onChange={(next) => {
+              setSheetOpen(false);
+              choose(next);
+            }}
+          />
           <FilterPanel filters={filters} facets={facets} onChange={update} />
           <Button fullWidth onClick={() => setSheetOpen(false)}>
             {t("shopStore.browse.showBooks", { count: total })}

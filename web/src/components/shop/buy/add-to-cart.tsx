@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { useLocale } from "@/i18n/locale-context";
@@ -12,13 +12,14 @@ import { addToCart, MAX_QTY } from "@/lib/shop/cart";
 
 /**
  * "Add to cart" for a book or a set. `card` is one button for a shelf; `page` adds a copies stepper and the "Added" line; `bar` is
- * the phone's bottom bar, the same as `page` without the stepper. A sold-out item shows a disabled button.
+ * the phone's bottom bar, the same as `page` without the stepper; `icon` is the square cart button beside a phone card's price. A
+ * sold-out item shows a disabled button.
  */
 export type AddToCartProps = {
   item: { kind: "BOOK" | "SET"; id: string };
   available: boolean;
   maxQty?: number;
-  variant: "card" | "page" | "bar";
+  variant: "card" | "page" | "bar" | "icon";
 };
 
 /** How long the "Added" line stays, in milliseconds. */
@@ -59,6 +60,7 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
   }, [addedAt]);
 
   if (!available) {
+    if (variant === "icon") return null;
     return (
       <Button variant="secondary" size={variant === "card" ? "sm" : "lg"} fullWidth disabled>
         {t("shopCommon.availability.out")}
@@ -73,6 +75,20 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
     setAddedAt(Date.now());
   }
 
+  if (variant === "icon") {
+    return (
+      <button
+        type="button"
+        onClick={add}
+        aria-label={added ? t("shopBuy.addToCart.added") : t("shopCommon.addToCart")}
+        title={t("shopCommon.addToCart")}
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-control bg-action text-on-action fx-transition duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        {added ? <Check aria-hidden="true" className="size-5" /> : <ShoppingCart aria-hidden="true" className="size-5" />}
+      </button>
+    );
+  }
+
   if (variant === "card") {
     return (
       <Button variant="secondary" size="sm" fullWidth onClick={add} aria-live="polite">
@@ -82,7 +98,10 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
             {t("shopBuy.addToCart.added")}
           </>
         ) : (
-          t("shopCommon.addToCart")
+          <>
+            <ShoppingCart aria-hidden="true" className="size-4" />
+            {t("shopCommon.addToCart")}
+          </>
         )}
       </Button>
     );

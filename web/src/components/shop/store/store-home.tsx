@@ -3,37 +3,66 @@
 import { BookCard } from "@/components/shop/kit/book-card";
 import { SetCard } from "@/components/shop/kit/set-card";
 import { ShelfRow } from "@/components/shop/kit/shelf-row";
-import { titleOf } from "@/components/shop/kit/shop-text";
+import { FREE_BOOKS, titleOf } from "@/components/shop/kit/shop-text";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/components/ui/cn";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/i18n/locale-context";
-import { useShopHome } from "@/lib/api/shop/store";
-import type { BannerView } from "@/lib/api/shop/types";
+import { bookParams, useShopHome } from "@/lib/api/shop/store";
+import type { BannerView, BookCard as BookCardData, TagCount } from "@/lib/api/shop/types";
 import { CategoryTiles } from "./category-tiles";
-import { DeliveryStrip } from "./delivery-strip";
-import { HeroCarousel } from "./hero-carousel";
+import { DeliveryLine } from "./delivery-strip";
+import { HeroCarousel, HeroCovers } from "./hero-carousel";
 import { SearchBox } from "./search-box";
 
-/** With no banners the band carries the headline and the delivery promise; with banners it carries only the search. */
-function SearchBand({ banners }: { banners: BannerView[] }) {
-  const { t } = useLocale();
+/**
+ * The Library hero (PLAN K3): the title, one line, the search with "Browse All Books" and the "Useful for" chips, with "Free Books"
+ * first. On the right, the admin's banner pictures; with none, the covers of the first shelf's books (on a laptop only).
+ */
+function StoreHero({ banners, tags, covers }: { banners: BannerView[]; tags: TagCount[]; covers: BookCardData[] }) {
+  const { t, locale } = useLocale();
+  const pictures = banners.length > 0 ? <HeroCarousel banners={banners} /> : covers.length > 0 ? <HeroCovers books={covers} /> : null;
+  const chip =
+    "inline-flex min-h-9 items-center rounded-full border border-on-band/30 px-3.5 text-meta font-semibold text-on-band fx-transition hover:border-on-band hover:bg-on-band/10";
   return (
-    <section aria-label={t("shopStore.search.label")} className="grid gap-4 rounded-card bg-band p-5 text-on-band sm:p-8">
-      {banners.length === 0 ? (
-        <div className="grid gap-2">
-          <h2 className="text-title font-extrabold">{t("shopStore.home.hero.fallbackTitle")}</h2>
-          <p className="max-w-prose text-body text-on-band/90">{t("shopStore.home.hero.fallbackBody")}</p>
+    <section
+      aria-labelledby="library-title"
+      className={cn(
+        "grid items-center gap-6 rounded-card bg-band bg-[linear-gradient(135deg,var(--band)_0%,color-mix(in_oklab,var(--band)_72%,#1e4c8a)_100%)] p-5 text-on-band sm:p-8",
+        pictures && "md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_20rem]",
+      )}
+    >
+      <div className="grid min-w-0 gap-4">
+        <div className="grid gap-1.5">
+          <h1 id="library-title" className="font-display text-[28px] font-extrabold leading-tight md:text-[34px]">
+            {t("shopStore.home.title")}
+          </h1>
+          <p className="max-w-prose text-body text-on-band/85">{t("shopStore.home.lead")}</p>
         </div>
-      ) : null}
-      <SearchBox />
-      {banners.length === 0 ? (
-        <div>
-          <Button variant="secondary" href="/books/browse">
-            {t("shopStore.home.hero.shopNow")}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+          <SearchBox className="min-w-0 flex-1 text-text" />
+          <Button variant="secondary" size="lg" href="/books/browse" className="shrink-0">
+            {t("shopStore.home.browseAll")}
           </Button>
         </div>
-      ) : null}
+        <ul aria-label={t("shopStore.home.useful")} className="flex flex-wrap items-center gap-2">
+          <li>
+            <Link href={FREE_BOOKS} className={chip}>
+              {t("shopStore.home.freeBooks")}
+            </Link>
+          </li>
+          {tags.map((tag) => (
+            <li key={tag.id}>
+              <Link href={`/books/browse?${bookParams({ tag: tag.id }).toString()}`} className={chip}>
+                {titleOf(tag, locale)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {pictures ? <div className={banners.length > 0 ? "" : "hidden md:block"}>{pictures}</div> : null}
     </section>
   );
 }
@@ -49,7 +78,7 @@ function HomeSkeleton() {
 }
 
 /**
- * The bookstore home (PLAN 3.1): the banner or the band, the search, the delivery strip, the subjects and exam tags, then the sections
+ * The Library home (PLAN 3.1, K3): the hero with the search and the pictures, the delivery line, the subjects, then the sections
  * the admin ordered. Each section is one row that scrolls sideways; "See all" opens the browse page with that section's filter.
  */
 export function StoreHome() {
@@ -61,20 +90,15 @@ export function StoreHome() {
     return <ErrorState message={t("shopCommon.loadFailed")} error={home.error} onRetry={() => void home.refetch()} />;
   }
   const data = home.data;
+  const covers = data.sections.find((section) => (section.books ?? []).length > 0)?.books ?? [];
 
   return (
     <div className="grid gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-title font-extrabold text-text">{t("shopStore.home.title")}</h1>
-        <Button variant="ghost" href="/books/browse">
-          {t("shopStore.home.browseAll")}
-        </Button>
-      </header>
-
-      {data.banners.length > 0 ? <HeroCarousel banners={data.banners} /> : null}
-      <SearchBand banners={data.banners} />
-      <DeliveryStrip info={data.info} />
-      <CategoryTiles categories={data.categories} tags={data.tags} />
+      <div className="grid gap-3">
+        <StoreHero banners={data.banners} tags={data.tags} covers={covers} />
+        <DeliveryLine info={data.info} />
+      </div>
+      <CategoryTiles categories={data.categories} />
 
       {data.sections.map((section) => {
         const title = titleOf(section, locale);

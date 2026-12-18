@@ -40,18 +40,8 @@ export function useSiteNav(): SiteNavItem[] {
     ...(coursesEnabled ? [{ label: t("courses.nav.menu"), href: "/courses" }] : []),
     { label: t("landing.navPackages"), href: "/packages" },
     ...(offlineAdmissionEnabled ? [{ label: t("landing.navAdmission"), href: "/admission" }] : []),
-    // With the bookstore on, books and free materials share one "Library" entry, which keeps the desktop bar at six.
-    ...(shopEnabled
-      ? [
-          {
-            label: t("landing.navLibrary"),
-            extra: [
-              { label: t("landing.navBookstore"), href: "/books" },
-              { label: t("landing.navFreeMaterials"), href: "/materials" },
-            ],
-          },
-        ]
-      : [{ label: t("landing.navMaterials"), href: "/materials" }]),
+    // With the bookstore on, the bar has one "Library" link; the free materials are a filter inside it (PLAN K1, K2).
+    ...(shopEnabled ? [{ label: t("landing.navLibrary"), href: "/books" }] : [{ label: t("landing.navMaterials"), href: "/materials" }]),
     {
       label: t("landing.navExtra"),
       extra: [
@@ -139,12 +129,9 @@ export function SiteMenu({ onOpenChange }: { onOpenChange: (open: boolean) => vo
     {
       heading: t("landing.navExtra"),
       items: [
-        // With the bookstore on, the bookstore and the free materials are listed apart, as the desktop bar does.
+        // With the bookstore on, one "Library" line, as the desktop bar has (PLAN K1).
         ...(shopEnabled
-          ? [
-              { href: "/books", label: t("landing.navBookstore"), icon: ShoppingBag },
-              { href: "/materials", label: t("landing.navFreeMaterials"), icon: FileText },
-            ]
+          ? [{ href: "/books", label: t("landing.navLibrary"), icon: ShoppingBag }]
           : [{ href: "/materials", label: t("landing.navMaterials"), icon: FileText }]),
         { href: "/notice-board", label: t("common.nav.noticeBoard"), icon: Newspaper },
         { href: "/blog", label: t("landing.navBlog"), icon: PenLine },

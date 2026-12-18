@@ -14,7 +14,8 @@ import { useUser } from "@/lib/auth/session-context";
  * The heart on a book: adds it to the Wish List or takes it off. A visitor's heart is a link to sign in, which comes back to the
  * page they were on. Staff have no wishlist, so they see no heart.
  */
-export function WishlistHeart({ bookId, className }: { bookId: string; className?: string }) {
+/** `compact` is the smaller heart on a card's cover. */
+export function WishlistHeart({ bookId, compact = false, className }: { bookId: string; compact?: boolean; className?: string }) {
   const { t } = useLocale();
   const user = useUser();
   const pathname = usePathname();
@@ -22,7 +23,8 @@ export function WishlistHeart({ bookId, className }: { bookId: string; className
   const toggle = useToggleWishlist();
   const { toast } = useToast();
   const classes = cn(
-    "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border-control bg-card text-text fx-transition duration-150",
+    "inline-flex shrink-0 items-center justify-center rounded-full text-text fx-transition duration-150",
+    compact ? "size-9 bg-card/90 shadow-elev-1" : "size-11 border border-border-control bg-card",
     fx.press,
     className,
   );
@@ -30,7 +32,7 @@ export function WishlistHeart({ bookId, className }: { bookId: string; className
   if (!user) {
     return (
       <Link href={`/login?next=${encodeURIComponent(pathname)}`} aria-label={t("shopBuy.wishlist.signIn")} className={classes}>
-        <Heart aria-hidden="true" className="size-5" />
+        <Heart aria-hidden="true" className={compact ? "size-4" : "size-5"} />
       </Link>
     );
   }
@@ -55,7 +57,7 @@ export function WishlistHeart({ bookId, className }: { bookId: string; className
       }
       className={cn(classes, on ? "text-danger" : "", "disabled:cursor-not-allowed disabled:opacity-60")}
     >
-      <Heart aria-hidden="true" className={cn("size-5", on ? "fill-current" : "")} />
+      <Heart aria-hidden="true" className={cn(compact ? "size-4" : "size-5", on ? "fill-current" : "")} />
     </button>
   );
 }

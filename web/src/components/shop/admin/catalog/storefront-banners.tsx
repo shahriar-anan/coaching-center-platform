@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useShopErrorText } from "@/lib/api/shop/client";
-import { useDeleteBanner, useOrderBanners, useSaveBanner, useStaffBanners, type BannerInput } from "@/lib/api/shop/admin-catalog";
-import type { StaffBanner } from "@/lib/api/shop/types";
+import { useDeleteBanner, useOrderBanners, useSaveBanner, useStaffBanners, useStaffBook, useStaffSets, type BannerInput } from "@/lib/api/shop/admin-catalog";
+import type { StaffBanner, StaffBookRow } from "@/lib/api/shop/types";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
@@ -14,11 +14,12 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Field } from "@/components/ui/field";
 import { FileDrop } from "@/components/ui/file-drop";
 import { Pill } from "@/components/ui/pill";
+import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Table, type Column } from "@/components/ui/table";
 import { TextInput } from "@/components/ui/text-input";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
+import { BookFinder } from "./book-finder";
 import { useShopCan, type ShopCan } from "./shop-can";
 import { useStaffImageUrl } from "./staff-file";
 
@@ -28,7 +29,7 @@ const MB = 1024 * 1024;
 function BannerThumb({ path, alt }: { path: string; alt: string }) {
   const url = useStaffImageUrl(path);
   return (
-    <span className="block aspect-[16/7] w-40 overflow-hidden rounded-control bg-band">
+    <span className="block aspect-[4/3] w-28 overflow-hidden rounded-control bg-band">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt={alt} className="size-full object-cover" />
@@ -184,33 +185,128 @@ export function BannersPanel() {
   );
 }
 
+type LinkKind = "none" | "book" | "set" | "other";
+
+const UUID = "[0-9a-fA-F-]{36}";
+const BOOK_LINK = new RegExp(`^/books/(${UUID})$`);
+const SET_LINK = new RegExp(`^/books/sets/(${UUID})$`);
+
+/** What a saved link points at: a book, a set, another address, or nothing. */
+function linkOf(url: string | null | undefined): { kind: LinkKind; id: string; other: string } {
+  const value = (url ?? "").trim();
+  if (!value) return { kind: "none", id: "", other: "" };
+  const set = SET_LINK.exec(value);
+  if (set) return { kind: "set", id: set[1], other: "" };
+  const book = BOOK_LINK.exec(value);
+  if (book) return { kind: "book", id: book[1], other: "" };
+  return { kind: "other", id: "", other: value };
+}
+
+/**
+ * Where the picture leads (PLAN K4): nothing (the picture only), a book found by search, a set picked from the list, or another
+ * address. Books and sets are saved as their own pages, /books/{id} and /books/sets/{id}.
+ */
+function LinkPicker({
+  kind,
+  id,
+  other,
+  error,
+  onChange,
+}: {
+  kind: LinkKind;
+  id: string;
+  other: string;
+  error?: string;
+  onChange: (next: { kind: LinkKind; id: string; other: string }) => void;
+}) {
+  const { t } = useLocale();
+  const [picked, setPicked] = useState<StaffBookRow | null>(null);
+  const savedBook = useStaffBook(kind === "book" && id && picked?.id !== id ? id : undefined);
+  const sets = useStaffSets();
+  const bookTitle = picked?.id === id ? picked.title : savedBook.data?.title;
+
+  return (
+    <div className="grid gap-3">
+      <Field label={t("shopCatalogAdmin.storefront.linkTo")} hint={t("shopCatalogAdmin.storefront.linkToHint")}>
+        <Select value={kind} onChange={(event) => onChange({ kind: event.target.value as LinkKind, id: "", other: "" })}>
+          <option value="none">{t("shopCatalogAdmin.storefront.linkNone")}</option>
+          <option value="book">{t("shopCatalogAdmin.storefront.linkBook")}</option>
+          <option value="set">{t("shopCatalogAdmin.storefront.linkSet")}</option>
+          <option value="other">{t("shopCatalogAdmin.storefront.linkOther")}</option>
+        </Select>
+      </Field>
+      {kind === "book" ? (
+        <div className="grid gap-1">
+          <BookFinder
+            picked={id ? (picked ?? ({ id, title: bookTitle ?? "" } as StaffBookRow)) : null}
+            onPick={(row) => {
+              setPicked(row);
+              onChange({ kind, id: row.id, other: "" });
+            }}
+            onClear={() => {
+              setPicked(null);
+              onChange({ kind, id: "", other: "" });
+            }}
+            caption={id ? t("shopCatalogAdmin.storefront.linkBookChosen", { title: bookTitle ?? "…" }) : t("shopCatalogAdmin.storefront.linkBookPick")}
+            clearLabel={t("shopCatalogAdmin.storefront.linkClear")}
+          />
+          {error ? <p className="text-meta text-danger">{error}</p> : null}
+        </div>
+      ) : null}
+      {kind === "set" ? (
+        <Field label={t("shopCatalogAdmin.storefront.linkSet")} error={error}>
+          <Select value={id} onChange={(event) => onChange({ kind, id: event.target.value, other: "" })} invalid={Boolean(error)}>
+            <option value="">{t("shopCatalogAdmin.storefront.linkSetPick")}</option>
+            {(sets.data ?? []).map((set) => (
+              <option key={set.id} value={set.id}>
+                {set.titleEn}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
+      {kind === "other" ? (
+        <Field label={t("shopCatalogAdmin.storefront.bannerLink")} hint={t("shopCatalogAdmin.storefront.bannerLinkHint")} error={error}>
+          <TextInput value={other} onChange={(event) => onChange({ kind, id: "", other: event.target.value })} invalid={Boolean(error)} />
+        </Field>
+      ) : null}
+    </div>
+  );
+}
+
 type BannerFormState = {
   titleEn: string;
   titleBn: string;
-  subtitleEn: string;
-  subtitleBn: string;
-  linkUrl: string;
+  linkKind: LinkKind;
+  linkId: string;
+  linkOther: string;
   visible: boolean;
   startsAt: string;
   endsAt: string;
 };
 
-/** A banner: the text, the link and the dates, and a wide picture (needed on a new banner). The JSON part and the picture go as one form. */
+/**
+ * A banner: the title (the picture's description), where it leads, the dates and a 4:3 picture (needed on a new banner). The JSON part
+ * and the picture go as one form. The lines under the title are no longer shown on the home, so the form keeps what is saved.
+ */
 function BannerForm({ banner, can, onDone, onCancel }: { banner: StaffBanner | null; can: ShopCan; onDone: () => void; onCancel: () => void }) {
   const { t } = useLocale();
   const { toast } = useToast();
   const errorText = useShopErrorText();
   const save = useSaveBanner();
-  const [form, setForm] = useState<BannerFormState>(() => ({
-    titleEn: banner?.titleEn ?? "",
-    titleBn: banner?.titleBn ?? "",
-    subtitleEn: banner?.subtitleEn ?? "",
-    subtitleBn: banner?.subtitleBn ?? "",
-    linkUrl: banner?.linkUrl ?? "",
-    visible: banner?.visible ?? false,
-    startsAt: banner?.startsAt ?? "",
-    endsAt: banner?.endsAt ?? "",
-  }));
+  const [form, setForm] = useState<BannerFormState>(() => {
+    const link = linkOf(banner?.linkUrl);
+    return {
+      titleEn: banner?.titleEn ?? "",
+      titleBn: banner?.titleBn ?? "",
+      linkKind: link.kind,
+      linkId: link.id,
+      linkOther: link.other,
+      visible: banner?.visible ?? false,
+      startsAt: banner?.startsAt ?? "",
+      endsAt: banner?.endsAt ?? "",
+    };
+  });
   const [image, setImage] = useState<File | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -220,8 +316,12 @@ function BannerForm({ banner, can, onDone, onCancel }: { banner: StaffBanner | n
   }
 
   const errors: Partial<Record<keyof BannerFormState | "image", string>> = {};
+  const linkUrl =
+    form.linkKind === "book" ? `/books/${form.linkId}` : form.linkKind === "set" ? `/books/sets/${form.linkId}` : form.linkKind === "other" ? form.linkOther.trim() : "";
   if (!form.titleEn.trim()) errors.titleEn = t("shopCatalogAdmin.common.required");
   if (!form.titleBn.trim()) errors.titleBn = t("shopCatalogAdmin.common.required");
+  if ((form.linkKind === "book" || form.linkKind === "set") && !form.linkId) errors.linkId = t("shopCatalogAdmin.storefront.linkMissing");
+  if (form.linkKind === "other" && !/^(\/|https:\/\/)/.test(form.linkOther.trim())) errors.linkId = t("shopCatalogAdmin.storefront.linkBad");
   if (!banner && !image) errors.image = t("shopCatalogAdmin.storefront.bannerImageHint");
   if (form.startsAt && form.endsAt && form.endsAt < form.startsAt) errors.endsAt = t("shopCatalogAdmin.editor.invalid.datesOrder");
   const shown = submitted ? errors : {};
@@ -234,9 +334,9 @@ function BannerForm({ banner, can, onDone, onCancel }: { banner: StaffBanner | n
     const data: BannerInput = {
       titleEn: form.titleEn.trim(),
       titleBn: form.titleBn.trim(),
-      subtitleEn: form.subtitleEn.trim() || null,
-      subtitleBn: form.subtitleBn.trim() || null,
-      linkUrl: form.linkUrl.trim() || null,
+      subtitleEn: banner?.subtitleEn ?? null,
+      subtitleBn: banner?.subtitleBn ?? null,
+      linkUrl: linkUrl || null,
       visible: can.publish ? form.visible : Boolean(banner?.visible),
       startsAt: form.startsAt || null,
       endsAt: form.endsAt || null,
@@ -258,15 +358,13 @@ function BannerForm({ banner, can, onDone, onCancel }: { banner: StaffBanner | n
       <Field label={t("shopCatalogAdmin.storefront.bannerTitleBn")} required error={shown.titleBn}>
         <TextInput value={form.titleBn} onChange={(event) => setField("titleBn", event.target.value)} invalid={Boolean(shown.titleBn)} />
       </Field>
-      <Field label={t("shopCatalogAdmin.storefront.bannerSubEn")}>
-        <Textarea rows={2} value={form.subtitleEn} onChange={(event) => setField("subtitleEn", event.target.value)} />
-      </Field>
-      <Field label={t("shopCatalogAdmin.storefront.bannerSubBn")}>
-        <Textarea rows={2} value={form.subtitleBn} onChange={(event) => setField("subtitleBn", event.target.value)} />
-      </Field>
-      <Field label={t("shopCatalogAdmin.storefront.bannerLink")} hint={t("shopCatalogAdmin.storefront.bannerLinkHint")}>
-        <TextInput value={form.linkUrl} onChange={(event) => setField("linkUrl", event.target.value)} />
-      </Field>
+      <LinkPicker
+        kind={form.linkKind}
+        id={form.linkId}
+        other={form.linkOther}
+        error={shown.linkId}
+        onChange={(next) => setForm((current) => ({ ...current, linkKind: next.kind, linkId: next.id, linkOther: next.other }))}
+      />
       <div className="grid gap-2">
         <p className="text-label font-medium">{t(banner ? "shopCatalogAdmin.storefront.bannerReplace" : "shopCatalogAdmin.storefront.bannerImage")}</p>
         <FileDrop accept="image" maxBytes={10 * MB} file={undefined} onFile={(file) => setImage(file)} error={shown.image} />

@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library: home first screen and book card</title>
+<style>
+:root{--bg:#e9eef6;--card:#f8f9fd;--text:#0b2644;--muted:#515965;--acc:#1e4c8a;--band:#0e2746;--bd:#d3dcec;--wash:#e9f0fa;--ok:#14532d;--okbg:#dcf1e2;--warn:#8a4b00;--warnbg:#fdebd3;--bad:#9b1c1c;--badbg:#fbe1e1}
+*{box-sizing:border-box}body{margin:0;background:#dfe5ee;color:var(--text);font:500 15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;padding:28px}
+h1{font:800 22px Montserrat,"Segoe UI",sans-serif;margin:0 0 4px}.lead{color:var(--muted);margin:0 0 22px;max-width:900px}
+.opt{margin-bottom:40px}.cap{font:800 15px Montserrat,"Segoe UI";color:var(--acc);margin:0 0 8px}.why{font-size:13.5px;color:var(--muted);margin:10px 0 0;max-width:1000px}
+.why b{color:var(--text)}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+/* browser frame */
+.frame{width:1040px;background:var(--bg);border:1px solid #b9c6da;border-radius:12px;overflow:hidden}
+.phone{width:390px;background:var(--bg);border:1px solid #b9c6da;border-radius:26px;overflow:hidden}
+.nav{height:52px;background:#f8f9fd;border-bottom:1px solid #c9d4e6;display:flex;align-items:center;gap:22px;padding:0 22px;font:600 14px Inter,"Segoe UI",system-ui,sans-serif}
+.nav .logo{font:800 16px Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.06em;color:var(--band);margin-right:12px}.nav .on{color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc);padding:15px 0}.nav .sp{margin-left:auto}
+.nav .btn{background:var(--acc);color:#fff;border-radius:99px;padding:6px 14px;font-size:13px}
+.pnav{height:50px;background:#f8f9fd;border-bottom:1px solid #c9d4e6;display:flex;align-items:center;padding:0 14px;font:800 15px Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.05em;color:var(--band)}.pnav .sp{margin-left:auto;display:flex;gap:10px}.pnav i{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);display:block}
+.wrap{padding:22px 40px 26px}.pwrap{padding:14px 14px 18px}
+.fold{position:relative}.fold:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,#c0392b 0 10px,transparent 10px 18px)}
+.foldtag{position:absolute;right:10px;bottom:6px;font:700 11px Inter,"Segoe UI",system-ui,sans-serif;color:#c0392b;background:#fff;padding:1px 6px;border-radius:6px}
+/* shared bits */
+.lbl{display:inline-flex;align-items:center;gap:8px;background:var(--acc);color:#fff;font:800 15px Montserrat,"Segoe UI";padding:7px 14px;border-radius:10px;box-shadow:inset 0 -2px 0 #8db8ee}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin:18px 0 12px}.see{font:700 13.5px Inter,"Segoe UI",system-ui,sans-serif;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* current */
+.c-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.c-title b{font:700 20px Inter,"Segoe UI",system-ui,sans-serif}.c-title span{font:600 14px Inter,"Segoe UI",system-ui,sans-serif}
+.c-banner{height:220px;background:var(--band);border-radius:16px;padding:30px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.c-banner b{font:700 20px Inter,"Segoe UI",system-ui,sans-serif}.c-banner .b{margin-top:10px;background:#8db8ee;color:var(--band);font:600 13px Inter,"Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:10px;align-self:flex-start}
+.c-search{margin-top:14px;background:var(--band);border-radius:16px;padding:16px}.c-search div{background:#f8f9fd;border-radius:10px;padding:9px 14px;color:#6b7686;font-size:14px}
+.c-del{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.c-del div{padding:10px 12px;font-size:13px}.c-del b{display:block;font-size:14px}
+/* proposed hero */
+.hero{background:linear-gradient(135deg,var(--band) 0%,#163a68 100%);border-radius:18px;color:#fff;padding:26px 30px;position:relative;overflow:hidden}
+.hero h2{margin:0;font:800 28px/1.2 Montserrat,"Segoe UI"}.hero p{margin:6px 0 0;color:#c9d6ea;font-size:15px}
+.sbox{margin-top:18px;display:flex;gap:8px;background:#fff;border-radius:12px;padding:5px;max-width:600px}
+.sbox .in{flex:1;display:flex;align-items:center;gap:10px;color:#6b7686;font-size:14.5px;padding:0 10px}
+.sbox .go{background:var(--acc);color:#fff;font:700 14px Inter,"Segoe UI",system-ui,sans-serif;padding:9px 18px;border-radius:9px}
+.quick{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;font-size:13px}.quick span{border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 11px;color:#e3ecf8}.quick em{font-style:normal;color:#9fb4d3;padding:3px 0}
+.heroB{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:center}
+.stack{position:relative;height:170px}.stack .bk{position:absolute;bottom:0;width:104px;height:150px;border-radius:6px 10px 10px 6px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.strip{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-size:13.5px;color:var(--muted)}
+.strip span{display:inline-flex;align-items:center;gap:7px}.strip b{color:var(--text);font-weight:700}.strip svg{color:var(--acc)}.strip .more{margin-left:auto;color:var(--acc);font-weight:700}
+.subs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sub{display:flex;align-items:center;gap:11px;padding:11px 13px}
+.sub .ic{width:38px;height:38px;border-radius:11px;background:var(--wash);color:var(--acc);display:grid;place-items:center;flex:none}.sub b{display:block;font:700 14.5px Inter,"Segoe UI",system-ui,sans-serif;line-height:1.25}.sub small{color:var(--muted);font-size:12.5px}
+.chips{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}.chips span{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;color:var(--text);font-weight:600}
+.peek{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;height:118px;overflow:hidden}.peek .cv{height:150px;border-radius:10px}
+/* covers */
+.cv{position:relative;border-radius:10px;overflow:hidden;color:#f5e6b8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;font:700 13.5px/1.3 Inter,"Segoe UI",system-ui,sans-serif}
+.cv:before{content:"";position:absolute;inset:7px;border:1px solid rgba(245,230,184,.55);border-radius:4px}.cv small{display:block;margin-top:8px;font:500 10px Inter,"Segoe UI",system-ui,sans-serif;color:#e8dcc0}
+.red{background:#7d2028}.pur{background:#3b2a6b}.nvy{background:#16335c}.grn{background:#1e4d3a}.brn{background:#5a3a1e}
+/* book cards */
+.bc{width:222px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:11px;display:flex;flex-direction:column}
+.bc .cv{height:268px}.bc h4{margin:11px 0 0;font:700 15.5px/1.3 Inter,"Segoe UI",system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bc .by{color:var(--muted);font-size:13.5px;margin-top:2px}.bc .st{color:var(--acc);font-size:13px;letter-spacing:1px;margin-top:3px;height:20px}.bc .st em{font-style:normal;color:var(--muted);letter-spacing:0;font-size:12.5px;margin-left:4px}
+.bc .pr{margin-top:auto;padding-top:8px;display:flex;align-items:baseline;gap:8px;height:34px}.bc .pr b{font:800 18px Inter,"Segoe UI",system-ui,sans-serif;color:var(--acc)}.bc .pr s{color:var(--muted);font-size:13.5px}
+.badge{position:absolute;top:9px;left:9px;z-index:1;font:700 11.5px Inter,"Segoe UI",system-ui,sans-serif;padding:3px 9px;border-radius:99px}
+.b-new{background:#e3ecf8;color:var(--acc)}.b-best{background:#fde7d6;color:#9a3d0c}.b-sale{background:var(--okbg);color:var(--ok)}.b-sym{background:#e3ecf8;color:var(--band)}
+.b-off{background:#c62828;color:#fff}
+.cur .tags{position:absolute;top:9px;left:9px;display:flex;gap:5px;z-index:1}.cur .tags .badge{position:static}
+.offchip{display:inline-block;background:var(--okbg);color:var(--ok);font:700 12px Inter,"Segoe UI",system-ui,sans-serif;padding:1px 8px;border-radius:99px;margin-top:4px;align-self:flex-start}
+.stock{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;margin-top:4px}.stock.ok{color:var(--ok)}
+.add{margin-top:10px;border:1.5px solid var(--acc);color:var(--acc);border-radius:10px;text-align:center;font:700 14px Inter,"Segoe UI",system-ui,sans-serif;padding:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.add.solid{background:var(--acc);color:#fff}.add.off{border-color:var(--bd);color:var(--muted);background:#eef1f6}
+.low{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;color:var(--warn)}.out{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;color:var(--bad)}
+.prB{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px}.prB .p{flex:1}.prB .p b{margin-right:7px;font:800 18px/1.1 Inter,"Segoe UI",system-ui,sans-serif;color:var(--acc)}.prB .p s{color:var(--muted);font-size:13px}
+.cartbtn{width:42px;height:42px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}.cartbtn.off{background:#e3e8f0;color:#8a95a5}
+.heart{position:absolute;top:8px;right:8px;z-index:1;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--acc);display:grid;place-items:center}
+.cv.dim{filter:grayscale(.6) brightness(.85)}
+.stateRow{display:flex;gap:16px;align-items:stretch}.stateRow>div{display:flex;flex-direction:column}.stateRow>div>.bc{flex:1}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pg .bc{width:auto;padding:8px;border-radius:14px}.pg .bc .cv{height:200px;font-size:12px;padding:10px}.pg .bc h4{font-size:14px;margin-top:8px}.pg .bc .by{font-size:12.5px}
+.pg .cartbtn{width:36px;height:36px;border-radius:10px}.pg .prB .p b{font-size:16px}
+.note{font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center;width:222px}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+<symbol id="cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></symbol>
+<symbol id="scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+<symbol id="gavel" viewBox="0 0 24 24"><path d="m14 4 6 6M11 7l6 6M8 10l4-4 6 6-4 4zM10 14l-6 6"/></symbol>
+<symbol id="badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></symbol>
+<symbol id="bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></symbol>
+<symbol id="cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6.2"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+</defs></svg>
+
+<h1>Library mockups: home first screen and book card</h1>
+<p class="lead">These keep the existing colours, fonts and cards. Only the order, sizes and positions change. The red dashed line marks the bottom of a 1280×800 laptop screen (and a 390×844 phone screen).</p>
+
+<!-- ============ HOME DESKTOP ============ -->
+<div class="opt"><p class="cap">1 · Home, desktop: now</p>
+<div class="frame"><div class="nav"><span class="logo">SYMAM LAW</span><span>Exams</span><span>Courses</span><span>Packages</span><span class="on">Library</span><span>More</span><span class="sp"></span><span class="btn">Log In</span></div>
+<div class="wrap fold" style="height:560px;overflow:hidden">
+ <div class="c-title"><b>Bookstore</b><span>Browse all books</span></div>
+ <div class="c-banner"><b>Books for your next exam</b><span style="font-size:14px">Cash on delivery inside Rajshahi.</span><span class="b">Browse books</span></div>
+ <div class="c-search"><div>Search by title, writer, publisher or subject</div></div>
+ <div class="c-del"><div class="card"><b>Inside Rajshahi city</b>Delivery ৳60.00 · 1–2 days</div><div class="card"><b>Outside Rajshahi city</b>Delivery ৳120.00 · 2–4 days</div><div class="card"><b>Cash on delivery</b>Delivery charge paid online first</div><div class="card"><b>Pick up at the centre</b>Binodpur Bazar, Motihar</div></div>
+ <span class="foldtag">end of first screen: no books yet</span>
+</div></div>
+<p class="why">The banner, a separate search panel and four delivery cards use the whole first screen. The first book appears about 1.5 screens down. The heading says "Bookstore" while the menu says "Library", and "Browse all books" floats on its own.</p></div>
+
+<div class="opt"><p class="cap">2 · Home, desktop: option A, search inside a shorter hero</p>
+<div class="frame"><div class="nav"><span class="logo">SYMAM LAW</span><span>Exams</span><span>Courses</span><span>Packages</span><span class="on">Library</span><span>More</span><span class="sp"></span><span class="btn">Log In</span></div>
+<div class="wrap fold" style="height:690px;overflow:hidden">
+ <div class="hero">
+  <h2>Library</h2><p>Law books for Bar Council, BJS and LL.B., delivered across Bangladesh.</p>
+  <div class="sbox"><div class="in"><svg class="i"><use href="#s"/></svg>Search by title, writer, publisher or subject</div><span class="go">Browse All Books</span></div>
+  <div class="quick"><em>Popular:</em><span>Code of Civil Procedure</span><span>Penal Code</span><span>Bar Council MCQ</span></div>
+ </div>
+ <div class="strip"><span><svg class="i"><use href="#truck"/></svg><b>Rajshahi city ৳60</b> 1–2 days</span><span><svg class="i"><use href="#truck"/></svg><b>Outside ৳120</b> 2–4 days</span><span><svg class="i"><use href="#cash"/></svg><b>Cash on delivery</b></span><span><svg class="i"><use href="#pin"/></svg><b>Pick up</b> at Binodpur Bazar</span></div>
+ <div class="sechead"><span class="lbl">Browse by Subject</span></div>
+ <div class="subs">
+  <div class="card sub"><span class="ic"><svg class="i"><use href="#scale"/></svg></span><div><b>Civil Law</b><small>5 books</small></div></div>
+  <div class="card sub"><span class="ic"><svg class="i"><use href="#gavel"/></svg></span><div><b>Criminal Law</b><small>3 books</small></div></div>
+  <div class="card sub"><span class="ic"><svg class="i"><use href="#badge"/></svg></span><div><b>Bar Council Preparation</b><small>3 books</small></div></div>
+  <div class="card sub"><span class="ic"><svg class="i"><use href="#bank"/></svg></span><div><b>Judiciary Preparation</b><small>3 books</small></div></div>
+ </div>
+ <div class="chips">Useful for <span>Bar Council</span><span>BJS</span><span>LL.B.</span></div>
+ <div class="sechead"><span class="lbl">Recommended by Our Teachers</span><span class="see">See All</span></div>
+ <div class="peek"><div class="cv red">The Code of Civil Procedure Explained</div><div class="cv pur">Penal Code Commentary</div><div class="cv nvy">Bar Council MCQ Practice</div><div class="cv grn">Evidence Act Made Simple</div><div class="cv brn">Judiciary Preliminary Digest</div></div>
+ <span class="foldtag">end of first screen</span>
+</div></div>
+<p class="why"><b>Changes:</b> the banner, the search panel and the "Browse all books" link become one hero about half the old height. The four delivery cards become one slim line. "Useful for" joins the subject block, and subjects get icons and "5 books" instead of "Books: 5". Section titles use the same button-style label as the rest of the site, with "See All" lined up on the right. The first book row starts on the first screen. If the client adds a banner image, it sits behind the hero text instead of taking its own block.</p></div>
+
+<div class="opt"><p class="cap">3 · Home, desktop: option B, same as A with a book stack in the hero</p>
+<div class="frame"><div class="nav"><span class="logo">SYMAM LAW</span><span>Exams</span><span>Courses</span><span>Packages</span><span class="on">Library</span><span>More</span><span class="sp"></span><span class="btn">Log In</span></div>
+<div class="wrap" style="height:330px;overflow:hidden">
+ <div class="hero heroB"><div>
+  <h2>Library</h2><p>Law books for Bar Council, BJS and LL.B., delivered across Bangladesh.</p>
+  <div class="sbox"><div class="in"><svg class="i"><use href="#s"/></svg>Search by title, writer, publisher or subject</div><span class="go">Browse All Books</span></div>
+  <div class="quick"><em>Popular:</em><span>Code of Civil Procedure</span><span>Penal Code</span><span>Bar Council MCQ</span></div></div>
+  <div class="stack"><div class="bk red" style="left:0;transform:rotate(-8deg)"></div><div class="bk nvy" style="left:70px;z-index:2;height:162px"></div><div class="bk pur" style="left:140px;transform:rotate(8deg)"></div></div>
+ </div>
+ <div class="strip"><span><svg class="i"><use href="#truck"/></svg><b>Rajshahi city ৳60</b> 1–2 days</span><span><svg class="i"><use href="#truck"/></svg><b>Outside ৳120</b> 2–4 days</span><span><svg class="i"><use href="#cash"/></svg><b>Cash on delivery</b></span><span><svg class="i"><use href="#pin"/></svg><b>Pick up</b> at Binodpur Bazar</span></div>
+</div></div>
+<p class="why">The same as A, but the right side of the hero shows the covers of three featured books (picked by staff, or the first three in "Recommended"). It is warmer, but the hero is slightly taller. Everything below it is the same as A.</p></div>
+
+<!-- ============ HOME PHONE ============ -->
+<div class="opt"><p class="cap">4 · Home, phone: now vs option A</p>
+<div class="row">
+ <div><div class="phone"><div class="pnav">SYMAM LAW<span class="sp"><i></i><i></i></span></div>
+ <div class="pwrap fold" style="height:794px;overflow:hidden">
+  <div class="c-title"><b>Bookstore</b><span style="font-size:13px">Browse all books</span></div>
+  <div class="c-banner" style="height:230px;padding:20px"><b style="font-size:18px">Books for your next exam</b><span style="font-size:13px">Cash on delivery inside Rajshahi.</span><span class="b">Browse books</span></div>
+  <div class="c-search"><div>Search by title, writer…</div></div>
+  <div style="display:grid;gap:8px;margin-top:12px;font-size:13px"><div class="card" style="padding:10px 12px"><b style="display:block">Inside Rajshahi city</b>Delivery ৳60.00 · 1–2 days</div><div class="card" style="padding:10px 12px"><b style="display:block">Outside Rajshahi city</b>Delivery ৳120.00 · 2–4 days</div><div class="card" style="padding:10px 12px"><b style="display:block">Cash on delivery</b>Delivery charge paid online first</div><div class="card" style="padding:10px 12px"><b style="display:block">Pick up at the centre</b>Binodpur Bazar</div></div>
+  <span class="foldtag">first book is ~1.6 screens down</span>
+ </div></div><p class="note" style="width:390px">Now</p></div>
+
+ <div><div class="phone"><div class="pnav">SYMAM LAW<span class="sp"><i></i><i></i></span></div>
+ <div class="pwrap fold" style="height:794px;overflow:hidden">
+  <div class="hero" style="padding:18px 16px;border-radius:16px"><h2 style="font-size:23px">Library</h2><p style="font-size:13.5px">Law books for Bar Council, BJS and LL.B.</p>
+   <div class="sbox" style="margin-top:12px;padding:4px"><div class="in" style="font-size:13.5px;padding:0 6px"><svg class="i"><use href="#s"/></svg>Search books</div><span class="go" style="padding:8px 12px;font-size:13px">Search</span></div>
+   <div style="margin-top:10px;font:700 13px Inter,'Segoe UI',sans-serif;color:#cfe0f6">Browse All Books ›</div></div>
+  <div class="strip" style="flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:12.5px;gap:14px;padding:9px 12px"><span><svg class="i"><use href="#truck"/></svg><b>৳60</b> Rajshahi</span><span><b>৳120</b> outside</span><span><svg class="i"><use href="#cash"/></svg><b>Cash on delivery</b></span></div>
+  <div class="sechead" style="margin:14px 0 10px"><span class="lbl" style="font-size:14px">Browse by Subject</span></div>
+  <div style="display:flex;gap:8px;overflow:hidden">
+   <div class="card sub" style="flex:none;padding:9px 11px"><span class="ic" style="width:32px;height:32px"><svg class="i"><use href="#scale"/></svg></span><div><b style="font-size:13.5px">Civil Law</b><small>5 books</small></div></div>
+   <div class="card sub" style="flex:none;padding:9px 11px"><span class="ic" style="width:32px;height:32px"><svg class="i"><use href="#gavel"/></svg></span><div><b style="font-size:13.5px">Criminal Law</b><small>3 books</small></div></div>
+   <div class="card sub" style="flex:none;padding:9px 11px"><span class="ic" style="width:32px;height:32px"><svg class="i"><use href="#badge"/></svg></span><div><b style="font-size:13.5px">Bar Council</b><small>3 books</small></div></div>
+  </div>
+  <div class="sechead" style="margin:14px 0 10px"><span class="lbl" style="font-size:14px">Recommended by Our Teachers</span><span class="see">See All</span></div>
+  <div style="display:flex;gap:10px;overflow:hidden">
+   <div class="bc" style="width:160px;flex:none;padding:8px"><div class="cv red" style="height:200px;font-size:12px"><span class="badge b-off">−13%</span>The Code of Civil Procedure Explained</div><h4 style="font-size:14px">The Code of Civil Procedure Explained</h4></div>
+   <div class="bc" style="width:160px;flex:none;padding:8px"><div class="cv pur" style="height:200px;font-size:12px"><span class="badge b-off">−11%</span>Penal Code Commentary</div><h4 style="font-size:14px">Penal Code Commentary</h4></div>
+   <div class="bc" style="width:160px;flex:none;padding:8px"><div class="cv nvy" style="height:200px;font-size:12px">Bar Council MCQ Practice</div></div>
+  </div>
+  <span class="foldtag">books on the first screen</span>
+ </div></div><p class="note" style="width:390px">Option A</p></div>
+</div>
+<p class="why">On the phone, the delivery line scrolls sideways (tap it for the full details), subjects become one swipeable row, and the first books show on the first screen.</p></div>
+
+<!-- ============ BOOK CARD ============ -->
+<div class="opt"><p class="cap">5 · Book card: now vs two options (same book)</p>
+<div class="row">
+ <div><div class="bc cur"><div class="cv red"><span class="tags"><span class="badge b-new">New</span><span class="badge b-best">Best seller</span></span>The Code of Civil Procedure Explained<small>Sample Writer Karim</small></div>
+  <h4>The Code of Civil Procedure Explained</h4><div class="by">Sample Writer Karim</div><div class="st">★★★★★<em>5.0 (1)</em></div>
+  <div class="pr"><b>৳560.00</b><s>৳650.00</s></div><span class="offchip">13% off</span><div class="stock ok">In stock</div><div class="add">Add to cart</div></div>
+  <p class="note">Now</p></div>
+
+ <div><div class="bc"><div class="cv red"><span class="badge b-off">−13%</span><span class="heart"><svg class="i" style="width:16px;height:16px"><use href="#heart"/></svg></span>The Code of Civil Procedure Explained<small>Sample Writer Karim</small></div>
+  <h4>The Code of Civil Procedure Explained</h4><div class="by">Sample Writer Karim</div><div class="st">★★★★★<em>5.0 (1)</em></div>
+  <div class="pr"><b>৳560</b><s>৳650</s></div><div class="add"><svg class="i"><use href="#cart"/></svg>Add to Cart</div></div>
+  <p class="note">Option A · full-width button</p></div>
+
+ <div><div class="bc"><div class="cv red"><span class="badge b-off">−13%</span><span class="heart"><svg class="i" style="width:16px;height:16px"><use href="#heart"/></svg></span>The Code of Civil Procedure Explained<small>Sample Writer Karim</small></div>
+  <h4>The Code of Civil Procedure Explained</h4><div class="by">Sample Writer Karim</div><div class="st">★★★★★<em>5.0 (1)</em></div>
+  <div class="prB"><div class="p"><b>৳560</b><s>৳650</s></div><span class="cartbtn" title="Add to Cart"><svg class="i"><use href="#cart"/></svg></span></div></div>
+  <p class="note">Option B · price with a cart button</p></div>
+</div>
+<p class="why"><b>Changes in both options:</b> one badge only, picked by priority (discount, then Best Seller, then New, then SYMAM LAW). The discount moves onto the cover as "−13%", so the separate "13% off" chip goes. "In stock" is hidden; only low or out of stock is shown. Prices drop the ".00". The price and button sit at the bottom of the card, so they line up across a row even when a title is short or a book has no rating. A save (heart) button sits on the cover. <b>A</b> keeps a clear text button; <b>B</b> is shorter and fits the phone's two columns better.</p></div>
+
+<div class="opt"><p class="cap">6 · Book card states (option A top, option B bottom)</p>
+<div class="stateRow">
+ <div><div class="bc"><div class="cv pur"><span class="badge b-best">Best Seller</span>Penal Code Commentary<small>Sample Writer Nasrin</small></div><h4>Penal Code Commentary</h4><div class="by">Sample Writer Nasrin</div><div class="st"></div><div class="pr"><b>৳720</b></div><div class="add"><svg class="i"><use href="#cart"/></svg>Add to Cart</div></div><p class="note">No discount, no rating: still lines up</p></div>
+ <div><div class="bc"><div class="cv nvy"><span class="badge b-new">New</span>Bar Council MCQ Practice<small>Sample Writer Nasrin</small></div><h4>Bar Council MCQ Practice</h4><div class="by">Sample Writer Nasrin</div><div class="st"><span class="low">Only 3 left</span></div><div class="pr"><b>৳450</b></div><div class="add"><svg class="i"><use href="#cart"/></svg>Add to Cart</div></div><p class="note">Low stock</p></div>
+ <div><div class="bc"><div class="cv grn dim"><span class="badge b-sym">SYMAM LAW</span>Evidence Act Made Simple<small>Sample Writer Karim</small></div><h4>Evidence Act Made Simple</h4><div class="by">Sample Writer Karim</div><div class="st"><span class="out">Out of stock</span></div><div class="pr"><b>৳380</b></div><div class="add off"><svg class="i"><use href="#bell"/></svg>Notify Me</div></div><p class="note">Out of stock</p></div>
+ <div><div class="bc"><div class="cv brn">Judiciary Preliminary Digest with Model Questions 2026<small>Sample Writer Nasrin</small></div><h4>Judiciary Preliminary Digest with Model Questions 2026</h4><div class="by">Sample Writer Nasrin</div><div class="st"></div><div class="pr"><b>৳680</b></div><div class="add"><svg class="i"><use href="#cart"/></svg>Add to Cart</div></div><p class="note">Long title, no badge</p></div>
+</div>
+<div class="stateRow" style="margin-top:18px">
+ <div class="bc"><div class="cv pur"><span class="badge b-best">Best Seller</span>Penal Code Commentary</div><h4>Penal Code Commentary</h4><div class="by">Sample Writer Nasrin</div><div class="st"></div><div class="prB"><div class="p"><b>৳720</b></div><span class="cartbtn"><svg class="i"><use href="#cart"/></svg></span></div></div>
+ <div class="bc"><div class="cv nvy"><span class="badge b-new">New</span>Bar Council MCQ Practice</div><h4>Bar Council MCQ Practice</h4><div class="by">Sample Writer Nasrin</div><div class="st"><span class="low">Only 3 left</span></div><div class="prB"><div class="p"><b>৳450</b></div><span class="cartbtn"><svg class="i"><use href="#cart"/></svg></span></div></div>
+ <div class="bc"><div class="cv grn dim"><span class="badge b-sym">SYMAM LAW</span>Evidence Act Made Simple</div><h4>Evidence Act Made Simple</h4><div class="by">Sample Writer Karim</div><div class="st"><span class="out">Out of stock</span></div><div class="prB"><div class="p"><b>৳380</b></div><span class="cartbtn off"><svg class="i"><use href="#bell"/></svg></span></div></div>
+ <div class="bc"><div class="cv brn">Judiciary Preliminary Digest with Model Questions 2026</div><h4>Judiciary Preliminary Digest with Model Questions 2026</h4><div class="by">Sample Writer Nasrin</div><div class="st"></div><div class="prB"><div class="p"><b>৳680</b></div><span class="cartbtn"><svg class="i"><use href="#cart"/></svg></span></div></div>
+</div>
+<p class="why">Out of stock: the cover dims and the button becomes "Notify Me", which uses the bookstore's existing restock alert. A long title is cut at two lines, so the card height stays the same.</p></div>
+
+<div class="opt"><p class="cap">7 · Phone grid, two columns (390 px)</p>
+<div class="row">
+ <div><div class="phone"><div class="pwrap"><div class="pg">
+  <div class="bc"><div class="cv red"><span class="badge b-off">−13%</span>The Code of Civil Procedure Explained</div><h4>The Code of Civil Procedure Explained</h4><div class="by">Sample Writer Karim</div><div class="pr" style="height:28px"><b style="font-size:16px">৳560</b><s>৳650</s></div><div class="add" style="padding:6px;font-size:13px"><svg class="i" style="width:16px;height:16px"><use href="#cart"/></svg>Add to Cart</div></div>
+  <div class="bc"><div class="cv pur"><span class="badge b-best">Best Seller</span>Penal Code Commentary</div><h4>Penal Code Commentary</h4><div class="by">Sample Writer Nasrin</div><div class="pr" style="height:28px"><b style="font-size:16px">৳720</b></div><div class="add" style="padding:6px;font-size:13px"><svg class="i" style="width:16px;height:16px"><use href="#cart"/></svg>Add to Cart</div></div>
+ </div></div></div><p class="note" style="width:390px">Option A</p></div>
+ <div><div class="phone"><div class="pwrap"><div class="pg">
+  <div class="bc"><div class="cv red"><span class="badge b-off">−13%</span>The Code of Civil Procedure Explained</div><h4>The Code of Civil Procedure Explained</h4><div class="by">Sample Writer Karim</div><div class="prB"><div class="p"><b>৳560</b><s>৳650</s></div><span class="cartbtn"><svg class="i"><use href="#cart"/></svg></span></div></div>
+  <div class="bc"><div class="cv pur"><span class="badge b-best">Best Seller</span>Penal Code Commentary</div><h4>Penal Code Commentary</h4><div class="by">Sample Writer Nasrin</div><div class="prB"><div class="p"><b>৳720</b></div><span class="cartbtn"><svg class="i"><use href="#cart"/></svg></span></div></div>
+ </div></div></div><p class="note" style="width:390px">Option B</p></div>
+</div>
+<p class="why">On the phone, the rating row is left out to keep cards short. Option B saves about 40 px per card.</p></div>
+
+</body></html>

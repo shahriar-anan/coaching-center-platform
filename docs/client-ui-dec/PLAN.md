@@ -747,3 +747,26 @@ Shahriar's request: optional categories for Blog & Case Study posts; a category 
 - **API:** `GET /api/v1/public/blog/categories` (only categories with a published post); `GET /api/v1/public/blog/posts?categoryId=`; staff `GET/POST/PUT/DELETE /api/v1/staff/blog/categories` (read: `SITE_NOTICE_EDIT`; write: `SITE_NOTICE_PUBLISH`); `PostInput.categoryId` and `StaffPost.categoryId`. Audit: `BLOG_CATEGORY_CREATED/UPDATED/DELETED`.
 - **Web:** `/blog` toolbar = type tabs on the start, search icon + category button on the end (`?category=` in the address; the button is hidden when no category has a post); the staff post editor has an optional Category select; the staff list has a Category column and a "Categories" manager dialog (add, rename, delete; Master Admin only).
 - **Tests to write in the test wave:** category CRUD and permissions IT, `categoryId` filter, delete leaves posts, public list hides empty categories; web tests for the picker, the search icon and the editor select. The `PostInput` record gained a field, so existing API tests that construct it need `null` added.
+
+## K. Library home, menu and book card (18 Dec 2026)
+
+Shahriar chose mockup `mockups/library-home-card.html` option 3 (hero with pictures on the right) for the home and the section 6 card
+(one badge, discount first). Web only: no API or database change. The release still keeps the shop off.
+
+- **K1 Menu.** With the shop on, the top bar has one "Library" link to `/books` (no dropdown) and the phone menu one "Library" line.
+  With the shop off, nothing changes ("Materials" stays).
+- **K2 Free books are a filter.** The browse page gets a "Show" choice at the top of its filters: "Books for Sale" or "Free Books"
+  (`/books/browse?type=free`). Free Books lists the free PDFs (topic chips, search, read or save), the same list as `/materials`.
+  With the shop on, `/materials` sends the visitor to that filter. The home hero has a "Free Books" chip as a shortcut.
+- **K3 Home hero.** One navy hero: the "Library" title, one line, the search with "Browse All Books", and the "Useful for" chips.
+  On the right, the admin's banner pictures, one at a time with dots and arrows (auto-advance as before). A picture with a link
+  opens that book, set or page; a picture without a link is only a picture. With no banners, the right side shows the covers of
+  the first three books on the home's first shelf, each opening its book. The four delivery cards become one slim line. Section
+  titles use the site's button-style heading; subjects show "5 books".
+- **K4 Admin banner.** "Link to": nothing, a book (search), a set (pick), or another address. The picture is now a 4:3 one
+  (1200×900 suggested). The lines under the title are no longer shown, so their inputs go; the title stays as the picture's
+  description.
+- **K5 Book card.** One badge, by priority: discount ("−13%", red), Best Seller, New, SYMAM LAW. No "% off" chip and no "In stock"
+  line; low stock and out of stock still show. Prices on cards drop ".00". A save heart sits on the cover. Laptop: full-width
+  "Add to Cart" with a cart icon. Phone: the price with a square cart button beside it. Out of stock: dimmed cover and a
+  "Notify Me" link to the book's page (where the alert is set).

@@ -18,3 +18,6 @@ export function titleOf(record: { titleEn: string; titleBn: string }, locale: Lo
 export function bookPath(id: string): string {
   return `/books/${id}`;
 }
+
+/** The address of the Library's "Free Books" filter (PLAN K2). */
+export const FREE_BOOKS = "/books/browse?type=free";

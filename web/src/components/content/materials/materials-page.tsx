@@ -12,15 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal } from "@/components/ui/reveal";
 import { cn } from "@/components/ui/cn";
 
-/** The materials page: a headline band, topic chips and search, then the PDFs, each opened in the page or saved. */
+/** The materials page: a headline band, then the free PDFs. With the bookstore on, the Library's "Free Books" filter shows the same list. */
 export function MaterialsPage() {
-  const { t, locale } = useLocale();
-  const [topic, setTopic] = useState("");
-  const [text, setText] = useState("");
-  const topics = usePublicMaterialTopics();
-  const list = usePublicMaterials(topic, text);
-  const items = list.data ?? [];
-
+  const { t } = useLocale();
   return (
     <div className="flex flex-col">
       <section aria-labelledby="materials-title" className="bg-band bg-[linear-gradient(160deg,color-mix(in_oklab,var(--band)_86%,black)_0%,var(--band)_55%,color-mix(in_oklab,var(--band)_84%,#3b6cc4)_100%)] px-4 py-12 text-on-band md:py-16">
@@ -34,39 +28,55 @@ export function MaterialsPage() {
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
-        <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div role="group" aria-label={t("materials.topicLabel")} className="flex flex-wrap gap-2">
-            <TopicChip active={topic === ""} onClick={() => setTopic("")} label={t("materials.allTopics")} />
-            {(topics.data ?? []).map((item) => (
-              <TopicChip
-                key={item.id}
-                active={topic === item.id}
-                onClick={() => setTopic(item.id)}
-                label={locale === "bn" ? item.titleBn : item.titleEn}
-              />
-            ))}
-          </div>
-          <div className="w-full md:max-w-xs">
-            <SearchInput value={text} onChange={setText} placeholder={t("materials.searchPlaceholder")} id="materials-search" />
-          </div>
-        </div>
-
-        {list.isPending ? (
-          <Skeleton variant="card" count={3} />
-        ) : list.isError ? (
-          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-        ) : items.length === 0 ? (
-          <EmptyState title={text ? t("materials.noMatch") : t("materials.empty")} />
-        ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {items.map((item, index) => (
-              <Reveal key={item.id} as="li" index={index % 4} className="min-w-0">
-                <MaterialRow item={item} />
-              </Reveal>
-            ))}
-          </ul>
-        )}
+        <MaterialsList />
       </section>
+    </div>
+  );
+}
+
+/** The free PDFs: topic chips and search, then each PDF to read in the page or save. `wide` puts the chips and the search on one line and the PDFs in two columns. */
+export function MaterialsList({ wide = true }: { wide?: boolean }) {
+  const { t, locale } = useLocale();
+  const [topic, setTopic] = useState("");
+  const [text, setText] = useState("");
+  const topics = usePublicMaterialTopics();
+  const list = usePublicMaterials(topic, text);
+  const items = list.data ?? [];
+
+  return (
+    <div>
+      <div className={cn("mb-6 flex flex-col gap-4", wide && "md:flex-row md:items-center md:justify-between")}>
+        <div role="group" aria-label={t("materials.topicLabel")} className="flex flex-wrap gap-2">
+          <TopicChip active={topic === ""} onClick={() => setTopic("")} label={t("materials.allTopics")} />
+          {(topics.data ?? []).map((item) => (
+            <TopicChip
+              key={item.id}
+              active={topic === item.id}
+              onClick={() => setTopic(item.id)}
+              label={locale === "bn" ? item.titleBn : item.titleEn}
+            />
+          ))}
+        </div>
+        <div className={cn("w-full", wide && "md:max-w-xs")}>
+          <SearchInput value={text} onChange={setText} placeholder={t("materials.searchPlaceholder")} id="materials-search" />
+        </div>
+      </div>
+
+      {list.isPending ? (
+        <Skeleton variant="card" count={3} />
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+      ) : items.length === 0 ? (
+        <EmptyState title={text ? t("materials.noMatch") : t("materials.empty")} />
+      ) : (
+        <ul className={cn("grid gap-4", wide && "md:grid-cols-2")}>
+          {items.map((item, index) => (
+            <Reveal key={item.id} as="li" index={index % 4} className="min-w-0">
+              <MaterialRow item={item} />
+            </Reveal>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

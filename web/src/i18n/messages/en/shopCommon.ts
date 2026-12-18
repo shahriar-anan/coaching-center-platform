@@ -4,8 +4,9 @@ import type { MessageTree } from "../types";
 const shopCommon = {
   coverAlt: "Cover of {title}",
   by: "by {writers}",
-  seeAll: "See all",
-  addToCart: "Add to cart",
+  seeAll: "See All",
+  addToCart: "Add to Cart",
+  notifyMe: "Notify Me",
   buyNow: "Buy now",
   details: "Details",
   availability: {
@@ -16,7 +17,7 @@ const shopCommon = {
   },
   badge: {
     NEW: "New",
-    BEST: "Best seller",
+    BEST: "Best Seller",
     SALE: "Sale",
     OWN: "SYMAM LAW",
     LOW: "Few left",
