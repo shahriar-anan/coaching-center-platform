@@ -48,3 +48,37 @@ Update this file after every step. Newest note at the bottom of each section.
 
 ## Open questions for Shahriar
 - (none yet)
+
+## W3 browser check: blocked (19 Dec)
+- The Playwright MCP browser cannot start: "Browser is already in use for C:\Users\HP\AppData\Local\ms-playwright-mcp\mcp-chrome-e384c8a". Navigate and snapshot both failed twice the same way.
+- The profile is held by a Chrome tree started 18 Dec 3:36 AM: root chrome.exe pid 25936 (parent 22464), with about 14 children. It was not started in this session, so it was not stopped. It may be the old session's browser with a signed-in Master Admin.
+- Needed from Shahriar: confirm that pid 25936's tree may be stopped, or name another browser to use. Until then, the screenshot part of section 8 is open.
+- Meanwhile, the section 8 steps that do not need a browser are checked over the API (see the W3 notes below).
+
+## W3 API checks (19 Dec, sample DB, dev API on 8092)
+Run through the API with a System Admin (staff1) and the Master Admin. Data written: sale OFS-000001 and its void, on the sample DB only.
+- Permissions: System Admin DELETE writer → 403; Master Admin → 404 for an unknown id (passes the permission check). Activity page: Master 200, System 403.
+- Offline sale (book line qty 2 at a changed price, set line qty 1, BKASH): 200. Stock drop exact: book -2, each counted set book -1 (three books checked). Uncounted books have no count and are not touched.
+- Short stock (qty 999): 409 shopErrors.offlineStockShort.
+- Stock history shows OFS-000001 with reason OFFLINE_SALE (3 rows).
+- Finance today: OFFLINE_BOOK_SALES total 2150, count 1.
+- Receipt PDF 200 (application/pdf), CSV 200 (text/csv), cash summary 200 (1 row).
+- Overview: offlineSales.today orders 1, amount 2150; online today 0.
+- Void by System Admin: 200; stock back to the value before the sale. Second void: 409 offlineAlreadyVoid.
+- Master Admin: ACTIVITY_OFFLINE_SALE_VOIDED present (payload keys amount, reason, saleCode, personName). System Admin: not present.
+- Activity OFFLINE rows for the Master Admin: created and voided, both by the System Admin.
+- Book facts: 200, "Last changed by Master Admin" shown; sold online 13, offline 0 for the first published book.
+- System Admin hide, then publish, on the same book: both 200; the book is back to PUBLISHED.
+
+**Not checked (open):** the browser pass (blocked above); the System Admin's price change, discount create and switch-off; order cancel, cash-received and refund as System Admin; settings, courier and COD block saves; refund-due and pending-review tasks and their clearing; the 09:00 daily summary (not run by hand); the Activity tab's visibility in the bell; Bangla, dark mode and phone width.
+
+## Close-out (19 Dec)
+- Feature branches (sl-a to sl-f) removed; their branches deleted after merge. Junctions removed with rmdir (target node_modules intact).
+- Dev API (8092) and web (3000) left running on the merged code, for Shahriar's review.
+- Nothing pushed, no tests run, not released. Shop stays off in the release until Shahriar decides.
+
+## Open questions for Shahriar
+1. Stop the old Chrome tree (root pid 25936, held by the Playwright profile mcp-chrome-e384c8a), or name another browser for the screenshot pass.
+2. PaymentRecordController (lines ~108-109) still says "for the Master Admin only", but System Admins now see bookstore sales there. Keep, or change the comment?
+3. Activity: bulk price changes now show under Prices only (fix in 3c3dc430). Deleted rows still link to a deleted item page. Keep the link?
+4. Sale code sits in the Reason cell of the stock history. Move it to the Note cell?
