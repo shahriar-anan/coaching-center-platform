@@ -313,7 +313,7 @@ export function answerPdfBlob(participantId: string): Promise<Blob> {
   return apiBlob(`/api/v1/live-exam-participants/${participantId}/answer-pdf`);
 }
 
-export function useSaveDraft(participantId: string) {
+export function useSaveDraft(participantId: string, onProgress?: (percent: number) => void) {
   const invalidate = useInvalidatePeople();
   return useMutation({
     mutationFn: ({ marks, comment, file }: { marks: number; comment: string; file: File }) => {
@@ -323,7 +323,7 @@ export function useSaveDraft(participantId: string) {
         form.append("comment", comment.trim());
       }
       form.append("file", file);
-      return apiUpload<SubmissionRow>(`/api/v1/live-exam-participants/${participantId}/evaluation`, form);
+      return apiUpload<SubmissionRow>(`/api/v1/live-exam-participants/${participantId}/evaluation`, form, { onProgress });
     },
     onSuccess: invalidate,
   });

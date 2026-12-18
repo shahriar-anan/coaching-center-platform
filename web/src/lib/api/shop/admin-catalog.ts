@@ -261,12 +261,12 @@ export function useBookImages() {
   });
 }
 
-export function useBookSample() {
+export function useBookSample(onProgress?: (percent: number) => void) {
   return useShopWrite((input: { id: string; file: File | null }) => {
     if (input.file) {
       const form = new FormData();
       form.append("file", input.file);
-      return apiUpload<StaffBook>(`${base}/books/${input.id}/sample`, form, { method: "PUT" });
+      return apiUpload<StaffBook>(`${base}/books/${input.id}/sample`, form, { method: "PUT", onProgress });
     }
     return apiRequest<StaffBook>(`${base}/books/${input.id}/sample`, { method: "DELETE" });
   });
@@ -277,12 +277,12 @@ export function useBulkBooks() {
 }
 
 /** Uploads a CSV and returns the preview; nothing is saved until the commit. */
-export function useImportPreview() {
+export function useImportPreview(onProgress?: (percent: number) => void) {
   return useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
       form.append("file", file);
-      return apiUpload<ImportPreview>(`${base}/books/import/preview`, form, { method: "POST" });
+      return apiUpload<ImportPreview>(`${base}/books/import/preview`, form, { method: "POST", onProgress });
     },
   });
 }

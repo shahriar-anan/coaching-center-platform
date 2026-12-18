@@ -129,11 +129,11 @@ export function useDeleteMaterial() {
   return useMaterialMutation((id: string) => apiRequest<void>(`/api/v1/staff/materials/${id}`, { method: "DELETE" }));
 }
 
-export function useMaterialFile() {
+export function useMaterialFile(onProgress?: (percent: number) => void) {
   return useMaterialMutation(async (input: { id: string; file: File }) => {
     const form = new FormData();
     form.append("file", input.file);
-    return apiUpload<StaffMaterial>(`/api/v1/staff/materials/${input.id}/file`, form, { method: "PUT" });
+    return apiUpload<StaffMaterial>(`/api/v1/staff/materials/${input.id}/file`, form, { method: "PUT", onProgress });
   });
 }
 

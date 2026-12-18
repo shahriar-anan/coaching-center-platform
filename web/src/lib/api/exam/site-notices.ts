@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/api/client";
+import { apiRequest, apiUpload } from "@/lib/api/client";
 import type { PageResponse } from "@/lib/api/exam/types";
 
 // The public notice board (refunds, stats and notice board plan, section 6). Paths and field names follow the API contract.
@@ -156,13 +156,13 @@ export function useReorderNoticePhotos() {
 }
 
 /** Sets the notice's PDF, replacing any earlier one. */
-export function usePutNoticePdf() {
+export function usePutNoticePdf(onProgress?: (percent: number) => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, file }: { id: string; file: File }) => {
       const body = new FormData();
       body.append("file", file);
-      return apiRequest<StaffNotice>(`/api/v1/site-notices/${id}/pdf`, { method: "PUT", body });
+      return apiUpload<StaffNotice>(`/api/v1/site-notices/${id}/pdf`, body, { method: "PUT", onProgress });
     },
     retry: false,
     onSettled: () => invalidateNotices(client),

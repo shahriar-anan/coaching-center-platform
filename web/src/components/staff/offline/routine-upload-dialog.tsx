@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { UploadProgress, useUploadProgress } from "@/components/ui/upload-progress";
 import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/locale-context";
@@ -32,7 +33,8 @@ export function RoutineUploadDialog({
   const { t } = useLocale();
   const router = useRouter();
   const { toast } = useToast();
-  const upload = useUploadRoutine(batchId);
+  const progress = useUploadProgress();
+  const upload = useUploadRoutine(batchId, progress.onProgress);
   const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   // 17 Nov: an exam batch's routine (Exam, Date, Exam Topics, Time) has no times, so the exam time is asked here.
@@ -63,6 +65,7 @@ export function RoutineUploadDialog({
     if (Object.keys(problems).length > 0 || !file) {
       return;
     }
+    progress.start();
     try {
       const view = await upload.mutateAsync(examRoutine ? { file, examStartsAt, examMinutes: minutes } : { file });
       toast({ title: t("batchPay.upload.uploaded"), tone: "ok" });
@@ -116,6 +119,7 @@ export function RoutineUploadDialog({
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           />
         </Field>
+        <UploadProgress percent={upload.isPending ? progress.percent : null} />
         <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-body text-text">
           <input type="checkbox" className="size-5 accent-accent" checked={examRoutine} onChange={(event) => setExamRoutine(event.target.checked)} />
           {t("batchPay.upload.examRoutine")}

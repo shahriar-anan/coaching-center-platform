@@ -195,7 +195,7 @@ export function questionPaperBlob(examId: string, participantId?: string, option
  * Saves a draft mark. The marked PDF is optional when the paper already has one; a save without
  * a file keeps the stored PDF. The first save must send one (the form checks this before the call).
  */
-export function useSaveMarking(participantId: string) {
+export function useSaveMarking(participantId: string, onProgress?: (percent: number) => void) {
   const invalidate = useInvalidateMarking();
   return useMutation({
     mutationFn: ({ marks, comment, file }: { marks: number; comment: string; file: File | null }) => {
@@ -207,7 +207,7 @@ export function useSaveMarking(participantId: string) {
       if (file) {
         form.append("file", file);
       }
-      return apiUpload<MarkingPaper>(`/api/v1/live-exam-participants/${participantId}/evaluation`, form);
+      return apiUpload<MarkingPaper>(`/api/v1/live-exam-participants/${participantId}/evaluation`, form, { onProgress });
     },
     onSuccess: invalidate,
   });

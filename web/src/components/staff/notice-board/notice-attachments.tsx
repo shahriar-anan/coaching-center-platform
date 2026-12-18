@@ -11,6 +11,7 @@ import { NoticePhotoThumb } from "@/components/staff/notice-board/notice-photo-t
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { UploadProgress, useUploadProgress } from "@/components/ui/upload-progress";
 import { useToast } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/locale-context";
 import { ApiError } from "@/lib/api/errors";
@@ -267,7 +268,8 @@ function PdfPart({ notice, editable, busy, onUpdated }: PartProps) {
   const { formatNumber } = useFormat();
   const { toast } = useToast();
   const input = useRef<HTMLInputElement>(null);
-  const put = usePutNoticePdf();
+  const progress = useUploadProgress();
+  const put = usePutNoticePdf(progress.onProgress);
   const remove = useRemoveNoticePdf();
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -288,6 +290,7 @@ function PdfPart({ notice, editable, busy, onUpdated }: PartProps) {
       setError(t("notices.board.staff.attachments.errors.tooLarge"));
       return;
     }
+    progress.start();
     try {
       onUpdated(await put.mutateAsync({ id: notice.id, file }));
       toast({
@@ -315,6 +318,7 @@ function PdfPart({ notice, editable, busy, onUpdated }: PartProps) {
   return (
     <div className="grid gap-3">
       <p className="text-label font-medium text-text">{t("notices.board.staff.attachments.pdfLabel")}</p>
+      <UploadProgress percent={put.isPending ? progress.percent : null} />
       {editable ? (
         <input
           ref={input}

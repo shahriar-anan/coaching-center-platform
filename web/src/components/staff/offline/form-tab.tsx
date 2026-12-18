@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FileDrop } from "@/components/ui/file-drop";
 import { useToast } from "@/components/ui/toast";
+import { useUploadProgress } from "@/components/ui/upload-progress";
 import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
 import { openAuthorizedFile, useUploadSigned, type AdmissionDetail } from "@/lib/api/exam/offline-admin";
@@ -21,7 +22,8 @@ export function FormTab({ admission, canReview }: { admission: AdmissionDetail; 
   const { t } = useLocale();
   const { formatDateTime } = useFormat();
   const { toast } = useToast();
-  const upload = useUploadSigned(admission.id);
+  const progress = useUploadProgress();
+  const upload = useUploadSigned(admission.id, progress.onProgress);
   const [error, setError] = useState<string | null>(null);
   const signed = admission.signedCopy;
 
@@ -66,9 +68,11 @@ export function FormTab({ admission, canReview }: { admission: AdmissionDetail; 
             accept="pdf-or-image"
             maxBytes={SIGNED_MAX_BYTES}
             uploading={upload.isPending}
+            progress={progress.percent ?? 0}
             error={error ?? undefined}
             onFile={(file) => {
               setError(null);
+              progress.start();
               upload.mutate(file, {
                 onSuccess: () => toast({ title: t("staffOffline.form.saved"), tone: "ok" }),
                 onError: (caught) => setError(offlineErrorText(caught, t)),

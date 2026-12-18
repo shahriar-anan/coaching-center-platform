@@ -9,6 +9,7 @@ import { useLocale, type Locale } from "@/i18n/locale-context";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import { UploadProgress, useUploadProgress } from "@/components/ui/upload-progress";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
 import { PdfViewer } from "@/components/pdf/pdf-viewer";
@@ -34,7 +35,8 @@ export function RoutinePdfUploader({ module, canManage }: { module: StaffModule;
   const { t, locale } = useLocale();
   const { toast } = useToast();
   const input = useRef<HTMLInputElement>(null);
-  const upload = useUploadRoutinePdf(module.id);
+  const progress = useUploadProgress();
+  const upload = useUploadRoutinePdf(module.id, progress.onProgress);
   const remove = useRemoveRoutinePdf(module.id);
   const [error, setError] = useState<string | null>(null);
   const [viewing, setViewing] = useState(false);
@@ -56,6 +58,7 @@ export function RoutinePdfUploader({ module, canManage }: { module: StaffModule;
       if (input.current) input.current.value = "";
       return;
     }
+    progress.start();
     try {
       await upload.mutateAsync(file);
       toast({ title: t("staffCatalog.routinePdf.saved"), tone: "ok" });
@@ -92,6 +95,7 @@ export function RoutinePdfUploader({ module, canManage }: { module: StaffModule;
         <p className="text-meta text-muted">{t("staffCatalog.routinePdf.none")}</p>
       )}
       {canManage ? <p className="text-meta text-muted">{t("staffCatalog.routinePdf.hint")}</p> : null}
+      <UploadProgress percent={upload.isPending ? progress.percent : null} />
       <div className="flex flex-wrap gap-2">
         {canManage ? (
           <>

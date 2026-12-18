@@ -4,6 +4,7 @@ import { useId, useRef, useState, type DragEvent } from "react";
 import { FileText, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
+import { UploadProgress } from "@/components/ui/upload-progress";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber } from "@/lib/format";
 
@@ -146,23 +147,7 @@ export function FileDrop({
             </p>
           </div>
         )}
-        {uploading ? (
-          <div className="grid gap-1.5">
-            <div
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={progress ?? 0}
-              aria-label={t("common.file.uploading", { percent: formatNumber(progress ?? 0, locale) })}
-              className="h-2 overflow-hidden rounded-full bg-border"
-            >
-              <div className="h-full bg-action transition-[width] duration-200" style={{ width: `${progress ?? 0}%` }} />
-            </div>
-            <p className="text-meta text-muted">
-              {t("common.file.uploading", { percent: formatNumber(progress ?? 0, locale) })}
-            </p>
-          </div>
-        ) : null}
+        {uploading ? <UploadProgress percent={progress ?? 0} /> : null}
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" disabled={uploading} onClick={() => inputRef.current?.click()}>
             {file ? t("common.file.replace") : t(accept === "image" ? "common.file.chooseImage" : accept === "pdf-or-image" ? "common.file.pdfOrImage" : "common.file.choose")}

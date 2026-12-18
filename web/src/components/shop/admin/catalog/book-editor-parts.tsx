@@ -17,6 +17,7 @@ import { BookCard as ShopBookCard } from "@/components/shop/kit/book-card";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FileDrop } from "@/components/ui/file-drop";
+import { useUploadProgress } from "@/components/ui/upload-progress";
 import { Pill, type PillTone } from "@/components/ui/pill";
 import { SearchInput } from "@/components/ui/search-input";
 import { TextInput } from "@/components/ui/text-input";
@@ -187,7 +188,8 @@ export function FilesSection({ book }: { book: StaffBook | null }) {
   const can = useShopCan();
   const cover = useBookCover();
   const images = useBookImages();
-  const sample = useBookSample();
+  const progress = useUploadProgress();
+  const sample = useBookSample(progress.onProgress);
 
   if (!book) {
     return <p className="text-body text-muted">{t("shopCatalogAdmin.editor.saveFirst")}</p>;
@@ -293,8 +295,18 @@ export function FilesSection({ book }: { book: StaffBook | null }) {
         <FileDrop
           accept="pdf"
           maxBytes={30 * MB}
-          uploading={sample.isPending}
-          onFile={(file) => void run(() => sample.mutateAsync({ id: bookId, file }))}
+          uploading={sample.isPending && progress.percent !== null}
+          progress={progress.percent ?? 0}
+          onFile={(file) =>
+            void run(async () => {
+              progress.start();
+              try {
+                return await sample.mutateAsync({ id: bookId, file });
+              } finally {
+                progress.done();
+              }
+            })
+          }
         />
         {book.sampleUrl && can.edit ? (
           <Button variant="ghost" onClick={() => void run(() => sample.mutateAsync({ id: bookId, file: null }))}>

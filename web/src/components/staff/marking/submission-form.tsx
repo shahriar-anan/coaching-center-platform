@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useUploadProgress } from "@/components/ui/upload-progress";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
 import { FileDrop } from "@/components/ui/file-drop";
@@ -49,7 +50,8 @@ export function SubmissionForm({
   const { t } = useLocale();
   const format = useFormat();
   const { toast } = useToast();
-  const save = useSaveMarking(paper.id);
+  const progress = useUploadProgress();
+  const save = useSaveMarking(paper.id, progress.onProgress);
   const publish = usePublishPaper(paper.id);
   const setReady = useSetReady(paper.id);
 
@@ -101,6 +103,7 @@ export function SubmissionForm({
     if (next.marks || needsFile) {
       return;
     }
+    progress.start();
     try {
       await save.mutateAsync({ marks: value, comment, file });
       draft.clear();
@@ -109,6 +112,8 @@ export function SubmissionForm({
       onSaved?.({ saveAndNext });
     } catch (caught) {
       setErrors({ form: saveErrorText(caught) });
+    } finally {
+      progress.done();
     }
   }
 
@@ -272,7 +277,8 @@ export function SubmissionForm({
                   maxBytes={MAX_MARKED_BYTES}
                   file={file ? { name: file.name, size: file.size } : undefined}
                   onFile={setFile}
-                  uploading={save.isPending}
+                  uploading={save.isPending && progress.percent !== null}
+                  progress={progress.percent ?? 0}
                   error={errors.file}
                 />
                 <p className="text-meta text-muted">

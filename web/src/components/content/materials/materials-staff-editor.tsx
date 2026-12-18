@@ -22,6 +22,7 @@ import { useUnsavedWarning } from "@/components/staff/catalog/use-unsaved-warnin
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
+import { UploadProgress, useUploadProgress } from "@/components/ui/upload-progress";
 import { ErrorState } from "@/components/ui/error-state";
 import { Field } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
@@ -70,7 +71,8 @@ function Editor({ current }: { current?: StaffMaterial }) {
   const save = useSaveMaterial();
   const action = useMaterialAction();
   const remove = useDeleteMaterial();
-  const file = useMaterialFile();
+  const progress = useUploadProgress();
+  const file = useMaterialFile(progress.onProgress);
   const initial = current ? formOf(current) : EMPTY;
   const [form, setForm] = useState<Form>(initial);
   const [baseline, setBaseline] = useState<Form>(initial);
@@ -108,6 +110,7 @@ function Editor({ current }: { current?: StaffMaterial }) {
     try {
       let result = await save.mutateAsync({ ...input(), id: saved?.id });
       if (pendingFile && !saved) {
+        progress.start();
         result = await file.mutateAsync({ id: result.id, file: pendingFile });
         setPendingFile(null);
       }
@@ -160,6 +163,7 @@ function Editor({ current }: { current?: StaffMaterial }) {
       setPendingFile(picked);
       return;
     }
+    progress.start();
     try {
       const result = await file.mutateAsync({ id: saved.id, file: picked });
       setSaved(result);
@@ -269,6 +273,7 @@ function Editor({ current }: { current?: StaffMaterial }) {
             </div>
           </div>
           <p className="text-meta text-muted">{t("materials.staff.pdfHelp")}</p>
+          <UploadProgress percent={file.isPending ? progress.percent : null} />
           <div className="flex flex-wrap gap-2">
             <label className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border px-4 text-label font-semibold hover:border-accent">
               <input

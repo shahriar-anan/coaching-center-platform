@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog } from "@/components/ui/dialog";
+import { UploadProgress, useUploadProgress } from "@/components/ui/upload-progress";
 import { Field } from "@/components/ui/field";
 import { NumberInput } from "@/components/ui/number-input";
 import { useToast } from "@/components/ui/toast";
@@ -115,8 +116,9 @@ export function ResultUploadDialog({
   const { toast } = useToast();
   const role = useRole();
   const view = useSheetView(classId);
-  const check = useCheckResult(classId);
-  const save = useSaveStagedResult(classId);
+  const progress = useUploadProgress();
+  const check = useCheckResult(classId, progress.onProgress);
+  const save = useSaveStagedResult(classId, progress.onProgress);
   const publish = usePublishResult(classId);
   // The staged version that a new upload replaces, if any (rule R10).
   const staged = view.data?.staged ?? null;
@@ -181,6 +183,7 @@ export function ResultUploadDialog({
   }
 
   async function runCheck(input: ResultUploadInput) {
+    progress.start();
     try {
       const result = await check.mutateAsync(input);
       setChecked(input);
@@ -254,6 +257,7 @@ export function ResultUploadDialog({
     if (!checked) {
       return;
     }
+    progress.start();
     try {
       await save.mutateAsync(checked);
       toast({ title: t("staffOfflineResults.upload.saved"), tone: "ok" });
@@ -273,6 +277,7 @@ export function ResultUploadDialog({
     if (!checked) {
       return;
     }
+    progress.start();
     try {
       await save.mutateAsync(checked);
     } catch (error) {
@@ -352,6 +357,7 @@ export function ResultUploadDialog({
             </div>
           ) : null}
           {step === "preview" && preview ? previewContent(preview) : chooseContent()}
+          <UploadProgress percent={check.isPending || save.isPending ? progress.percent : null} />
         </div>
       </Dialog>
 

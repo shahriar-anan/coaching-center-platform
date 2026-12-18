@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/api/client";
+import { apiRequest, apiUpload } from "@/lib/api/client";
 import { offlineResultKeys } from "./offline-results";
 
 /*
@@ -220,7 +220,7 @@ function useBatchPayCall<TVars, TResult>(call: (vars: TVars) => { path: string; 
 }
 
 /** Uploads a routine for one month. The result is a PREVIEW to check; nothing is saved to the classes yet. */
-export function useUploadRoutine(batchId: string) {
+export function useUploadRoutine(batchId: string, onProgress?: (percent: number) => void) {
   const queryClient = useQueryClient();
   // There is no month: the routine counts from the day it is uploaded.
   // 17 Nov: an exam batch's routine has no times; the exam time is sent with it and given to every exam.
@@ -232,7 +232,7 @@ export function useUploadRoutine(batchId: string) {
         body.append("examStartsAt", examStartsAt);
         body.append("examMinutes", String(examMinutes ?? 120));
       }
-      return apiRequest<RoutineView>(`/api/v1/offline-batches/${batchId}/routines`, { method: "POST", body });
+      return apiUpload<RoutineView>(`/api/v1/offline-batches/${batchId}/routines`, body, { method: "POST", onProgress });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: batchPayKeys.all }),
   });

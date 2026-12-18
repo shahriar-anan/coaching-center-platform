@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiBlob, apiRequest } from "@/lib/api/client";
+import { apiBlob, apiRequest, apiUpload } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import type { AdmissionForm, AdmissionState } from "@/lib/api/exam/offline-admission";
 import type { PageResponse, Role } from "@/lib/api/exam/types";
@@ -560,7 +560,7 @@ export function useOfflineAttention(role: Role | null | undefined): { admissions
 
 // ---- writes ------------------------------------------------------------------------------------------------------------
 
-type Call = { path: string; method: "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown };
+type Call = { path: string; method: "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown; onProgress?: (percent: number) => void };
 
 /** An exam or package that can be added to an admission: published ones only, the API refuses the rest. */
 export type ItemOption = { id: string; titleEn: string; titleBn: string };
@@ -589,6 +589,10 @@ function useOfflineCall<TVars, TResult = AdmissionDetail>(build: (vars: TVars) =
   return useMutation<TResult, Error, TVars>({
     mutationFn: (vars) => {
       const call = build(vars);
+      // A file goes by XHR so the form can show how much has been sent.
+      if (call.body instanceof FormData && (call.method === "POST" || call.method === "PUT")) {
+        return apiUpload<TResult>(call.path, call.body, { method: call.method, onProgress: call.onProgress });
+      }
       return apiRequest<TResult>(call.path, { method: call.method, body: call.body });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: offlineAdminKeys.all }),
@@ -721,11 +725,11 @@ export function useDeleteFromBatch(id: string) {
 }
 
 /** The signed paper: a PDF or a phone photo. The API checks the type and the size. */
-export function useUploadSigned(id: string) {
+export function useUploadSigned(id: string, onProgress?: (percent: number) => void) {
   return useOfflineCall<File>((file) => {
     const body = new FormData();
     body.append("file", file);
-    return { path: `/api/v1/offline-admissions/${id}/signed-form`, method: "PUT", body };
+    return { path: `/api/v1/offline-admissions/${id}/signed-form`, method: "PUT", body, onProgress };
   });
 }
 
@@ -823,11 +827,11 @@ export function useArchiveBatch(id: string) {
   return useOfflineCall<void, BatchView>(() => ({ path: `/api/v1/offline-batches/${id}/archive`, method: "POST" }));
 }
 
-export function useUploadRoutine(id: string) {
+export function useUploadRoutine(id: string, onProgress?: (percent: number) => void) {
   return useOfflineCall<File, BatchView>((file) => {
     const body = new FormData();
     body.append("file", file);
-    return { path: `/api/v1/offline-batches/${id}/routine-pdf`, method: "PUT", body };
+    return { path: `/api/v1/offline-batches/${id}/routine-pdf`, method: "PUT", body, onProgress };
   });
 }
 

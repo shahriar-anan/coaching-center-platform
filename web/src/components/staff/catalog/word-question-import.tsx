@@ -6,6 +6,7 @@ import { useLocale } from "@/i18n/locale-context";
 import { useToast } from "@/components/ui/toast";
 import { useFormat } from "@/lib/format/use-format";
 import { Button } from "@/components/ui/button";
+import { UploadProgress, useUploadProgress } from "@/components/ui/upload-progress";
 import { Dialog } from "@/components/ui/dialog";
 import {
   useApplyQuestionFile,
@@ -28,8 +29,9 @@ export function WordQuestionImport({ exam }: { exam: StaffExam }) {
   const format = useFormat();
   const role = useRole();
   const inputRef = useRef<HTMLInputElement>(null);
-  const preview = useQuestionFilePreview(exam.id);
-  const apply = useApplyQuestionFile(exam.id);
+  const progress = useUploadProgress();
+  const preview = useQuestionFilePreview(exam.id, progress.onProgress);
+  const apply = useApplyQuestionFile(exam.id, progress.onProgress);
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<QuestionFilePreview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export function WordQuestionImport({ exam }: { exam: StaffExam }) {
       return;
     }
     setError(null);
+    progress.start();
     try {
       setResult(await preview.mutateAsync(picked));
       setFile(picked);
@@ -60,6 +63,7 @@ export function WordQuestionImport({ exam }: { exam: StaffExam }) {
       return;
     }
     setError(null);
+    progress.start();
     try {
       const saved = await apply.mutateAsync(file);
       toast({
@@ -96,6 +100,7 @@ export function WordQuestionImport({ exam }: { exam: StaffExam }) {
         aria-hidden="true"
         onChange={onPick}
       />
+      <UploadProgress percent={preview.isPending ? progress.percent : null} />
       {/* A failed read shows here; once the dialog is open, a failed save shows inside it. */}
       {error && !result ? (
         <p role="alert" className="text-meta text-danger">
@@ -115,6 +120,9 @@ export function WordQuestionImport({ exam }: { exam: StaffExam }) {
           className="max-w-2xl"
           footer={
             <div className="flex w-full flex-wrap justify-end gap-3">
+              <div className="w-full">
+                <UploadProgress percent={apply.isPending ? progress.percent : null} />
+              </div>
               {error ? (
                 <p role="alert" className="w-full text-meta text-danger">
                   {error}

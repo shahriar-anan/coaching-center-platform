@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFile, apiRequest } from "@/lib/api/client";
+import { apiFile, apiRequest, apiUpload } from "@/lib/api/client";
 import { dhakaParts } from "@/lib/format";
 import { serverNow } from "@/lib/time/clock";
 
@@ -176,19 +176,19 @@ export function resultFormData(input: ResultUploadInput): FormData {
 }
 
 /** Checks a file. Saves nothing; the answer lists the rows, the problems and the warnings. */
-export function useCheckResult(classId: string) {
+export function useCheckResult(classId: string, onProgress?: (percent: number) => void) {
   return useMutation<ResultPreview, Error, ResultUploadInput>({
     mutationFn: (input) =>
-      apiRequest<ResultPreview>(`/api/v1/offline-classes/${classId}/results/preview`, { method: "POST", body: resultFormData(input) }),
+      apiUpload<ResultPreview>(`/api/v1/offline-classes/${classId}/results/preview`, resultFormData(input), { method: "POST", onProgress }),
   });
 }
 
 /** Saves the file as the staged sheet. It replaces an earlier staged one; the published sheet stays as it is. */
-export function useSaveStagedResult(classId: string) {
+export function useSaveStagedResult(classId: string, onProgress?: (percent: number) => void) {
   const queryClient = useQueryClient();
   return useMutation<ResultSheetView, Error, ResultUploadInput>({
     mutationFn: (input) =>
-      apiRequest<ResultSheetView>(`/api/v1/offline-classes/${classId}/results`, { method: "POST", body: resultFormData(input) }),
+      apiUpload<ResultSheetView>(`/api/v1/offline-classes/${classId}/results`, resultFormData(input), { method: "POST", onProgress }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: offlineResultKeys.all }),
   });
 }

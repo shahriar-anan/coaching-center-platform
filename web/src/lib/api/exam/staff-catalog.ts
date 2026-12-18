@@ -482,13 +482,13 @@ export function useRemoveModuleCover(id: string) {
  * Uploads or replaces the package's routine PDF (the cover's permission). It applies at once, not through a staged change.
  * The server replaces any earlier PDF and checks the file's first bytes.
  */
-export function useUploadRoutinePdf(id: string) {
+export function useUploadRoutinePdf(id: string, onProgress?: (percent: number) => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
       form.append("file", file);
-      return apiRequest<StaffModule>(`/api/v1/live-exam-modules/${id}/routine-pdf`, { method: "PUT", body: form });
+      return apiUpload<StaffModule>(`/api/v1/live-exam-modules/${id}/routine-pdf`, form, { method: "PUT", onProgress });
     },
     onSuccess: (saved) => {
       queryClient.setQueryData(staffCatalogKeys.module(saved.id), saved);
@@ -1011,24 +1011,24 @@ export type QuestionFilePreview = {
 };
 
 /** Reads an uploaded question file and saves nothing. */
-export function useQuestionFilePreview(examId: string) {
+export function useQuestionFilePreview(examId: string, onProgress?: (percent: number) => void) {
   return useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
       form.append("file", file);
-      return apiUpload<QuestionFilePreview>(`/api/v1/live-exams/${examId}/questions/import/preview`, form);
+      return apiUpload<QuestionFilePreview>(`/api/v1/live-exams/${examId}/questions/import/preview`, form, { onProgress });
     },
   });
 }
 
 /** Replaces the exam's questions with the uploaded file's. Refused, and nothing saved, when the file has a problem. */
-export function useApplyQuestionFile(examId: string) {
+export function useApplyQuestionFile(examId: string, onProgress?: (percent: number) => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
       form.append("file", file);
-      return apiUpload<{ questions: number; staged: boolean }>(`/api/v1/live-exams/${examId}/questions/import`, form);
+      return apiUpload<{ questions: number; staged: boolean }>(`/api/v1/live-exams/${examId}/questions/import`, form, { onProgress });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: staffCatalogKeys.exam(examId) }),
   });
