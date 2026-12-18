@@ -1,6 +1,6 @@
 const admission = {
   verifyEmail: {
-    title: "Confirm your email",
+    title: "Confirm Your Email",
     body: "We will send a 6-digit code to {email}. Enter it here to confirm the address.",
     send: "Send me a code",
     code: "Code from the email",
@@ -9,7 +9,7 @@ const admission = {
     sendFailed: "We could not send the code. Please try again.",
     done: "Your email is confirmed.",
   },
-  title: "Admission form",
+  title: "Admission Form",
   lead: "Fill in every box, add your photo, then submit. Your answers are saved as you type.",
   section: {
     personal: "Personal information",
@@ -76,18 +76,18 @@ const admission = {
     confirmAgain: "Submit again",
   },
   changes: {
-    title: "Changes requested",
+    title: "Changes Requested",
     lead: "Update the form below, then submit it again.",
     reason: "The office asked for these changes:",
   },
   review: {
-    title: "Your admission is under review",
+    title: "Your Admission Is Under Review",
     body: "The office is checking your form. The next step will appear here.",
     submittedOn: "Submitted on {date}",
     viewPrint: "View / print my form",
     logout: "Log out",
     goHome: "Go to home",
-    approvedTitle: "Your admission is approved",
+    approvedTitle: "Your Admission Is Approved",
     batch: "Batch: {batch}",
     joinBody: "To join the batch, enter the join code the office emailed you. It lasts 7 days.",
     enterJoinCode: "Enter join code",

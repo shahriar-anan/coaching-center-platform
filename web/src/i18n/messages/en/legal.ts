@@ -10,14 +10,14 @@ const legal = {
     noResults: "No questions match this word.",
     sections: {
       buy: {
-        title: "Buying and payment",
+        title: "Buying and Payment",
         q1: "What do I get when I buy a package?",
         a1: "Buying a package unlocks every exam in it, MCQ and written. Exams added to the package later are included too.",
         q2: "Can I buy a single exam?",
         a2: "Yes. Buying one exam unlocks only that exam.",
       },
       live: {
-        title: "Live exams",
+        title: "Live Exams",
         q1: "When does an exam start?",
         a1: "The exam page shows the date and time. If the date is not set yet, it says the date will be announced.",
         q2: "Can the exam time be extended?",
@@ -31,14 +31,14 @@ const legal = {
         a2: "Yes, until time runs out. Each answer is saved when you choose it.",
       },
       written: {
-        title: "Uploading a written script",
+        title: "Uploading a Written Script",
         q1: "How do I submit my script?",
         a1: "Submit your script as one PDF file. Photos cannot be submitted.",
         q2: "What is the file size limit?",
         a2: "Only PDF files can be submitted, up to 80 MB.",
       },
       results: {
-        title: "Results and merit list",
+        title: "Results and Merit List",
         q1: "When can I see my written result?",
         a1: "After the teacher marks the script and the result is published. Marks are not shown before then.",
         q2: "Where is the merit list?",
@@ -57,7 +57,7 @@ const legal = {
     contactLink: "Contact",
   },
   about: {
-    title: "About us",
+    title: "About Us",
     blocks: {
       1: { type: "p", text: "Our website was created to provide a platform for high-quality products and services. We are committed to offering the best online shopping experience, with easy navigation, a secure checkout process, and excellent customer service. Whether you’re looking for the latest products or browsing for inspiration, our website has something for everyone." },
       2: { type: "h", text: "Our Management" },
@@ -125,7 +125,7 @@ const legal = {
     },
   },
   privacy: {
-    title: "Privacy policy",
+    title: "Privacy Policy",
     blocks: {
       1: { type: "h", text: "Introduction" },
       2: { type: "p", text: "Welcome to SYMAM LAW. We are committed to protecting your personal information and your right to privacy. If you have any questions or concerns about this privacy policy or our practices with regards to your personal information, please Contact us." },
@@ -198,7 +198,7 @@ const legal = {
     },
   },
   refund: {
-    title: "Refund policy",
+    title: "Refund Policy",
     blocks: {
       1: { type: "h", text: "Introduction" },
       2: { type: "p", text: "At SYMAM LAW, we strive to provide our students with high-quality educational content. We understand that there may be circumstances where a refund is necessary. This Refund Policy outlines the terms and conditions under which refunds for our paid courses are processed." },

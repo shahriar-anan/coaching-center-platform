@@ -98,7 +98,7 @@ const shopBuy = {
     backToCart: "Back to cart",
   },
   orders: {
-    title: "My book orders",
+    title: "My Book Orders",
     empty: "You have no book orders yet.",
     emptyBody: "The books you order show here, with their progress.",
     browse: "Browse books",
@@ -183,7 +183,7 @@ const shopBuy = {
     deleted: "Your review was deleted.",
     write: "Write a review",
     update: "Update review",
-    ratingGroup: "Your rating",
+    ratingGroup: "Your Rating",
     starOne: "1 star",
     starMany: "{count} stars",
     text: "Your review (optional)",
@@ -198,7 +198,7 @@ const shopBuy = {
     needRating: "Choose a rating first.",
   },
   saved: {
-    title: "Saved books",
+    title: "Saved Books",
     empty: "No saved books yet.",
     emptyBody: "Tap the heart on a book to keep it here.",
     browse: "Browse books",

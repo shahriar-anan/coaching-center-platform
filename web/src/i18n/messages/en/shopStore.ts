@@ -16,7 +16,7 @@ const shopStore = {
   home: {
     title: "Bookstore",
     browseAll: "Browse all books",
-    bestHeading: "Best sellers",
+    bestHeading: "Best Sellers",
     categories: "Browse by subject",
     useful: "Useful for",
     hero: {
@@ -25,7 +25,7 @@ const shopStore = {
       dot: "Banner {number}",
       pause: "Pause banners",
       play: "Play banners",
-      fallbackTitle: "Books for your exams, in one place",
+      fallbackTitle: "Books for Your Exams, in One Place",
       fallbackBody: "Cash on delivery in Rajshahi, or collect from our centre.",
       shopNow: "Browse books",
     },
@@ -42,7 +42,7 @@ const shopStore = {
     pickupAt: "{address}, {hours}",
   },
   browse: {
-    title: "Browse books",
+    title: "Browse Books",
     count: "Books: {count}",
     countOne: "1 book",
     filters: "Filters",
@@ -91,7 +91,7 @@ const shopStore = {
   },
   book: {
     notFound: {
-      title: "We could not find this book",
+      title: "We Could Not Find This Book",
       body: "It may have been taken off sale. Look at other books.",
     },
     tabs: {
@@ -133,12 +133,12 @@ const shopStore = {
     none: "No books by this writer are on sale yet.",
   },
   set: {
-    booksHeading: "Books in this set",
+    booksHeading: "Books in This Set",
     compare: "Bought one by one, these books cost {listTotal}. The set saves {save}.",
     unavailable: "One of the books in this set is not available right now.",
   },
   homeRow: {
-    title: "From our bookstore",
+    title: "From Our Bookstore",
     subtitle: "Printed books, delivered or collected from the centre.",
     seeAll: "Visit the bookstore",
   },

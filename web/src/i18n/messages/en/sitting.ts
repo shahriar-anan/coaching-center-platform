@@ -51,7 +51,7 @@ const sitting = {
     finalAnswers: "Answers are final: once saved, they cannot be changed.",
   },
   grid: {
-    title: "Go to question",
+    title: "Go to Question",
     goTo: "Question {number}",
     answered: "Answered",
     unanswered: "Not answered",
@@ -64,7 +64,7 @@ const sitting = {
     failed: "Your answers could not be submitted. Please try again.",
   },
   score: {
-    title: "Your score",
+    title: "Your Score",
     value: "{score} / {maximum}",
     passed: "Passed",
     failed: "Not passed",
@@ -112,13 +112,13 @@ const sitting = {
     submitFailed: "The script could not be submitted. Please try again.",
   },
   submitted: {
-    title: "Your answer script is submitted",
+    title: "Your Answer Script Is Submitted",
     body: "We received your answer script for “{exam}”.",
     final: "Your script is final and cannot be changed.",
     next: "Your teacher will mark it. You will see your result once it is released, and you will get a notice.",
     home: "Back to my exams",
     viewPdf: "View submitted PDF",
-    pdfTitle: "Your submitted answer script",
+    pdfTitle: "Your Submitted Answer Script",
   },
   pdf: {
     region: "Question paper",

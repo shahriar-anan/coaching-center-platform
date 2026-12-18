@@ -95,7 +95,7 @@ const staffMarking = {
     groupWaiting: "{count} scripts waiting",
     examWaiting: "{count} waiting",
     openExam: "View scripts",
-    emptyTitle: "No exam is assigned to you yet",
+    emptyTitle: "No Exam Is Assigned to You Yet",
     emptyBody: "To mark more exams, contact the Master Admin.",
   },
   bulk: {
@@ -120,7 +120,7 @@ const staffMarking = {
     notMarkedBody: "The marked script appears here after it is uploaded.",
   },
   questionPaper: {
-    title: "Question paper",
+    title: "Question Paper",
     notAllowed: "This question paper is not available. No file may have been uploaded for this exam yet, or your account may not have access to it.",
   },
   snippets: {

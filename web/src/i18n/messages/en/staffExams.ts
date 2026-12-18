@@ -42,7 +42,7 @@ const staffExams = {
   },
   row: {
     open: "Open",
-    menu: "More actions",
+    menu: "More Actions",
     results: "Results",
     leaderboard: "Leaderboard",
     copy: "Copy",
@@ -74,9 +74,9 @@ const staffExams = {
     PRACTICE: "Practice",
   },
   empty: {
-    title: "No exams yet",
+    title: "No Exams Yet",
     body: "Create the first exam. It can go into a package or stand alone in a category.",
-    filteredTitle: "No exams match these filters",
+    filteredTitle: "No Exams Match These Filters",
     filteredBody: "Change or clear the filters to see more exams.",
   },
   withdrawTitle: "Withdraw {name}?",

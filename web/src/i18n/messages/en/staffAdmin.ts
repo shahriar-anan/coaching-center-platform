@@ -31,7 +31,7 @@ const staffAdmin = {
     internal: "The server had a problem. Try again in a moment.",
   },
   access: {
-    title: "Exam access",
+    title: "Exam Access",
     intro: "Which modules and exams this student can sit, and how they got access.",
     empty: "This student has no access yet.",
     loadError: "Could not load the access list.",
@@ -61,7 +61,7 @@ const staffAdmin = {
     planLink: "Installments",
   },
   enrolments: {
-    title: "Enrolled students",
+    title: "Enrolled Students",
     noTarget: "Open this list from a package or an exam menu.",
     empty: "No students are enrolled yet.",
     total: "{count} enrolled",
@@ -209,7 +209,7 @@ const staffAdmin = {
       },
     },
     record: {
-      title: "Record a payment",
+      title: "Record a Payment",
       body: "Each payment gets its own receipt. Recording a payment does not change access.",
       stillDue: "Still due: {amount}",
       amount: "Amount",
@@ -237,9 +237,9 @@ const staffAdmin = {
       },
     },
     schedule: {
-      title: "Change the schedule",
+      title: "Change the Schedule",
       body: "Paid installments stay as they are. Change the unpaid ones so the whole schedule adds up to the agreed total.",
-      fixedHeading: "Paid installments",
+      fixedHeading: "Paid Installments",
       installment: "Installment {n}",
       fixed: "Paid, cannot change",
       remove: "Remove",
@@ -265,7 +265,7 @@ const staffAdmin = {
     },
   },
   enrol: {
-    title: "Direct enrolment",
+    title: "Direct Enrolment",
     enrolledHeading: "2. Already enrolled",
     targetHeading: "1. Choose what to enrol into",
     scope: "Enrol into",
@@ -416,7 +416,7 @@ const staffAdmin = {
     studentNone: "No students match.",
   },
   grant: {
-    title: "Grant access by hand",
+    title: "Grant Access by Hand",
     scope: "For",
     scopeModule: "The whole package",
     scopeExam: "One exam",
@@ -454,7 +454,7 @@ const staffAdmin = {
     loadError: "Could not load the exam.",
   },
   orders: {
-    title: "Pending payments",
+    title: "Pending Payments",
     intro: "Check the payment at SSLCommerz, then confirm it or mark it as failed.",
     searchLabel: "Transaction ID",
     searchPlaceholder: "Search by transaction ID",
@@ -484,7 +484,7 @@ const staffAdmin = {
     sysAdminNote: "Only the Master Admin can confirm a payment or mark it as failed.",
   },
   announce: {
-    title: "Send an announcement",
+    title: "Send an Announcement",
     intro: "The announcement goes to the notice box and the bell of each student it reaches.",
     titleEn: "Title (English)",
     titleBn: "Title (Bangla)",
@@ -524,7 +524,7 @@ const staffAdmin = {
     sentOne: "Announcement sent. 1 student received it.",
   },
   history: {
-    title: "Sent announcements",
+    title: "Sent Announcements",
     empty: "No announcements have been sent yet.",
     emptyFiltered: "No announcement has this audience.",
     loadError: "Could not load the announcements.",
@@ -554,7 +554,7 @@ const staffAdmin = {
     },
   },
   homepageVideo: {
-    title: "Homepage video",
+    title: "Homepage Video",
     intro: "A YouTube video shown in the homepage's first section. With no video, the classroom photo shows there.",
     current: "On the homepage now",
     none: "No video is set. The homepage shows the classroom photo.",
@@ -574,7 +574,7 @@ const staffAdmin = {
     },
   },
   status: {
-    title: "System status",
+    title: "System Status",
     intro: "The state of each setting. No values are shown here.",
     yes: "Yes",
     no: "No",
@@ -619,7 +619,7 @@ const staffAdmin = {
   },
   account: {
     resetCode: "Password reset code",
-    resetCodeTitle: "Password reset code",
+    resetCodeTitle: "Password Reset Code",
     resetCodeBody: "Give this code to {name}. On the sign-in page they choose Forgot password, then \"I already have a code from the office\", and type the code with a new password. They should not press Send code: that cancels this one.",
     resetCodeOnce: "The code works for 10 minutes and is shown only once. Copy it now. Any earlier reset code stops working.",
     statusLabel: "Status",

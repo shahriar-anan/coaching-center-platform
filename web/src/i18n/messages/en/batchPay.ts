@@ -3,14 +3,14 @@ import type { MessageTree } from "../types";
 /** The offline batch page: its tabs, the routines and the import preview, and the classes. Classes carry no pay since 24 Nov. */
 const batchPay = {
   tabs: {
-    label: "Batch sections",
+    label: "Batch Sections",
     overview: "Overview",
     classes: "Classes",
     routines: "Routines",
     students: "Students",
   },
   overview: {
-    title: "At a glance",
+    title: "At a Glance",
     classes: "Classes",
     scheduled: "Scheduled",
     held: "Held",
@@ -38,7 +38,7 @@ const batchPay = {
     emptyBody: "Upload the routine PDF. Students see the student copy once it is confirmed.",
     current: "Current routine",
     fromDate: "From {date}",
-    waitingTitle: "Uploaded on {date}: waiting for your check",
+    waitingTitle: "Uploaded on {date}: Waiting for Your Check",
     waitingBody: "{count} classes. Nothing changes in the classes until you confirm.",
     earlier: "Earlier routines",
     viewOriginal: "View original",
@@ -53,13 +53,13 @@ const batchPay = {
     confirmed: "Confirmed",
     waiting: "Waiting for your check",
     legacy: "Uploaded before routines were kept here.",
-    studentViewerTitle: "Routine from {date}: student copy",
+    studentViewerTitle: "Routine from {date}: Student Copy",
     viewFailed: "The PDF could not be opened. Try again.",
     readOnly: "Routines are read-only once the batch is archived.",
   },
   upload: {
-    title: "Upload routine",
-    titleNew: "Upload new routine",
+    title: "Upload Routine",
+    titleNew: "Upload New Routine",
     file: "Routine (PDF or Word)",
     fileHint: "A PDF or Word (.docx) file of at most 20 MB.",
     firstNote: "The routine counts from today. Earlier dates in it are added as earlier classes.",
@@ -80,7 +80,7 @@ const batchPay = {
     },
   },
   instructor: {
-    title: "Change instructor",
+    title: "Change Instructor",
     asPerRoutine: "Instructor as per routine",
     asPerRoutineShort: "As per routine: {name}",
     routineNone: "The routine names no instructor",
@@ -99,7 +99,7 @@ const batchPay = {
     assign: "Assign",
   },
   preview: {
-    title: "Check routine",
+    title: "Check Routine",
     back: "Back to routines",
     notFound: "This routine could not be found.",
     summary: "Routine summary",
@@ -107,7 +107,7 @@ const batchPay = {
     fromNote:
       "Confirming replaces the classes from {date} onward. Earlier classes stay as they are; the earlier dates below are added only when they are missing.",
     noCurrentRows: "This routine has no dates from its upload day onward.",
-    earlierTitle: "Earlier dates ({count})",
+    earlierTitle: "Earlier Dates ({count})",
     earlierNote: "Before {date}. They are added as earlier classes, and you can still change them.",
     showEarlier: "Show",
     hideEarlier: "Hide",
@@ -158,7 +158,7 @@ const batchPay = {
       DUPLICATE_LECTURE: "The same subject and lecture appears twice.",
     },
     match: {
-      title: "Match instructor",
+      title: "Match Instructor",
       body: "The routine writes \"{name}\". If this is an instructor already in the list, choose them. Otherwise the class keeps the name as written.",
       existing: "Existing instructor",
       choose: "Choose an instructor",
@@ -167,7 +167,7 @@ const batchPay = {
       matched: "Instructor matched. The rows with this name are updated.",
     },
     diff: {
-      title: "What changes",
+      title: "What Changes",
       none: "Nothing changes in the classes.",
       added: "Added ({count})",
       changed: "Changed ({count})",
@@ -219,14 +219,14 @@ const batchPay = {
     },
     add: {
       button: "Add class",
-      title: "Add class",
+      title: "Add Class",
       submit: "Add class",
       saved: "Class added.",
       batchInstructors: "Instructors of this batch",
       otherInstructors: "Other instructors",
     },
     edit: {
-      title: "Edit class",
+      title: "Edit Class",
       instructor: "Instructor",
       noInstructor: "No instructor",
       date: "Date",

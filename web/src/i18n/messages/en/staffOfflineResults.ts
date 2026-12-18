@@ -37,7 +37,7 @@ const staffOfflineResults = {
     },
   },
   upload: {
-    title: "Upload result",
+    title: "Upload Result",
     examType: "Exam type",
     types: {
       MCQ: {
@@ -71,11 +71,11 @@ const staffOfflineResults = {
     stagedReplacedNoName: "A staged version uploaded on {date} will be replaced.",
     publishedToast: "Result published. Students have been told in the app.",
     summary: "Full marks {fullMarks} · Negative {negative} per wrong · Rows: {rows} · Matched: {matched} · Absent: {absent} · Differ from the file: {mismatched}",
-    problemsTitle: "Fix these in the file before saving",
+    problemsTitle: "Fix These in the File Before Saving",
     problemRow: "Row {row}, roll {roll}: {message}",
     problemRowOnly: "Row {row}: {message}",
     problemFile: "{message}",
-    warningsTitle: "Check these before saving",
+    warningsTitle: "Check These Before Saving",
     differLine: "Roll {roll}: total {file} in the file, {calc} calculated",
     rankLine: "Roll {roll}: position {file} in the file, {calc} calculated",
     absentLine: "Roll {roll} ({name}) is absent.",
@@ -116,7 +116,7 @@ const staffOfflineResults = {
     publishedBy: "Published {date} by {name}",
     publishedNoName: "Published {date}",
     tabs: {
-      label: "Result versions",
+      label: "Result Versions",
       published: "Published",
       staged: "Staged",
     },
@@ -141,12 +141,12 @@ const staffOfflineResults = {
     discardBody: "The staged version is removed. The published one stays.",
     discardConfirm: "Discard",
     discarded: "Staged version discarded.",
-    changedTitle: "Changed since the save",
+    changedTitle: "Changed Since the Save",
     changedRoll: "{name}: roll {oldRoll} now {newRoll}",
     changedClosed: "{name}: closed",
     upload: "Upload new version",
     noSheet: {
-      title: "No result uploaded for this exam",
+      title: "No Result Uploaded for This Exam",
       body: "Upload the result sheet, check it, and then publish it.",
     },
   },

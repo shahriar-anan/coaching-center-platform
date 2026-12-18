@@ -1,7 +1,7 @@
 import type { MessageTree } from "../types";
 
 const account = {
-  title: "My account",
+  title: "My Account",
   profile: {
     name: "Name",
     email: "Email",
@@ -58,7 +58,7 @@ const account = {
     lengthError: "The new password must be 8 to 72 characters.",
   },
   phoneDialog: {
-    title: "Change phone number",
+    title: "Change Phone Number",
     current: "Current password",
     phone: "New phone number",
     help: "Starts with 01, 11 digits in all.",
@@ -75,7 +75,7 @@ const account = {
   },
   receipt: {
     open: "View receipt",
-    title: "Payment receipt",
+    title: "Payment Receipt",
     site: "SYMAM LAW",
     student: "Student",
     item: "Purchased",
@@ -88,7 +88,7 @@ const account = {
     notFound: "This receipt could not be found.",
   },
   payments: {
-    title: "Payment history",
+    title: "Payment History",
     link: "Payment history",
     empty: "No payments yet.",
     emptyBody: "Payment details and receipts will show here after you buy an exam or package.",
@@ -117,12 +117,12 @@ const account = {
       settled: "Nothing more due",
       viewPayments: "View payments",
       panel: {
-        title: "Installments and payments",
+        title: "Installments and Payments",
         total: "Agreed total",
         paid: "Paid so far",
         due: "Still owed",
         next: "Next installment",
-        scheduleTitle: "Installment schedule",
+        scheduleTitle: "Installment Schedule",
         paymentsTitle: "Payments",
         noPayments: "No payments yet.",
         installmentNo: "Installment {no}",
@@ -190,7 +190,7 @@ const account = {
       quote: "Quote the order ID {orderId}.",
     },
     detail: {
-      title: "Order details",
+      title: "Order Details",
       close: "Close",
       bundle: "Whole package",
       paidOn: "Paid on",

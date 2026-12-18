@@ -88,7 +88,7 @@ const notices = {
   seeAll: "See all notices",
   previewEmpty: "No notices yet.",
   tabs: {
-    label: "Notice sections",
+    label: "Notice Sections",
     ALL: "All",
     RESULTS: "Results",
     EXAMS: "Exams",
@@ -97,7 +97,7 @@ const notices = {
     BOOKS: "Books",
     ANNOUNCEMENTS: "Announcements",
   },
-  markTab: "Mark this tab as read",
+  markTab: "Mark This Tab as Read",
   markRead: "Mark as read",
   viewResult: "View result",
   openExamAction: "Open exam",
@@ -137,7 +137,7 @@ const notices = {
       next: "Next photo",
     },
     staff: {
-      title: "Notice board",
+      title: "Notice Board",
       intro: "A draft appears on the public notice board only after the Master Admin publishes it.",
       newNotice: "New notice",
       back: "Back to the list",

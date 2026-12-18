@@ -2,15 +2,15 @@ import type { MessageTree } from "../types";
 
 /** The payment records page (payment-records-edit-plan.md): every recorded payment, with corrections that the Master Admin finalizes. */
 const paymentRecords = {
-  title: "Payment records",
+  title: "Payment Records",
   intro: "Every payment on the site, money in and money out. Correct the amount, date, method, reference or note of a payment the office recorded here.",
   introStaff: "Your corrections wait for the Master Admin. They change nothing until finalized.",
   introMaster: "Your corrections apply at once. Corrections by other admins wait for you in Waiting corrections.",
   tabs: {
-    label: "Payment record views",
+    label: "Payment Record Views",
     records: "Payments",
-    waiting: "Waiting corrections",
-    history: "Correction history",
+    waiting: "Waiting Corrections",
+    history: "Correction History",
   },
   filters: {
     label: "Filters",
@@ -94,7 +94,7 @@ const paymentRecords = {
   empty: "No payments in this period.",
   emptyBody: "Change the period or clear a filter.",
   dialog: {
-    title: "Correct a payment",
+    title: "Correct a Payment",
     who: "{kind} · {person}",
     amount: "Amount",
     paidOn: "Paid on",
@@ -136,7 +136,7 @@ const paymentRecords = {
     finalize: "Finalize",
     reject: "Reject",
     finalized: "The correction is finalized. Finance shows it now.",
-    rejectTitle: "Reject this correction",
+    rejectTitle: "Reject This Correction",
     rejectBody: "The payment stays as it is. The admin who asked sees your reason.",
     rejectReason: "Reason",
     rejectSubmit: "Reject correction",

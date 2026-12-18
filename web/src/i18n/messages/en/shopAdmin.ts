@@ -50,12 +50,12 @@ const shopAdmin = {
       days7: "Last 7 days",
       days30: "Last 30 days",
       orders: "{count} orders",
-      chartTitle: "Sales, last 30 days",
+      chartTitle: "Sales, Last 30 Days",
       chartEmpty: "No sales in the last 30 days.",
       chartDay: "{date}: {amount} from {count} orders",
     },
     needAction: {
-      title: "Needs action",
+      title: "Needs Action",
       placed: "New orders",
       toConfirmByPhone: "To confirm by phone",
       toPack: "To pack",
@@ -75,18 +75,18 @@ const shopAdmin = {
       viewAll: "Open stock",
     },
     topSellers: {
-      title: "Best sellers, last 30 days",
+      title: "Best Sellers, Last 30 Days",
       units: "{count} sold",
       empty: "No sales in the last 30 days.",
     },
     searchMisses: {
-      title: "Searches with no result",
+      title: "Searches with No Result",
       empty: "No search has found nothing.",
       count: "{count} searches",
       open: "Open the storefront",
     },
     waiting: {
-      title: "Waiting for a book",
+      title: "Waiting for a Book",
       empty: "Nobody is waiting for a book.",
       count: "{count} waiting",
     },
@@ -170,13 +170,13 @@ const shopAdmin = {
       open: "Open buyer",
     },
     address: {
-      title: "Delivery address",
+      title: "Delivery Address",
       edit: "Edit address",
       locked: "The address can't change now.",
       pickup: "Pickup at the centre. No address needed.",
     },
     delivery: {
-      title: "Delivery and payment",
+      title: "Delivery and Payment",
       courier: "Courier",
       noCourier: "No courier yet",
       tracking: "Tracking code",
@@ -189,7 +189,7 @@ const shopAdmin = {
       toggle: "Phone confirmed",
     },
     next: {
-      title: "Next step",
+      title: "Next Step",
       none: "No step is open for this order now.",
     },
     notes: {
@@ -251,7 +251,7 @@ const shopAdmin = {
     },
     REFUND: {
       label: "Record refund",
-      title: "Record a refund",
+      title: "Record a Refund",
       body: "Record the money handed back by hand. It isn't sent through the gateway.",
       amount: "Amount",
       amountHint: "Up to {amount}",
@@ -267,7 +267,7 @@ const shopAdmin = {
     },
     SHIP: {
       label: "Mark shipped",
-      title: "Mark as shipped",
+      title: "Mark as Shipped",
       body: "Choose the courier. The tracking code is optional now and can be added later.",
       courier: "Courier",
       tracking: "Tracking code (optional)",
@@ -275,14 +275,14 @@ const shopAdmin = {
     },
     NOTE: {
       label: "Add note",
-      title: "Add a note",
+      title: "Add a Note",
       body: "Only the staff see notes.",
       note: "Note",
       confirm: "Save note",
     },
     ADDRESS: {
       label: "Edit address",
-      title: "Edit the address",
+      title: "Edit the Address",
       body: "The buyer keeps the old address on the receipt.",
       confirm: "Save address",
     },
@@ -332,7 +332,7 @@ const shopAdmin = {
     recent: "Recent orders",
     noOrders: "No orders yet.",
     cod: {
-      title: "Cash on delivery",
+      title: "Cash on Delivery",
       open: "Cash on delivery is open for this buyer.",
       blocked: "Cash on delivery is blocked for this buyer.",
       block: "Block cash on delivery",
@@ -351,7 +351,7 @@ const shopAdmin = {
     error: "This buyer couldn't be loaded. Try again.",
   },
   settings: {
-    title: "Bookstore settings",
+    title: "Bookstore Settings",
     intro: "Delivery, payment, pickup, couriers, the order number, badges, reviews and the homepage row.",
     save: "Save settings",
     cards: {
@@ -437,7 +437,7 @@ const shopAdmin = {
     },
     homepage: {
       enabled: "Show a bookstore row on the homepage",
-      section: "Section to show",
+      section: "Section to Show",
       none: "Choose a section",
       hint: "The row shows the section you pick.",
     },
@@ -449,7 +449,7 @@ const shopAdmin = {
   },
   home: {
     tile: {
-      title: "Bookstore orders",
+      title: "Bookstore Orders",
       body: "{count} orders need a step",
       none: "No orders need a step",
       open: "Open orders",

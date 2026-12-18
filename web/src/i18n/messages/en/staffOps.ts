@@ -68,7 +68,7 @@ const staffOps = {
     },
   },
   paymentDetail: {
-    title: "Payment details",
+    title: "Payment Details",
     notFound: "No payment has this transaction id.",
     backToList: "Back to payments",
     updated: "Last updated",
@@ -95,7 +95,7 @@ const staffOps = {
       partlyNote: "Part of the amount was refunded in the SSLCommerz merchant panel. The student sees this on the payments page and the receipt.",
       record: "Record refund",
       recordHint: "Only after the refund is made in the SSLCommerz merchant panel. This page does not refund any money.",
-      dialogTitle: "Record a refund",
+      dialogTitle: "Record a Refund",
       dialogIntro: "This only records a refund already made in the SSLCommerz merchant panel. No money moves from here, and the site does not contact SSLCommerz.",
       amountLabel: "Amount refunded (BDT)",
       amountHint: "From 0.01 up to {paid}. The whole amount is the default.",
@@ -121,7 +121,7 @@ const staffOps = {
     copyPhone: "Copy phone number",
   },
   audit: {
-    title: "Activity log",
+    title: "Activity Log",
     columns: {
       time: "Time",
       action: "Action",
@@ -174,7 +174,7 @@ const staffOps = {
     newestFirst: "Newest first",
   },
   leaderboard: {
-    title: "Merit list",
+    title: "Merit List",
     readOnly: "This list is for reading only.",
     columns: {
       name: "Name",
@@ -221,7 +221,7 @@ const staffOps = {
     },
   },
   account: {
-    title: "My account",
+    title: "My Account",
     name: "Name",
     role: "Role",
     email: "Email",
@@ -235,13 +235,13 @@ const staffOps = {
     verifyDone: "Your email is verified.",
     resendAction: "Send the code again",
     resendSent: "If an account exists for this email, a code has been sent.",
-    passwordTitle: "Change password",
+    passwordTitle: "Change Password",
     currentPassword: "Current password",
     currentPasswordWrong: "The current password is not correct.",
-    phoneTitle: "Phone number",
+    phoneTitle: "Phone Number",
     phoneAddOnce: "Add your phone number once. You can change it here later.",
     phoneChange: "Change",
-    phoneDialogTitle: "Change phone number",
+    phoneDialogTitle: "Change Phone Number",
     phoneDialogBody: "Enter your current password to save the new number.",
     phoneHint: "For example 017XXXXXXXX",
     phoneSaved: "Phone number saved.",

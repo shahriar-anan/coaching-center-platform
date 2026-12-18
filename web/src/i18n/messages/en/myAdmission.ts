@@ -1,8 +1,8 @@
 const myAdmission = {
   sectionsLabel: "Batch sections",
-  title: "My admission",
+  title: "My Admission",
   batchUnnamed: "Batch",
-  menu: "My admission",
+  menu: "My Admission",
   batch: "Batch",
   roll: "Roll number",
   admittedOn: "Admitted on",
@@ -21,7 +21,7 @@ const myAdmission = {
     startsOn: "Classes start on {date}",
   },
   overdue: {
-    title: "A payment is overdue",
+    title: "A Payment Is Overdue",
   },
   glance: {
     label: "At a glance",
@@ -62,7 +62,7 @@ const myAdmission = {
       OVERDUE: "Overdue",
       NEXT: "Next",
     },
-    madeTitle: "Payments and receipts",
+    madeTitle: "Payments and Receipts",
     none: "No payments yet.",
     noSchedule: "Your instalments will appear here.",
     download: "Download receipt",
@@ -70,7 +70,7 @@ const myAdmission = {
     loadFailed: "Your payments could not be loaded.",
   },
   items: {
-    title: "Exams and packages",
+    title: "Exams and Packages",
     empty: "Your exams and packages will appear here.",
     exam: "Exam",
     package: "Package",
@@ -124,7 +124,7 @@ const myAdmission = {
     written: "Written {n}",
   },
   leaderboard: {
-    title: "Exam result",
+    title: "Exam Result",
     back: "Back to Offline activities",
     yourResult: "Your result",
     notListed: "You are not in this exam's sheet.",
@@ -134,7 +134,7 @@ const myAdmission = {
     roll: "Roll",
   },
   form: {
-    title: "My form",
+    title: "My Form",
     name: "Full name",
     mobile: "Mobile number",
     university: "University",

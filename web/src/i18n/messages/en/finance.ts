@@ -5,7 +5,7 @@ const finance = {
   title: "Finance",
   intro: "All income and expenditure, online and offline, dated on the day each was paid (Dhaka time).",
   access: {
-    title: "Finance is for the Master Admin",
+    title: "Finance Is for the Master Admin",
     body: "Only the Master Admin can see the centre's income and expenditure.",
   },
   filters: {
@@ -30,7 +30,7 @@ const finance = {
     expense: "Expenditure",
     batch: "Batch",
     allBatches: "All batches",
-    group: "Group the chart by",
+    group: "Group the Chart by",
     groupMonth: "Month",
     groupWeek: "Week",
   },
@@ -64,7 +64,7 @@ const finance = {
     netNegative: "Behind by this amount",
   },
   chart: {
-    title: "Income and expenditure",
+    title: "Income and Expenditure",
     body: "Each month has an income bar and an expenditure bar. The line is the net. Tap a source to hide it from the chart.",
     legendNet: "Net",
     toggle: "Show or hide {source} on the chart",
@@ -74,10 +74,10 @@ const finance = {
     weekCapped: "The weekly bars read the first {count} entries. Choose a shorter range to see every entry.",
   },
   tabs: {
-    label: "Finance views",
-    source: "By source",
-    batch: "By batch",
-    instructor: "By instructor",
+    label: "Finance Views",
+    source: "By Source",
+    batch: "By Batch",
+    instructor: "By Instructor",
     entries: "Entries",
   },
   bySource: {

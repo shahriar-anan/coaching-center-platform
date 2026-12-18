@@ -2,9 +2,9 @@ import type { MessageTree } from "../types";
 
 /** Payout accounts on the staff account page (staff pay plan, phase 2): the list, the form and their messages. */
 const payoutAccounts = {
-  title: "Payout accounts",
+  title: "Payout Accounts",
   intro: "Where your pay is sent: a bank account or a mobile wallet. Only you can add or change them. The Master Admin is told whenever they change.",
-  emptyTitle: "Not set yet",
+  emptyTitle: "Not Set Yet",
   emptyBody: "Add a bank account or a bKash, Nagad or Rocket number so your payments can reach you.",
   add: "Add account",
   edit: "Edit",
@@ -36,8 +36,8 @@ const payoutAccounts = {
     walletNumber: "The number registered with the wallet, such as 017XXXXXXXX.",
   },
   dialog: {
-    addTitle: "Add a payout account",
-    editTitle: "Edit payout account",
+    addTitle: "Add a Payout Account",
+    editTitle: "Edit Payout Account",
     save: "Save",
     cancel: "Cancel",
   },

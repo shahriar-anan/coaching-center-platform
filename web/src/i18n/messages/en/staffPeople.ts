@@ -24,7 +24,7 @@ const staffPeople = {
   students: {
     title: "Students",
     new: "New student",
-    createTitle: "Add a student",
+    createTitle: "Add a Student",
     searchLabel: "Find a student",
     searchPlaceholder: "Search by name, phone, email or code",
     columns: { name: "Name", phone: "Phone", email: "Email", code: "Code", status: "Status", signedUp: "Signed up" },
@@ -43,7 +43,7 @@ const staffPeople = {
   instructors: {
     title: "Teachers",
     new: "New teacher",
-    createTitle: "Add a teacher",
+    createTitle: "Add a Teacher",
     columns: { name: "Name", phone: "Phone", email: "Email", status: "Status", modules: "Packages" },
     filterStatus: "Status",
     filterAssigned: "Packages",
@@ -60,9 +60,9 @@ const staffPeople = {
     emptyBody: "Change the search or the filters and look again.",
   },
   admins: {
-    title: "System admins",
+    title: "System Admins",
     new: "New system admin",
-    createTitle: "Add a system admin",
+    createTitle: "Add a System Admin",
     columns: { name: "Name", phone: "Phone", email: "Email", status: "Status" },
     reissue: "Send a new code",
     delete: "Delete",

@@ -33,13 +33,13 @@ const reviews = {
   },
   rate: "Rate",
   landing: {
-    title: "What students say",
+    title: "What Students Say",
   },
   section: {
-    title: "Student reviews",
+    title: "Student Reviews",
     count: "{count} ratings",
     breakdown: "Rating breakdown",
-    emptyTitle: "No reviews yet",
+    emptyTitle: "No Reviews Yet",
     emptyBody: "Students who sit this can rate it and write a review.",
     showMore: "Show more",
   },

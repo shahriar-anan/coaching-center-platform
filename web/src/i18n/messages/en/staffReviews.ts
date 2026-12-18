@@ -11,7 +11,7 @@ const staffReviews = {
     featured: "Featured",
   },
   tabs: {
-    label: "Review status",
+    label: "Review Status",
     waiting: "Waiting",
     published: "Published",
     hidden: "Hidden",
@@ -42,7 +42,7 @@ const staffReviews = {
     reset: "Clear filters",
   },
   target: {
-    title: "Choose an exam or a package",
+    title: "Choose an Exam or a Package",
     body: "Only the reviews of the exam or package you choose are shown.",
     apply: "Show these reviews",
     cancel: "Cancel",
@@ -91,23 +91,23 @@ const staffReviews = {
   },
   empty: {
     waiting: {
-      title: "Nothing is waiting",
+      title: "Nothing Is Waiting",
       body: "New comments appear here for approval. Ratings without a comment are published at once.",
     },
     published: {
-      title: "No published reviews yet",
+      title: "No Published Reviews Yet",
       body: "Approved reviews appear here.",
     },
     hidden: {
-      title: "No hidden reviews",
+      title: "No Hidden Reviews",
       body: "Reviews you hide appear here, with the reason.",
     },
     all: {
-      title: "No reviews yet",
+      title: "No Reviews Yet",
       body: "Reviews appear here once students rate an exam or a package they have sat or hold.",
     },
     filtered: {
-      title: "No reviews match these filters",
+      title: "No Reviews Match These Filters",
       body: "Try another tab or clear the filters.",
     },
   },

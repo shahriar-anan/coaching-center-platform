@@ -22,7 +22,7 @@ const staffPay = {
     PAYMENT: "Payment",
   },
   people: {
-    title: "Staff and online instructor pay",
+    title: "Staff and Online Instructor Pay",
     settingsLink: "Pay settings",
     payLink: "Pay",
     name: "Name",
@@ -66,7 +66,7 @@ const staffPay = {
     noSalary: "No salary set yet.",
   },
   payment: {
-    title: "Record a payment",
+    title: "Record a Payment",
     amount: "Amount",
     balanceHint: "Balance: {amount}",
     date: "Date paid",
@@ -80,7 +80,7 @@ const staffPay = {
     recorded: "Payment recorded.",
   },
   adjustment: {
-    title: "Add an adjustment",
+    title: "Add an Adjustment",
     amount: "Amount",
     amountHint: "Plus for a bonus, minus for a deduction.",
     note: "Why",
@@ -88,8 +88,8 @@ const staffPay = {
     saved: "Adjustment added.",
   },
   settings: {
-    heading: "Pay settings for this person",
-    title: "Pay settings",
+    heading: "Pay Settings for This Person",
+    title: "Pay Settings",
     salary: "Monthly salary",
     salaryHint: "Leave blank to clear the salary.",
     payDay: "Pay day",
@@ -104,7 +104,7 @@ const staffPay = {
     saved: "Pay settings saved.",
   },
   defaults: {
-    title: "Pay defaults",
+    title: "Pay Defaults",
     sheetRate: "Rate per sheet",
     sheetRateHint: "For every published sheet, unless a teacher has their own rate.",
     unpaidDays: "Remind after (days)",
@@ -136,8 +136,8 @@ const staffPay = {
     done: "Entry voided.",
   },
   my: {
-    title: "My pay",
-    ledgerTitle: "Payments and entries",
+    title: "My Pay",
+    ledgerTitle: "Payments and Entries",
     emptyTitle: "Nothing recorded yet.",
     emptyBody: "Payments you receive will show here with their date, method and reference.",
     notSetYet: "Your salary has not been set yet. The Master Admin sets it.",
@@ -158,7 +158,7 @@ const staffPay = {
     emptyBody: "Sheets you mark show here. They are earned when the Master Admin publishes the results.",
   },
   myExams: {
-    title: "My exams",
+    title: "My Exams",
     exam: "Exam",
     rate: "Rate per sheet",
     marked: "Marked",

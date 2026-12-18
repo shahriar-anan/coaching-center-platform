@@ -2,7 +2,7 @@ import type { MessageTree } from "../types";
 
 /** Staff results report, publish of written results, and a student's exam history (WS9 OPS). */
 const staffResults = {
-  title: "Exam results",
+  title: "Exam Results",
   openLeaderboard: "Merit list",
   summary: {
     participants: "Participants",
@@ -69,7 +69,7 @@ const staffResults = {
     openResults: "Open the results",
   },
   release: {
-    title: "Release results",
+    title: "Release Results",
     summaryAwaiting: "Awaiting marking: {count}",
     summaryOpen: "Sittings still open: {count}",
     summaryReady: "Ready for release: {count}",
@@ -99,13 +99,13 @@ const staffResults = {
     failed: "The results could not be published. Try again.",
   },
   empty: {
-    title: "No results yet",
+    title: "No Results Yet",
     body: "Results appear here once students submit their sittings.",
     noMatch: "No results match these filters",
     noMatchBody: "Change the filters or the search and look again.",
   },
   history: {
-    title: "Exam history",
+    title: "Exam History",
     empty: "This student has not sat any exam yet.",
     columns: {
       exam: "Exam",
