@@ -17,6 +17,7 @@ import { Countdown } from "@/components/ui/countdown";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pill } from "@/components/ui/pill";
 import { Reveal } from "@/components/ui/reveal";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 import { MyCoursesStrip } from "@/components/lms/student/my-courses-page";
@@ -101,7 +102,7 @@ function DoorLink({ href, icon, title, sub }: { href: string; icon: keyof typeof
     <Link
       href={href}
       className={cn(
-        "group block rounded-card border border-border bg-card p-7 text-center fx-transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--card-shadow)]",
+        "group block rounded-card border border-border border-b-[3px] border-b-accent/60 bg-card p-7 text-center fx-transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--card-shadow)]",
         fx.liftCard,
         fx.press,
       )}
@@ -109,7 +110,7 @@ function DoorLink({ href, icon, title, sub }: { href: string; icon: keyof typeof
       <span aria-hidden="true" className={`mx-auto mb-3 flex size-16 items-center justify-center rounded-2xl fx-transition group-hover:scale-105 fx:group-hover:scale-108 ${tone}`}>
         <Icon className="size-8" strokeWidth={1.75} />
       </span>
-      <span className="block text-title font-bold">{title}</span>
+      <span className="block font-display text-title font-extrabold">{title}</span>
       <span className="block text-meta text-muted">{sub}</span>
     </Link>
   );
@@ -123,9 +124,7 @@ function ExamDoors() {
   const { t } = useLocale();
   return (
     <section aria-labelledby="study-doors">
-      <h2 id="study-doors" className="mb-3 text-card-title font-bold">
-        {t("home.studyTitle")}
-      </h2>
+      <SectionHeading id="study-doors">{t("home.studyTitle")}</SectionHeading>
       <div className="grid grid-cols-2 gap-3">
         {coursesEnabled ? (
           <>
@@ -149,9 +148,7 @@ function ShopDoors() {
   return (
     <Reveal>
       <section aria-labelledby="shop-doors" className="mt-8 border-t border-border pt-6">
-        <h2 id="shop-doors" className="mb-3 text-card-title font-bold">
-          {t("home.shopTitle")}
-        </h2>
+        <SectionHeading id="shop-doors">{t("home.shopTitle")}</SectionHeading>
         <div className="grid grid-cols-2 gap-3">
           <DoorLink href="/my-modules" icon="orders" title={t("home.doorOrdersTitle")} sub={t("home.doorOrdersSub")} />
           <DoorLink href="/packages" icon="packages" title={t("home.doorPackagesTitle")} sub={t("home.doorPackagesSub")} />
@@ -195,9 +192,7 @@ export function OfflineActivitiesTile() {
   return (
     <Reveal>
       <section aria-labelledby="offline-activities" className="mt-8 border-t border-border pt-6">
-        <h2 id="offline-activities" className="mb-3 text-card-title font-bold">
-          {t("publicAdmission.tile.title")}
-        </h2>
+        <SectionHeading id="offline-activities">{t("publicAdmission.tile.title")}</SectionHeading>
         <div className="grid grid-cols-2 gap-3">
           <DoorLink href="/offline-activities?tab=mine" icon="myBatches" title={t("publicAdmission.tile.mineTitle")} sub={mine} />
           <DoorLink href="/offline-activities?tab=offers" icon="batchOffers" title={t("publicAdmission.tile.onOffer")} sub={offers} />
@@ -302,7 +297,7 @@ function SignedInHome({ hasPhone, emailVerified, name }: {
       <OfflineActivitiesTile />
 
       <section className="mt-6" aria-labelledby="next-exam">
-        <h2 id="next-exam" className="mb-2 text-card-title font-bold">{t("home.nextExam")}</h2>
+        <SectionHeading id="next-exam">{t("home.nextExam")}</SectionHeading>
         {routine.isPending ? (
           <Skeleton variant="card" />
         ) : routine.isError && !routine.data ? (
@@ -326,10 +321,9 @@ function SignedInHome({ hasPhone, emailVerified, name }: {
       </section>
 
       <section className="mt-6" aria-labelledby="upcoming-section">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 id="upcoming-section" className="text-card-title font-bold">{t("home.upcomingSection")}</h2>
-          <Link href="/routine" className="text-label font-semibold text-accent">{t("home.seeAll")}</Link>
-        </div>
+        <SectionHeading id="upcoming-section" action={<Link href="/routine" className="text-label font-semibold text-text-accent hover:underline">{t("home.seeAll")}</Link>}>
+          {t("home.upcomingSection")}
+        </SectionHeading>
         {soon.length === 0 ? (
           <p className="text-muted">{t("home.noUpcoming")}</p>
         ) : (
