@@ -734,3 +734,9 @@ E-01: each link switch gets a visible word, not only an aria-label. E-02: the "P
 
 ### H6. After the builds
 V4 browser pass (dark, Bangla, phone), staff-page sweep, reduced-motion check on "How to Start", admin rail wordmark; then update `V-REPORT.md`, `ORCHESTRATOR-STATUS.md` and the memory file. Wave 4 (tests) and Wave 5 (release) wait for the go.
+
+## I. Homepage hero videos (18 Dec 2026)
+Shahriar's request: several videos the visitor can swipe through, and, with no video, the page design's "Next Exam" card (from `হোম পেইজ.pdf`: exam name, days / hours / minutes left, a register button). Decided: videos are YouTube links, as before (no file upload; there never was a hero image upload, only the fixed classroom photo).
+- API: `site_settings.homepage_videos` holds a JSON list (no migration); the old single video is read as a list of one until the list is first saved. `GET /api/v1/public/homepage-video` and `GET /api/v1/staff/homepage-video` answer `{videos:[{videoId,title}]}`. `PUT` adds one by link (max 8, `VALIDATION_FAILED` with message `TOO_MANY`), `PUT .../order` sets the order, `DELETE ...?videoId=` removes one.
+- Web: `HomepageVideoSettings` lists the videos with move up / down and remove; the hero is a scroll-snap row with arrows (md+), dots, a player that loads on play and stops when the visitor moves on. No video: next exam card; no exam coming either: the classroom photo.
+- Tests to update in the test wave: `tests/homepage-video/homepage-video-settings.test.tsx`, `tests/landing/landing.test.tsx`, and an API IT for the list.

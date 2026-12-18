@@ -473,6 +473,7 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"GET /api/v1/public/materials/{id}/file",
 			"GET /api/v1/staff/homepage-video",
 			"PUT /api/v1/staff/homepage-video",
+			"PUT /api/v1/staff/homepage-video/order",
 			"DELETE /api/v1/staff/homepage-video",
 			"GET /api/v1/live-exam-modules/{moduleId}/roster",
 			"GET /api/v1/students/{id}/live-exam-access",

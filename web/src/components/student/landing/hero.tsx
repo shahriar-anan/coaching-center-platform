@@ -1,10 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { staffHref } from "@/lib/config";
-import { useHomepageVideo } from "@/lib/api/site/homepage-video";
+import { examPath } from "@/components/student/catalog/catalog-helpers";
+import { useUpcomingExams, type UpcomingExam } from "@/lib/api/exam/catalog";
+import { useHomepageVideo, type HomepageVideo } from "@/lib/api/site/homepage-video";
+import { formatNumber, pickTitle } from "@/lib/format";
+import { useServerNow } from "@/lib/time/clock";
+import { nextExams } from "@/components/student/landing/landing-data";
 import { useLocale } from "@/i18n/locale-context";
 
 /** Who is looking at the homepage: a visitor gets "Create account", a signed-in student the dashboard, staff the admin panel. */
@@ -12,15 +17,15 @@ export type HeroViewer = "visitor" | "student" | "staff";
 
 /**
  * The first screen: a navy band with the promise and one link (create an account, or back to the dashboard or admin panel). Beside
- * it, the Master Admin's homepage video in a landscape frame when one is set, or else the classroom photo in an arched frame, the
- * shape of a courthouse window. On phones the picture follows the text. The band leaves room at its foot for the figures card,
+ * it, the Master Admin's homepage videos as a row to swipe through when any are set; otherwise a white card with the next live
+ * exam and the time left to it (as in the client's page design); and only when no exam is coming either, the classroom photo in
+ * an arched frame, the shape of a courthouse window. On phones the picture follows the text. The band leaves room at its foot for the figures card,
  * which floats over its lower edge (see Numbers).
  */
 export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
   const { t } = useLocale();
   const homepageVideo = useHomepageVideo();
-  const videoId = homepageVideo.data?.videoId ?? null;
-  const video = videoId ? { videoId, title: homepageVideo.data?.title ?? null } : null;
+  const videos = homepageVideo.data?.videos ?? [];
   const next =
     viewer === "student"
       ? { href: "/dashboard", label: t("home.studentDashboard") }
@@ -41,7 +46,7 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
         className={cn(
           "relative mx-auto grid max-w-6xl items-center gap-10 lg:gap-14",
           // A landscape video needs the wider column; the tall photo the narrower one.
-          video ? "md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]" : "md:grid-cols-[1.3fr_0.7fr] lg:gap-16",
+          videos.length > 0 ? "md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]" : "md:grid-cols-[1.3fr_0.7fr] lg:gap-16",
         )}
       >
         <div>
@@ -64,7 +69,7 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
           </Link>
         </div>
 
-        {video ? <VideoFrame videoId={video.videoId} title={video.title} /> : <ArchPhoto />}
+        {videos.length > 0 ? <VideoCarousel videos={videos} /> : homepageVideo.isPending ? null : <NextExamOrPhoto />}
       </div>
     </section>
   );
@@ -94,53 +99,196 @@ function ArchPhoto() {
   );
 }
 
-/**
- * The homepage video in a 16:9 frame with the same thin gold outline set off behind it. It starts as YouTube's still with a gold
- * play button, and the player (youtube-nocookie, no related videos from other channels) loads only when the visitor presses play,
- * so the first screen stays light and nothing plays by itself.
- */
-function VideoFrame({ videoId, title }: { videoId: string; title: string | null }) {
-  const { t } = useLocale();
-  const [playing, setPlaying] = useState(false);
-  const label = title ? t("landing.videoPlayNamed", { title }) : t("landing.videoPlay");
+/** With no video: the next live exam as a card, or the classroom photo when no exam is announced. */
+function NextExamOrPhoto() {
+  const mcq = useUpcomingExams("MCQ");
+  const written = useUpcomingExams("WRITTEN");
+  if (mcq.isPending || written.isPending) return null;
+  const [exam] = nextExams([mcq.data ?? [], written.data ?? []], 1);
+  return exam && exam.liveAt ? <NextExamCard exam={exam} liveAt={exam.liveAt} /> : <ArchPhoto />;
+}
+
+/** A two-digit number in the reader's digits. */
+function pad(value: number, locale: "en" | "bn") {
+  return `${value < 10 ? formatNumber(0, locale) : ""}${formatNumber(value, locale)}`;
+}
+
+/** The soonest exam on a white card: its name, days, hours and minutes left, and a button to its page. */
+function NextExamCard({ exam, liveAt }: { exam: UpcomingExam; liveAt: string }) {
+  const { t, locale } = useLocale();
+  const now = useServerNow(30_000);
+  const left = Math.max(0, Date.parse(liveAt) - now);
+  const parts = [
+    { key: "nextExamDays", value: Math.floor(left / 86_400_000) },
+    { key: "nextExamHours", value: Math.floor((left % 86_400_000) / 3_600_000) },
+    { key: "nextExamMinutes", value: Math.floor((left % 3_600_000) / 60_000) },
+  ];
   return (
-    // The outline sits up and to the end of the video, inside this box, so its outer edge lines up with the page's content edge
+    <div className="w-full rounded-2xl bg-card p-5 text-text shadow-elev-3 md:ms-auto md:max-w-md md:p-6">
+      <p className="text-label font-bold text-action">{t("landing.nextExamLabel")}</p>
+      <h2 className="mt-1 line-clamp-2 font-display text-xl font-extrabold leading-snug md:text-2xl">{pickTitle(exam, locale)}</h2>
+      <div role="timer" className="mt-4 grid grid-cols-3 gap-2 text-center">
+        {parts.map((part) => (
+          <div key={part.key} className="rounded-control bg-bg px-2 py-3">
+            <div className="font-display text-2xl font-extrabold tabular-nums md:text-3xl">{pad(part.value, locale)}</div>
+            <div className="mt-0.5 text-meta text-muted">{t(`landing.${part.key}`)}</div>
+          </div>
+        ))}
+      </div>
+      <Link
+        href={examPath(exam.id)}
+        prefetch
+        className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-control bg-action px-5 text-label font-bold text-on-action fx-transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        {t("landing.nextExamCta")}
+      </Link>
+    </div>
+  );
+}
+
+/**
+ * The homepage videos in 16:9 frames side by side, with the same thin gold outline set off behind them. A visitor swipes (or uses
+ * the arrows or dots) to the next one; each starts as YouTube's still, and a player loads only when play is pressed, and stops when
+ * the visitor moves to another video. One video shows plain, with no arrows or dots.
+ */
+function VideoCarousel({ videos }: { videos: HomepageVideo[] }) {
+  const { t } = useLocale();
+  const scroller = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const many = videos.length > 1;
+
+  const onScroll = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const index = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
+    // Moving to another video stops the one that was playing.
+    setActive((previous) => {
+      if (previous !== index) setPlaying(null);
+      return previous === index ? previous : index;
+    });
+  }, []);
+  const go = (index: number) => {
+    const el = scroller.current;
+    if (!el) return;
+    const target = Math.min(videos.length - 1, Math.max(0, index));
+    el.scrollTo({ left: target * el.clientWidth * (getComputedStyle(el).direction === "rtl" ? -1 : 1), behavior: "smooth" });
+  };
+
+  return (
+    // The outline sits up and to the end of the videos, inside this box, so its outer edge lines up with the page's content edge
     // (the figures card under the hero ends at the same line).
     <div className="relative w-full pe-3 pt-3 md:pe-4 md:pt-4">
       <span aria-hidden="true" className="absolute bottom-3 end-0 start-3 top-0 rounded-2xl border-2 border-accent/70 md:bottom-4 md:start-4" />
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-elev-3">
-        {playing ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1`}
-            title={title ?? t("landing.videoTitle")}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            className="absolute inset-0 size-full"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setPlaying(true)}
-            aria-label={label}
-            className="group absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
-          >
-            {/* YouTube's own still. The 4:3 file has bars above and below a 16:9 video; covering the frame crops them off. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- an image from YouTube, not a local file */}
-            <img
-              src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
-              alt=""
-              className="absolute inset-0 size-full object-cover fx-transition duration-500 fx:group-hover:scale-[1.03]"
-            />
-            <span aria-hidden="true" className="absolute inset-0 bg-band/25 fx-transition group-hover:bg-band/10" />
-            <span
-              aria-hidden="true"
-              className="absolute start-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-on-accent shadow-elev-3 ring-8 ring-accent/25 fx-transition duration-300 fx:group-hover:scale-110 md:size-20"
+      <div className="relative">
+        <div
+          ref={scroller}
+          onScroll={onScroll}
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl shadow-elev-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {videos.map((video, index) => (
+            <div
+              key={video.videoId}
+              role={many ? "group" : undefined}
+              aria-label={many ? t("landing.videoSlide", { n: formatNumber(index + 1, "en"), total: formatNumber(videos.length, "en") }) : undefined}
+              className="w-full shrink-0 snap-center"
             >
-              <Play className="ms-1 size-7 fill-current md:size-8" />
-            </span>
-          </button>
-        )}
+              <VideoFrame
+                video={video}
+                playing={playing === video.videoId}
+                onPlay={() => setPlaying(video.videoId)}
+              />
+            </div>
+          ))}
+        </div>
+        {many ? (
+          <>
+            <ArrowButton side="start" label={t("landing.videoPrev")} disabled={active === 0} onClick={() => go(active - 1)} />
+            <ArrowButton side="end" label={t("landing.videoNext")} disabled={active === videos.length - 1} onClick={() => go(active + 1)} />
+          </>
+        ) : null}
       </div>
+      {many ? (
+        <div className="mt-3 flex justify-center gap-2">
+          {videos.map((video, index) => (
+            <button
+              key={video.videoId}
+              type="button"
+              onClick={() => go(index)}
+              aria-label={t("landing.videoSlide", { n: formatNumber(index + 1, "en"), total: formatNumber(videos.length, "en") })}
+              aria-current={index === active}
+              className="grid size-6 place-items-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+            >
+              <span className={cn("h-2 rounded-full fx-transition", index === active ? "w-6 bg-accent" : "w-2 bg-on-band/40")} />
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** A round arrow over the edge of the videos; hidden on phones, where the visitor swipes. */
+function ArrowButton({ side, label, disabled, onClick }: { side: "start" | "end"; label: string; disabled: boolean; onClick: () => void }) {
+  const Icon = side === "start" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "absolute top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-band/70 text-on-band shadow-elev-2 fx-transition hover:bg-band disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-accent md:grid",
+        side === "start" ? "start-2 rtl:rotate-180" : "end-2 rtl:rotate-180",
+      )}
+    >
+      <Icon aria-hidden="true" className="size-5" />
+    </button>
+  );
+}
+
+/**
+ * One video in a 16:9 frame. It starts as YouTube's still with a gold play button, and the player (youtube-nocookie, no related
+ * videos from other channels) loads only when the visitor presses play, so the first screen stays light and nothing plays by itself.
+ */
+function VideoFrame({ video, playing, onPlay }: { video: HomepageVideo; playing: boolean; onPlay: () => void }) {
+  const { t } = useLocale();
+  const { videoId, title } = video;
+  const label = title ? t("landing.videoPlayNamed", { title }) : t("landing.videoPlay");
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">
+      {playing ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1`}
+          title={title ?? t("landing.videoTitle")}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          className="absolute inset-0 size-full"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={onPlay}
+          aria-label={label}
+          className="group absolute inset-0 size-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+        >
+          {/* YouTube's own still. The 4:3 file has bars above and below a 16:9 video; covering the frame crops them off. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- an image from YouTube, not a local file */}
+          <img
+            src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+            alt=""
+            draggable={false}
+            className="absolute inset-0 size-full object-cover fx-transition duration-500 fx:group-hover:scale-[1.03]"
+          />
+          <span aria-hidden="true" className="absolute inset-0 bg-band/25 fx-transition group-hover:bg-band/10" />
+          <span
+            aria-hidden="true"
+            className="absolute start-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-on-accent shadow-elev-3 ring-8 ring-accent/25 fx-transition duration-300 fx:group-hover:scale-110 md:size-20"
+          >
+            <Play className="ms-1 size-7 fill-current md:size-8" />
+          </span>
+        </button>
+      )}
     </div>
   );
 }

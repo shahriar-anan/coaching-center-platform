@@ -3,12 +3,12 @@ package com.coachingcenter.api.site;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.coachingcenter.api.auth.permission.CurrentActor;
@@ -18,7 +18,7 @@ import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
 
 /**
- * The homepage video. Anyone reads it (the homepage hero); only the Master Admin sets or removes it, from a YouTube link.
+ * The homepage videos. Anyone reads them (the homepage hero); only the Master Admin adds, orders or removes them, by YouTube link.
  */
 @RestController
 public class HomepageVideoController {
@@ -33,27 +33,35 @@ public class HomepageVideoController {
 	}
 
 	@GetMapping("/api/v1/public/homepage-video")
-	public HomepageVideoService.HomepageVideo publicVideo() {
+	public HomepageVideoService.HomepageVideos publicVideos() {
 		return video.current();
 	}
 
 	@GetMapping("/api/v1/staff/homepage-video")
-	public HomepageVideoService.HomepageVideo staffVideo() {
+	public HomepageVideoService.HomepageVideos staffVideos() {
 		requireSiteSettings();
 		return video.current();
 	}
 
+	/** Adds one video at the end of the list. */
 	@PutMapping("/api/v1/staff/homepage-video")
-	public HomepageVideoService.HomepageVideo set(@RequestBody SetRequest request) {
+	public HomepageVideoService.HomepageVideos add(@RequestBody SetRequest request) {
 		requireSiteSettings();
-		return video.set(request == null ? null : request.url(), actorId());
+		return video.add(request == null ? null : request.url(), actorId());
 	}
 
-	@DeleteMapping("/api/v1/staff/homepage-video")
-	public ResponseEntity<Void> remove() {
+	/** Sets the show order: the video ids, first to last. */
+	@PutMapping("/api/v1/staff/homepage-video/order")
+	public HomepageVideoService.HomepageVideos reorder(@RequestBody OrderRequest request) {
 		requireSiteSettings();
-		video.remove();
-		return ResponseEntity.noContent().build();
+		return video.reorder(request == null ? null : request.ids(), actorId());
+	}
+
+	/** Takes one video off, by its YouTube id. */
+	@DeleteMapping("/api/v1/staff/homepage-video")
+	public HomepageVideoService.HomepageVideos remove(@RequestParam("videoId") String videoId) {
+		requireSiteSettings();
+		return video.remove(videoId, actorId());
 	}
 
 	private void requireSiteSettings() {
@@ -69,6 +77,10 @@ public class HomepageVideoController {
 
 	/** The body of PUT: {@code {"url": "https://youtu.be/..."}}. */
 	public record SetRequest(String url) {
+	}
+
+	/** The body of PUT .../order: {@code {"ids": ["abc", "def"]}}. */
+	public record OrderRequest(java.util.List<String> ids) {
 	}
 
 }
