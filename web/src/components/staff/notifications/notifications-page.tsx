@@ -23,7 +23,7 @@ import { formatDateTime } from "@/lib/format";
 import { notificationHref, notificationText } from "./notification-text";
 
 /** The area tabs, in order. `OTHER` has no tab: it shows under All. */
-const AREAS = ["INSTALLMENT", "PAY", "OFFLINE", "COURSES", "BOOKSTORE"] as const;
+const AREAS = ["INSTALLMENT", "PAY", "OFFLINE", "COURSES", "BOOKSTORE", "ACTIVITY"] as const;
 type Area = (typeof AREAS)[number];
 type Tab = "UNREAD" | "ALL" | "NEEDS_ACTION" | Area;
 

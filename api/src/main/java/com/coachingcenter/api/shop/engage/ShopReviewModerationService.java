@@ -14,7 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopAccess;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopSupport;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 /**
  * Staff moderation of reviews. Both admins approve, hide and feature a review (SHOP_EDIT); only the Master Admin deletes one
@@ -40,10 +42,13 @@ public class ShopReviewModerationService {
 
 	private final AuditRecorder audit;
 
-	public ShopReviewModerationService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit) {
+	private final ShopNotices notices;
+
+	public ShopReviewModerationService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, ShopNotices notices) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.audit = audit;
+		this.notices = notices;
 	}
 
 	/** One review on the staff list, with its book. {@code mine} is true when the caller wrote it. */
@@ -86,13 +91,17 @@ public class ShopReviewModerationService {
 	@Transactional
 	public StaffReview approve(UUID reviewId) {
 		access.require(Permissions.SHOP_EDIT);
-		return setStatus(reviewId, "APPROVED", "SHOP_REVIEW_APPROVED");
+		StaffReview saved = setStatus(reviewId, "APPROVED", "SHOP_REVIEW_APPROVED");
+		notices.done(StaffTasks.bookReview(reviewId));
+		return saved;
 	}
 
 	@Transactional
 	public StaffReview hide(UUID reviewId) {
 		access.require(Permissions.SHOP_EDIT);
-		return setStatus(reviewId, "HIDDEN", "SHOP_REVIEW_HIDDEN");
+		StaffReview saved = setStatus(reviewId, "HIDDEN", "SHOP_REVIEW_HIDDEN");
+		notices.done(StaffTasks.bookReview(reviewId));
+		return saved;
 	}
 
 	/** Marks a review as featured (shown first on the book page), or clears the mark. */
@@ -115,6 +124,7 @@ public class ShopReviewModerationService {
 			throw ShopSupport.notFound();
 		}
 		audit.record("SHOP_REVIEW_DELETED", ENTITY, reviewId);
+		notices.done(StaffTasks.bookReview(reviewId));
 	}
 
 	private StaffReview setStatus(UUID reviewId, String status, String action) {

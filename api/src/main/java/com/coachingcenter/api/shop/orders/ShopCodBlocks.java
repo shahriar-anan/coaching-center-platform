@@ -13,6 +13,7 @@ import com.coachingcenter.api.auth.PhoneNumbers;
 import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopAccess;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopSupport;
 
 /** The COD blocks: the list (order staff), the create (both admins) and the remove (Master Admin only). A block by phone matches the buyer's account phone too. */
@@ -27,10 +28,13 @@ public class ShopCodBlocks {
 
 	private final AuditRecorder audit;
 
-	public ShopCodBlocks(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit) {
+	private final ShopNotices notices;
+
+	public ShopCodBlocks(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, ShopNotices notices) {
 		this.jdbc = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
 		this.audit = audit;
+		this.notices = notices;
 	}
 
 	@Transactional(readOnly = true)
@@ -76,6 +80,7 @@ public class ShopCodBlocks {
 				""", new MapSqlParameterSource().addValue("id", id).addValue("user", input.userId()).addValue("phone", phone)
 			.addValue("reason", reason).addValue("actor", ShopSupport.actorIdOrNull()));
 		audit.record("SHOP_COD_BLOCK_CREATED", ENTITY, id);
+		notices.shopSettings("COD_BLOCK", ShopSupport.actorId());
 		return list().stream().filter(block -> block.id().equals(id)).findFirst().orElseThrow(ShopSupport::notFound);
 	}
 

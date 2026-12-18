@@ -17,6 +17,7 @@ import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopRestock;
 import com.coachingcenter.api.shop.ShopStock;
 import com.coachingcenter.api.shop.ShopSupport;
@@ -52,14 +53,17 @@ public class ShopBookBulkService {
 
 	private final ShopBookQueries queries;
 
+	private final ShopNotices notices;
+
 	public ShopBookBulkService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, ShopRestock restock, ShopStock stock,
-			ShopBookQueries queries) {
+			ShopBookQueries queries, ShopNotices notices) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.audit = audit;
 		this.restock = restock;
 		this.stock = stock;
 		this.queries = queries;
+		this.notices = notices;
 	}
 
 	@Transactional
@@ -98,11 +102,17 @@ public class ShopBookBulkService {
 				for (UUID id : ids) {
 					changed += sale(id, percent, start, end);
 				}
+				if (changed > 0) {
+					notices.bulkPrice(changed, percent, ShopSupport.actorId());
+				}
 			}
 			case "CLEAR_SALE" -> {
 				access.require(Permissions.SHOP_MONEY);
 				for (UUID id : ids) {
 					changed += clearSale(id);
+				}
+				if (changed > 0) {
+					notices.bulkPrice(changed, null, ShopSupport.actorId());
 				}
 			}
 			default -> throw ShopSupport.validation("action", "Choose publish, hide, category, sale percent or clear sale.");

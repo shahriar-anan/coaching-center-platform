@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.shop.ShopErrors;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopSettings;
 import com.coachingcenter.api.shop.ShopSupport;
 
@@ -52,9 +53,12 @@ public class ShopReviewService {
 
 	private final ShopSettings settings;
 
-	public ShopReviewService(JdbcTemplate jdbc, ShopSettings settings) {
+	private final ShopNotices notices;
+
+	public ShopReviewService(JdbcTemplate jdbc, ShopSettings settings, ShopNotices notices) {
 		this.jdbc = jdbc;
 		this.settings = settings;
+		this.notices = notices;
 	}
 
 	/** One review as the book page shows it. {@code mine} is true for the caller's own review. */
@@ -116,6 +120,10 @@ public class ShopReviewService {
 		}
 		String status = "PUBLISH_AT_ONCE".equals(values.reviewsModeration()) ? "APPROVED" : "PENDING";
 		jdbc.update(UPSERT, UUID.randomUUID(), bookId, me, input.rating(), body, status);
+		if ("PENDING".equals(status)) {
+			UUID reviewId = jdbc.queryForObject("select id from shop_reviews where book_id = ? and user_id = ?", UUID.class, bookId, me);
+			notices.reviewWaiting(reviewId);
+		}
 		return own(bookId, me);
 	}
 

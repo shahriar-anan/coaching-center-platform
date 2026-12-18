@@ -19,6 +19,7 @@ import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopSupport;
 
 /**
@@ -51,11 +52,14 @@ public class ShopDiscountService {
 
 	private final Clock clock;
 
-	public ShopDiscountService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, Clock clock) {
+	private final ShopNotices notices;
+
+	public ShopDiscountService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, Clock clock, ShopNotices notices) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.audit = audit;
 		this.clock = clock;
+		this.notices = notices;
 	}
 
 	@Transactional(readOnly = true)
@@ -77,6 +81,7 @@ public class ShopDiscountService {
 				stamp(clean.endsAt()), clean.active(), ShopSupport.actorId());
 		replaceBooks(id, clean.bookIds());
 		audit.record("SHOP_DISCOUNT_CREATED", ENTITY, id);
+		notices.discount(clean.title(), "CREATED", ShopSupport.actorId());
 		return load(id);
 	}
 
@@ -93,6 +98,7 @@ public class ShopDiscountService {
 				stamp(clean.endsAt()), clean.active(), id);
 		replaceBooks(id, clean.bookIds());
 		audit.record("SHOP_DISCOUNT_UPDATED", ENTITY, id);
+		notices.discount(clean.title(), "UPDATED", ShopSupport.actorId());
 		return load(id);
 	}
 

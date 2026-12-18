@@ -47,4 +47,12 @@ public final class StaffTasks {
 		return "book-stock:" + bookId;
 	}
 
+	public static String bookRefund(UUID orderId) {
+		return "book-refund:" + orderId;
+	}
+
+	public static String bookReview(UUID reviewId) {
+		return "book-review:" + reviewId;
+	}
+
 }

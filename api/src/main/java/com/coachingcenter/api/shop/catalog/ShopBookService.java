@@ -24,6 +24,7 @@ import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.exams.RichTextSanitizer;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopRestock;
 import com.coachingcenter.api.shop.ShopSearchText;
 import com.coachingcenter.api.shop.ShopStock;
@@ -87,8 +88,11 @@ public class ShopBookService {
 
 	private final Clock clock;
 
+	private final ShopNotices notices;
+
 	public ShopBookService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, ShopSearchText searchText,
-			RichTextSanitizer sanitizer, ShopRestock restock, ShopStock stock, ShopBookQueries queries, Clock clock) {
+			RichTextSanitizer sanitizer, ShopRestock restock, ShopStock stock, ShopBookQueries queries, Clock clock,
+			ShopNotices notices) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.audit = audit;
@@ -98,6 +102,7 @@ public class ShopBookService {
 		this.stock = stock;
 		this.queries = queries;
 		this.clock = clock;
+		this.notices = notices;
 	}
 
 	@Transactional(readOnly = true)
@@ -146,6 +151,7 @@ public class ShopBookService {
 			access.require(Permissions.SHOP_PUBLISH);
 		}
 		Clean clean = clean(input);
+		boolean priceAlert = published && pricesChanged(old, clean);
 		if (published && pricesChanged(old, clean)) {
 			access.require(Permissions.SHOP_MONEY);
 		}
@@ -169,6 +175,10 @@ public class ShopBookService {
 		}
 		searchText.refresh(id);
 		audit.record("SHOP_BOOK_UPDATED", ENTITY, id);
+		if (priceAlert) {
+			notices.bookPrice(id, old.title(), old.listPrice(), clean.listPrice(), old.salePrice(), clean.salePrice(),
+					old.studentPrice(), clean.studentPrice(), actor);
+		}
 		return queries.book(id);
 	}
 

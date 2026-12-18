@@ -43,6 +43,16 @@ const KNOWN_KINDS = new Set([
   "COURSE_PAYMENT_TO_REVIEW",
   "BOOK_ORDER_NEW",
   "BOOK_STOCK_LOW",
+  "BOOK_REFUND_DUE",
+  "BOOK_REVIEW_WAITING",
+  "ACTIVITY_BOOK_REFUND",
+  "ACTIVITY_OFFLINE_SALE_VOIDED",
+  "ACTIVITY_BOOK_PRICE",
+  "ACTIVITY_SET_PRICE",
+  "ACTIVITY_BULK_PRICE",
+  "ACTIVITY_DISCOUNT",
+  "ACTIVITY_SHOP_SETTINGS",
+  "ACTIVITY_DAILY_SUMMARY",
 ]);
 
 /** A payload value as text: empty for a missing value. */
@@ -62,6 +72,33 @@ function money(value: unknown, locale: Locale): string {
     return "";
   }
   return formatMoney(typeof value === "number" ? value : text(value), locale) ?? "";
+}
+
+/** "৳500 → ৳450" style pairs for each price that changed, joined with "; ". Empty when nothing changed. */
+function priceChanges(payload: StaffNotificationPayload, t: Translate, locale: Locale): string {
+  const pairs: Array<[string, unknown, unknown]> = [
+    ["staffNotifications.priceList", payload.previousListPrice, payload.listPrice],
+    ["staffNotifications.priceSale", payload.previousSalePrice, payload.salePrice],
+    ["staffNotifications.priceStudent", payload.previousStudentPrice, payload.studentPrice],
+  ];
+  return pairs
+    .filter(([, before, after]) => changed(before, after))
+    .map(([key, before, after]) =>
+      t(key, {
+        from: money(before, locale) || t("staffNotifications.priceNone"),
+        to: money(after, locale) || t("staffNotifications.priceNone"),
+      }),
+    )
+    .join("; ");
+}
+
+/** Whether a price changed: 500 and "500.00" are the same; a missing price differs from any number. */
+function changed(before: unknown, after: unknown): boolean {
+  const empty = (value: unknown) => value === null || value === undefined || value === "";
+  if (empty(before) || empty(after)) {
+    return empty(before) !== empty(after);
+  }
+  return Number(before) !== Number(after);
 }
 
 /** "1 sheet" or "10 sheets" in the language. */
@@ -264,6 +301,42 @@ export function notificationText(
       return t("staffNotifications.kind.BOOK_ORDER_NEW", { orderNo: text(payload.orderNo), amount: money(payload.amount, locale) });
     case "BOOK_STOCK_LOW":
       return t("staffNotifications.kind.BOOK_STOCK_LOW", { bookTitle: text(payload.bookTitle), count: formatNumber(count(payload.count), locale) });
+    case "BOOK_REFUND_DUE":
+      return t("staffNotifications.kind.BOOK_REFUND_DUE", { orderNo: text(payload.orderNo), amount: money(payload.amount, locale) });
+    case "BOOK_REVIEW_WAITING":
+      return t("staffNotifications.kind.BOOK_REVIEW_WAITING", { bookTitle: text(payload.bookTitle), rating: formatNumber(count(payload.rating), locale) });
+    case "ACTIVITY_BOOK_REFUND":
+      return t("staffNotifications.kind.ACTIVITY_BOOK_REFUND", { person: personLabel(payload, t), orderNo: text(payload.orderNo), amount: money(payload.amount, locale) });
+    case "ACTIVITY_OFFLINE_SALE_VOIDED":
+      return t("staffNotifications.kind.ACTIVITY_OFFLINE_SALE_VOIDED", { person: personLabel(payload, t), saleCode: text(payload.saleCode), amount: money(payload.amount, locale), reason: text(payload.reason) });
+    case "ACTIVITY_BOOK_PRICE":
+      return t("staffNotifications.kind.ACTIVITY_BOOK_PRICE", { person: personLabel(payload, t), title: text(payload.title), changes: priceChanges(payload, t, locale) });
+    case "ACTIVITY_SET_PRICE":
+      return t("staffNotifications.kind.ACTIVITY_SET_PRICE", { person: personLabel(payload, t), title: text(payload.title), from: money(payload.previousPrice, locale), to: money(payload.price, locale) });
+    case "ACTIVITY_BULK_PRICE":
+      return payload.percent === null || payload.percent === undefined
+        ? t("staffNotifications.kind.ACTIVITY_BULK_PRICE_CLEAR", { person: personLabel(payload, t), count: formatNumber(count(payload.count), locale) })
+        : t("staffNotifications.kind.ACTIVITY_BULK_PRICE", { person: personLabel(payload, t), count: formatNumber(count(payload.count), locale), percent: formatNumber(count(payload.percent), locale) });
+    case "ACTIVITY_DISCOUNT":
+      return t(text(payload.change).toUpperCase() === "CREATED" ? "staffNotifications.kind.ACTIVITY_DISCOUNT_CREATED" : "staffNotifications.kind.ACTIVITY_DISCOUNT_UPDATED", { person: personLabel(payload, t), title: text(payload.title) });
+    case "ACTIVITY_SHOP_SETTINGS": {
+      const what = text(payload.what).toUpperCase();
+      const key = what === "COURIER" || what === "COD_BLOCK" ? what : "SETTINGS";
+      return t(`staffNotifications.kind.ACTIVITY_SHOP_SETTINGS_${key}`, { person: personLabel(payload, t) });
+    }
+    case "ACTIVITY_DAILY_SUMMARY":
+      return t("staffNotifications.kind.ACTIVITY_DAILY_SUMMARY", {
+        date: text(payload.date) ? formatDate(text(payload.date), locale) : "",
+        income: money(payload.income, locale),
+        examSales: money(payload.examSales, locale),
+        courseSales: money(payload.courseSales, locale),
+        bookSales: money(payload.bookSales, locale),
+        offlineBookSales: money(payload.offlineBookSales, locale),
+        offlineSaleCount: formatNumber(count(payload.offlineSaleCount), locale),
+        refunds: money(payload.refunds, locale),
+        booksPublished: formatNumber(count(payload.booksPublished), locale),
+        restockWaiting: formatNumber(count(payload.restockWaiting), locale),
+      });
     case "EXAM_ASSIGNED":
     case "EXAM_UNASSIGNED":
       return t(`staffNotifications.kind.${kind}`, { exam: examTitle(payload, locale) });

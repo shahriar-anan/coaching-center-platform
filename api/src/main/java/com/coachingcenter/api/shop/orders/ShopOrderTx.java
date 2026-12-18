@@ -233,6 +233,9 @@ class ShopOrderTx {
 	void event(UUID orderId, String kind, String status, String note, UUID actorId, Instant now) {
 		jdbc.update("insert into shop_order_events (id, order_id, kind, status, note, created_by, created_at) values (?, ?, ?, ?, ?, ?, ?)",
 				UUID.randomUUID(), orderId, kind, status, note, actorId, Timestamp.from(now));
+		if ("REFUND_DUE".equals(kind)) {
+			notices.refundDue(orderId);
+		}
 	}
 
 	/** Sets the status of an order and clears its payment window. */

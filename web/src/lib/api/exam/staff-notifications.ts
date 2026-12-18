@@ -26,7 +26,7 @@ export type StaffNotificationKind =
   | (string & {});
 
 /** The areas of the notification centre that the API filters on. A tab shows only for an area the person has something in. */
-export type StaffNotificationGroup = "INSTALLMENT" | "PAY" | "OFFLINE" | "COURSES" | "BOOKSTORE" | "OTHER";
+export type StaffNotificationGroup = "INSTALLMENT" | "PAY" | "OFFLINE" | "COURSES" | "BOOKSTORE" | "ACTIVITY" | "OTHER";
 
 /** The values a row's text needs. Names, amounts, counts and dates only; never an account number. */
 export type StaffNotificationPayload = Record<string, string | number | boolean | null>;

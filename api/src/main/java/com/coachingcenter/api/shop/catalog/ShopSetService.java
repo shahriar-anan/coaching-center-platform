@@ -18,6 +18,7 @@ import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopSupport;
 
 /**
@@ -61,10 +62,13 @@ public class ShopSetService {
 
 	private final AuditRecorder audit;
 
-	public ShopSetService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit) {
+	private final ShopNotices notices;
+
+	public ShopSetService(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, ShopNotices notices) {
 		this.jdbc = jdbc;
 		this.access = access;
 		this.audit = audit;
+		this.notices = notices;
 	}
 
 	@Transactional(readOnly = true)
@@ -100,7 +104,8 @@ public class ShopSetService {
 		access.require(Permissions.SHOP_EDIT);
 		SetRow old = locked(id);
 		Clean clean = clean(input);
-		if ("PUBLISHED".equals(old.status()) && old.price().compareTo(clean.price()) != 0) {
+		boolean priceAlert = "PUBLISHED".equals(old.status()) && old.price().compareTo(clean.price()) != 0;
+		if (priceAlert) {
 			access.require(Permissions.SHOP_MONEY);
 		}
 		jdbc.update("""
@@ -109,6 +114,9 @@ public class ShopSetService {
 				""", clean.titleEn(), clean.titleBn(), clean.descriptionEn(), clean.descriptionBn(), clean.price(), id);
 		replaceBooks(id, clean.bookIds());
 		audit.record("SHOP_SET_UPDATED", ENTITY, id);
+		if (priceAlert) {
+			notices.setPrice(id, old.titleEn(), old.price(), clean.price(), ShopSupport.actorId());
+		}
 		return load(id);
 	}
 
