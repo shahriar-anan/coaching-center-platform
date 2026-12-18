@@ -14,7 +14,7 @@ export function Badge({ count }: { count: number }) {
     <span
       key={count}
       aria-label={text}
-      className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-warn-fill px-1.5 text-pill text-white tabular-nums fx:animate-pop"
+      className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-warn-fill px-1.5 text-pill text-on-warn tabular-nums fx:animate-pop"
     >
       {text}
     </span>
