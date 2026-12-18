@@ -33,7 +33,7 @@ const home: typeof bn = {
   welcomeTitle: "Welcome to SYMAM LAW, {name}!",
   welcomeBody: "Pick MCQ or Written to browse the exams.",
   dismiss: "Dismiss",
-  nextExam: "Next exam",
+  nextExam: "Next Exam",
   startsIn: "{title} starts in",
   liveNow: "Live now",
   sitNow: "Take exam",

@@ -3,7 +3,7 @@ import type bn from "../bn/blog";
 /** The blog (docs/ui-overhaul/blog-materials-plan.md, section 3): the public pages, the sharing menu, and the staff pages. */
 const blog: typeof bn = {
   title: "Blog & Case Study",
-  headline: "Law, explained plainly",
+  headline: "Law, Explained Plainly",
   purpose:
     "Clear explanations of legal topics, the courts and the legal profession, and notes for BJS and Bar Council candidates. Written articles and videos from the SYMAM LAW team.",
   followTitle: "Follow Us",

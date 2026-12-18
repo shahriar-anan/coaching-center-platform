@@ -93,7 +93,7 @@ const account = {
     empty: "No payments yet.",
     emptyBody: "Payment details and receipts will show here after you buy an exam or package.",
     notYet: "Payment history is not available yet. Check again shortly.",
-    tabs: { label: "Order sections", orders: "Orders", offline: "Offline purchases" },
+    tabs: { label: "Order sections", orders: "Orders", offline: "Offline Purchases" },
     offline: {
       empty: "No offline purchases.",
       emptyBody: "Exams a staff member enrolled you in by hand appear here.",
