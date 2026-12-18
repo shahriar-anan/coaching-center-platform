@@ -806,3 +806,26 @@ prepare gate 1 ... deploy now". Released about 22:00 Dhaka (no sitting in progre
   to add books, with the settings (delivery ৳60/৳120, cash on delivery, pickup address) and a 10 BDT book order; the first 03:40 clean-up
   run (expected to remove nothing).
 - **Rollback:** `api.jar.before-v119-20261214-155833` + `deploy-web.ps1 -Package F:\cc-releases\web-874ac8fd.tgz`; the database stays at 119.
+
+## Client UI round, library redesign and staff library, bookstore ON, 19 December 2026 (Dhaka)
+
+Plan: [docs/client-ui-dec/RELEASE-PLAN.md](../../client-ui-dec/RELEASE-PLAN.md). Shahriar's go: 19 Dec, "ship with the shop on ... phone check is done ... BDT payment not needed ...
+push it now" and "after the push I want to release and deploy the updates now". Released 05:14–05:16 Dhaka (no sitting in progress, no payment in the last 15 minutes;
+next live exam 19 Dec 12:01).
+
+- **Code:** `70d89b0a` on `demo/client-review` (pushed with `feat/client-ui-dec`). Full API 1825/1825 and web 2554/2554 on `0f965819` (the later commit only changed the plan).
+- **API:** `F:\cc-releases\api-70d89b0a.jar`, SHA-256 `152811c6…`. "Successfully applied 4 migrations … now at version v123" in 0.42 s, started in 47 s, 0 ERROR lines.
+  `/etc/coaching-api.env`: `SHOP_ENABLED=true` (the only change).
+- **Website:** `F:\cc-releases\web-70d89b0a-shop-on.tgz` (build `1Ur5nz2PjlWacBkjJu1nb`, sha256 `ab5c1b15…`), up after 1 s; previous release kept at `/opt/coaching-web.before-20261218-231542`.
+- **Backups (stamp `20261219-051329`):** `/var/backups/coaching/coaching-pre-v123-…dump` (149 table-data entries), `api.jar.before-v123-…`, `/etc/coaching-api.env.before-v123-…`;
+  dump and checksum pulled to `F:\cc-releases\backup-pre-v123-20261219-051329\` (checksum matches).
+- **Skipped from the plan:** the rehearsal on a production copy (released at once on Shahriar's go); the 10 BDT checks (D7, not needed). The phone PDF check was done by Shahriar.
+- **Checks after:** preflight `MODE=live` 0 failed (before); every existing table's row count and money sums identical, 3 new tables; Flyway 123, 0 failed; 0 API errors, 0 5xx;
+  services, cron and certificates unchanged. Both hosts 200; `/`, `/courses`, `/packages`, `/exams`, `/admission`, `/blog`, `/notices`, `/login`, `/mcq`, `/written`,
+  `/books`, `/books/browse` 200; `/materials` 307 to `/books/browse?type=free` (the Library replaces Materials while the shop is on); prep tracks, homepage videos and
+  shop home 200; staff shop, activity, finance and notice routes 401; no console errors on `/` and `/books`.
+- **Open:** Shahriar's signed-in checks (plan section 6 item 7): bookstore settings, one test book, an offline sale and its void, the Master Admin's Activity tab and alerts;
+  the client enters the books; the first 09:00 daily summary (20 Dec) and the first real online book order. The same-commit shop-off package is not built yet (the dev web
+  server locks `web/.next` in the worktree); `web-3e67bddf-shop-off.tgz` works with the new API meanwhile.
+- **Rollback:** bookstore only: `SHOP_ENABLED=false`, restart, `deploy-web.ps1 -Package F:\cc-releases\web-3e67bddf-shop-off.tgz`. Whole release (before any book or offline sale):
+  `api.jar.before-v123-20261219-051329` + its env file + `web-3e67bddf-shop-off.tgz`, together; the database stays at 123.
