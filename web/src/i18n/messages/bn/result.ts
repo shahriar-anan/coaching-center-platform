@@ -131,6 +131,14 @@ const result = {
     sent: "অনুরোধ পাঠানো হয়েছে",
     failed: "অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।",
     contactHeading: "SYMAM LAW-এর যোগাযোগ",
+    heading: "পুনঃপরীক্ষার অনুরোধ",
+    statusPending: "অপেক্ষায়",
+    statusDeclined: "নাকচ",
+    stepSent: "পাঠানো হয়েছে",
+    stepCentre: "কেন্দ্রের কাছে",
+    stepDecision: "সিদ্ধান্ত",
+    chipRequested: "পুনঃপরীক্ষার অনুরোধ করা হয়েছে",
+    chipDeclined: "পুনঃপরীক্ষার অনুরোধ নাকচ",
   },
 };
 

@@ -10,6 +10,8 @@ export const NOTICE_KINDS = [
   "EXAM_TIME_CHANGED",
   "ACCESS_GRANTED",
   "RETAKE_AVAILABLE",
+  "RETAKE_REQUESTED",
+  "RETAKE_DECLINED",
   "ANNOUNCEMENT",
   "MCQ_SCORE",
   "WRITTEN_RESULT",
@@ -94,6 +96,9 @@ const OFFLINE_KINDS: readonly string[] = [
 /** The two kinds that report a finished sitting. Their row opens the result, not the offer. */
 const RESULT_KINDS: readonly string[] = ["MCQ_SCORE", "WRITTEN_RESULT"];
 
+/** The retake request notices open the result page, where the request panel shows its status. */
+const RETAKE_REQUEST_KINDS: readonly string[] = ["RETAKE_REQUESTED", "RETAKE_DECLINED"];
+
 /** The offline exam result kinds: their row opens the results section of the admission page (plan 7.12). */
 const OFFLINE_RESULT_KINDS: readonly string[] = ["OFFLINE_RESULT_PUBLISHED", "OFFLINE_RESULT_UPDATED"];
 
@@ -113,7 +118,7 @@ export function noticeHref(notice: NoticeTarget): string | null {
   if (isInstallmentKind(notice.kind)) return INSTALLMENT_HREF;
   if (OFFLINE_RESULT_KINDS.includes(notice.kind)) return "/offline-activities#results";
   if (notice.exam) {
-    return RESULT_KINDS.includes(notice.kind) ? `/exam/${notice.exam.id}/result` : `/exam/${notice.exam.id}`;
+    return RESULT_KINDS.includes(notice.kind) || RETAKE_REQUEST_KINDS.includes(notice.kind) ? `/exam/${notice.exam.id}/result` : `/exam/${notice.exam.id}`;
   }
   if (notice.kind === "PURCHASE_GRANTED") return "/my-modules";
   // The join form reads the code from the address fragment, so the student only presses Join (V101).
@@ -143,7 +148,7 @@ const OFFLINE_FEE_KINDS: readonly string[] = [
 export function noticeActionKey(notice: NoticeTarget): string {
   if (notice.kind === "BOOK_BACK_IN_STOCK") return "notices.viewBook";
   if (notice.kind.startsWith("BOOK_ORDER_")) return "notices.viewBookOrder";
-  if (RESULT_KINDS.includes(notice.kind) || OFFLINE_RESULT_KINDS.includes(notice.kind)) return "notices.viewResult";
+  if (RESULT_KINDS.includes(notice.kind) || RETAKE_REQUEST_KINDS.includes(notice.kind) || OFFLINE_RESULT_KINDS.includes(notice.kind)) return "notices.viewResult";
   if (OFFLINE_FEE_KINDS.includes(notice.kind)) return "notices.viewPayment";
   if (notice.kind === "ADMISSION_JOIN_CODE") return "notices.enterJoinCode";
   if (OFFLINE_KINDS.includes(notice.kind)) return "notices.openOffline";

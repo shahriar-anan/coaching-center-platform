@@ -86,6 +86,7 @@ public class RetakeRequestService {
 		request.setReason(text(reason));
 		request.setRequestedAt(clock.instant());
 		request = requests.save(request);
+		notices.retakeRequested(examId, studentId);
 		audit.record(AuditRecorder.LIVE_EXAM_RETAKE_REQUEST, AuditRecorder.LIVE_EXAM_ENTITY, examId);
 		return view(request);
 	}

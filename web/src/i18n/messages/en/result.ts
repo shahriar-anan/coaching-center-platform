@@ -131,6 +131,14 @@ const result = {
     sent: "Request sent",
     failed: "The request could not be sent. Try again.",
     contactHeading: "Contact SYMAM LAW",
+    heading: "Retake Request",
+    statusPending: "Pending",
+    statusDeclined: "Declined",
+    stepSent: "Sent",
+    stepCentre: "With the centre",
+    stepDecision: "Decision",
+    chipRequested: "Retake Requested",
+    chipDeclined: "Retake Declined",
   },
 };
 

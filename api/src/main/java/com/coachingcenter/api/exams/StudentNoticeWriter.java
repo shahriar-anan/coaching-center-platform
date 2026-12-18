@@ -64,6 +64,9 @@ public class StudentNoticeWriter {
 	/** A written retake was granted on the student's result (NR-01, R14). */
 	static final String RETAKE_AVAILABLE = "RETAKE_AVAILABLE";
 
+	/** A student sent a retake request. In-app only: it tells them it went through. */
+	static final String RETAKE_REQUESTED = "RETAKE_REQUESTED";
+
 	/** The centre declined a student's retake request. The note is shown on the exam's result page. */
 	static final String RETAKE_DECLINED = "RETAKE_DECLINED";
 
@@ -190,6 +193,11 @@ public class StudentNoticeWriter {
 	/** Joins the caller's transaction. Called when a written retake is granted on a student's result (R14). */
 	void retakeAvailable(UUID examId, UUID studentId) {
 		insert(RETAKE_AVAILABLE, studentId + ":" + examId + ":" + clock.instant().toEpochMilli(), studentId, examId, null);
+	}
+
+	/** Joins the caller's transaction. Called when a student sends a retake request. */
+	void retakeRequested(UUID examId, UUID studentId) {
+		insert(RETAKE_REQUESTED, studentId + ":" + examId + ":" + clock.instant().toEpochMilli(), studentId, examId, null);
 	}
 
 	/** Joins the caller's transaction. Called when a retake request is declined. */

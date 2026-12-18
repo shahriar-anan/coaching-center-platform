@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CalendarClock, ChevronRight, CircleAlert, Megaphone, Receipt, Trophy, type LucideIcon } from "lucide-react";
+import { Bell, CalendarClock, ChevronRight, CircleAlert, Clock, Megaphone, Receipt, Trophy, type LucideIcon } from "lucide-react";
 import { Suspense } from "react";
 import Link from "next/link";
 import { useState } from "react";
@@ -113,6 +113,8 @@ function kindIcon(kind: string): { icon: LucideIcon; tone: Tone } {
   if (kind === "EXAM_TIME_CHANGED") return { icon: CalendarClock, tone: "warn" };
   if (kind === "PURCHASE_GRANTED" || kind === "ACCESS_GRANTED") return { icon: Receipt, tone: "accent" };
   if (STARTS_KINDS.has(kind) || kind === "EXAM_PUBLISHED" || kind === "RETAKE_AVAILABLE") return { icon: CalendarClock, tone: "accent" };
+  if (kind === "RETAKE_REQUESTED") return { icon: Clock, tone: "warn" };
+  if (kind === "RETAKE_DECLINED") return { icon: CircleAlert, tone: "warn" };
   return { icon: Bell, tone: "muted" };
 }
 

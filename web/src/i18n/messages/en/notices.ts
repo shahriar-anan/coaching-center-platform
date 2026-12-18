@@ -52,6 +52,8 @@ const notices = {
     EXAM_TIME_CHANGED: "Exam time has changed",
     ACCESS_GRANTED: "Added to this exam by the centre",
     RETAKE_AVAILABLE: "Practice attempt available",
+    RETAKE_REQUESTED: "Retake request sent",
+    RETAKE_DECLINED: "Retake request declined",
     ANNOUNCEMENT: "Announcement from the centre",
     MCQ_SCORE: "MCQ score",
     WRITTEN_RESULT: "Written result published",

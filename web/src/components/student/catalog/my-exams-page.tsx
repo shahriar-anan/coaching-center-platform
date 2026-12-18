@@ -24,6 +24,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { accessSourceKey } from "@/components/student/result/access-source";
 import { doorPath, examPath, modulePath } from "./catalog-helpers";
 import { accessEnd, orderedRows, parseMyExamsTab, type MyExamsTab } from "./my-exams-rows";
+import { RetakeStatusChip } from "@/components/student/result/retake-request-panel";
 import { AccessPill, OwnedCard, TitleText } from "./owned-card";
 import { TypeFilter, filterByType, typeLabelKey, useTypeFilterParam } from "./type-filter";
 import { OfflinePurchases } from "./offline-purchases";
@@ -65,6 +66,7 @@ function ExamRow({ grant, exam, pending }: { grant: OwnExamGrant; exam: PublicEx
       access={<AccessPill end={accessEnd(grant)} />}
       facts={[exam ? t(typeLabelKey(exam.examType)) : null, sourceKey ? t(sourceKey) : null]}
       orderId={grant.orderId}
+      footer={exam?.examType === "WRITTEN" ? <RetakeStatusChip examId={grant.examId} enabled /> : null}
     />
   );
 }

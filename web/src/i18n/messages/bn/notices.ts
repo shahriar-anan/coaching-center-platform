@@ -52,6 +52,8 @@ const notices = {
     EXAM_TIME_CHANGED: "পরীক্ষার সময় বদলেছে",
     ACCESS_GRANTED: "কেন্দ্র থেকে এই পরীক্ষায় যুক্ত করা হয়েছে",
     RETAKE_AVAILABLE: "অনুশীলনের সুযোগ খুলেছে",
+    RETAKE_REQUESTED: "পুনঃপরীক্ষার অনুরোধ পাঠানো হয়েছে",
+    RETAKE_DECLINED: "পুনঃপরীক্ষার অনুরোধ নাকচ হয়েছে",
     ANNOUNCEMENT: "প্রশাসকের ঘোষণা",
     MCQ_SCORE: "এমসিকিউ স্কোর",
     WRITTEN_RESULT: "রিটেন ফল প্রকাশিত",

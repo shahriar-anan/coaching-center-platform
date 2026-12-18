@@ -148,19 +148,19 @@ export function StudentNavList({ collapsed = false, onNavigate }: { collapsed?: 
     return 0;
   };
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-2">
       {GROUPS.filter(({ items }) => items.length > 0).map(({ group, items }) => (
-        <section key={group} aria-labelledby={`student-nav-${group}${idSuffix}`} className="grid gap-1">
+        <section key={group} aria-labelledby={`student-nav-${group}${idSuffix}`} className="grid gap-0.5">
           <h2
             id={`student-nav-${group}${idSuffix}`}
-            className={cn("mb-1 mt-2 flex", collapsed && "sr-only")}
+            className={cn("mb-0.5 mt-1 flex", collapsed && "sr-only")}
           >
             <span className="inline-flex items-center rounded-control bg-action px-3.5 py-1.5 font-display text-label font-extrabold text-on-action shadow-[inset_0_-2px_0_var(--accent)]">
               {t(`common.studentNavGroup.${group}`)}
             </span>
           </h2>
           {collapsed ? <hr aria-hidden="true" className="mx-2 border-border" /> : null}
-          <ul className="grid gap-1">
+          <ul className="grid gap-0.5">
             {items.map((item) => {
               const active = isActive(pathname, item.match ?? item.href);
               const Icon = item.icon;
@@ -175,7 +175,7 @@ export function StudentNavList({ collapsed = false, onNavigate }: { collapsed?: 
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? label : undefined}
                     className={cn(
-                      "group flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label fx-transition hover:bg-bg hover:text-text",
+                      "group flex min-h-11 lg:min-h-10 w-full items-center gap-3 rounded-control px-3 text-label fx-transition hover:bg-bg hover:text-text",
                       collapsed && "justify-center px-0",
                       active ? "bg-bg font-semibold text-text" : "text-muted",
                     )}
