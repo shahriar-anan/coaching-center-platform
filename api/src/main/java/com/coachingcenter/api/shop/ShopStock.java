@@ -64,6 +64,14 @@ public class ShopStock {
 	 */
 	@Transactional
 	public void move(UUID bookId, int delta, String reason, UUID orderId, String note, UUID actorId) {
+		move(bookId, delta, reason, orderId, null, note, actorId);
+	}
+
+	/**
+	 * As {@link #move(UUID, int, String, UUID, String, UUID)}, for a move made by an offline sale or its void.
+	 */
+	@Transactional
+	public void move(UUID bookId, int delta, String reason, UUID orderId, UUID offlineSaleId, String note, UUID actorId) {
 		List<Map<String, Object>> rows = jdbc.queryForList(
 				"select stock_qty, low_stock_level, status from shop_books where id = ? and deleted_at is null for update", bookId);
 		if (rows.isEmpty()) {
@@ -81,9 +89,9 @@ public class ShopStock {
 		Timestamp now = Timestamp.from(clock.instant());
 		jdbc.update("update shop_books set stock_qty = ?, updated_at = ? where id = ?", after, now, bookId);
 		jdbc.update("""
-				insert into shop_stock_moves (id, book_id, delta, after_qty, reason, order_id, note, created_by, created_at)
-				values (?, ?, ?, ?, ?, ?, ?, ?, ?)
-				""", UUID.randomUUID(), bookId, delta, after, reason, orderId, note, actorId, now);
+				insert into shop_stock_moves (id, book_id, delta, after_qty, reason, order_id, offline_sale_id, note, created_by, created_at)
+				values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				""", UUID.randomUUID(), bookId, delta, after, reason, orderId, offlineSaleId, note, actorId, now);
 		if (start || !"PUBLISHED".equals(rows.get(0).get("status"))) {
 			return;
 		}
