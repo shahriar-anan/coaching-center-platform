@@ -128,7 +128,8 @@ public class ShopNotices {
 		payload.put("amount", rows.get(0).get("paid"));
 		for (UUID admin : jdbc.queryForList(STAFF_SQL, UUID.class)) {
 			staff.notify(admin, StaffNotificationKind.BOOK_REFUND_DUE, payload, "/staff/bookstore/orders/" + orderId,
-					"BOOK_REFUND_DUE:" + admin + ":" + orderId, StaffTasks.bookRefund(orderId));
+					"BOOK_REFUND_DUE:" + admin + ":" + orderId + ":" + clock.instant().toEpochMilli(),
+					StaffTasks.bookRefund(orderId));
 		}
 	}
 
