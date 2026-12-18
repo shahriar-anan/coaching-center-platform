@@ -223,7 +223,7 @@ export function PackagesPage() {
           ) : (
             <>
               <p className="text-meta tabular-nums text-muted">
-                {t("catalog.countModules", { n: formatNumber(total, locale) })}
+                {t(total === 1 ? "catalog.countModuleOne" : "catalog.countModules", { n: formatNumber(total, locale) })}
               </p>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {rows.map((module, index) => {

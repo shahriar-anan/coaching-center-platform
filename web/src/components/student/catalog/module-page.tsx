@@ -196,7 +196,7 @@ function ModulePageContent({ door, moduleId }: { door: Door; moduleId: string })
   const nextDated = list.find((e) => e.endAt && Date.parse(e.endAt) > now && e.liveAt);
   const price = data.price;
   const loginHref = `/login?next=${encodeURIComponent(modulePath(door, moduleId))}`;
-  const countLine = t("catalog.countExams", { n: formatNumber(list.length, locale) });
+  const countLine = t(list.length === 1 ? "catalog.countExamOne" : "catalog.countExams", { n: formatNumber(list.length, locale) });
   const summaryLine = nextDated?.liveAt
     ? `${countLine} · ${t("catalog.summaryNext", { date: formatDate(nextDated.liveAt, locale, { year: "auto" }) })}`
     : countLine;

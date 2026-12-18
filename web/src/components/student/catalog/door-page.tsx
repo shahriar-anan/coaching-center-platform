@@ -32,9 +32,9 @@ function categoryCountText(node: CategoryNode, { t, locale }: Pick<ReturnType<ty
   const modules = countModules(node);
   const exams = countBranchExams(node);
   const parts = [
-    node.children?.length ? t("catalog.countCategories", { n: formatNumber(node.children.length, locale) }) : null,
-    exams > 0 ? t("catalog.countExams", { n: formatNumber(exams, locale) }) : null,
-    modules > 0 ? t("catalog.countModules", { n: formatNumber(modules, locale) }) : null,
+    node.children?.length ? t(node.children.length === 1 ? "catalog.countCategoryOne" : "catalog.countCategories", { n: formatNumber(node.children.length, locale) }) : null,
+    exams > 0 ? t(exams === 1 ? "catalog.countExamOne" : "catalog.countExams", { n: formatNumber(exams, locale) }) : null,
+    modules > 0 ? t(modules === 1 ? "catalog.countModuleOne" : "catalog.countModules", { n: formatNumber(modules, locale) }) : null,
   ].filter((part): part is string => part !== null);
   return parts.length ? parts.join(" · ") : t("catalog.comingSoon");
 }

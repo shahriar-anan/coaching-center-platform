@@ -28,6 +28,7 @@ const catalog = {
   countModuleOne: "{n}টি প্যাকেজ",
   countExamOne: "{n}টি পরীক্ষা",
   countCategories: "{n}টি ক্যাটাগরি",
+  countCategoryOne: "{n}টি ক্যাটাগরি",
   tabCategories: "ক্যাটাগরি",
   packages: {
     kindLabel: "প্যাকেজের ধরন",

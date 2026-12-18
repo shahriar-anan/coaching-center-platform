@@ -98,7 +98,7 @@ export function CoursePackagesBrowse({ filter, onChange }: { filter: CoursePacka
             />
           ) : (
             <>
-              <p className="text-meta tabular-nums text-muted">{t("catalog.countModules", { n: formatNumber(rows.length, locale) })}</p>
+              <p className="text-meta tabular-nums text-muted">{t(rows.length === 1 ? "catalog.countModuleOne" : "catalog.countModules", { n: formatNumber(rows.length, locale) })}</p>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {rows.map((pack, index) => (
                   <Reveal key={pack.id} as="li" index={index} className="min-w-0">

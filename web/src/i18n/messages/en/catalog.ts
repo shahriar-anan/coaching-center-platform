@@ -30,6 +30,7 @@ const catalog: typeof bn = {
   countModuleOne: "{n} package",
   countExamOne: "{n} exam",
   countCategories: "{n} categories",
+  countCategoryOne: "{n} category",
   tabCategories: "Categories",
   packages: {
     kindLabel: "Package type",
