@@ -4,9 +4,9 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { useLocale } from "@/i18n/locale-context";
@@ -247,7 +247,7 @@ export function PdfViewerImpl({
     }
   }, [scroller]);
 
-  const { contentRef, onPointerDown, onPointerMove, onPointerEnd } = usePinchZoom(setZoom);
+  const { contentRef } = usePinchZoom(scroller, zoom, setZoom);
 
   const n = (value: number) => formatNumber(value, locale);
   const mb = (bytes: number) => formatNumber(Math.round((bytes / 1048576) * 10) / 10, locale);
@@ -389,14 +389,10 @@ export function PdfViewerImpl({
         tabIndex={0}
         aria-label={label ?? t("sitting.pdf.region")}
         onScroll={onScroll}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
         className={
           full
-            ? "min-h-0 flex-1 scroll-clean touch-pan-x touch-pan-y overflow-auto bg-bg p-2 focus-visible:outline-2 focus-visible:outline-accent"
-            : "h-[70vh] max-h-[880px] min-h-[360px] scroll-clean touch-pan-x touch-pan-y overflow-auto bg-bg p-2 focus-visible:outline-2 focus-visible:outline-accent"
+            ? "min-h-0 flex-1 scroll-clean touch-pan-x touch-pan-y overscroll-contain overflow-auto bg-bg p-2 focus-visible:outline-2 focus-visible:outline-accent"
+            : "h-[70vh] max-h-[880px] min-h-[360px] scroll-clean touch-pan-x touch-pan-y overscroll-contain overflow-auto bg-bg p-2 focus-visible:outline-2 focus-visible:outline-accent"
         }
       >
         {/* Starts at the left edge and is as wide as the widest page, so a zoomed page scrolls to both sides. Each page centres itself (mx-auto) when it is narrower. */}
@@ -647,56 +643,136 @@ const PdfPage = memo(function PdfPage({
 });
 
 /**
- * Two-finger pinch on touch screens. While the fingers move, the pages are scaled with a CSS
- * transform (cheap); on release the zoom is committed and the pages render sharp at the new size.
+ * Two-finger pinch on touch screens. One finger still scrolls natively (with the phone's own momentum). When a second finger
+ * lands, the viewer takes the gesture: scrolling is frozen, the pages are scaled with a CSS transform about the fingers'
+ * midpoint (cheap), and on release the zoom is committed, the pages render sharp at the new size and the scroll position is
+ * corrected so the same spot stays under the fingers. The listeners are native and not passive, because React's touch handlers
+ * cannot cancel the browser's own gesture, and the scroller's `touch-action` does not allow the browser to pinch.
  */
-function usePinchZoom(setZoom: (update: (value: number) => number) => void) {
+function usePinchZoom(scroller: HTMLDivElement | null, zoom: number, setZoom: (value: number) => void) {
   const contentRef = useRef<HTMLDivElement>(null);
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const startDistance = useRef(0);
-  const ratio = useRef(1);
+  const zoomRef = useRef(zoom);
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+  // What the layout effect needs after a pinch commits: the content point under the fingers, and where on the scroller they were.
+  const pending = useRef<{ factor: number; x: number; y: number; mx: number; my: number } | null>(null);
 
-  const distance = () => {
-    const [a, b] = [...pointers.current.values()];
-    return Math.hypot(a.x - b.x, a.y - b.y);
-  };
-
-  const onPointerDown = (event: ReactPointerEvent) => {
-    if (event.pointerType !== "touch") {
+  useEffect(() => {
+    const el = scroller;
+    if (!el) {
       return;
     }
-    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.current.size === 2) {
-      startDistance.current = distance();
-      ratio.current = 1;
-    }
-  };
+    let startDistance = 0;
+    let ratio = 1;
+    let mid = { x: 0, y: 0 };
+    let frozenOverflow = "";
 
-  const onPointerMove = (event: ReactPointerEvent) => {
-    if (!pointers.current.has(event.pointerId)) {
+    const dist = (touches: TouchList) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+
+    const onStart = (event: TouchEvent) => {
+      const content = contentRef.current;
+      if (event.touches.length !== 2 || !content) {
+        return;
+      }
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      startDistance = dist(event.touches);
+      ratio = 1;
+      mid = {
+        x: (event.touches[0].clientX + event.touches[1].clientX) / 2,
+        y: (event.touches[0].clientY + event.touches[1].clientY) / 2,
+      };
+      const rect = content.getBoundingClientRect();
+      content.style.transformOrigin = `${mid.x - rect.left}px ${mid.y - rect.top}px`;
+      frozenOverflow = el.style.overflow;
+      el.style.overflow = "hidden";
+    };
+
+    const onMove = (event: TouchEvent) => {
+      const content = contentRef.current;
+      if (startDistance === 0 || event.touches.length !== 2 || !content) {
+        return;
+      }
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      // The pinch cannot go past the zoom limits, so the pages do not scale further than they can be committed.
+      const wanted = clampZoom(zoomRef.current * (dist(event.touches) / startDistance));
+      ratio = wanted / zoomRef.current;
+      content.style.transform = `scale(${ratio})`;
+    };
+
+    const finish = (event: TouchEvent) => {
+      const content = contentRef.current;
+      if (startDistance === 0 || event.touches.length >= 2) {
+        return;
+      }
+      const committed = ratio;
+      startDistance = 0;
+      ratio = 1;
+      el.style.overflow = frozenOverflow;
+      if (content) {
+        content.style.transform = "";
+        content.style.transformOrigin = "";
+      }
+      if (Math.abs(committed - 1) > 0.03 && content) {
+        const box = el.getBoundingClientRect();
+        const contentBox = content.getBoundingClientRect();
+        pending.current = {
+          factor: committed,
+          x: mid.x - contentBox.left,
+          y: mid.y - contentBox.top,
+          mx: mid.x - box.left,
+          my: mid.y - box.top,
+        };
+        setZoom(clampZoom(zoomRef.current * committed));
+      }
+    };
+
+    el.addEventListener("touchstart", onStart, { passive: false });
+    el.addEventListener("touchmove", onMove, { passive: false });
+    el.addEventListener("touchend", finish);
+    el.addEventListener("touchcancel", finish);
+    return () => {
+      el.removeEventListener("touchstart", onStart);
+      el.removeEventListener("touchmove", onMove);
+      el.removeEventListener("touchend", finish);
+      el.removeEventListener("touchcancel", finish);
+    };
+  }, [scroller, setZoom]);
+
+  // After the zoom is committed the pages have their new size: move the scroll so the pinched spot is still under the fingers.
+  // The pages can take a frame or two to reach their new width, so the move is repeated; it measures where the spot is each time,
+  // so doing it again only closes what is left of the gap.
+  useLayoutEffect(() => {
+    const move = pending.current;
+    if (!move || !scroller) {
       return;
     }
-    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.current.size === 2 && startDistance.current > 0 && contentRef.current) {
-      ratio.current = distance() / startDistance.current;
-      contentRef.current.style.transform = `scale(${ratio.current})`;
-    }
-  };
-
-  const onPointerEnd = (event: ReactPointerEvent) => {
-    pointers.current.delete(event.pointerId);
-    if (pointers.current.size < 2 && startDistance.current > 0) {
-      const committed = ratio.current;
-      startDistance.current = 0;
-      ratio.current = 1;
-      if (contentRef.current) {
-        contentRef.current.style.transform = "";
+    pending.current = null;
+    const apply = () => {
+      const contentBox = contentRef.current?.getBoundingClientRect();
+      if (!contentBox) {
+        return;
       }
-      if (Math.abs(committed - 1) > 0.05) {
-        setZoom((value) => clampZoom(value * committed));
-      }
-    }
-  };
+      const box = scroller.getBoundingClientRect();
+      // The spot was at (x, y) inside the content before the zoom; inside the new content it is (x * factor, y * factor).
+      scroller.scrollTo({
+        left: scroller.scrollLeft + contentBox.left + move.x * move.factor - (box.left + move.mx),
+        top: scroller.scrollTop + contentBox.top + move.y * move.factor - (box.top + move.my),
+        behavior: "instant",
+      });
+    };
+    apply();
+    const frames = [0, 0].map((_, index) => window.setTimeout(apply, 60 * (index + 1) + 100));
+    const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(apply));
+    return () => {
+      frames.forEach(window.clearTimeout);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [zoom, scroller]);
 
-  return { contentRef, onPointerDown, onPointerMove, onPointerEnd };
+  return { contentRef };
 }
