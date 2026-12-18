@@ -13,15 +13,17 @@ export type ShopCaps = {
   edit: boolean;
   /** Order steps except money, stock adjustments, customers, the COD block list. */
   orders: boolean;
-  /** Publish, hide, delete, make storefront items visible, delete reviews. */
+  /** Publish, hide, make storefront items visible. */
   publish: boolean;
-  /** Prices, discounts, cancel, refund, cash received, couriers, COD blocks, settings. */
+  /** Prices, discounts, cancel, refund, cash received, couriers, adding a COD block, settings. */
   money: boolean;
+  /** Every delete, and removing a COD block. Master Admin only. */
+  delete: boolean;
 };
 
-const NOTHING: ShopCaps = { view: false, edit: false, orders: false, publish: false, money: false };
-const ALL: ShopCaps = { view: true, edit: true, orders: true, publish: true, money: true };
-const SYSTEM_ADMIN: ShopCaps = { view: true, edit: true, orders: true, publish: false, money: false };
+const NOTHING: ShopCaps = { view: false, edit: false, orders: false, publish: false, money: false, delete: false };
+const ALL: ShopCaps = { view: true, edit: true, orders: true, publish: true, money: true, delete: true };
+const SYSTEM_ADMIN: ShopCaps = { view: true, edit: true, orders: true, publish: true, money: true, delete: false };
 
 export function shopCaps(role: Role | null | undefined): ShopCaps {
   if (role === "MASTER_ADMIN") return ALL;

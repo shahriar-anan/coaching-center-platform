@@ -78,7 +78,7 @@ export function StaffReviewsPage() {
         onClick: () => void run({ id: row.id, action: "feature", featured: !row.featured }),
       });
     }
-    if (can.publish) {
+    if (can.delete) {
       items.push({ label: t("shopCatalogAdmin.common.delete"), tone: "danger", onClick: () => setDeleting(row) });
     }
     return items;

@@ -18,7 +18,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The bookstore settings. Each field is one {@code site_settings} row, {@code shop.<field>}, holding its value as JSON; a missing
- * row takes the default (contracts section 4). Only the Master Admin ({@code SHOP_MONEY}) changes them.
+ * row takes the default (contracts section 4). Both admins ({@code SHOP_MONEY}) change them.
  */
 @Service
 public class ShopSettings {

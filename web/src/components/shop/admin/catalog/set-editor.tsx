@@ -310,6 +310,10 @@ function SetEditorView({ set, title }: { set: StaffSet | null; title: string }) 
               {t("shopCatalogAdmin.common.hide")}
             </Button>
           )}
+        </div>
+      ) : null}
+      {set && can.delete ? (
+        <div className="flex flex-wrap gap-2">
           <Button variant="danger" disabled={busy} onClick={() => setConfirmDelete(true)}>
             {t("shopCatalogAdmin.common.delete")}
           </Button>

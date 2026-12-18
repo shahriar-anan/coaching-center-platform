@@ -131,7 +131,7 @@ public class ShopStaffOrders {
 				(String) extra.get("refund_note"), (String) extra.get("cancel_reason"), buyer(userId, row.buyerName(), row.phone()));
 	}
 
-	/** A staff step on one order. The money steps need the Master Admin; the step itself is checked in {@link ShopStaffOrderTx}. */
+	/** A staff step on one order. The money steps need {@code SHOP_MONEY}, held by both admins; the step itself is checked in {@link ShopStaffOrderTx}. */
 	public ShopStaffOrder act(UUID id, ShopOrderAction input) {
 		access.require(Permissions.SHOP_ORDERS);
 		if (input == null || input.kind() == null || !ShopOrderRules.ALL.contains(input.kind())) {

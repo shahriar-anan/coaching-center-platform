@@ -15,7 +15,7 @@ import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopSupport;
 
-/** The COD blocks: the list (order staff) and the create and remove (Master Admin). A block by phone matches the buyer's account phone too. */
+/** The COD blocks: the list (order staff), the create (both admins) and the remove (Master Admin only). A block by phone matches the buyer's account phone too. */
 @Service
 public class ShopCodBlocks {
 
@@ -81,7 +81,7 @@ public class ShopCodBlocks {
 
 	@Transactional
 	public void delete(UUID id) {
-		access.require(Permissions.SHOP_MONEY);
+		access.require(Permissions.SHOP_DELETE);
 		int changed = jdbc.update("update shop_cod_blocks set deleted_at = now() where id = :id and deleted_at is null",
 				new MapSqlParameterSource("id", id));
 		if (changed == 0) {

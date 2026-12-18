@@ -151,7 +151,7 @@ export function ShopCustomerDetail({ userId }: { userId: string }) {
                 </p>
               ) : null}
               <p className="text-meta text-muted">{t("shopAdmin.customer.cod.blockedNote")}</p>
-              {caps.money && block ? (
+              {caps.delete && block ? (
                 <Button variant="secondary" size="sm" onClick={() => setUnblockOpen(true)}>
                   {t("shopAdmin.customer.cod.unblock")}
                 </Button>

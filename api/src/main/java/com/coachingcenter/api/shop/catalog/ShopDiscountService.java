@@ -99,7 +99,7 @@ public class ShopDiscountService {
 	/** Soft delete. */
 	@Transactional
 	public void delete(UUID id) {
-		access.require(Permissions.SHOP_MONEY);
+		access.require(Permissions.SHOP_DELETE);
 		lock(id);
 		jdbc.update("update shop_discounts set deleted_at = now(), updated_at = now() where id = ?", id);
 		audit.record("SHOP_DISCOUNT_DELETED", ENTITY, id);

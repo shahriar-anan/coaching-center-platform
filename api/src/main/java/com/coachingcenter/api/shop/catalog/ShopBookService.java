@@ -214,7 +214,7 @@ public class ShopBookService {
 	 */
 	@Transactional
 	public void delete(UUID id) {
-		access.require(Permissions.SHOP_PUBLISH);
+		access.require(Permissions.SHOP_DELETE);
 		locked(id);
 		jdbc.update("update shop_books set deleted_at = now(), updated_by = ?, updated_at = now() where id = ?", ShopSupport.actorId(), id);
 		audit.record("SHOP_BOOK_DELETED", ENTITY, id);

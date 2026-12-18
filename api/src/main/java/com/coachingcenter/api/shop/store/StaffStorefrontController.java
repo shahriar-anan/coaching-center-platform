@@ -78,7 +78,7 @@ public class StaffStorefrontController {
 	@DeleteMapping("/api/v1/staff/shop/sections/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteSection(@PathVariable UUID id) {
-		access.require(Permissions.SHOP_PUBLISH);
+		access.require(Permissions.SHOP_DELETE);
 		staff.deleteSection(id);
 	}
 
@@ -112,7 +112,7 @@ public class StaffStorefrontController {
 	@DeleteMapping("/api/v1/staff/shop/banners/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteBanner(@PathVariable UUID id) {
-		access.require(Permissions.SHOP_PUBLISH);
+		access.require(Permissions.SHOP_DELETE);
 		staff.deleteBanner(id);
 	}
 

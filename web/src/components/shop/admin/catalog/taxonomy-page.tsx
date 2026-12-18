@@ -102,7 +102,7 @@ export function TaxonomyPage({ kind }: { kind: TaxonomyKind }) {
               {t("shopCatalogAdmin.common.edit")}
             </Button>
           ) : null}
-          {can.publish ? (
+          {can.delete ? (
             <Button size="sm" variant="danger" onClick={() => setDeleting(row)}>
               {t("shopCatalogAdmin.common.delete")}
             </Button>
@@ -124,7 +124,7 @@ export function TaxonomyPage({ kind }: { kind: TaxonomyKind }) {
         }
       />
       <p className="text-body text-muted">{copy("lead")}</p>
-      {!can.publish ? <p className="text-meta text-muted">{t("shopCatalogAdmin.common.deleteOnly")}</p> : null}
+      {!can.delete ? <p className="text-meta text-muted">{t("shopCatalogAdmin.common.deleteOnly")}</p> : null}
 
       {rows.isError ? (
         <ErrorState error={rows.error} onRetry={() => void rows.refetch()} />
