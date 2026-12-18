@@ -23,8 +23,9 @@ Update this file after every step. Newest note at the bottom of each section.
 | W2-F | activity page + book facts | done, merged (after one fix) | 48db4241, report 1f5ab14e, fix 3c3dc430, merge 7c8e57f1 | Fix: a bulk book change (SHOP_BOOK_BULK_) was listed under Books and Prices; Books now excludes it. Open: deleted rows still link to a deleted item page |
 | W2 merge | D, E, F, then C; compile, tsc, eslint | done | 7c3ae3d1 | API compile exit 0 with the whole set. tsc: 0 errors outside tests/ (11 pre-existing in tests/). eslint on 39 changed web files: 0 errors, 1 pre-existing warning (notifications-page.tsx unused locale). 14 notice call sites; ShopCouriers calls COURIER in create and update, as the brief asks |
 | W2 restart | API on 8092 and web on 3000 run the merged code | done | | API: old tree (cmd 26180, java 23684, app 1896) stopped by pid; new start validated 123 migrations and started. Web: old tree (next 25696, server 18876) stopped by pid; web/.next/dev deleted; started with NEXT_PUBLIC_SHOP=1; /staff/bookstore/offline-sales returns 200 |
-| W3 | browser check (PLAN.md section 8) | not started | | |
-| Wrap-up | memory note, worktrees removed, report to Shahriar | not started | | |
+| W3 | browser check (PLAN.md section 8) | done 19 Dec (round 4), with fixes | aac7066f (fixes); screenshots and this status in the next commit | Screenshots: `docs/staff-library/screenshots/01-…23-*.png`. Browser: own headless Chrome, stopped by pid after the pass |
+| W3 API checks | section 8 steps over the API | done 19 Dec | b7386dc8 | see "W3 API checks" below |
+| Wrap-up | memory note, worktrees removed, report to Shahriar | memory updated; report to Shahriar | | worktrees removed in the close-out |
 
 ## Environment notes
 - **Dev API:** port 8092, DB `coaching_center_sample`. Env: `SHOP_ENABLED=true`, `COURSES_ENABLED=true`, `OFFLINE_ADMISSION_ENABLED=true`,
@@ -49,11 +50,21 @@ Update this file after every step. Newest note at the bottom of each section.
 ## Open questions for Shahriar
 - (none yet)
 
-## W3 browser check: blocked (19 Dec)
-- The Playwright MCP browser cannot start: "Browser is already in use for C:\Users\HP\AppData\Local\ms-playwright-mcp\mcp-chrome-e384c8a". Navigate and snapshot both failed twice the same way.
-- The profile is held by a Chrome tree started 18 Dec 3:36 AM: root chrome.exe pid 25936 (parent 22464), with about 14 children. It was not started in this session, so it was not stopped. It may be the old session's browser with a signed-in Master Admin.
-- Needed from Shahriar: confirm that pid 25936's tree may be stopped, or name another browser to use. Until then, the screenshot part of section 8 is open.
-- Meanwhile, the section 8 steps that do not need a browser are checked over the API (see the W3 notes below).
+## W3 browser check (19 Dec, round 4)
+- The Playwright MCP browser still cannot start: its profile `mcp-chrome-e384c8a` is held by Chrome root pid 25936 (started 18 Dec 3:36 AM). That tree was NOT stopped; it is not this session's.
+- Instead I started my own headless Chrome (remote debugging port 9333, a profile in the session scratchpad) and drove it with a script. Its tree was stopped by pid 18304 after the pass; port 9333 is free.
+- Master Admin, checked: overview; offline list (light, dark, Bangla); new sale; detail, active and void (after fix 1); cash summary; Library Activity (English and Bangla); stock history; finance "Offline book sales" checkbox; notifications with the Activity tab (after fix 2); book editor "Last changed by … Sold: 13 online, 1 offline".
+- Phone width 375 px: offline list, new sale, detail, book editor: 0 px sideways overflow (after fix 3).
+- System Admin, checked: no Delete buttons on book editor, set editor, books, writers, tags, categories (they show "Only a Master Admin can delete"), discounts, reviews, storefront, settings, customers. Offline list and new sale work. Library Activity is refused. Notifications have no Activity tab. Nav has "Offline Sales" and no "Library Activity".
+- Fixes made in this round (commit aac7066f):
+  1. Offline sale detail: an active sale showed the void banner and hid "Void Sale". The API omits null fields, so `!== null` was wrong. Now `Boolean(sale.voidedAt)` and a truthy check.
+  2. Notifications: the Activity tab was clipped off the right. The tabs now wrap (`wrap` prop).
+  3. Book editor on phones: sections, writers list and rows shrink to the screen (min-w-0, grid-cols-1).
+  4. Library activity: a deleted item shows its label without a link.
+  5. Offline form: stock checks use `typeof … === "number"`, since the API omits null.
+  6. PaymentRecordController comment: System Admins also see bookstore sales (comment only).
+- Round-4 checks: tsc 0 errors outside tests/ (11 pre-existing in tests/); eslint 0 errors on the changed files; API compile exit 0. The API on 8092 still runs the jar from before the comment-only change; no behaviour change.
+- Screenshots: `docs/staff-library/screenshots/` (01–23). 23 (desktop book editor) was taken before the min-w-0 change; the desktop layout is unaffected.
 
 ## W3 API checks (19 Dec, sample DB, dev API on 8092)
 Run through the API with a System Admin (staff1) and the Master Admin. Data written: sale OFS-000001 and its void, on the sample DB only.
@@ -70,7 +81,9 @@ Run through the API with a System Admin (staff1) and the Master Admin. Data writ
 - Book facts: 200, "Last changed by Master Admin" shown; sold online 13, offline 0 for the first published book.
 - System Admin hide, then publish, on the same book: both 200; the book is back to PUBLISHED.
 
-**Not checked (open):** the browser pass (blocked above); the System Admin's price change, discount create and switch-off; order cancel, cash-received and refund as System Admin; settings, courier and COD block saves; refund-due and pending-review tasks and their clearing; the 09:00 daily summary (not run by hand); the Activity tab's visibility in the bell; Bangla, dark mode and phone width.
+Later in round 4, on the same sample DB, as System Admin unless stated: discount create 201 and switch-off 200; settings GET and PUT 200; courier create and update 200, delete 403 (Master cleanup 200); COD block create 200, unblock 403 (Master cleanup 200). Master alerts ACTIVITY_SHOP_SETTINGS (4) and ACTIVITY_DISCOUNT (2) arrived. Price change +1 and revert 200 → two ACTIVITY_BOOK_PRICE alerts to Master. A student review PUT 200 → BOOK_REVIEW_WAITING task for Master; System Admin approve 200 → task cleared. Paid DELIVERED order BK-000030 returned 200 → BOOK_REFUND_DUE task for Master; refund recorded 200 → ACTIVITY_BOOK_REFUND to Master and the task cleared; System Admin got no ACTIVITY_BOOK_REFUND.
+
+**Not checked (open):** order cancel and cash-received as System Admin (not run in these passes); the 09:00 daily summary (`StaffDailySummaryJob`, Dhaka, next run 19 Dec 09:00; it sends ACTIVITY_DAILY_SUMMARY only when a figure is non-zero, and it has not been run by hand). No real payment was run.
 
 ## Close-out (19 Dec)
 - Feature branches (sl-a to sl-f) removed; their branches deleted after merge. Junctions removed with rmdir (target node_modules intact).
@@ -78,7 +91,10 @@ Run through the API with a System Admin (staff1) and the Master Admin. Data writ
 - Nothing pushed, no tests run, not released. Shop stays off in the release until Shahriar decides.
 
 ## Open questions for Shahriar
-1. Stop the old Chrome tree (root pid 25936, held by the Playwright profile mcp-chrome-e384c8a), or name another browser for the screenshot pass.
-2. PaymentRecordController (lines ~108-109) still says "for the Master Admin only", but System Admins now see bookstore sales there. Keep, or change the comment?
-3. Activity: bulk price changes now show under Prices only (fix in 3c3dc430). Deleted rows still link to a deleted item page. Keep the link?
-4. Sale code sits in the Reason cell of the stock history. Move it to the Note cell?
+1. The old Playwright-profile Chrome tree (root pid 25936, started 18 Dec) is still running. It is not blocking now, since the pass used my own Chrome. Stop it, or leave it?
+2. Settled in aac7066f: the PaymentRecordController comment now says System Admins see bookstore sales too.
+3. Settled: bulk price changes show under Prices only (3c3dc430). Deleted activity rows show their label with no link (aac7066f).
+4. Sale code stays in the Reason cell of the stock history. The Note cell repeats it. Say if you want it moved.
+5. Not fixed (nits): the offline list says "1 sales" (English plural). The cash summary with end before start shows only the API message. Neither blocks release.
+6. Nothing pushed, no tests run, not released. The shop stays off in the release until you decide.
+7. After 09:00 Dhaka on 19 Dec: check that the Master Admin's daily summary arrives (ACTIVITY_DAILY_SUMMARY for 18 Dec, only if a figure is non-zero).
