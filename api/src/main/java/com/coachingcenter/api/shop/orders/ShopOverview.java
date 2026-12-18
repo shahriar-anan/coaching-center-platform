@@ -9,10 +9,12 @@ import java.util.UUID;
  * The staff overview (contracts {@code Overview}). A book row here carries the fields the overview shows; the full {@code StaffBookRow}
  * is the books page's type.
  */
-public record ShopOverview(Sales sales, NeedAction needAction, BigDecimal codDue, List<Book> lowStock, long outOfStock,
+public record ShopOverview(Sales sales, Sales offlineSales, NeedAction needAction, BigDecimal codDue, List<Book> lowStock, long outOfStock,
 		List<TopSeller> topSellers, List<SearchMiss> searchMisses, List<Waiting> waiting) {
 
-	/** Paid money in the last 1, 7 and 30 Dhaka days (today counts as the first day). */
+	/**
+	 * Paid money in the last 1, 7 and 30 Dhaka days (today counts as the first day). For offline sales, {@code orders} is the number of sales.
+	 */
 	public record Sales(Period today, Period days7, Period days30) {
 	}
 

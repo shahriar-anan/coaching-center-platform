@@ -44,12 +44,15 @@ const shopAdmin = {
   overview: {
     title: "Bookstore",
     intro: "Sales, the orders that need a step, and the stock to look at.",
+    offlineLink: "Offline Sales",
     sales: {
       title: "Sales",
       today: "Today",
       days7: "Last 7 days",
       days30: "Last 30 days",
       orders: "{count} orders",
+      split: "Online {online}, offline {offline}",
+      counts: "{orders} orders, {sales} offline sales",
       chartTitle: "Sales, Last 30 Days",
       chartEmpty: "No sales in the last 30 days.",
       chartDay: "{date}: {amount} from {count} orders",

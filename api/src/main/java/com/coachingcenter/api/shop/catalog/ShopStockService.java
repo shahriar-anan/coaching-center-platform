@@ -30,9 +30,12 @@ import com.coachingcenter.api.shop.catalog.ShopBookQueries.StaffBookRow;
 @Service
 public class ShopStockService {
 
-	/** One change of a count, with the count after it. {@code orderNo} is set for a move made by an order. */
-	public record StockMove(UUID id, UUID bookId, String bookTitle, int delta, int after, String reason, String orderNo, String note,
-			String byName, Instant at) {
+	/**
+	 * One change of a count, with the count after it. {@code orderNo} is set for a move made by an order; {@code offlineSaleId} and
+	 * {@code offlineSaleCode} are set for a move made by an offline sale.
+	 */
+	public record StockMove(UUID id, UUID bookId, String bookTitle, int delta, int after, String reason, String orderNo, UUID offlineSaleId,
+			String offlineSaleCode, String note, String byName, Instant at) {
 	}
 
 	/** A book with people waiting for it to be back in stock. */
@@ -92,12 +95,13 @@ public class ShopStockService {
 		pageArgs.add(PAGE_SIZE);
 		pageArgs.add((long) safePage * PAGE_SIZE);
 		List<StockMove> items = jdbc.query("""
-				select m.id, m.book_id, b.title, m.delta, m.after_qty, m.reason, o.order_code, m.note,
+				select m.id, m.book_id, b.title, m.delta, m.after_qty, m.reason, o.order_code, m.offline_sale_id, os.sale_code, m.note,
 				    coalesce((select ap.full_name from admin_profiles ap where ap.user_id = m.created_by),
 				        (select sp.full_name from student_profiles sp where sp.user_id = m.created_by)) as full_name, m.created_at
 				from shop_stock_moves m
 				join shop_books b on b.id = m.book_id
 				left join shop_orders o on o.id = m.order_id
+				left join shop_offline_sales os on os.id = m.offline_sale_id
 				""" + where + " order by m.created_at desc, m.id desc limit ? offset ?", (rs, i) -> move(rs), pageArgs.toArray());
 		return StaffPage.of(items, total == null ? 0 : total, safePage, PAGE_SIZE);
 	}
@@ -187,8 +191,9 @@ public class ShopStockService {
 	private static StockMove move(ResultSet rs) throws SQLException {
 		Timestamp at = rs.getTimestamp("created_at");
 		return new StockMove(rs.getObject("id", UUID.class), rs.getObject("book_id", UUID.class), rs.getString("title"),
-				rs.getInt("delta"), rs.getInt("after_qty"), rs.getString("reason"), rs.getString("order_code"), rs.getString("note"),
-				rs.getString("full_name"), at == null ? null : at.toInstant());
+				rs.getInt("delta"), rs.getInt("after_qty"), rs.getString("reason"), rs.getString("order_code"),
+				rs.getObject("offline_sale_id", UUID.class), rs.getString("sale_code"), rs.getString("note"), rs.getString("full_name"),
+				at == null ? null : at.toInstant());
 	}
 
 }

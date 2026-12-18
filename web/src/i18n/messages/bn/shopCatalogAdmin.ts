@@ -376,6 +376,8 @@ const shopCatalogAdmin = {
     reasonOrder: "অর্ডারে বিক্রি",
     reasonCancel: "অর্ডার বাতিল",
     reasonReturn: "ফেরত এসেছে",
+    reasonOfflineSale: "অফলাইন বিক্রি",
+    reasonOfflineVoid: "অফলাইন বিক্রি বাতিল",
     reasonStart: "গোনা শুরু",
     adjust: "স্টক বদলান",
     lowTitle: "স্টক কমছে",

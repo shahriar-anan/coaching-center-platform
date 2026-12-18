@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { useLowStock, useStockAlerts, useStockMoves } from "@/lib/api/shop/admin-catalog";
@@ -27,6 +28,8 @@ const REASON_KEY = {
   CANCEL: "reasonCancel",
   RETURN: "reasonReturn",
   START: "reasonStart",
+  OFFLINE_SALE: "reasonOfflineSale",
+  OFFLINE_VOID: "reasonOfflineVoid",
 } as const;
 
 /**
@@ -115,7 +118,20 @@ function MovesTable({ bookId, page, onPage }: { bookId: string; page: number; on
       align: "end",
       cell: (row) => <span className="tabular-nums">{formatNumber(row.after, locale)}</span>,
     },
-    { key: "reason", header: t("shopCatalogAdmin.stock.colReason"), cell: (row) => t(`shopCatalogAdmin.stock.${REASON_KEY[row.reason]}`) },
+    {
+      key: "reason",
+      header: t("shopCatalogAdmin.stock.colReason"),
+      cell: (row) => (
+        <span className="grid gap-1">
+          <span>{t(`shopCatalogAdmin.stock.${REASON_KEY[row.reason]}`)}</span>
+          {row.offlineSaleCode && row.offlineSaleId ? (
+            <Link href={`/staff/bookstore/offline-sales/${row.offlineSaleId}`} className="text-meta text-action hover:underline">
+              {row.offlineSaleCode}
+            </Link>
+          ) : null}
+        </span>
+      ),
+    },
     { key: "note", header: t("shopCatalogAdmin.stock.colNote"), cell: (row) => row.note || "—" },
     { key: "by", header: t("shopCatalogAdmin.stock.colBy"), cell: (row) => row.byName || "—" },
   ];

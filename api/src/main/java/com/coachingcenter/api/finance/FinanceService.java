@@ -64,6 +64,9 @@ public class FinanceService {
 	/** Bookstore refunds, counted as an expense, dated on the day the refund was last recorded. */
 	public static final String BOOK_REFUNDS = "BOOK_REFUNDS";
 
+	/** Offline book sales recorded by staff, counted as income on the sale date; void sales are left out. */
+	public static final String OFFLINE_BOOK_SALES = "OFFLINE_BOOK_SALES";
+
 	/** Payments and spending of the accounting groups that expense money and count in Finance (accounting plan 4.7). */
 	public static final String ACCOUNTS_EXPENSE = "ACCOUNTS_EXPENSE";
 
@@ -71,7 +74,8 @@ public class FinanceService {
 	public static final String ACCOUNTS_INCOME = "ACCOUNTS_INCOME";
 
 	public static final List<String> ALL = List.of(ONLINE_ORDERS, DIRECT_ENROLMENT, OFFLINE_FEES, OTHER_ONLINE, STAFF_PAY,
-			OFFLINE_INSTRUCTORS, ACCOUNTS_EXPENSE, ACCOUNTS_INCOME, COURSE_PAYMENTS, COURSE_REFUNDS, BOOK_SALES, BOOK_REFUNDS);
+			OFFLINE_INSTRUCTORS, ACCOUNTS_EXPENSE, ACCOUNTS_INCOME, COURSE_PAYMENTS, COURSE_REFUNDS, BOOK_SALES, OFFLINE_BOOK_SALES,
+			BOOK_REFUNDS);
 
 	static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
 
@@ -198,9 +202,10 @@ public class FinanceService {
 					""");
 
 	/**
-	 * The two bookstore sources, kept apart from {@link #PARTS}, which is full at ten entries. Sales are read by the paid date of each online
-	 * payment (Dhaka), and the cash on delivery or at pickup by the day it was received, as the order total less its paid payments. Refunds
-	 * are read by the day of the order's last REFUND event. Each select has one date predicate with two placeholders.
+	 * The bookstore sources, kept apart from {@link #PARTS}, which is full at ten entries. Sales are read by the paid date of each online
+	 * payment (Dhaka), and the cash on delivery or at pickup by the day it was received, as the order total less its paid payments. Offline
+	 * sales are read by their sale day, and void ones are left out. Refunds are read by the day of the order's last REFUND event. Each select
+	 * has one date predicate with two placeholders.
 	 */
 	private static final Map<String, String> BOOK_PARTS = Map.of(BOOK_SALES, """
 			select 'BOOK_SALES' as source, s.paid_on as paid_on, 'Book order ' || s.order_code as description,
@@ -219,6 +224,11 @@ public class FinanceService {
 			  where o.cash_received_at is not null
 			) s
 			where s.paid_on between ? and ? and s.amount > 0
+			""", OFFLINE_BOOK_SALES, """
+			select 'OFFLINE_BOOK_SALES' as source, s.sold_on as paid_on, 'Offline book sale ' || s.sale_code as description,
+			  s.total as amount, 'INCOME' as direction, s.sale_code as reference, s.id as id, cast(null as uuid) as batch_id
+			from shop_offline_sales s
+			where s.voided_at is null and s.sold_on between ? and ? and s.total > 0
 			""", BOOK_REFUNDS, """
 			select 'BOOK_REFUNDS' as source, s.paid_on as paid_on, 'Book refund ' || s.order_code as description,
 			  s.amount as amount, 'EXPENSE' as direction, s.order_code as reference, s.id as id, cast(null as uuid) as batch_id
