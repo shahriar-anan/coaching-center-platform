@@ -12,14 +12,14 @@ import { addToCart, MAX_QTY } from "@/lib/shop/cart";
 
 /**
  * "Add to cart" for a book or a set. `card` is one button for a shelf; `page` adds a copies stepper and the "Added" line; `bar` is
- * the phone's bottom bar, the same as `page` without the stepper; `icon` is the square cart button beside a phone card's price. A
+ * `row` is `page` with the stepper and both buttons on one line; `bar` is the phone's bottom bar, `page` without the stepper; `icon` is the square cart button beside a phone card's price. A
  * sold-out item shows a disabled button.
  */
 export type AddToCartProps = {
   item: { kind: "BOOK" | "SET"; id: string };
   available: boolean;
   maxQty?: number;
-  variant: "card" | "page" | "bar" | "icon";
+  variant: "card" | "page" | "row" | "bar" | "icon";
 };
 
 /** How long the "Added" line stays, in milliseconds. */
@@ -110,7 +110,7 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
   return (
     <div className={cn("grid gap-2", variant === "page" ? "" : "min-w-0")}>
       <div className="flex flex-wrap items-center gap-3">
-        {variant === "page" ? (
+        {variant === "page" || variant === "row" ? (
           <div role="group" aria-label={t("shopBuy.addToCart.copies")} className="inline-flex items-center rounded-control border border-border-control bg-card">
             <button
               type="button"
@@ -135,15 +135,15 @@ export function AddToCart({ item, available, maxQty, variant }: AddToCartProps) 
             </button>
           </div>
         ) : null}
-        <Button variant="secondary" size="lg" onClick={add} className={cn("min-w-0 flex-1", variant === "page" && "basis-full")}>
+        <Button variant="secondary" size="lg" onClick={add} className={cn("min-w-0 flex-1 whitespace-nowrap", variant === "page" && "basis-full")}>
           {t("shopCommon.addToCart")}
         </Button>
         <BuyNow full={variant === "page"} onBuy={() => addToCart({ ...key, qty: current })} />
       </div>
-      {variant === "page" && limit < MAX_QTY ? (
+      {(variant === "page" || variant === "row") && limit < MAX_QTY ? (
         <p className="text-meta text-muted">{t("shopBuy.addToCart.limit", { count: formatNumber(limit, locale) })}</p>
       ) : null}
-      <p aria-live="polite" className="min-h-5 text-meta text-ok-text">
+      <p aria-live="polite" className={cn("text-meta text-ok-text", variant === "row" ? "min-h-0 empty:hidden" : "min-h-5")}>
         {added ? (
           <>
             <Check aria-hidden="true" className="me-1 inline size-4" />

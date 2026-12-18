@@ -169,11 +169,11 @@ public class StorefrontService {
 	}
 
 	private static Filters categoryFilter(UUID category) {
-		return new Filters(null, category, null, null, null, null, null, null, false, false, false, false);
+		return new Filters(null, List.of(category), null, null, null, null, null, null, false, false, false, false);
 	}
 
 	private static Filters tagFilter(UUID tag) {
-		return new Filters(null, null, tag, null, null, null, null, null, false, false, false, false);
+		return new Filters(null, null, List.of(tag), null, null, null, null, null, false, false, false, false);
 	}
 
 }

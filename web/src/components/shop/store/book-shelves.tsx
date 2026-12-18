@@ -20,20 +20,20 @@ export function BookShelves({ bookId, related, categoryId, writerIds }: { bookId
       key: "writer",
       title: t("shopStore.book.shelves.byWriter"),
       books: related?.byWriter ?? [],
-      seeAll: writerIds[0] ? `/books/browse?${bookParams({ writer: writerIds[0] }).toString()}` : null,
+      seeAll: writerIds[0] ? `/books/browse?${bookParams({ writer: [writerIds[0]] }).toString()}` : null,
     },
     {
       key: "category",
       title: t("shopStore.book.shelves.inCategory"),
       books: related?.inCategory ?? [],
-      seeAll: categoryId ? `/books/browse?${bookParams({ category: categoryId }).toString()}` : null,
+      seeAll: categoryId ? `/books/browse?${bookParams({ category: [categoryId] }).toString()}` : null,
     },
   ];
 
   return (
-    <div className="grid gap-10">
-      {rows.map((row) => (
-        <ShelfRow key={row.key} title={row.title} seeAllHref={row.seeAll}>
+    <div className="grid gap-6">
+      {rows.filter((row) => row.books.length > 0).map((row, position) => (
+        <ShelfRow key={row.key} title={row.title} seeAllHref={row.seeAll} tone={position % 2 === 1 ? "tint" : "plain"}>
           {row.books.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}

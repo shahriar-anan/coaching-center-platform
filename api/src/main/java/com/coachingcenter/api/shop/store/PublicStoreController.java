@@ -59,19 +59,28 @@ public class PublicStoreController {
 	}
 
 	@GetMapping("/api/v1/public/shop/books")
-	public BookPage books(@RequestParam(required = false) String q, @RequestParam(required = false) UUID category,
-			@RequestParam(required = false) UUID tag, @RequestParam(required = false) UUID writer,
-			@RequestParam(required = false) String publisher, @RequestParam(required = false) String lang,
+	public BookPage books(@RequestParam(required = false) String q, @RequestParam(required = false) List<UUID> category,
+			@RequestParam(required = false) List<UUID> tag, @RequestParam(required = false) List<UUID> writer,
+			@RequestParam(required = false) List<String> publisher, @RequestParam(required = false) String lang,
 			@RequestParam(required = false) BigDecimal min, @RequestParam(required = false) BigDecimal max,
 			@RequestParam(required = false) Boolean inStock, @RequestParam(required = false) Boolean sale,
 			@RequestParam(required = false) Boolean own, @RequestParam(required = false) String sort,
 			@RequestParam(defaultValue = "0") int page) {
 		String text = BookBrowse.clean(q);
 		String language = lang == null ? null : lang.trim().toUpperCase(Locale.ROOT);
-		Filters filters = new Filters(text, category, tag, writer, BookBrowse.clean(publisher),
+		// A filter may be repeated (any of the values); at most 20 of each are used.
+		List<String> publishers = publisher == null ? List.of()
+				: publisher.stream().map(BookBrowse::clean).filter(java.util.Objects::nonNull).distinct().limit(MAX_VALUES).toList();
+		Filters filters = new Filters(text, first(category), first(tag), first(writer), publishers,
 				BookBrowse.isLanguage(language) ? language : null, min, max, Boolean.TRUE.equals(inStock),
 				Boolean.TRUE.equals(sale), Boolean.TRUE.equals(own), false);
 		return browse.browse(filters, BookBrowse.sortOf(sort, text != null), page, context());
+	}
+
+	private static final int MAX_VALUES = 20;
+
+	private static List<UUID> first(List<UUID> values) {
+		return values == null ? List.of() : values.stream().filter(java.util.Objects::nonNull).distinct().limit(MAX_VALUES).toList();
 	}
 
 	@GetMapping("/api/v1/public/shop/suggest")

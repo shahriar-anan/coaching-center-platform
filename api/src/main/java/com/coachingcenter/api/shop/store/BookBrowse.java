@@ -107,8 +107,16 @@ public class BookBrowse {
 	 * The filters of the list. Strings are trimmed and checked by the controller; {@code sold} is internal (the BEST storefront section
 	 * wants only books with sales in the window).
 	 */
-	public record Filters(String q, UUID category, UUID tag, UUID writer, String publisher, String lang, BigDecimal min,
-			BigDecimal max, boolean inStock, boolean sale, boolean own, boolean sold) {
+	public record Filters(String q, List<UUID> category, List<UUID> tag, List<UUID> writer, List<String> publisher, String lang,
+			BigDecimal min, BigDecimal max, boolean inStock, boolean sale, boolean own, boolean sold) {
+
+		/** Several values in one filter widen the list (any of them); an empty list is no filter. */
+		public Filters {
+			category = category == null ? List.of() : List.copyOf(category);
+			tag = tag == null ? List.of() : List.copyOf(tag);
+			writer = writer == null ? List.of() : List.copyOf(writer);
+			publisher = publisher == null ? List.of() : List.copyOf(publisher);
+		}
 
 		public static Filters none() {
 			return new Filters(null, null, null, null, null, null, null, null, false, false, false, false);
@@ -304,17 +312,17 @@ public class BookBrowse {
 		if (f.q() != null) {
 			sql.append(" and (b.search_text ilike :like or ").append(SIMILAR).append(')');
 		}
-		if (f.category() != null && !"category".equals(skip)) {
-			sql.append(" and b.category_id = :category");
+		if (!f.category().isEmpty() && !"category".equals(skip)) {
+			sql.append(" and b.category_id in (:category)");
 		}
-		if (f.tag() != null && !"tag".equals(skip)) {
-			sql.append(" and exists (select 1 from shop_book_tags ft where ft.book_id = b.id and ft.tag_id = :tag)");
+		if (!f.tag().isEmpty() && !"tag".equals(skip)) {
+			sql.append(" and exists (select 1 from shop_book_tags ft where ft.book_id = b.id and ft.tag_id in (:tag))");
 		}
-		if (f.writer() != null && !"writer".equals(skip)) {
-			sql.append(" and exists (select 1 from shop_book_writers fw where fw.book_id = b.id and fw.writer_id = :writer)");
+		if (!f.writer().isEmpty() && !"writer".equals(skip)) {
+			sql.append(" and exists (select 1 from shop_book_writers fw where fw.book_id = b.id and fw.writer_id in (:writer))");
 		}
-		if (f.publisher() != null && !"publisher".equals(skip)) {
-			sql.append(" and b.publisher = :publisher");
+		if (!f.publisher().isEmpty() && !"publisher".equals(skip)) {
+			sql.append(" and b.publisher in (:publisher)");
 		}
 		if (f.lang() != null && !"lang".equals(skip)) {
 			sql.append(" and b.language = :lang");

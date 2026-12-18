@@ -7,6 +7,8 @@ const shopCommon = {
   seeAll: "See All",
   addToCart: "Add to Cart",
   notifyMe: "Notify Me",
+  shelfPrevious: "Previous books",
+  shelfNext: "More books",
   buyNow: "Buy now",
   details: "Details",
   availability: {

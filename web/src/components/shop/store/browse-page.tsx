@@ -21,6 +21,7 @@ import {
   bookParams,
   filterCount,
   parseBookFilters,
+  toggled,
   useBooks,
   useShopCategories,
   type BookFilters,
@@ -39,12 +40,31 @@ const showButton = (active: boolean) =>
     active ? "bg-accent/15 font-bold text-text" : "text-text hover:bg-bg",
   );
 
+/** The filter column on a laptop: a card that stays in view while the list scrolls, scrolling on its own when it is taller. */
+const PANEL =
+  "hidden lg:sticky lg:top-24 lg:grid lg:max-h-[calc(100dvh-7rem)] lg:content-start lg:gap-3 lg:grid-cols-[minmax(0,1fr)] lg:overflow-y-auto lg:overflow-x-hidden lg:rounded-card lg:border lg:border-border lg:bg-card lg:p-4 lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden";
+
+/** The head of the filter column: its name and "Clear all" while anything is chosen. */
+function PanelHead({ inUse, onClear }: { inUse: number; onClear: () => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
+      <p className="text-card-title font-extrabold text-text">{t("shopStore.browse.filters")}</p>
+      {inUse > 0 ? (
+        <button type="button" onClick={onClear} className="min-h-9 text-meta font-semibold text-text-accent underline-offset-4 hover:underline">
+          {t("shopStore.browse.clearAll")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /** The first filter: books for sale, or the free PDFs. Changing it starts the list afresh. */
 function ShowChoice({ free, onChange }: { free: boolean; onChange: (free: boolean) => void }) {
   const { t } = useLocale();
   return (
-    <div role="group" aria-label={t("shopStore.browse.show")} className="grid gap-2">
-      <p className="text-meta font-bold uppercase tracking-wide text-muted">{t("shopStore.browse.show")}</p>
+    <div role="group" aria-label={t("shopStore.browse.show")} className="grid gap-1 border-b border-border pb-3">
+      <p className="text-label font-bold text-text">{t("shopStore.browse.show")}</p>
       <div className="grid gap-0.5">
         <button type="button" aria-pressed={!free} onClick={() => onChange(false)} className={showButton(!free)}>
           {t("shopStore.browse.forSale")}
@@ -70,20 +90,20 @@ function ActiveFilters({ filters, facets, onChange }: { filters: BookFilters; fa
   const without = (patch: Partial<BookFilters>) => ({ ...filters, ...patch });
 
   if (filters.q) chips.push({ key: "q", label: `“${filters.q}”`, remove: without({ q: undefined }) });
-  if (filters.category) {
-    const found = facets?.categories.find((item) => item.id === filters.category);
-    chips.push({ key: "category", label: found ? name(found) : t("shopStore.browse.category"), remove: without({ category: undefined }) });
+  for (const id of filters.category ?? []) {
+    const found = facets?.categories.find((item) => item.id === id);
+    chips.push({ key: `category-${id}`, label: found ? name(found) : t("shopStore.browse.category"), remove: without({ category: toggled(filters.category, id) }) });
   }
-  if (filters.tag) {
-    const found = facets?.tags.find((item) => item.id === filters.tag);
-    chips.push({ key: "tag", label: found ? name(found) : t("shopStore.browse.tag"), remove: without({ tag: undefined }) });
+  for (const id of filters.tag ?? []) {
+    const found = facets?.tags.find((item) => item.id === id);
+    chips.push({ key: `tag-${id}`, label: found ? name(found) : t("shopStore.browse.tag"), remove: without({ tag: toggled(filters.tag, id) }) });
   }
-  if (filters.writer) {
-    const found = facets?.writers.find((item) => item.id === filters.writer);
-    chips.push({ key: "writer", label: found ? writerName(found, locale) : t("shopStore.browse.writer"), remove: without({ writer: undefined }) });
+  for (const id of filters.writer ?? []) {
+    const found = facets?.writers.find((item) => item.id === id);
+    chips.push({ key: `writer-${id}`, label: found ? writerName(found, locale) : t("shopStore.browse.writer"), remove: without({ writer: toggled(filters.writer, id) }) });
   }
-  if (filters.publisher) {
-    chips.push({ key: "publisher", label: filters.publisher, remove: without({ publisher: undefined }) });
+  for (const value of filters.publisher ?? []) {
+    chips.push({ key: `publisher-${value}`, label: value, remove: without({ publisher: toggled(filters.publisher, value) }) });
   }
   if (filters.min !== undefined || filters.max !== undefined) {
     const from = formatMoney(filters.min ?? 0, locale) ?? "";
@@ -148,7 +168,7 @@ function NoResults({ didYouMean, onSearch }: { didYouMean?: string | null; onSea
             {categories.data.map((category) => (
               <li key={category.id}>
                 <Link
-                  href={`${BROWSE}?${bookParams({ category: category.id }).toString()}`}
+                  href={`${BROWSE}?${bookParams({ category: [category.id] }).toString()}`}
                   className="inline-flex min-h-11 items-center rounded-full border border-border-control bg-card px-4 text-meta font-semibold text-text fx-transition hover:border-accent"
                 >
                   {titleOf(category, locale)}
@@ -207,7 +227,8 @@ export function BrowsePage() {
           <p className="text-body text-muted">{t("shopStore.browse.freeLead")}</p>
         </header>
         <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <aside aria-label={t("shopStore.browse.filters")} className="hidden lg:block">
+          <aside aria-label={t("shopStore.browse.filters")} className={PANEL}>
+            <PanelHead inUse={0} onClear={() => undefined} />
             <ShowChoice free onChange={choose} />
           </aside>
           <div className="grid min-w-0 content-start gap-4">
@@ -249,7 +270,8 @@ export function BrowsePage() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside aria-label={t("shopStore.browse.filters")} className="hidden lg:grid lg:content-start lg:gap-6">
+        <aside aria-label={t("shopStore.browse.filters")} className={PANEL}>
+          <PanelHead inUse={inUse} onClear={() => update({ sort: filters.sort })} />
           <ShowChoice free={false} onChange={choose} />
           <FilterPanel filters={filters} facets={facets} onChange={update} />
         </aside>

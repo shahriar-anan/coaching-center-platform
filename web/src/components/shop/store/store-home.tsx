@@ -15,6 +15,7 @@ import type { BannerView, BookCard as BookCardData, TagCount } from "@/lib/api/s
 import { CategoryTiles } from "./category-tiles";
 import { DeliveryLine } from "./delivery-strip";
 import { HeroCarousel, HeroCovers } from "./hero-carousel";
+import { HomeFilter } from "./home-filter";
 import { SearchBox } from "./search-box";
 
 /**
@@ -41,11 +42,14 @@ function StoreHero({ banners, tags, covers }: { banners: BannerView[]; tags: Tag
           </h1>
           <p className="max-w-prose text-body text-on-band/85">{t("shopStore.home.lead")}</p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-          <SearchBox className="min-w-0 flex-1 text-text" />
-          <Button variant="secondary" size="lg" href="/books/browse" className="shrink-0">
-            {t("shopStore.home.browseAll")}
-          </Button>
+        <div className="grid gap-2">
+          <SearchBox className="min-w-0 text-text" />
+          <div className="flex gap-2">
+            <Button variant="secondary" size="lg" href="/books/browse" className="flex-1 shrink-0 sm:flex-none">
+              {t("shopStore.home.browseAll")}
+            </Button>
+            <HomeFilter />
+          </div>
         </div>
         <ul aria-label={t("shopStore.home.useful")} className="flex flex-wrap items-center gap-2">
           <li>
@@ -55,7 +59,7 @@ function StoreHero({ banners, tags, covers }: { banners: BannerView[]; tags: Tag
           </li>
           {tags.map((tag) => (
             <li key={tag.id}>
-              <Link href={`/books/browse?${bookParams({ tag: tag.id }).toString()}`} className={chip}>
+              <Link href={`/books/browse?${bookParams({ tag: [tag.id] }).toString()}`} className={chip}>
                 {titleOf(tag, locale)}
               </Link>
             </li>
@@ -93,19 +97,20 @@ export function StoreHome() {
   const covers = data.sections.find((section) => (section.books ?? []).length > 0)?.books ?? [];
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <div className="grid gap-3">
         <StoreHero banners={data.banners} tags={data.tags} covers={covers} />
         <DeliveryLine info={data.info} />
+        <CategoryTiles categories={data.categories} />
       </div>
-      <CategoryTiles categories={data.categories} />
 
-      {data.sections.map((section) => {
+      {data.sections.map((section, position) => {
+        const tone = position % 2 === 1 ? "tint" : "plain";
         const title = titleOf(section, locale);
         const seeAll = section.seeAll ? `/books/browse?${section.seeAll}` : null;
         if (section.sets && section.sets.length > 0) {
           return (
-            <ShelfRow key={section.id} title={title} seeAllHref={seeAll}>
+            <ShelfRow key={section.id} title={title} seeAllHref={seeAll} tone={tone}>
               {section.sets.map((set) => (
                 <SetCard key={set.id} set={set} />
               ))}
@@ -113,7 +118,7 @@ export function StoreHome() {
           );
         }
         return (
-          <ShelfRow key={section.id} title={title} seeAllHref={seeAll}>
+          <ShelfRow key={section.id} title={title} seeAllHref={seeAll} tone={tone}>
             {(section.books ?? []).map((book) => (
               <BookCard key={book.id} book={book} />
             ))}

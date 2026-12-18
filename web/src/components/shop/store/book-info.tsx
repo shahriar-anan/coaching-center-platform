@@ -2,22 +2,18 @@
 
 import Link from "next/link";
 import { WishlistHeart } from "@/components/shop/buy/wishlist-heart";
-import { AvailabilityLine } from "@/components/shop/kit/availability-line";
 import { BookBadges } from "@/components/shop/kit/book-badges";
-import { PriceTag } from "@/components/shop/kit/price-tag";
 import { RatingStars } from "@/components/shop/kit/rating-stars";
 import { SetCard } from "@/components/shop/kit/set-card";
 import { writerName } from "@/components/shop/kit/shop-text";
-import { RichTextView } from "@/components/ui/rich-text-view";
 import { useLocale } from "@/i18n/locale-context";
 import type { BookDetail } from "@/lib/api/shop/types";
 import { formatNumber } from "@/lib/format";
 import { ShareButton } from "./book-buy-card";
 
 /**
- * The middle column of the book page (PLAN 3.3): badges, the title and subtitle, the writers (each a link), the publisher, the edition
- * line and "Updated up to", the rating, a short description, the sets the book is in, and the wishlist and share row. On a phone the
- * price and the stock sit here too, because the buy card is replaced by the bottom bar.
+ * The head of the book page (PLAN 3.3, L6): badges, the title and subtitle, the writers (each a link), the publisher, the edition line
+ * and "Updated up to", the rating with the save and share buttons, and the sets the book is in. The description is in the About tab.
  */
 export function BookInfo({ book }: { book: BookDetail }) {
   const { t, locale } = useLocale();
@@ -31,7 +27,7 @@ export function BookInfo({ book }: { book: BookDetail }) {
     <div className="grid min-w-0 content-start gap-5">
       <div className="grid gap-3">
         <BookBadges badges={book.badges} limit={5} />
-        <h1 className="text-title font-extrabold leading-tight text-text">{book.title}</h1>
+        <h1 className="font-display text-[26px] font-extrabold leading-tight text-text md:text-[32px]">{book.title}</h1>
         {book.subtitle ? <p className="text-body text-muted">{book.subtitle}</p> : null}
         {book.writers.length > 0 ? (
           <p className="flex flex-wrap gap-x-1 text-body font-semibold">
@@ -53,19 +49,14 @@ export function BookInfo({ book }: { book: BookDetail }) {
             <strong className="text-text">{book.updatedUpto}</strong>
           </p>
         ) : null}
-        <RatingStars rating={book.rating} />
-      </div>
-
-      <div className="grid gap-3 lg:hidden">
-        <PriceTag price={book.price} size="detail" />
-        <AvailabilityLine availability={book.availability} stockLeft={book.stockLeft} />
-      </div>
-
-      {book.description ? (
-        <div className="line-clamp-6 text-body text-text">
-          <RichTextView value={book.description} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <RatingStars rating={book.rating} />
+          <span className="flex items-center gap-1">
+            <WishlistHeart bookId={book.id} />
+            <ShareButton title={book.title} />
+          </span>
         </div>
-      ) : null}
+      </div>
 
       {book.sets.length > 0 ? (
         <section aria-label={t("shopStore.book.partOfSet")} className="grid gap-3">
@@ -79,11 +70,6 @@ export function BookInfo({ book }: { book: BookDetail }) {
           </ul>
         </section>
       ) : null}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <WishlistHeart bookId={book.id} />
-        <ShareButton title={book.title} />
-      </div>
     </div>
   );
 }

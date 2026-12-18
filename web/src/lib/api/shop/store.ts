@@ -24,13 +24,16 @@ export const BOOK_SORTS = ["RELEVANCE", "NEWEST", "BEST", "PRICE_ASC", "PRICE_DE
 export type BookSort = (typeof BOOK_SORTS)[number];
 const LANGS: Lang[] = ["BN", "EN", "BOTH"];
 
-/** The browse filters. Empty or unset means "not filtered". `sort` unset means the server's default. */
+/**
+ * The browse filters. Empty or unset means "not filtered". `sort` unset means the server's default. Subjects, tags, writers and
+ * publishers are lists: several values in one widen the list (PLAN L3); they repeat in the address (`category=a&category=b`).
+ */
 export type BookFilters = {
   q?: string;
-  category?: string;
-  tag?: string;
-  writer?: string;
-  publisher?: string;
+  category?: string[];
+  tag?: string[];
+  writer?: string[];
+  publisher?: string[];
   lang?: Lang;
   min?: number;
   max?: number;
@@ -51,16 +54,29 @@ function amount(value: string | null): number | undefined {
   return Number.isFinite(number) && number >= 0 ? number : undefined;
 }
 
+/** The non-empty, distinct values of a repeated parameter, or undefined when there are none. */
+function list(values: string[]): string[] | undefined {
+  const clean = [...new Set(values.map((value) => value.trim()).filter(Boolean))];
+  return clean.length > 0 ? clean : undefined;
+}
+
+/** A list with one value added or taken away, as a tick box does. */
+export function toggled(values: string[] | undefined, value: string): string[] | undefined {
+  const current = values ?? [];
+  const next = current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
+  return next.length > 0 ? next : undefined;
+}
+
 /** Reads the browse filters from an address. Unknown or bad values are dropped, not errors. */
 export function parseBookFilters(params: URLSearchParams): BookFilters {
   const lang = params.get("lang");
   const sort = params.get("sort")?.trim().toUpperCase();
   return {
     q: text(params.get("q")),
-    category: text(params.get("category")),
-    tag: text(params.get("tag")),
-    writer: text(params.get("writer")),
-    publisher: text(params.get("publisher")),
+    category: list(params.getAll("category")),
+    tag: list(params.getAll("tag")),
+    writer: list(params.getAll("writer")),
+    publisher: list(params.getAll("publisher")),
     lang: LANGS.find((value) => value === lang),
     min: amount(params.get("min")),
     max: amount(params.get("max")),
@@ -78,10 +94,9 @@ export function bookParams(filters: BookFilters): URLSearchParams {
     if (value !== undefined && value !== "") params.set(key, String(value));
   };
   set("q", filters.q?.trim());
-  set("category", filters.category);
-  set("tag", filters.tag);
-  set("writer", filters.writer);
-  set("publisher", filters.publisher);
+  for (const key of ["category", "tag", "writer", "publisher"] as const) {
+    for (const value of filters[key] ?? []) params.append(key, value);
+  }
   set("lang", filters.lang);
   set("min", filters.min);
   set("max", filters.max);
@@ -92,14 +107,11 @@ export function bookParams(filters: BookFilters): URLSearchParams {
   return params;
 }
 
-/** How many filters are in use (the search text counts as one). */
+/** How many filters are in use (the search text counts as one, and each ticked value as one). */
 export function filterCount(filters: BookFilters): number {
-  return [
+  const ticked = (filters.category?.length ?? 0) + (filters.tag?.length ?? 0) + (filters.writer?.length ?? 0) + (filters.publisher?.length ?? 0);
+  return ticked + [
     filters.q,
-    filters.category,
-    filters.tag,
-    filters.writer,
-    filters.publisher,
     filters.lang,
     filters.min,
     filters.max,

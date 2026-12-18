@@ -32,7 +32,7 @@ function optionsOf(data: Suggestions | undefined, locale: "en" | "bn"): Option[]
     })),
     ...data.categories.map((category): Option => ({
       key: `category-${category.id}`,
-      href: `/books/browse?${bookParams({ category: category.id }).toString()}`,
+      href: `/books/browse?${bookParams({ category: [category.id] }).toString()}`,
       label: titleOf(category, locale),
       kind: "other",
     })),

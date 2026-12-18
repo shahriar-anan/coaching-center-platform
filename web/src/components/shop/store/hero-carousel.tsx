@@ -83,7 +83,7 @@ export function HeroCarousel({ banners }: { banners: BannerView[] }) {
   const active = index % count;
   const banner = banners[active];
   const step = (delta: number) => setIndex((current) => (current + delta + count) % count);
-  const control = "size-9 text-on-band hover:bg-on-band/10 active:bg-on-band/20";
+  const control = "size-9 !text-on-band hover:bg-on-band/10 active:bg-on-band/20";
 
   return (
     <section

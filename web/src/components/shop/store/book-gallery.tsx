@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useLocale } from "@/i18n/locale-context";
 import { apiBlob } from "@/lib/api/client";
+import { shopSrc } from "@/lib/api/shop/client";
 import type { BookDetail } from "@/lib/api/shop/types";
 import { PdfViewer } from "@/components/pdf/pdf-viewer";
 
@@ -28,7 +29,13 @@ export function BookGallery({ book }: { book: BookDetail }) {
 
   return (
     <div className="grid content-start gap-4">
-      <BookCover src={current.url} title={book.title} writers={writers} className="mx-auto w-full max-w-64 lg:mx-0" />
+      <div className="relative overflow-hidden rounded-card border border-border bg-[color-mix(in_oklab,var(--accent)_14%,var(--card))] p-5">
+        {current.url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a decorative, blurred copy of the cover behind it.
+          <img src={shopSrc(current.url)} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-125 object-cover opacity-50 blur-2xl" />
+        ) : null}
+        <BookCover src={current.url} title={book.title} writers={writers} className="relative mx-auto w-full max-w-52 shadow-elev-3" />
+      </div>
       {pictures.length > 1 ? (
         <ul aria-label={t("shopStore.book.pictures")} className="flex flex-wrap gap-2">
           {pictures.map((picture, position) => (

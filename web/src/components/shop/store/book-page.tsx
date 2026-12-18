@@ -18,17 +18,20 @@ import { cardOf, rememberRecent } from "./recent-books";
 
 function BookSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,18rem)]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
       <Skeleton variant="card" height="h-96" />
-      <Skeleton variant="rows" count={4} />
-      <Skeleton variant="card" height="h-72" />
+      <div className="grid content-start gap-4">
+        <Skeleton variant="rows" count={4} />
+        <Skeleton variant="card" height="h-32" />
+      </div>
     </div>
   );
 }
 
 /**
- * A book's page (PLAN 3.3). Three columns on a desktop: the pictures and "Look inside", the facts, and the buy card. On a phone the
- * price and stock sit under the title and a fixed bar holds the buy button. Below: the tabs, then the shelves. A book that is gone or
+ * A book's page (PLAN 3.3, L6). Two columns on a laptop: the pictures and "Look Inside", which stay in view; and the title block, the
+ * buy panel and the tabs, one after the other, so nothing waits below a tall column. The parts rise in on load. On a phone the
+ * columns stack and a fixed bar holds the buy button. Below: the shelves. A book that is gone or
  * not on sale shows a not-found panel, not an error.
  */
 export function BookPage({ id }: { id: string }) {
@@ -62,13 +65,23 @@ export function BookPage({ id }: { id: string }) {
   if (!data) return null;
 
   return (
-    <article className="grid gap-12 pb-28 lg:pb-0">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,18rem)] lg:items-start lg:gap-10">
-        <BookGallery book={data} />
-        <BookInfo book={data} />
-        <BuyCard book={data} />
+    <article className="grid gap-10 pb-28 lg:pb-0">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:items-start md:gap-8 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:gap-10">
+        <div className="mx-auto w-full max-w-60 fx:animate-rise-in md:sticky md:top-24 md:max-w-none">
+          <BookGallery book={data} />
+        </div>
+        <div className="grid min-w-0 content-start gap-6">
+          <div className="fx:animate-rise-in [animation-delay:60ms]">
+            <BookInfo book={data} />
+          </div>
+          <div className="fx:animate-rise-in [animation-delay:120ms]">
+            <BuyCard book={data} />
+          </div>
+          <div className="fx:animate-rise-in [animation-delay:180ms]">
+            <BookTabs book={data} />
+          </div>
+        </div>
       </div>
-      <BookTabs book={data} />
       <BookShelves
         bookId={data.id}
         related={related.data}

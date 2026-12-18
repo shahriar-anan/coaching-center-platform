@@ -770,3 +770,32 @@ Shahriar chose mockup `mockups/library-home-card.html` option 3 (hero with pictu
   line; low stock and out of stock still show. Prices on cards drop ".00". A save heart sits on the cover. Laptop: full-width
   "Add to Cart" with a cart icon. Phone: the price with a square cart button beside it. Out of stock: dimmed cover and a
   "Notify Me" link to the book's page (where the alert is set).
+
+## L. Library polish round (19 Dec 2026)
+
+Shahriar's notes on the dev preview, with what common book stores do (Rokomari, Amazon, Daraz, Google Play Books, Boi Bazar):
+shelves sit in their own panel with the title, "See all" and arrow buttons, and never show a scrollbar; filters are a left
+column of fold-out groups with tick boxes (several values in one group widen the list), a price range, and stock and offer switches,
+with the chosen ones as chips above the results; categories are a one-line strip or an "All categories" menu, not a block of tiles
+above the books; product pages keep the picture, the facts and the buy box together near the top, with the tabs right under them.
+
+- **L1 Scrollbars.** Every sideways row (shelves, the delivery line, the category strip) hides its scrollbar. Shelves get round
+  previous and next buttons beside "See All" on a laptop; a phone swipes. A soft fade marks the edge when more is hidden.
+- **L2 Shelf panels.** Each shelf is a panel: a rounded card surface with a thin border, the heading and its controls inside, and
+  the cards on it. Every other shelf has a faint blue tint, so the page reads in bands. Cards inside lose their own shadow.
+- **L3 Filters.** The browse column becomes a real filter: fold-out groups (Category, Useful For, Writer, Publisher, Price, Language,
+  Availability and Offers) with tick boxes and counts, a search inside long groups, the count of ticked items on each group, and "Clear"
+  per group. Several ticks in one group widen the list (any of them); different groups narrow it. The column stays in view while the
+  list scrolls. On a phone it is a bottom sheet that ends with "Show N books". API: `category`, `tag`, `writer` and `publisher` may be
+  repeated (one value still works as before); no database change. The home gets a "Filters" button beside "Browse All Books" that
+  opens the same panel and shows the results on the browse page.
+- **L4 Categories.** The block of subject tiles goes. Under the delivery line, one line: an "All Categories" button, then the categories as
+  chips with counts, as many as fit (the rest swipe on a phone). "All Categories" opens a list of every category with a search. The first
+  shelf now starts right under it.
+- **L5 Cards.** Shorter and wider, matching the site's course cards: the picture area is a wide 4:3 frame with the cover standing in
+  it over a blurred copy of itself, and the body is the title, writer and rating, then a footer line with the price and a cart button
+  (a bell for sold-out books). Shelves use wider cards (15 rem; 11 rem on a phone); the browse grid stays 3 across on a laptop.
+- **L6 Book page.** Two columns: the cover (and its pictures and "Look Inside") on the left, staying in view; on the right the title
+  block, then one buy panel (price, stock, copies, Add to Cart and Buy Now in one row), the slim delivery line, the sets, and the tabs
+  straight after. The description shows once (in About). The parts rise in gently on load (not under reduced motion).
+- **L7 Wording.** "Subject" is "Category" everywhere on the public library (Bangla "ক্যাটাগরি", as the admin pages already say).

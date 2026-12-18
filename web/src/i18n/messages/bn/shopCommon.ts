@@ -7,6 +7,8 @@ const shopCommon = {
   seeAll: "সব দেখুন",
   addToCart: "কার্টে যোগ করুন",
   notifyMe: "স্টকে এলে জানান",
+  shelfPrevious: "আগের বই",
+  shelfNext: "আরও বই",
   buyNow: "এখনই কিনুন",
   details: "বিস্তারিত",
   availability: {

@@ -7,7 +7,7 @@ import { AvailabilityLine } from "@/components/shop/kit/availability-line";
 import { PriceTag } from "@/components/shop/kit/price-tag";
 import { useLocale } from "@/i18n/locale-context";
 import type { BookDetail } from "@/lib/api/shop/types";
-import { DeliveryStrip } from "./delivery-strip";
+import { DeliveryLine } from "./delivery-strip";
 
 /** Whether the book can be put in a cart at all. Out of stock books offer "Notify me" instead. */
 export function isBuyable(book: Pick<BookDetail, "availability">): boolean {
@@ -15,22 +15,28 @@ export function isBuyable(book: Pick<BookDetail, "availability">): boolean {
 }
 
 /**
- * The buy card (PLAN 3.3): the price with its sale end, the stock line, the delivery fees and days, and Add to cart with Buy now.
- * It has the gold top edge of the course buy card and stays in view while the book's details scroll by on a desktop. On a phone the
- * bottom bar takes its place, so the card is hidden there.
+ * The buy panel (PLAN L6), right under the book's title: the price with its sale end and the stock on one side, the copies, Add to
+ * Cart and Buy Now in one row on the other, and the slim delivery line under them. On a phone the price stays here and the buttons
+ * move to the fixed bottom bar.
  */
 export function BuyCard({ book }: { book: BookDetail }) {
   return (
-    <aside className="hidden content-start gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2 lg:sticky lg:top-24 lg:grid">
-      <PriceTag price={book.price} size="detail" />
-      <AvailabilityLine availability={book.availability} stockLeft={book.stockLeft} />
-      <DeliveryStrip info={book.delivery} compact />
-      {isBuyable(book) ? (
-        <AddToCart item={{ kind: "BOOK", id: book.id }} available variant="page" maxQty={book.stockLeft ?? undefined} />
-      ) : (
-        <NotifyMe bookId={book.id} />
-      )}
-    </aside>
+    <section className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-4 sm:p-5 fx:shadow-elev-1">
+      <div className="grid gap-4">
+        <div className="grid gap-1.5">
+          <PriceTag price={book.price} size="detail" />
+          <AvailabilityLine availability={book.availability} stockLeft={book.stockLeft} />
+        </div>
+        <div className="hidden lg:block">
+          {isBuyable(book) ? (
+            <AddToCart item={{ kind: "BOOK", id: book.id }} available variant="row" maxQty={book.stockLeft ?? undefined} />
+          ) : (
+            <NotifyMe bookId={book.id} />
+          )}
+        </div>
+      </div>
+      <DeliveryLine info={book.delivery} />
+    </section>
   );
 }
 
