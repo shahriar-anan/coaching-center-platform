@@ -44,12 +44,15 @@ const shopAdmin = {
   overview: {
     title: "বইয়ের দোকান",
     intro: "বিক্রি, যে অর্ডারগুলোতে এখন একটি ধাপ বাকি, আর যে স্টকের দিকে নজর দিতে হবে।",
+    offlineLink: "অফলাইন বিক্রি",
     sales: {
       title: "বিক্রি",
       today: "আজ",
       days7: "গত ৭ দিন",
       days30: "গত ৩০ দিন",
       orders: "{count}টি অর্ডার",
+      split: "অনলাইনে {online}, অফলাইনে {offline}",
+      counts: "{orders}টি অর্ডার, {sales}টি অফলাইন বিক্রি",
       chartTitle: "বিক্রি, গত ৩০ দিন",
       chartEmpty: "গত ৩০ দিনে কোনো বিক্রি হয়নি।",
       chartDay: "{date}: {count}টি অর্ডারে {amount}",

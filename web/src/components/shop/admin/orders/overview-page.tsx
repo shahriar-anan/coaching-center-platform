@@ -17,22 +17,38 @@ const STOCK_HREF = "/staff/bookstore/stock";
 const STOREFRONT_SEARCHES_HREF = "/staff/bookstore/storefront#searches";
 const orderHref = (status: string) => `/staff/bookstore/orders?status=${status}`;
 
+/** One sales period: the online and the offline sales of the same days. */
+type SalesPeriod = { amount: number; orders: number };
+
+/** The online and offline money of a period, added up. */
+function periodTotal(online: SalesPeriod, offline: SalesPeriod): number {
+  return Number(online.amount) + Number(offline.amount);
+}
+
 /** The three sales periods, as cells, and the cash still to collect. */
 function SalesCards({ overview }: { overview: Overview }) {
   const { t } = useLocale();
   const { formatMoney } = useFormat();
   const periods = [
-    { key: "today", label: t("shopAdmin.overview.sales.today"), value: overview.sales.today },
-    { key: "days7", label: t("shopAdmin.overview.sales.days7"), value: overview.sales.days7 },
-    { key: "days30", label: t("shopAdmin.overview.sales.days30"), value: overview.sales.days30 },
+    { key: "today", label: t("shopAdmin.overview.sales.today"), online: overview.sales.today, offline: overview.offlineSales.today },
+    { key: "days7", label: t("shopAdmin.overview.sales.days7"), online: overview.sales.days7, offline: overview.offlineSales.days7 },
+    { key: "days30", label: t("shopAdmin.overview.sales.days30"), online: overview.sales.days30, offline: overview.offlineSales.days30 },
   ];
   return (
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {periods.map((period) => (
         <li key={period.key} className="grid gap-1 rounded-card border border-border bg-card p-4 shadow-[var(--card-shadow)]">
           <p className="text-meta font-bold text-muted">{period.label}</p>
-          <p className="text-section font-semibold tabular-nums">{formatMoney(period.value.amount) ?? ""}</p>
-          <p className="text-meta text-muted tabular-nums">{t("shopAdmin.overview.sales.orders", { count: period.value.orders })}</p>
+          <p className="text-section font-semibold tabular-nums">{formatMoney(periodTotal(period.online, period.offline)) ?? ""}</p>
+          <p className="text-meta text-muted tabular-nums">
+            {t("shopAdmin.overview.sales.split", {
+              online: formatMoney(period.online.amount) ?? "",
+              offline: formatMoney(period.offline.amount) ?? "",
+            })}
+          </p>
+          <p className="text-meta text-muted tabular-nums">
+            {t("shopAdmin.overview.sales.counts", { orders: period.online.orders, sales: period.offline.orders })}
+          </p>
         </li>
       ))}
       <li className="grid gap-1 rounded-card border border-border bg-card p-4 shadow-[var(--card-shadow)]">
@@ -51,9 +67,21 @@ function SalesBars({ overview }: { overview: Overview }) {
   const { t } = useLocale();
   const { formatMoney } = useFormat();
   const rows = [
-    { key: "today", label: t("shopAdmin.overview.sales.today"), amount: overview.sales.today.amount },
-    { key: "days7", label: t("shopAdmin.overview.sales.days7"), amount: overview.sales.days7.amount },
-    { key: "days30", label: t("shopAdmin.overview.sales.days30"), amount: overview.sales.days30.amount },
+    {
+      key: "today",
+      label: t("shopAdmin.overview.sales.today"),
+      amount: periodTotal(overview.sales.today, overview.offlineSales.today),
+    },
+    {
+      key: "days7",
+      label: t("shopAdmin.overview.sales.days7"),
+      amount: periodTotal(overview.sales.days7, overview.offlineSales.days7),
+    },
+    {
+      key: "days30",
+      label: t("shopAdmin.overview.sales.days30"),
+      amount: periodTotal(overview.sales.days30, overview.offlineSales.days30),
+    },
   ];
   const top = Math.max(...rows.map((row) => row.amount), 0);
   return (
@@ -245,6 +273,9 @@ export function ShopOverview() {
       />
       <p className="text-meta text-muted">{t("shopAdmin.overview.intro")}</p>
       <SalesCards overview={data} />
+      <Link href="/staff/bookstore/offline-sales" className="inline-flex min-h-11 items-center justify-self-start text-action hover:underline">
+        {t("shopAdmin.overview.offlineLink")}
+      </Link>
       <div className="grid gap-4 lg:grid-cols-2">
         <NeedsAction overview={data} />
         <SalesBars overview={data} />

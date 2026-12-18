@@ -319,6 +319,11 @@ export type Overview = {
     days7: { amount: number; orders: number };
     days30: { amount: number; orders: number };
   };
+  offlineSales: {
+    today: { amount: number; orders: number };
+    days7: { amount: number; orders: number };
+    days30: { amount: number; orders: number };
+  };
   needAction: { placed: number; toConfirmByPhone: number; toPack: number; toShip: number; readyForPickup: number };
   codDue: number;
   lowStock: OverviewBook[];
@@ -450,8 +455,10 @@ export type StockMove = {
   bookTitle: string;
   delta: number;
   after: number;
-  reason: "RECEIVED" | "DAMAGED" | "CORRECTION" | "ORDER" | "CANCEL" | "RETURN" | "START";
+  reason: "RECEIVED" | "DAMAGED" | "CORRECTION" | "ORDER" | "CANCEL" | "RETURN" | "START" | "OFFLINE_SALE" | "OFFLINE_VOID";
   orderNo?: string | null;
+  offlineSaleId?: string | null;
+  offlineSaleCode?: string | null;
   note?: string | null;
   byName?: string | null;
   at: string;

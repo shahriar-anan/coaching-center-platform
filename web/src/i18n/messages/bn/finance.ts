@@ -40,6 +40,7 @@ const finance = {
     COURSE_PAYMENTS: "কোর্স ফি",
     COURSE_REFUNDS: "কোর্সের ফেরত",
     BOOK_SALES: "বই বিক্রি",
+    OFFLINE_BOOK_SALES: "অফলাইনে বই বিক্রি",
     BOOK_REFUNDS: "বইয়ের ফেরত",
     OFFLINE_FEES: "অফলাইন ফি",
     OTHER_ONLINE: "অন্যান্য অনলাইন",

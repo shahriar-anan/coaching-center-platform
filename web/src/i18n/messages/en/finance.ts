@@ -40,6 +40,7 @@ const finance = {
     COURSE_PAYMENTS: "Course payments",
     COURSE_REFUNDS: "Course refunds",
     BOOK_SALES: "Book sales",
+    OFFLINE_BOOK_SALES: "Offline book sales",
     BOOK_REFUNDS: "Book refunds",
     OFFLINE_FEES: "Offline fees",
     OTHER_ONLINE: "Other online",

@@ -18,6 +18,7 @@ export const FINANCE_SOURCES = [
   "OTHER_ONLINE",
   "ACCOUNTS_INCOME",
   "BOOK_SALES",
+  "OFFLINE_BOOK_SALES",
   "COURSE_REFUNDS",
   "BOOK_REFUNDS",
   "STAFF_PAY",
@@ -27,7 +28,7 @@ export const FINANCE_SOURCES = [
 
 export type FinanceSource = (typeof FINANCE_SOURCES)[number];
 
-export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME", "BOOK_SALES"];
+export const INCOME_SOURCES: readonly FinanceSource[] = ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "OFFLINE_FEES", "OTHER_ONLINE", "ACCOUNTS_INCOME", "BOOK_SALES", "OFFLINE_BOOK_SALES"];
 
 export const EXPENSE_SOURCES: readonly FinanceSource[] = ["COURSE_REFUNDS", "BOOK_REFUNDS", "STAFF_PAY", "OFFLINE_INSTRUCTORS", "ACCOUNTS_EXPENSE"];
 
@@ -38,7 +39,7 @@ export const OFFLINE_SOURCES: readonly FinanceSource[] = ["OFFLINE_FEES", "OFFLI
 export const COURSE_SOURCES: readonly FinanceSource[] = ["COURSE_PAYMENTS", "COURSE_REFUNDS"];
 
 /** The bookstore sources, listed only while the bookstore is switched on (as the course sources). */
-export const BOOK_SOURCES: readonly FinanceSource[] = ["BOOK_SALES", "BOOK_REFUNDS"];
+export const BOOK_SOURCES: readonly FinanceSource[] = ["BOOK_SALES", "OFFLINE_BOOK_SALES", "BOOK_REFUNDS"];
 
 /** Whether a source is listed with the switches as they are. */
 function listed(source: FinanceSource): boolean {

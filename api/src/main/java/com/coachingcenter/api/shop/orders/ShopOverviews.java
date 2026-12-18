@@ -24,7 +24,8 @@ import com.coachingcenter.api.shop.ShopStock;
 
 /**
  * The staff overview. Sales are paid money: online payments by the day they were paid, and cash by the day it was received (the cash is the
- * order total less its paid payments). Refunds are not taken off; they are on the finance page.
+ * order total less its paid payments). Offline sales are counted by their sale day, and void sales are left out. Refunds are not taken off;
+ * they are on the finance page. Copies sold in the last 30 days count online orders and offline sales alike.
  */
 @Service
 public class ShopOverviews {
@@ -58,9 +59,11 @@ public class ShopOverviews {
 		LocalDate today = LocalDate.now(clock.withZone(DHAKA));
 		ShopOverview.Sales sales = new ShopOverview.Sales(period(today.atStartOfDay(DHAKA).toInstant()),
 				period(today.minusDays(6).atStartOfDay(DHAKA).toInstant()), period(today.minusDays(29).atStartOfDay(DHAKA).toInstant()));
+		ShopOverview.Sales offline = new ShopOverview.Sales(offlinePeriod(today), offlinePeriod(today.minusDays(6)),
+				offlinePeriod(today.minusDays(29)));
 		int defaultLow = settings.get().lowStockDefault();
 		Instant since = today.minusDays(29).atStartOfDay(DHAKA).toInstant();
-		List<ShopOverview.Book> books = books(since);
+		List<ShopOverview.Book> books = books(since, today.minusDays(29));
 		List<ShopOverview.Book> low = new ArrayList<>();
 		long out = 0;
 		for (ShopOverview.Book book : books) {
@@ -78,7 +81,16 @@ public class ShopOverviews {
 		List<ShopOverview.TopSeller> top = books.stream().filter(book -> book.sold30() > 0)
 			.sorted(Comparator.comparingLong(ShopOverview.Book::sold30).reversed().thenComparing(ShopOverview.Book::title)).limit(TOP)
 			.map(book -> new ShopOverview.TopSeller(book, book.sold30())).toList();
-		return new ShopOverview(sales, needAction(), codDue(), low, out, top, searchMisses(), waiting(defaultLow));
+		return new ShopOverview(sales, offline, needAction(), codDue(), low, out, top, searchMisses(), waiting(defaultLow));
+	}
+
+	/** Offline sales that are not void, sold on or after the day: their total and how many there were. */
+	private ShopOverview.Period offlinePeriod(LocalDate from) {
+		return jdbc.queryForObject("""
+				select coalesce(sum(total), 0) as amount, count(*) as orders
+				from shop_offline_sales where voided_at is null and sold_on >= :from
+				""", new MapSqlParameterSource("from", java.sql.Date.valueOf(from)),
+				(rs, i) -> new ShopOverview.Period(rs.getBigDecimal("amount"), rs.getLong("orders")));
 	}
 
 	/** The paid money since the instant, and the number of orders it came from. */
@@ -114,15 +126,24 @@ public class ShopOverviews {
 				""", new MapSqlParameterSource(), BigDecimal.class);
 	}
 
-	/** Every book that is not deleted, with its availability and the copies sold since the instant. */
-	private List<ShopOverview.Book> books(Instant since) {
+	/**
+	 * Every book that is not deleted, with its availability and the copies sold since the instant: online orders since the instant, and offline
+	 * copies (books and the books of sets) sold on or after the day.
+	 */
+	private List<ShopOverview.Book> books(Instant since, LocalDate sinceDay) {
 		int defaultLow = settings.get().lowStockDefault();
 		return jdbc.query("""
 				select b.id, b.title, b.status, b.stock_qty, b.manual_in_stock, b.low_stock_level, b.cover_stored_name,
 				    (select coalesce(sum(i.qty), 0) from shop_order_items i join shop_orders o on o.id = i.order_id
-				        where i.book_id = b.id and o.created_at >= :since and o.status in (:sold)) as sold30
+				        where i.book_id = b.id and o.created_at >= :since and o.status in (:sold))
+				    + (select coalesce(sum(i.qty), 0) from shop_offline_sale_items i join shop_offline_sales s on s.id = i.sale_id
+				        where i.book_id = b.id and s.voided_at is null and s.sold_on >= :sinceDay)
+				    + (select coalesce(sum(i.qty), 0) from shop_offline_sale_items i join shop_offline_sales s on s.id = i.sale_id
+				        join shop_set_books sb on sb.set_id = i.set_id
+				        where sb.book_id = b.id and i.set_id is not null and s.voided_at is null and s.sold_on >= :sinceDay) as sold30
 				from shop_books b where b.deleted_at is null
-				""", new MapSqlParameterSource("since", Timestamp.from(since)).addValue("sold", SOLD), (rs, i) -> {
+				""", new MapSqlParameterSource("since", Timestamp.from(since)).addValue("sold", SOLD)
+				.addValue("sinceDay", java.sql.Date.valueOf(sinceDay)), (rs, i) -> {
 					Integer stock = rs.getObject("stock_qty") == null ? null : rs.getInt("stock_qty");
 					Integer lowLevel = rs.getObject("low_stock_level") == null ? null : rs.getInt("low_stock_level");
 					UUID id = rs.getObject("id", UUID.class);

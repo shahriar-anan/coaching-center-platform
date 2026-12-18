@@ -376,6 +376,8 @@ const shopCatalogAdmin = {
     reasonOrder: "Sold in an order",
     reasonCancel: "Order cancelled",
     reasonReturn: "Returned",
+    reasonOfflineSale: "Offline sale",
+    reasonOfflineVoid: "Offline sale void",
     reasonStart: "Count started",
     adjust: "Adjust stock",
     lowTitle: "Running Low",
