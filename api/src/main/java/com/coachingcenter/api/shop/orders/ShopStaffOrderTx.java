@@ -18,6 +18,7 @@ import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopSettings;
 import com.coachingcenter.api.shop.ShopSupport;
+import com.coachingcenter.api.staffnotifications.StaffTasks;
 
 /**
  * One staff step on one order, in its own transaction (so a bulk step can refuse some orders and still change the rest). Each step checks
@@ -242,6 +243,8 @@ class ShopStaffOrderTx {
 		jdbc.update("update shop_orders set refund_amount = ?, refund_note = ?, updated_at = ? where id = ?", amount, note,
 				Timestamp.from(now), id);
 		orders.event(id, ShopOrderRules.REFUND, facts.status(), "Refund " + amount + ": " + note, actor, now);
+		notices.done(StaffTasks.bookRefund(id));
+		notices.refundRecorded(id, amount, actor);
 	}
 
 	/** The parcel came back: its copies go back to the stock. */
@@ -253,6 +256,9 @@ class ShopStaffOrderTx {
 		orders.giveStock(id, "RETURN", actor);
 		orders.setStatus(id, RETURNED, now);
 		orders.event(id, ShopOrderRules.RETURN, RETURNED, reason, actor, now);
+		if (facts.paid().signum() > 0) {
+			orders.event(id, "REFUND_DUE", null, "Returned after payment: refund by hand on the SSLCommerz panel.", actor, now);
+		}
 		blockAfterReturns(id, actor, now);
 	}
 

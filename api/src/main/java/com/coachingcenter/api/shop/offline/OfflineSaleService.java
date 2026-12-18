@@ -32,6 +32,7 @@ import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopPricing;
 import com.coachingcenter.api.shop.ShopStock;
 import com.coachingcenter.api.shop.ShopSupport;
@@ -133,13 +134,15 @@ public class OfflineSaleService {
 
 	private final Clock clock;
 
+	private final ShopNotices notices;
+
 	/** The filters of the sales list and its CSV. Dates are inclusive; {@code status} is ALL, ACTIVE or VOID. */
 	public record Filter(LocalDate from, LocalDate to, String method, UUID staff, String q, String status) {
 	}
 
-	/** Injects the database, the permission check, the stock, the prices, the audit log, the receipt and the clock. */
+	/** Injects the database, the permission check, the stock, the prices, the audit log, the receipt, the clock and the notices. */
 	public OfflineSaleService(JdbcTemplate jdbc, ShopAccess access, ShopStock stock, ShopPricing pricing, AuditRecorder audit,
-			ShopOfflineReceiptPdf receipts, Clock clock) {
+			ShopOfflineReceiptPdf receipts, Clock clock, ShopNotices notices) {
 		this.jdbc = jdbc;
 		this.named = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
@@ -148,6 +151,7 @@ public class OfflineSaleService {
 		this.audit = audit;
 		this.receipts = receipts;
 		this.clock = clock;
+		this.notices = notices;
 	}
 
 	/**
@@ -251,6 +255,7 @@ public class OfflineSaleService {
 		jdbc.update("update shop_offline_sales set voided_at = ?, voided_by = ?, void_reason = ? where id = ?",
 				Timestamp.from(clock.instant()), actor, reason, id);
 		audit.record("SHOP_OFFLINE_SALE_VOIDED", "SHOP_OFFLINE_SALE", id);
+		notices.offlineSaleVoided(id, actor);
 		return detail(id);
 	}
 

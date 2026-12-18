@@ -134,5 +134,50 @@ public enum StaffNotificationKind {
 	BOOK_ORDER_NEW,
 
 	/** To the Master Admin and System Admins: a book's count fell to its low level or to zero. Payload: bookTitle, count. */
-	BOOK_STOCK_LOW
+	BOOK_STOCK_LOW,
+
+	/**
+	 * To the Master Admin and System Admins: a paid book order was cancelled, returned or paid after closing, so money must be
+	 * refunded by hand. Payload: orderNo, amount.
+	 */
+	BOOK_REFUND_DUE,
+
+	/** To the Master Admin and System Admins: a book review waits for approval. Payload: bookTitle, rating. */
+	BOOK_REVIEW_WAITING,
+
+	/** To every other Master Admin: a staff member recorded a book refund. Payload: personName, orderNo, amount. */
+	ACTIVITY_BOOK_REFUND,
+
+	/** To every other Master Admin: a staff member voided an offline book sale. Payload: personName, saleCode, amount, reason. */
+	ACTIVITY_OFFLINE_SALE_VOIDED,
+
+	/**
+	 * To every other Master Admin: a staff member changed the prices of a published book. Payload: personName, title,
+	 * previousListPrice, listPrice, previousSalePrice, salePrice, previousStudentPrice, studentPrice.
+	 */
+	ACTIVITY_BOOK_PRICE,
+
+	/** To every other Master Admin: a staff member changed the price of a published set. Payload: personName, title, previousPrice, price. */
+	ACTIVITY_SET_PRICE,
+
+	/**
+	 * To every other Master Admin: a staff member put books on sale or ended a sale in bulk. Payload: personName, count, percent
+	 * (null when the sale was ended).
+	 */
+	ACTIVITY_BULK_PRICE,
+
+	/** To every other Master Admin: a staff member created or changed a discount. Payload: personName, title, change (CREATED or UPDATED). */
+	ACTIVITY_DISCOUNT,
+
+	/**
+	 * To every other Master Admin: a staff member changed the store settings, the couriers or a COD block. Payload: personName,
+	 * what (SETTINGS, COURIER or COD_BLOCK).
+	 */
+	ACTIVITY_SHOP_SETTINGS,
+
+	/**
+	 * To every Master Admin, at 09:00 Dhaka: yesterday's money and library figures. Payload: date, income, examSales, courseSales,
+	 * bookSales, offlineBookSales, offlineSaleCount, refunds, booksPublished, restockWaiting.
+	 */
+	ACTIVITY_DAILY_SUMMARY
 }

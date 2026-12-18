@@ -13,6 +13,7 @@ import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
+import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopSupport;
 
 /**
@@ -30,10 +31,13 @@ public class ShopCouriers {
 
 	private final AuditRecorder audit;
 
-	public ShopCouriers(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit) {
+	private final ShopNotices notices;
+
+	public ShopCouriers(JdbcTemplate jdbc, ShopAccess access, AuditRecorder audit, ShopNotices notices) {
 		this.jdbc = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
 		this.audit = audit;
+		this.notices = notices;
 	}
 
 	@Transactional(readOnly = true)
@@ -52,6 +56,7 @@ public class ShopCouriers {
 				insert into shop_couriers (id, name, tracking_url, active, position) values (:id, :name, :url, :active, :position)
 				""", fields.params().addValue("id", id));
 		audit.record("SHOP_COURIER_CREATED", ENTITY, id);
+		notices.shopSettings("COURIER", ShopSupport.actorId());
 		return find(id);
 	}
 
@@ -64,6 +69,7 @@ public class ShopCouriers {
 				update shop_couriers set name = :name, tracking_url = :url, active = :active, position = :position where id = :id
 				""", fields.params().addValue("id", id));
 		audit.record("SHOP_COURIER_UPDATED", ENTITY, id);
+		notices.shopSettings("COURIER", ShopSupport.actorId());
 		return find(id);
 	}
 

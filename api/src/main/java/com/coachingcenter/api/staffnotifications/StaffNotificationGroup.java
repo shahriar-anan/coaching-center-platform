@@ -16,10 +16,13 @@ import com.coachingcenter.api.common.error.ErrorCode;
  */
 public enum StaffNotificationGroup {
 
-	INSTALLMENT, PAY, OFFLINE, COURSES, BOOKSTORE, OTHER;
+	INSTALLMENT, PAY, OFFLINE, COURSES, BOOKSTORE, ACTIVITY, OTHER;
 
 	/** The area of a stored kind. */
 	public static StaffNotificationGroup of(String kind) {
+		if (kind.startsWith("ACTIVITY_")) {
+			return ACTIVITY;
+		}
 		if (kind.startsWith("INSTALLMENT_")) {
 			return INSTALLMENT;
 		}

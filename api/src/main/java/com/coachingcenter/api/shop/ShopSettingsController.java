@@ -15,9 +15,12 @@ public class ShopSettingsController {
 
 	private final ShopAccess access;
 
-	public ShopSettingsController(ShopSettings settings, ShopAccess access) {
+	private final ShopNotices notices;
+
+	public ShopSettingsController(ShopSettings settings, ShopAccess access, ShopNotices notices) {
 		this.settings = settings;
 		this.access = access;
+		this.notices = notices;
 	}
 
 	@GetMapping("/api/v1/staff/shop/settings")
@@ -29,7 +32,9 @@ public class ShopSettingsController {
 	@PutMapping("/api/v1/staff/shop/settings")
 	public ShopSettings.Values put(@RequestBody ShopSettings.Values input) {
 		access.require(Permissions.SHOP_MONEY);
-		return settings.put(input, ShopSupport.actorId());
+		ShopSettings.Values saved = settings.put(input, ShopSupport.actorId());
+		notices.shopSettings("SETTINGS", ShopSupport.actorId());
+		return saved;
 	}
 
 }
