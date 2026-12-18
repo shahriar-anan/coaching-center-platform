@@ -85,14 +85,14 @@ function writeDismissed(list: string[]) {
 
 /** Each door's line icon and its own soft tint, so the four read apart at a glance in both themes. */
 const DOORS: Record<"mcq" | "written" | "exams" | "courses" | "orders" | "packages" | "myBatches" | "batchOffers", { Icon: LucideIcon; tone: string }> = {
-  myBatches: { Icon: GraduationCap, tone: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300" },
-  batchOffers: { Icon: School, tone: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300" },
-  mcq: { Icon: ListChecks, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" },
-  written: { Icon: PenLine, tone: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300" },
-  exams: { Icon: ClipboardCheck, tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" },
-  courses: { Icon: BookOpen, tone: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300" },
-  orders: { Icon: ShoppingBag, tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300" },
-  packages: { Icon: Package, tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300" },
+  myBatches: { Icon: GraduationCap, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+  batchOffers: { Icon: School, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+  mcq: { Icon: ListChecks, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+  written: { Icon: PenLine, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+  exams: { Icon: ClipboardCheck, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+  courses: { Icon: BookOpen, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+  orders: { Icon: ShoppingBag, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+  packages: { Icon: Package, tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
 };
 
 /** One door: the mockup's large card. An icon tile, a title and one line, and nothing else. */

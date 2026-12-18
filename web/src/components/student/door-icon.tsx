@@ -16,7 +16,7 @@ export function DoorIcon({ kind, className = "size-10" }: { kind: keyof typeof I
   return (
     <span
       aria-hidden="true"
-      className={cn("mx-auto block bg-blue-600 dark:bg-accent", className)}
+      className={cn("mx-auto block bg-accent", className)}
       style={{ maskImage: src, WebkitMaskImage: src, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain" }}
     />
   );

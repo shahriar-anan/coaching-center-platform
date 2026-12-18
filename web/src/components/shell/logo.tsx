@@ -37,6 +37,8 @@ export function Logo({
   const { t } = useLocale();
   const rail = tone === "rail";
   const large = size === "lg";
+  const [brandFirst = "", ...brandWords] = t("common.brand.name").split(" ");
+  const brandRest = brandWords.join(" ");
   const markSize = large ? "h-11 w-auto sm:h-14 lg:h-16" : "h-10 w-auto sm:h-12";
   return (
     <Link
@@ -58,14 +60,17 @@ export function Logo({
       />
       <span
         className={cn(
-          "truncate",
-          large ? "text-lg font-bold tracking-tight sm:text-xl lg:text-2xl" : "text-base sm:text-section",
+          "truncate font-[family-name:var(--font-brand)] uppercase leading-none",
+          large ? "text-lg sm:text-xl lg:text-2xl" : "text-[15px] sm:text-lg",
           compact && "max-[399px]:sr-only",
           phoneMark && "max-sm:sr-only",
           !wordmark && "sr-only",
         )}
       >
-        {t("common.brand.name")}
+        <span className="font-extrabold tracking-[0.14em]">{brandFirst}</span>
+        {brandRest ? (
+          <span className={cn("ms-[0.35em] font-semibold tracking-[0.22em]", rail ? "text-[#9cc0ec]" : "text-text-accent")}>{brandRest}</span>
+        ) : null}
       </span>
     </Link>
   );

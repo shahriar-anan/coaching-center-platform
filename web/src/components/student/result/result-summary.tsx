@@ -103,7 +103,7 @@ export function ResultSummary({
             {meritHref ? (
               <Link
                 href={meritHref}
-                className="inline-flex min-h-9 items-center rounded-full bg-accent px-4 text-pill font-bold text-band transition-opacity hover:opacity-90"
+                className="inline-flex min-h-9 items-center rounded-full bg-accent px-4 text-pill font-bold text-on-accent transition-opacity hover:opacity-90"
               >
                 {meritLabel}
               </Link>

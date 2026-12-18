@@ -15,8 +15,8 @@ import { fx } from "@/components/ui/fx";
 export function ExamsDoorPage() {
   const { t } = useLocale();
   const doors = [
-    { href: "/mcq", icon: ListChecks, title: t("home.doorMcqTitle"), sub: t("home.doorMcqSub"), tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300" },
-    { href: "/written", icon: PenLine, title: t("home.doorWrittenTitle"), sub: t("home.doorWrittenSub"), tone: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300" },
+    { href: "/mcq", icon: ListChecks, title: t("home.doorMcqTitle"), sub: t("home.doorMcqSub"), tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
+    { href: "/written", icon: PenLine, title: t("home.doorWrittenTitle"), sub: t("home.doorWrittenSub"), tone: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent" },
   ];
   return (
     <>

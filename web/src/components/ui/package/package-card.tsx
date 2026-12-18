@@ -71,7 +71,7 @@ export function PackageCard({
           </div>
         ) : null}
         {offer !== null ? (
-          <span className="absolute end-3 top-3 rounded-full bg-accent px-3 py-1 text-pill font-extrabold text-band shadow-elev-2">
+          <span className="absolute end-3 top-3 rounded-full bg-accent px-3 py-1 text-pill font-extrabold text-on-accent shadow-elev-2">
             {t("catalog.price.discount", { percent: formatNumber(offer, locale) })}
           </span>
         ) : null}

@@ -79,12 +79,12 @@ export function Numbers() {
   const { data } = useSiteStats();
   const counts = data ?? SITE_STATS_FALLBACK;
   const all = [
-    { label: t("landing.statsStudents"), figure: counts.students, colour: "text-sky-500" },
-    { label: t("landing.statsLiveExams"), figure: counts.liveExams, colour: "text-emerald-500" },
-    { label: t("landing.statsLiveClasses"), figure: counts.liveClasses, colour: "text-orange-500" },
-    { label: t("landing.statsCourses"), figure: counts.courses, colour: "text-violet-500" },
-    { label: t("landing.statsOfflineBatches"), figure: counts.offlineBatches, colour: "text-pink-500" },
-    { label: t("landing.statsMentors"), figure: counts.mentors, colour: "text-amber-500" },
+    { label: t("landing.statsStudents"), figure: counts.students, colour: "text-text-accent" },
+    { label: t("landing.statsLiveExams"), figure: counts.liveExams, colour: "text-text-accent" },
+    { label: t("landing.statsLiveClasses"), figure: counts.liveClasses, colour: "text-text-accent" },
+    { label: t("landing.statsCourses"), figure: counts.courses, colour: "text-text-accent" },
+    { label: t("landing.statsOfflineBatches"), figure: counts.offlineBatches, colour: "text-text-accent" },
+    { label: t("landing.statsMentors"), figure: counts.mentors, colour: "text-text-accent" },
   ];
   const stats = all.filter((stat): stat is { label: string; figure: number; colour: string } => stat.figure !== undefined);
   return (

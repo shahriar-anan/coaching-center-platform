@@ -5,11 +5,11 @@ import { dhakaParts, type DateInput } from "@/lib/format";
 
 /** Each section's soft icon tint, the same family as the home page doors, so the sections read apart at a glance. */
 export const SECTION_TINT = {
-  routine: "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300",
-  payments: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
-  items: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
-  form: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
-  results: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300",
+  routine: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent",
+  payments: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent",
+  items: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent",
+  form: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent",
+  results: "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent",
 } as const;
 
 export type SectionTint = keyof typeof SECTION_TINT;
