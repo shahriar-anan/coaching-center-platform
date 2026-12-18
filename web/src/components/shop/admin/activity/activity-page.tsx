@@ -78,7 +78,8 @@ export function ShopActivityPage() {
       header: t("shopActivity.col.item"),
       cell: (row) => {
         if (!row.entityLabel) return "—";
-        const href = activityHref(row.entityType, row.entityId);
+        // A deleted item has no page to open, so its label is shown without a link.
+        const href = row.action.endsWith("_DELETED") ? null : activityHref(row.entityType, row.entityId);
         return href ? (
           <Link href={href} className="font-semibold text-text-accent hover:underline">
             {row.entityLabel}

@@ -75,6 +75,7 @@ export function NotificationsPage() {
         value={tab}
         onChange={chooseTab}
         variant="pill"
+        wrap
         tabs={[
           { value: "ALL", label: t("staffNotifications.tabs.ALL") },
           { value: "UNREAD", label: t("staffNotifications.tabs.UNREAD"), badge: unreadCount || undefined },

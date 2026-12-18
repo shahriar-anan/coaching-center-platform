@@ -105,7 +105,7 @@ public class PaymentRecordController {
 		if (listing && permissions.has(Permissions.STAFF_PAY_MANAGE)) {
 			kinds.add(PaymentRecordService.STAFF);
 		}
-		// Bookstore sales: for the Master Admin only (SHOP_MONEY), read-only.
+		// Bookstore sales: read-only. Everyone with SHOP_MONEY sees them: the Master Admin and the System Admins.
 		if (listing && permissions.has(Permissions.SHOP_MONEY)) {
 			kinds.add(PaymentRecordService.BOOK);
 		}

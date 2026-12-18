@@ -155,11 +155,11 @@ export function OfflineSaleForm() {
       header: t("shopOffline.col.item"),
       cell: (line) => {
         const qty = qtyOf(line.qty) ?? 0;
-        const short = line.counted && line.stockQty !== null && qty > line.stockQty;
+        const short = line.counted && typeof line.stockQty === "number" && qty > line.stockQty;
         return (
           <div className="grid gap-1">
             <span className="font-semibold">{line.title}</span>
-            {line.counted && line.stockQty !== null ? (
+            {line.counted && typeof line.stockQty === "number" ? (
               <span className={short ? "text-meta text-danger" : "text-meta text-muted"}>
                 {short ? t("shopOffline.notEnough", { count: line.stockQty }) : t("shopOffline.inStock", { count: line.stockQty })}
               </span>

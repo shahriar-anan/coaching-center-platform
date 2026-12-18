@@ -166,7 +166,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <form id="book-form" className="grid min-w-0 gap-6" onSubmit={submit} noValidate>
-          <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
+          <section className="grid min-w-0 grid-cols-1 gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
             <h2 className="text-card-title font-extrabold text-text">{t("shopCatalogAdmin.editor.sections.basics")}</h2>
             <Field label={t("shopCatalogAdmin.editor.title")} required error={fieldError("title")}>
               <TextInput value={form.title} onChange={(event) => set("title", event.target.value)} invalid={Boolean(shown.title)} />
@@ -198,7 +198,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
                 </Select>
               </Field>
             </div>
-            <div className="grid gap-2">
+            <div className="grid min-w-0 grid-cols-1 gap-2">
               <h3 className="text-label font-semibold">{t("shopCatalogAdmin.editor.writers")}</h3>
               <WriterPicker value={form.writerIds} onChange={(ids) => set("writerIds", ids)} />
             </div>
@@ -250,7 +250,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
             />
           </section>
 
-          <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
+          <section className="grid min-w-0 grid-cols-1 gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
             <h2 className="text-card-title font-extrabold text-text">{t("shopCatalogAdmin.editor.sections.description")}</h2>
             <RichTextEditor
               label={t("shopCatalogAdmin.editor.descriptionLabel")}
@@ -264,7 +264,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
             </Field>
           </section>
 
-          <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
+          <section className="grid min-w-0 grid-cols-1 gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
             <h2 className="text-card-title font-extrabold text-text">{t("shopCatalogAdmin.editor.sections.prices")}</h2>
             {priceLocked ? <p className="text-meta text-muted">{t("shopCatalogAdmin.editor.priceLockedPublished")}</p> : null}
             <div className="grid gap-4 sm:grid-cols-2">
@@ -319,7 +319,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
             </Field>
           </section>
 
-          <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
+          <section className="grid min-w-0 grid-cols-1 gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
             <h2 className="text-card-title font-extrabold text-text">{t("shopCatalogAdmin.editor.sections.stock")}</h2>
             <Switch
               checked={form.stockCounted}
@@ -380,7 +380,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
         </div>
       </div>
 
-      <section className="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
+      <section className="grid min-w-0 grid-cols-1 gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
         <h2 className="text-card-title font-extrabold text-text">{t("shopCatalogAdmin.editor.sections.files")}</h2>
         <FilesSection book={book} />
       </section>

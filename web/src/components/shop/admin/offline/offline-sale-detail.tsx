@@ -36,7 +36,7 @@ export function OfflineSaleDetail({ id }: { id: string }) {
     return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   }
 
-  const voided = sale.voidedAt !== null;
+  const voided = Boolean(sale.voidedAt); // the API omits null fields, so test truthiness, not !== null
   const listDiffers = Number(sale.listTotal) !== Number(sale.total);
   const discount = round2(Number(sale.listTotal) - Number(sale.total));
   const showListPrice = sale.lines.some((line) => Number(line.listPrice) !== Number(line.unitPrice));
@@ -106,7 +106,7 @@ export function OfflineSaleDetail({ id }: { id: string }) {
         }
       />
 
-      {sale.voidedAt !== null ? (
+      {sale.voidedAt ? (
         <div role="status" className="rounded-card border border-warn/40 bg-warn/10 p-4 text-body text-text">
           {t("shopOffline.voidedBy", {
             name: sale.voidedByName ?? "—",
