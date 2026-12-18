@@ -108,6 +108,10 @@ public class ShopActivityService {
 				params.addValue("p" + i, prefix);
 			}
 			conditions.add("(" + String.join(" or ", tests) + ")");
+			if ("BOOKS".equals(type)) {
+				// SHOP_BOOK_BULK_ belongs to PRICES, so a bulk change is listed under one type only.
+				conditions.add("left(a.action, 16) <> 'SHOP_BOOK_BULK_'");
+			}
 		}
 		String where = String.join(" and ", conditions);
 		int safePage = Math.max(0, page);
