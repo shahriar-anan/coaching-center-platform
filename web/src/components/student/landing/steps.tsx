@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useRef } from "react";
-import { CalendarClock, ChevronRight, CreditCard, Lock, UserPlus, type LucideIcon } from "lucide-react";
+import { CalendarClock, CreditCard, Lock, UserPlus, type LucideIcon } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { formatNumber } from "@/lib/format";
 import { Section } from "@/components/student/landing/section";
@@ -20,11 +20,15 @@ const paymentLogos = [
 
 const ICONS: LucideIcon[] = [UserPlus, CreditCard, CalendarClock];
 
+/** Seconds-scale timing of the journey: each step's number pops in, then the line runs on to the next one. */
+const STEP_MS = 950;
+
 /**
- * Three steps in one wide card, read left to right: a big step number, the step's icon in a small tile, then the title and the
- * line under it. Thin dividers split the card, with a round arrow on each divider to show the order. When the row first scrolls
- * into view a blue bar draws across the top of each step in turn; that is the section's one piece of motion. On phones the steps
- * stack and the arrows are left out. Under them, the payment logos the gateway accepts.
+ * A journey in three stops. Each step is a numbered circle on a line; when the section scrolls into view the first circle pops in,
+ * the line runs on to the next circle, which pops in, and so on, with each step's card rising as its circle arrives. The last
+ * circle then gives off a soft ring, the finish. On a desktop the line runs across and the cards sit under the circles; on a phone
+ * the line runs down the left side and the cards sit beside the circles. Reduced motion shows everything at once. Under the steps,
+ * the payment logos the gateway accepts.
  */
 export function Steps() {
   const { t, locale } = useLocale();
@@ -37,41 +41,58 @@ export function Steps() {
   ];
   return (
     <Section id="landing-steps" title={t("landing.stepsTitle")} tone="surface">
-      <ol
-        ref={row}
-        className="relative grid divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card shadow-elev-1 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse"
-      >
+      <ol ref={row} className="flex flex-col md:grid md:grid-cols-3">
         {steps.map((step, index) => {
           const Icon = ICONS[index];
+          const last = index === steps.length - 1;
+          const at = 150 + index * STEP_MS;
           return (
-            <li key={step.title} className="relative p-6 md:p-8">
+            <li key={step.title} className="relative flex gap-4 pb-8 last:pb-0 md:flex-col md:items-center md:gap-0 md:px-3 md:pb-0">
+              {last ? null : (
+                <span
+                  aria-hidden="true"
+                  className="absolute start-7 top-14 h-[calc(100%-3.5rem)] w-[3px] -translate-x-1/2 overflow-hidden rounded-full bg-border md:start-1/2 md:top-7 md:h-[3px] md:w-full md:translate-x-0 md:-translate-y-1/2 rtl:md:-translate-x-0"
+                >
+                  <span
+                    className={cn(
+                      "block size-full origin-top bg-accent md:origin-left rtl:md:origin-right fx:transition-transform fx:duration-[800ms] fx:ease-out",
+                      shown ? "scale-100" : "fx:scale-y-0 md:fx:scale-y-100 md:fx:scale-x-0",
+                    )}
+                    style={{ transitionDelay: `${at + 350}ms` }}
+                  />
+                </span>
+              )}
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute inset-x-0 top-0 h-1 origin-left bg-accent rtl:origin-right fx:transition-transform fx:duration-700 fx:ease-out",
-                  shown ? "scale-x-100" : "fx:scale-x-0",
+                  "relative z-10 grid size-14 shrink-0 place-items-center rounded-full bg-accent font-display text-[22px] font-extrabold text-on-accent shadow-elev-2 ring-4 ring-card",
+                  "fx:transition-transform fx:duration-500 fx:ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+                  shown ? "scale-100" : "fx:scale-0",
                 )}
-                style={{ transitionDelay: `${150 + index * 250}ms` }}
-              />
-              <div className="flex items-start justify-between gap-4">
-                <span aria-hidden="true" className="font-display text-[52px] font-extrabold leading-none text-text-accent">
-                  {formatNumber(index + 1, locale)}
+                style={{ transitionDelay: `${at}ms` }}
+              >
+                {formatNumber(index + 1, locale)}
+                {last && shown ? (
+                  <span
+                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-accent fx:animate-ping"
+                    style={{ animationDelay: `${at + 600}ms`, animationIterationCount: 3 }}
+                  />
+                ) : null}
+              </span>
+              <div
+                className={cn(
+                  "min-w-0 flex-1 rounded-card border border-border bg-card p-5 shadow-elev-1 md:mt-6 md:w-full md:flex-none md:text-center",
+                  shown ? "fx:animate-rise-in" : "fx:opacity-0",
+                )}
+                style={{ animationDelay: `${at + 150}ms`, animationDuration: "600ms" }}
+              >
+                <span aria-hidden="true" className="mb-3 grid size-11 place-items-center rounded-xl bg-[#e9f0fa] text-[#1e4c8a] md:mx-auto dark:bg-accent/15 dark:text-accent">
+                  <Icon className="size-5" strokeWidth={1.75} />
                 </span>
-                <span aria-hidden="true" className="grid size-12 place-items-center rounded-2xl bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent">
-                  <Icon className="size-6" strokeWidth={1.75} />
-                </span>
+                <span className="sr-only">{t("landing.stepNumber", { n: formatNumber(index + 1, locale) })}</span>
+                <h3 className="font-display text-[19px] font-extrabold leading-snug md:text-[20px]">{step.title}</h3>
+                <p className="mt-1.5 text-body text-muted md:mx-auto md:max-w-[30ch]">{step.body}</p>
               </div>
-              <span className="sr-only">{t("landing.stepNumber", { n: formatNumber(index + 1, locale) })}</span>
-              <h3 className="mt-5 font-display text-[20px] font-extrabold leading-snug">{step.title}</h3>
-              <p className="mt-2 max-w-[34ch] text-body text-muted">{step.body}</p>
-              {index < steps.length - 1 ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute end-0 top-1/2 z-10 hidden size-9 -translate-y-1/2 translate-x-1/2 place-items-center rounded-full border border-border bg-card text-text-accent shadow-elev-1 md:grid rtl:-translate-x-1/2"
-                >
-                  <ChevronRight className="size-4 rtl:rotate-180" />
-                </span>
-              ) : null}
             </li>
           );
         })}
