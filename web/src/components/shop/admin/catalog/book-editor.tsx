@@ -30,6 +30,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { titleOf } from "@/components/shop/kit/shop-text";
 import { formatNumber } from "@/lib/format";
+import { BookFacts } from "@/components/shop/admin/activity/book-facts";
 import { useShopCan } from "./shop-can";
 import {
   bookInputFromForm,
@@ -161,6 +162,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
           { label: book ? form.title.trim() || title : title },
         ]}
       />
+      {book ? <BookFacts bookId={book.id} /> : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <form id="book-form" className="grid min-w-0 gap-6" onSubmit={submit} noValidate>
