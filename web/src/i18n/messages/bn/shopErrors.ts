@@ -42,6 +42,11 @@ const shopErrors = {
   sectionNeedsBooks: "এই সেকশনের জন্য অন্তত একটি বই বেছে নিন।",
   sectionNeedsTarget: "এই সেকশনের জন্য একটি ক্যাটাগরি বা ট্যাগ বেছে নিন।",
   priceChanged: "চেকআউটের মধ্যে দাম বদলে গেছে। নতুন মোট টাকাটি দেখে নিন।",
+  offlineLineRepeated: "একই বই বা সেট তালিকায় দুবার আছে। দুবার না রেখে সংখ্যা বাড়ান।",
+  offlineDateRange: "গত ৩৬৫ দিনের মধ্যে একটি তারিখ বাছুন, ভবিষ্যতের তারিখ নয়।",
+  offlineStockShort: "স্টকে যথেষ্ট কপি নেই। আগে স্টক ঠিক করুন, তারপর বিক্রি সংরক্ষণ করুন।",
+  offlineAlreadyVoid: "এই বিক্রি আগেই বাতিল করা হয়েছে।",
+  offlineNoLines: "অন্তত একটি বই যোগ করুন।",
 } satisfies MessageTree;
 
 export default shopErrors;
