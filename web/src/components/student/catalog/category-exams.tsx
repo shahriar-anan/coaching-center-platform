@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Pill } from "@/components/ui/pill";
 import { doorType, type Door } from "./catalog-helpers";
 import { CatalogExamRow } from "./exam-row";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { ExamViewTabs, examViewEmptyKey, useExamViewParam } from "./exam-view-tabs";
 
 /** A category, a door or a package with nothing to show yet. */
@@ -70,17 +71,16 @@ function CategoryExamsList({ categoryId, door, hasChildren }: { categoryId: stri
   // The tabs are for a long list: they show once there are more than four exams (or a second page), and stay while a tab other
   // than All is open so the student can get back. A short list needs no filter.
   const showTabs = view !== "ALL" || rows.length > TABS_MIN_EXAMS || query.hasNextPage;
-  const showToolbar = showTabs || hasChildren;
 
   // The tabs stay on screen while a new list loads, so the tab that was clicked keeps its focus.
   return (
     <section className="grid gap-3">
-      <h2 className="sr-only">{t("catalog.categoryExams.title")}</h2>
-      {/* One toolbar row, the same on a phone and a desktop: the tabs on the left, the switch on the right. */}
-      {showToolbar ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          {showTabs ? <ExamViewTabs value={view} onChange={setView} /> : <span />}
-          {hasChildren ? (
+      {/* The label on the left, the subcategory switch on the right; the tabs (long lists only) sit under them. */}
+      <SectionHeading
+        id="category-exams-heading"
+        className="mb-0"
+        action={
+          hasChildren ? (
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-body text-muted">
               <input
                 type="checkbox"
@@ -91,11 +91,14 @@ function CategoryExamsList({ categoryId, door, hasChildren }: { categoryId: stri
               />
               {t("catalog.categoryExams.branch")}
             </label>
-          ) : null}
-        </div>
-      ) : null}
+          ) : null
+        }
+      >
+        {t("catalog.categoryExams.title")}
+      </SectionHeading>
+      {showTabs ? <ExamViewTabs value={view} onChange={setView} /> : null}
 
-            <div className="grid min-w-0 gap-3">
+      <div className="grid min-w-0 gap-3">
         {query.isPending ? (
           <Skeleton variant="card" count={2} />
         ) : empty ? (

@@ -7,6 +7,8 @@ import { useLmsCategories, useLmsPackages } from "@/lib/api/lms/hooks";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { CategoryHeader } from "@/components/ui/category-header";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CategoryCard } from "./courses-door-page";
 import { CategoryCourses } from "./course-category-courses";
@@ -67,10 +69,10 @@ export function CourseCategoryPage({ categoryId }: { categoryId: string }) {
 
   return (
     <>
-      <PageHeader title={pickTitle(node, locale)} breadcrumbs={breadcrumbs} />
+      <CategoryHeader title={pickTitle(node, locale)} breadcrumbs={breadcrumbs} />
       {children.length > 0 ? (
         <section className="mb-6 grid gap-3">
-          <h2 className="text-section font-bold">{t("courses.catalog.subcategories")}</h2>
+          <SectionHeading id="subcategories-heading" className="mb-0">{t("courses.catalog.subcategories")}</SectionHeading>
           <div className="grid gap-4 sm:grid-cols-2">
             {children.map((child) => (
               <CategoryCard key={child.id} category={child} all={all} />
@@ -79,7 +81,7 @@ export function CourseCategoryPage({ categoryId }: { categoryId: string }) {
         </section>
       ) : null}
       <CategoryPackages categoryId={node.id} />
-      {(packages.data ?? []).length > 0 ? <h2 className="mb-3 text-section font-bold">{t("courses.catalog.title")}</h2> : null}
+      {(packages.data ?? []).length > 0 ? <SectionHeading id="courses-heading">{t("courses.catalog.title")}</SectionHeading> : null}
       <CategoryCourses categoryId={node.id} hasChildren={children.length > 0} />
     </>
   );

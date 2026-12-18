@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { NotFoundState } from "@/components/ui/not-found-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { CategoryHeader } from "@/components/ui/category-header";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DoorDiscovery } from "./door-discovery";
@@ -121,10 +123,10 @@ export function DoorPage({ door, categoryId }: { door: Door; categoryId?: string
 
   return (
     <>
-      <PageHeader title={pickTitle(node, locale)} breadcrumbs={breadcrumbs} />
+      <CategoryHeader title={pickTitle(node, locale)} breadcrumbs={breadcrumbs} />
       {children.length > 0 ? (
         <section className="mb-6 grid gap-3">
-          <h2 className="text-section font-bold">{t("catalog.categoryExams.subcategories")}</h2>
+          <SectionHeading id="subcategories-heading" className="mb-0">{t("catalog.categoryExams.subcategories")}</SectionHeading>
           <div className="grid gap-4 sm:grid-cols-2">
             {children.map((child) => (
               <CategoryCard key={child.id} door={door} node={child} />
