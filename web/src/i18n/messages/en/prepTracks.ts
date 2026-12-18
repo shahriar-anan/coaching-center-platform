@@ -52,6 +52,9 @@ const prepTracks: typeof bn = {
   fixFields: "Fix the highlighted fields, then save again.",
   preview: "Preview",
   previewLanguage: "Preview Language",
+  hidePreview: "Hide Preview",
+  showPreview: "Show Preview",
+  fullPreview: "Full Preview",
   error: {
     required: "This is required.",
     max: "Use at most {max} characters.",

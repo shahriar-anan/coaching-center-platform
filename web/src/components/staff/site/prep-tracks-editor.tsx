@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Maximize2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
@@ -199,6 +200,49 @@ function flattenExams(nodes: CategoryTreeNode[]): CategoryTreeNode[] {
   return nodes.flatMap((node) => [node, ...flattenExams(node.children)]);
 }
 
+const PREVIEW_KEY = "staff.prep-tracks.preview";
+
+function readPreviewShown(): boolean {
+  try {
+    return window.localStorage.getItem(PREVIEW_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * The homepage section as a visitor sees it. The section lays out by the browser's width, so in a narrow column it would show its
+ * phone layout; this renders it at a real desktop width and scales it down to fit the column, so the preview is the true picture.
+ */
+function ScaledPreview({ data, locale, designWidth, maxScale = 1 }: { data: PrepTracks; locale: Locale; designWidth: number; maxScale?: number }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const outerEl = outer.current;
+    const innerEl = inner.current;
+    if (!outerEl || !innerEl) return;
+    const measure = () => {
+      setScale(Math.min(maxScale, outerEl.clientWidth / designWidth));
+      setHeight(innerEl.offsetHeight);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(outerEl);
+    observer.observe(innerEl);
+    return () => observer.disconnect();
+  }, [designWidth, maxScale]);
+  return (
+    <div ref={outer} className="w-full min-w-0 overflow-hidden" style={{ height: height * scale }}>
+      {/* The preview only shows the section: its links and tabs do not take the admin away from the form. */}
+      <div ref={inner} inert style={{ width: designWidth, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+        <PrepTracksView data={data} locale={locale} />
+      </div>
+    </div>
+  );
+}
+
 /**
  * The editor's body. It is mounted again (with a new key) after a reset, so the form starts from the new saved text. A save
  * replaces the saved text in the query cache, which becomes the baseline that "Discard Changes" returns to.
@@ -214,6 +258,18 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
   const [draft, setDraft] = useState<PrepTracks>(() => cloneTracks(baseline));
   const [errors, setErrors] = useState<Errors>({});
   const [previewLocale, setPreviewLocale] = useState<Locale>("en");
+  const [showPreview, setShowPreview] = useState(readPreviewShown);
+  const [fullPreview, setFullPreview] = useState(false);
+  const togglePreview = () => {
+    setShowPreview((shown) => {
+      try {
+        window.localStorage.setItem(PREVIEW_KEY, shown ? "0" : "1");
+      } catch {
+        /* storage blocked: the choice only lasts for this visit */
+      }
+      return !shown;
+    });
+  };
   const [pendingDelete, setPendingDelete] = useState<number | null>(null);
   const [confirmRestore, setConfirmRestore] = useState(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
@@ -506,8 +562,20 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
 
   return (
     <div className="grid gap-5">
-      <p className="text-meta text-muted">{t("prepTracks.intro")}</p>
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 text-meta text-muted">{t("prepTracks.intro")}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={() => setFullPreview(true)}>
+            <Maximize2 aria-hidden="true" className="size-4" />
+            {t("prepTracks.fullPreview")}
+          </Button>
+          <Button variant="secondary" onClick={togglePreview} aria-pressed={!showPreview}>
+            {showPreview ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+            {showPreview ? t("prepTracks.hidePreview") : t("prepTracks.showPreview")}
+          </Button>
+        </div>
+      </div>
+      <div className={cn("grid gap-6 lg:items-start", showPreview && "lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")}>
         <div className="grid min-w-0 gap-5">
           <Card className="grid gap-4 sm:grid-cols-2">
             <Field label={`${t("prepTracks.sectionTitle")} (${t("prepTracks.english")})`} error={errors.titleEn}>
@@ -547,6 +615,7 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
           </div>
         </div>
 
+        {showPreview ? (
         <aside className="grid gap-3 lg:sticky lg:top-6">
           <Card className="grid gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -561,13 +630,31 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
                 ariaLabel={t("prepTracks.previewLanguage")}
               />
             </div>
-            {/* The preview only shows the section: its links and tabs do not take the admin away from the form. */}
-            <div inert className="min-w-0">
-              <PrepTracksView data={draft} locale={previewLocale} />
-            </div>
+            <ScaledPreview data={draft} locale={previewLocale} designWidth={860} />
           </Card>
         </aside>
+        ) : null}
       </div>
+
+      <Dialog
+        open={fullPreview}
+        onOpenChange={setFullPreview}
+        title={t("prepTracks.fullPreview")}
+        className="sm:m-0! sm:h-[100dvh]! sm:max-h-[100dvh]! sm:max-w-none sm:rounded-none"
+      >
+        <div className="grid gap-4">
+          <SegmentedControl
+            options={[
+              { value: "en", label: t("prepTracks.english") },
+              { value: "bn", label: t("prepTracks.bangla") },
+            ]}
+            value={previewLocale}
+            onChange={(next) => setPreviewLocale(next === "bn" ? "bn" : "en")}
+            ariaLabel={t("prepTracks.previewLanguage")}
+          />
+          <ScaledPreview data={draft} locale={previewLocale} designWidth={1200} maxScale={1.6} />
+        </div>
+      </Dialog>
 
       <ConfirmDialog
         open={pendingDelete !== null}
@@ -612,7 +699,7 @@ export function PrepTracksEditor() {
   const [formKey, setFormKey] = useState(0);
 
   return (
-    <div className="grid max-w-6xl gap-5">
+    <div className="grid gap-5">
       <PageHeader
         title={t("prepTracks.title")}
         breadcrumbs={[{ label: t("common.nav.home"), href: "/staff" }, { label: t("prepTracks.title") }]}

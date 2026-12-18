@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Menu, LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
@@ -43,8 +44,13 @@ function useScrolled(threshold = 4): boolean {
  * remembered in this browser), and a header with the menu, search, language, theme and the profile
  * menu. Under 768 px the sidebar becomes a drawer behind the menu button.
  */
+/** Editors with a live preview beside the form take a wider column than the 1120 px every other admin page uses. */
+const WIDE_PAGES = ["/staff/prep-tracks"];
+
 export function StaffShell({ children }: { children: ReactNode }) {
   const { t } = useLocale();
+  const pathname = usePathname();
+  const widePage = WIDE_PAGES.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const { session, logout } = useSession();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -143,7 +149,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 md:px-6">{children}</main>
+        <main className={cn("mx-auto w-full flex-1 px-4 py-6 md:px-6", widePage ? "max-w-[1680px]" : "max-w-[1120px]")}>{children}</main>
       </div>
       <UnsavedChangesDialog />
       {canSearch ? (

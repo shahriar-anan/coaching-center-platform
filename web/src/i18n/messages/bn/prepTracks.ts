@@ -52,6 +52,9 @@ const prepTracks = {
   fixFields: "লাল চিহ্নিত ঘরগুলো ঠিক করে আবার সংরক্ষণ করুন।",
   preview: "পূর্বরূপ",
   previewLanguage: "পূর্বরূপের ভাষা",
+  hidePreview: "পূর্বরূপ লুকান",
+  showPreview: "পূর্বরূপ দেখান",
+  fullPreview: "পূর্ণ পূর্বরূপ",
   error: {
     required: "এটি আবশ্যক।",
     max: "সর্বোচ্চ {max} অক্ষর হতে পারে।",
