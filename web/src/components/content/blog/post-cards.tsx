@@ -32,6 +32,18 @@ export function ViewsMark({ viewCount }: { viewCount: number }) {
   );
 }
 
+/**
+ * The view count over the top end corner of a card's picture: a small pill with a see-through dark tint and a light blur, so the
+ * picture still shows through. (The pinned mark sits at the top start corner.)
+ */
+function ViewsOverlay({ viewCount }: { viewCount: number }) {
+  return (
+    <span className="absolute end-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-meta font-semibold tabular-nums text-white backdrop-blur-[2px]">
+      <ViewsMark viewCount={viewCount} />
+    </span>
+  );
+}
+
 /** A written post: the cover (or a plain navy panel with the title), the title, the writer's name if set, the short description and the date. */
 export function ArticleCard({ card }: { card: BlogCard }) {
   const { t, locale } = useLocale();
@@ -57,6 +69,7 @@ export function ArticleCard({ card }: { card: BlogCard }) {
               <Pill tone="accent">{t("blog.pinned")}</Pill>
             </span>
           ) : null}
+          <ViewsOverlay viewCount={card.viewCount} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
           <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent fx-transition">{card.title}</p>
@@ -65,7 +78,6 @@ export function ArticleCard({ card }: { card: BlogCard }) {
           <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-meta tabular-nums text-muted">
             <span>{postDate(card.publishedAt, locale)}</span>
             {card.readMinutes ? <span>{t("blog.readMinutes", { n: formatNumber(card.readMinutes, locale) })}</span> : null}
-            <ViewsMark viewCount={card.viewCount} />
             <LanguageMark language={card.language} />
           </p>
         </div>
@@ -108,13 +120,13 @@ export function VideoCard({ card }: { card: BlogCard }) {
               <Pill tone="accent">{t("blog.pinned")}</Pill>
             </span>
           ) : null}
+          <ViewsOverlay viewCount={card.viewCount} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
           <p className="line-clamp-2 text-card-title font-bold leading-snug text-text group-hover:text-text-accent fx-transition">{card.title}</p>
           {card.summary ? <p className="line-clamp-3 text-meta leading-relaxed text-muted">{card.summary}</p> : null}
           <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-meta tabular-nums text-muted">
             <span>{postDate(card.publishedAt, locale)}</span>
-            <ViewsMark viewCount={card.viewCount} />
             <LanguageMark language={card.language} />
           </p>
         </div>
