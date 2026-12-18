@@ -3,7 +3,7 @@ import type bn from "../bn/prepTracks";
 /** Preparation tracks: the Master Admin's editor for the homepage's "What Are You Preparing For?" section. */
 const prepTracks: typeof bn = {
   title: "Preparation Tracks",
-  intro: "The tracks in the \"What are you preparing for?\" section on the homepage. Each one links to its exams, courses and packages.",
+  intro: "The tracks in the \"What Are You Preparing For?\" section on the homepage. Each one links to its exams, courses and packages.",
   sectionTitle: "Section Heading",
   sectionSubtitle: "Section Subtitle",
   english: "English",

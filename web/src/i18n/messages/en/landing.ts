@@ -46,9 +46,9 @@ const landing: typeof bn = {
   statsLabel: "SYMAM LAW in numbers",
   statsStudents: "Students",
   statsMentors: "Instructors",
-  statsLiveExams: "Live exams",
+  statsLiveExams: "Live Exams",
   statsCourses: "Courses",
-  statsLiveClasses: "Live classes",
+  statsLiveClasses: "Live Classes",
   statsOfflineBatches: "Offline Batches",
 
   categoriesTitle: "Exam Categories",
@@ -111,7 +111,7 @@ const landing: typeof bn = {
 
   // Homepage redesign (12 Dec 2026).
   heroCallLabel: "Questions? Call",
-  tracksTitle: "What are you preparing for?",
+  tracksTitle: "What Are You Preparing For?",
   tracksSubtitle: "Both have live MCQ and written exams.",
   trackBjsTitle: "Bangladesh Judicial Service (BJS)",
   trackBjsLead: "For law graduates who want to become assistant judges.",

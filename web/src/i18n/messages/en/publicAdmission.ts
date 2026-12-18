@@ -129,7 +129,7 @@ const publicAdmission = {
     formNotSent: "{batch}: form not sent",
     approved: "{batch}: approved",
     enterCode: "Enter join code",
-    onOffer: "Batches on offer",
+    onOffer: "Batches on Offer",
     seeAll: "See all",
     none: "No batches are open right now.",
   },
