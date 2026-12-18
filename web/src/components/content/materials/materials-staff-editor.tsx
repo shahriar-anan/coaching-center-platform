@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
+import { InlineCreate } from "@/components/content/inline-create";
 import { useLocale } from "@/i18n/locale-context";
 import { useErrorText } from "@/components/lms/shared/lms-common";
 import { apiBlob } from "@/lib/api/client";
@@ -14,6 +15,7 @@ import {
   useMaterialFile,
   useSaveMaterial,
   useStaffMaterial,
+  useSaveTopic,
   useStaffMaterialTopics,
   type MaterialInput,
   type StaffMaterial,
@@ -68,6 +70,7 @@ function Editor({ current }: { current?: StaffMaterial }) {
   const queryClient = useQueryClient();
   const isMaster = role.isMasterAdmin;
   const topics = useStaffMaterialTopics();
+  const saveTopic = useSaveTopic();
   const save = useSaveMaterial();
   const action = useMaterialAction();
   const remove = useDeleteMaterial();
@@ -210,16 +213,30 @@ function Editor({ current }: { current?: StaffMaterial }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-5 rounded-card border border-border bg-card p-5 md:p-6">
-          <Field label={t("materials.staff.fieldTopic")} hint={t("materials.staff.optional")}>
-            <Select value={form.topicId} onChange={(event) => set({ topicId: event.target.value })}>
-              <option value="">{t("materials.staff.noTopic")}</option>
-              {(topics.data ?? []).map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  {locale === "bn" ? topic.titleBn : topic.titleEn}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <div className="grid gap-2">
+            <Field label={t("materials.staff.fieldTopic")} hint={t("materials.staff.optional")}>
+              <Select value={form.topicId} onChange={(event) => set({ topicId: event.target.value })}>
+                <option value="">{t("materials.staff.noTopic")}</option>
+                {(topics.data ?? []).map((topic) => (
+                  <option key={topic.id} value={topic.id}>
+                    {locale === "bn" ? topic.titleBn : topic.titleEn}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <InlineCreate
+              trigger={t("materials.staff.newTopic")}
+              nameEnLabel={t("materials.staff.topicEn")}
+              nameBnLabel={t("materials.staff.topicBn")}
+              bnRequired
+              addLabel={t("materials.staff.addTopic")}
+              cancelLabel={t("common.actions.cancel")}
+              onCreate={async (titleEn, titleBn) => {
+                const created = await saveTopic.mutateAsync({ titleEn, titleBn });
+                set({ topicId: created.id });
+              }}
+            />
+          </div>
           <Field label={t("materials.staff.fieldTitleEn")} required>
             <TextInput value={form.titleEn} onChange={(event) => set({ titleEn: event.target.value })} maxLength={300} />
           </Field>

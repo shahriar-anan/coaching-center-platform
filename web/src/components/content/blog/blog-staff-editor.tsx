@@ -11,6 +11,7 @@ import {
   useBlogCover,
   useBlogPostAction,
   useDeleteBlogPost,
+  useSaveBlogCategory,
   useSaveBlogPost,
   useStaffBlogCategories,
   useStaffBlogPost,
@@ -35,6 +36,7 @@ import { TextInput } from "@/components/ui/text-input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { youtubeThumb } from "@/components/content/blog/blog-links";
+import { InlineCreate } from "@/components/content/inline-create";
 
 const LIST = "/staff/blog";
 
@@ -68,6 +70,7 @@ function Editor({ current, kind }: { current?: StaffBlogPost; kind: BlogKind }) 
   const router = useRouter();
   const { toast } = useToast();
   const categories = useStaffBlogCategories();
+  const saveCategory = useSaveBlogCategory();
   const errorText = useErrorText();
   const role = useRole();
   const isMaster = role.isMasterAdmin;
@@ -232,16 +235,32 @@ function Editor({ current, kind }: { current?: StaffBlogPost; kind: BlogKind }) 
             <TextInput value={form.title} onChange={(event) => set({ title: event.target.value })} maxLength={300} />
           </Field>
 
-          <Field label={t("blog.staff.fieldCategory")} hint={t("blog.staff.categoryHelp")}>
-            <Select value={form.categoryId} onChange={(event) => set({ categoryId: event.target.value })}>
-              <option value="">{t("blog.staff.noCategory")}</option>
-              {(categories.data ?? []).map((category) => (
-                <option key={category.id} value={category.id}>
-                  {categoryName(category, locale)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <div className="grid gap-2">
+            <Field label={t("blog.staff.fieldCategory")} hint={t("blog.staff.categoryHelp")}>
+              <Select value={form.categoryId} onChange={(event) => set({ categoryId: event.target.value })}>
+                <option value="">{t("blog.staff.noCategory")}</option>
+                {(categories.data ?? []).map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {categoryName(category, locale)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {isMaster ? (
+              <InlineCreate
+                trigger={t("blog.staff.catNew")}
+                nameEnLabel={t("blog.staff.catNameEn")}
+                nameBnLabel={t("blog.staff.catNameBn")}
+                bnRequired={false}
+                addLabel={t("blog.staff.catAddSelect")}
+                cancelLabel={t("common.actions.cancel")}
+                onCreate={async (nameEn, nameBn) => {
+                  const created = await saveCategory.mutateAsync({ nameEn, nameBn: nameBn || null });
+                  set({ categoryId: created.id });
+                }}
+              />
+            ) : null}
+          </div>
 
           <Field label={t("blog.staff.fieldSummary")} hint={t("blog.staff.optional")}>
             <Textarea value={form.summary} onChange={(event) => set({ summary: event.target.value })} rows={2} maxLength={600} />

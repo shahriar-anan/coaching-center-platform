@@ -129,6 +129,8 @@ const blog: typeof bn = {
     catDeleted: "The category is deleted.",
     catEmpty: "No categories yet. Add one to sort posts.",
     catNameTaken: "A category with this name already exists.",
+    catNew: "New Category",
+    catAddSelect: "Add Category",
     colTitle: "Title",
     colType: "Type",
     colStatus: "Status",

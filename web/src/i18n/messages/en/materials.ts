@@ -28,6 +28,7 @@ const materials: typeof bn = {
     topicEn: "Topic (English)",
     topicBn: "Topic (Bangla)",
     addTopic: "Add topic",
+    newTopic: "New Topic",
     saveTopic: "Save topic",
     editTopic: "Edit",
     deleteTopic: "Delete",

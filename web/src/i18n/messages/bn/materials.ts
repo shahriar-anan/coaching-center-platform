@@ -28,6 +28,7 @@ const materials = {
     topicEn: "বিষয় (ইংরেজি)",
     topicBn: "বিষয় (বাংলা)",
     addTopic: "বিষয় যোগ করুন",
+    newTopic: "নতুন বিষয়",
     saveTopic: "বিষয় সংরক্ষণ",
     editTopic: "বদলান",
     deleteTopic: "মুছুন",

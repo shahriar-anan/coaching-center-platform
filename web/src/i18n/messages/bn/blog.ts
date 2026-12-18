@@ -129,6 +129,8 @@ const blog = {
     catDeleted: "বিভাগটি মুছে ফেলা হয়েছে।",
     catEmpty: "এখনো কোনো বিভাগ নেই। পোস্ট সাজাতে একটি যোগ করুন।",
     catNameTaken: "এই নামে একটি বিভাগ আগেই আছে।",
+    catNew: "নতুন বিভাগ",
+    catAddSelect: "বিভাগ যোগ করুন",
     colTitle: "শিরোনাম",
     colType: "ধরন",
     colStatus: "অবস্থা",
