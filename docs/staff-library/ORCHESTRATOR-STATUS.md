@@ -127,3 +127,5 @@ Still open after the re-run:
 2. The Playwright MCP browser is still blocked by pid 25936. Stop it or keep it: your call.
 3. The row-remove buttons on the book and set editors have aria-label "Delete" for a System Admin. The brief says deletes are Master-only. Keep the label, or rename it to "Remove from set" / "Remove writer"?
 4. Nits not fixed: "1 sales" (English plural) on the offline list; cash summary with end before start shows only the API message.
+
+Playwright MCP tool, after the lock cleared (pid 25936 had exited): signed in as the System Admin, Offline Sales in the nav, Library Activity absent, /staff/bookstore/activity shows "Page Not Found". Screenshot: `docs/staff-library/screenshots/29-playwright-system-offline-list.png`.
