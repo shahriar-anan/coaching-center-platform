@@ -78,13 +78,13 @@ describe("My exams opens on the tab named in the URL (plan section 3)", () => {
     renderOffline("/my-modules?tab=offline");
 
     expect(await screen.findByText("Revoked exam")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Offline purchases/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /Offline purchases/i })).toHaveAttribute("aria-selected", "true");
   });
 
   it("writes the tab to the URL when the student chooses it", async () => {
     renderOffline("/my-modules");
 
-    await userEvent.click(await screen.findByRole("tab", { name: /Offline purchases/ }));
+    await userEvent.click(await screen.findByRole("tab", { name: /Offline purchases/i }));
     expect(routerState.replace).toHaveBeenCalledWith("/my-modules?tab=offline", expect.anything());
   });
 });

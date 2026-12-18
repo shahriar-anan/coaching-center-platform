@@ -27,8 +27,8 @@ describe("courses switch off", () => {
   it("the public menu has no Courses entry", () => {
     renderWithProviders(<SiteNavProbe />, { locale: "en" });
     expect(screen.queryByText("Courses")).toBeNull();
-    // Notices sits in the "Extra" menu since the header change (12 Dec); the menu itself is still drawn.
-    expect(screen.getByText("Extra")).toBeInTheDocument();
+    // Notices sits in the "More" menu since the header change (12 Dec); the menu itself is still drawn.
+    expect(screen.getByText(/^More$/i)).toBeInTheDocument();
   });
 
   it.each(["MASTER_ADMIN", "SYSTEM_ADMIN", "INSTRUCTOR"] as const)("%s sees no course pages in the staff menu", (role) => {

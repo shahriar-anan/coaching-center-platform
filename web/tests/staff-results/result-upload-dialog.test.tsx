@@ -180,7 +180,7 @@ describe("the upload dialog, step 2: preview", () => {
 
     await checkWith(user, "MCQ");
 
-    const box = (await screen.findByText("Fix these in the file before saving")).closest("div") as HTMLElement;
+    const box = (await screen.findByText("Fix These in the File Before Saving")).closest("div") as HTMLElement;
     expect(within(box).getByText("Row 23, roll 192099: No student of this batch has roll 192099.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save as staged" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Save and publish" })).toBeDisabled();
@@ -323,7 +323,7 @@ describe("saving from the preview", () => {
     await checkWith(user, "MCQ");
     await user.click(await screen.findByRole("button", { name: "Save as staged" }));
 
-    const box = (await screen.findByText("Fix these in the file before saving")).closest("div") as HTMLElement;
+    const box = (await screen.findByText("Fix These in the File Before Saving")).closest("div") as HTMLElement;
     expect(within(box).getByText("Row 6: the total is above the full marks.")).toBeInTheDocument();
     expect(within(box).getByText("Roll 192099 is no longer in this batch.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save as staged" })).toBeNull();

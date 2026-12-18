@@ -65,7 +65,7 @@ describe("the result of a submitted MCQ before its review opens", () => {
 
     expect(await screen.findByText("1 / 3")).toBeInTheDocument();
     expect(screen.getByText(`Your answers and the explanations open at ${formatDateTime(opensAt, "en")}.`)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Check your answers" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Check Your Answers" })).not.toBeInTheDocument();
   });
 
   it("switches to the review by itself when the time passes, without a reload", async () => {
@@ -82,7 +82,7 @@ describe("the result of a submitted MCQ before its review opens", () => {
     expect(await screen.findByText(/open at/)).toBeInTheDocument();
     const reads = () => api.calls.filter((call) => call.path === "/api/v1/live-exams/ex-1/result").length;
     const before = reads();
-    expect(screen.queryByRole("heading", { name: "Check your answers" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Check Your Answers" })).not.toBeInTheDocument();
 
     // The server now releases the review, and the page's clock passes the opening time.
     open = true;
@@ -90,7 +90,7 @@ describe("the result of a submitted MCQ before its review opens", () => {
       vi.advanceTimersByTime(4_000);
     });
 
-    expect(await screen.findByRole("heading", { name: "Check your answers" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Check Your Answers" })).toBeInTheDocument();
     expect(screen.getByText(/Because the second is right/)).toBeInTheDocument();
     expect(screen.queryByText(/open at/)).not.toBeInTheDocument();
     expect(reads()).toBeGreaterThan(before);
@@ -125,7 +125,7 @@ describe("the result of a submitted MCQ once its review is open", () => {
     });
     renderWithProviders(<ResultPage examId="ex-1" />, { user: fixtures.student, locale: "en" });
 
-    expect(await screen.findByRole("heading", { name: "Check your answers" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Check Your Answers" })).toBeInTheDocument();
     expect(screen.queryByText(/open at/)).not.toBeInTheDocument();
   });
 });

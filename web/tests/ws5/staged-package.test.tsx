@@ -66,7 +66,7 @@ describe("the changes waiting on a package", () => {
     mockApi({ [SUMMARY]: waiting });
     renderWithProviders(<StagedChangesPanel moduleId={MODULE_ID} />, { user: fixtures.masterAdmin, locale: "en" });
 
-    const panel = await screen.findByRole("region", { name: "Changes waiting" });
+    const panel = await screen.findByRole("region", { name: /^Changes waiting$/i });
     expect(within(panel).getByText("This package")).toBeInTheDocument();
     expect(within(panel).getByText(/Written paper A/)).toBeInTheDocument();
     expect(within(panel).getByText("2 waiting")).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("the changes waiting on a package", () => {
     const { calls } = mockApi({ [SUMMARY]: waiting });
     renderWithProviders(<StagedChangesPanel moduleId={MODULE_ID} />, { user: fixtures.systemAdmin, locale: "en" });
 
-    const panel = await screen.findByRole("region", { name: "Changes waiting" });
+    const panel = await screen.findByRole("region", { name: /^Changes waiting$/i });
     expect(within(panel).getByText(/Written paper A/)).toBeInTheDocument();
     expect(within(panel).getByText("The Master Admin publishes these changes.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Review and publish changes" })).not.toBeInTheDocument();

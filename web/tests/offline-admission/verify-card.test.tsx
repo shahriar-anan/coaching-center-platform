@@ -16,7 +16,7 @@ describe("confirm email while under review", () => {
       route: "/admission/form",
     });
 
-    expect(await screen.findByRole("heading", { name: "Confirm your email" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Confirm Your Email" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send me a code" })).toBeInTheDocument();
   });
 
@@ -30,8 +30,8 @@ describe("confirm email while under review", () => {
       route: "/admission/form",
     });
 
-    expect(await screen.findByRole("heading", { name: "Your admission is under review" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Confirm your email" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your Admission Is Under Review" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Confirm Your Email" })).not.toBeInTheDocument();
   });
 
   it("sends a code to the form email, then confirms with the code", async () => {

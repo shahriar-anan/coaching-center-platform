@@ -27,7 +27,7 @@ describe("the reviews block (W2), by the server's can value", () => {
   it("opens the form to a buyer, with stars and the text", async () => {
     renderReviews(reviewPage("YES"));
     expect(await screen.findByText("Clear and useful.")).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Your rating" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /^Your rating$/i })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: /Your review/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Post review" })).toBeInTheDocument();
   });

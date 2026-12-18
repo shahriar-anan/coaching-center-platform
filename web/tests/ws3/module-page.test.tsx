@@ -91,7 +91,7 @@ beforeEach(() => {
 
 it("shows the coming-soon card on a door with no categories", async () => {
   renderWithQuery(<DoorPage door="mcq" />);
-  expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+  expect(await screen.findByText(/^Coming soon$/i)).toBeInTheDocument();
 });
 
 it("lists every exam of the package on a module page, MCQ and written alike, each with its own type", async () => {

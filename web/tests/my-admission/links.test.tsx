@@ -107,7 +107,7 @@ describe("account menu entries", () => {
 
     await openMenu();
     expect(await screen.findByRole("menuitem", { name: "My Offline Batches" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "My admission" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /^My admission$/i })).not.toBeInTheDocument();
   });
 });
 
@@ -115,20 +115,20 @@ describe("account page row: only for an onboarded admission", () => {
   it("is shown for an onboarded admission", async () => {
     renderAccount([admission("ONBOARDED")]);
 
-    expect(await screen.findByRole("link", { name: "My admission" })).toHaveAttribute("href", "/offline-activities");
+    expect(await screen.findByRole("link", { name: /^My admission$/i })).toHaveAttribute("href", "/offline-activities");
   });
 
   it("is not shown for an online student", async () => {
     renderAccount(noAdmission);
 
     await waitFor(() => expect(screen.getByRole("link", { name: /Payment history/ })).toBeInTheDocument());
-    expect(screen.queryByRole("link", { name: "My admission" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^My admission$/i })).not.toBeInTheDocument();
   });
 
   it("is not shown once the admission is closed", async () => {
     renderAccount([admission("CLOSED")]);
 
     await waitFor(() => expect(screen.getByRole("link", { name: /Payment history/ })).toBeInTheDocument());
-    expect(screen.queryByRole("link", { name: "My admission" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^My admission$/i })).not.toBeInTheDocument();
   });
 });

@@ -170,7 +170,7 @@ describe("exam results report", () => {
     mockApi(routes([], 0));
     renderResults(fixtures.masterAdmin);
 
-    expect(await screen.findByText("No results yet")).toBeInTheDocument();
+    expect(await screen.findByText(/^No results yet$/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Release all results (0)" })).toBeDisabled();
   });
 

@@ -21,7 +21,7 @@ describe("under review (plan 6.2)", () => {
       session: { logout },
     });
 
-    expect(await screen.findByRole("heading", { name: "Your admission is under review" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your Admission Is Under Review" })).toBeInTheDocument();
     expect(screen.getByText(/Submitted on \d+ \w+ 2026/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View / print my form" })).toHaveAttribute("href", "/admission/print");
 
@@ -51,7 +51,7 @@ describe("under review (plan 6.2)", () => {
     mockApi({ "GET /api/v1/me/admission": ready, "GET /api/v1/me/admissions": [ready] });
     renderWithProviders(<AdmissionPage />, { user: fixtures.student, locale: "en", route: "/admission/form" });
 
-    expect(await screen.findByRole("heading", { name: "Your admission is approved" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your Admission Is Approved" })).toBeInTheDocument();
     expect(screen.getByText("Batch: 20th BJS Batch")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Enter join code" })).toHaveAttribute("href", "/admission/join");
   });
@@ -60,7 +60,7 @@ describe("under review (plan 6.2)", () => {
     mockApi({ "GET /api/v1/me/admission": admissionView("READY", { submittedAt: "2026-11-10T04:00:00Z" }, completeForm) });
     renderWithProviders(<AdmissionPage />, { user: fixtures.student, locale: "en", route: "/admission" });
 
-    expect(await screen.findByRole("heading", { name: "Your admission is under review" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your Admission Is Under Review" })).toBeInTheDocument();
   });
 
   it("sends a student with no admission home, not to a form", async () => {

@@ -86,7 +86,7 @@ describe("payment history page (S4.6)", () => {
     });
     renderWithProviders(<PaymentsPage />, { user: fixtures.student, locale: "en", route: "/account/payments?order=o1" });
 
-    await screen.findByRole("heading", { name: "Order details" });
+    await screen.findByRole("heading", { name: "Order Details" });
     const section = document.body;
     expect(within(section).getByRole("button", { name: "Download receipt" })).toBeInTheDocument();
     expect(within(section).queryByRole("link", { name: "Print receipt" })).not.toBeInTheDocument();
@@ -102,7 +102,7 @@ describe("payment history page (S4.6)", () => {
     });
     renderWithProviders(<PaymentsPage />, { user: fixtures.student, locale: "en", route: "/account/payments?order=o1" });
 
-    await screen.findByRole("heading", { name: "Order details" });
+    await screen.findByRole("heading", { name: "Order Details" });
     const panel = document.body;
     expect(within(panel).getByRole("button", { name: "Continue payment" })).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Cancel order" })).toBeInTheDocument();

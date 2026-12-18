@@ -52,12 +52,12 @@ describe("the results hub places each status", () => {
     renderHub([row({ examId: "written-sent", titleEn: "Sent script", examType: "WRITTEN", status: "SUBMITTED", detail: "SUBMITTED", resultVisible: false, score: undefined, passed: undefined })]);
 
     expect(await screen.findByText("No results yet")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: /Being marked/ }));
+    await user.click(screen.getByRole("tab", { name: /Being marked/i }));
     expect(screen.getByText("Sent script")).toBeInTheDocument();
     expect(screen.getByText("Script pending")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Sent script/ })).toHaveAttribute("href", "/exam/written-sent/result");
 
-    await user.click(screen.getByRole("tab", { name: /In progress/ }));
+    await user.click(screen.getByRole("tab", { name: /In progress/i }));
     expect(screen.queryByText("Sent script")).not.toBeInTheDocument();
     expect(screen.getByText("No exams in progress.")).toBeInTheDocument();
   });
@@ -66,7 +66,7 @@ describe("the results hub places each status", () => {
     const user = userEvent.setup();
     renderHub([row({ examId: "written-wait", titleEn: "Waiting script", examType: "WRITTEN", status: "AWAITING_RESULT", detail: "AWAITING_RESULT", resultVisible: false, score: undefined, passed: undefined })]);
 
-    await user.click(await screen.findByRole("tab", { name: /Being marked/ }));
+    await user.click(await screen.findByRole("tab", { name: /Being marked/i }));
     expect(screen.getByText("Waiting script")).toBeInTheDocument();
   });
 
@@ -74,13 +74,13 @@ describe("the results hub places each status", () => {
     const user = userEvent.setup();
     renderHub([row({ examId: "open-now", titleEn: "Open attempt", status: "IN_PROGRESS", detail: "IN_PROGRESS", submittedAt: null, resultVisible: false, score: undefined, passed: undefined })]);
 
-    await user.click(await screen.findByRole("tab", { name: /In progress/ }));
+    await user.click(await screen.findByRole("tab", { name: /In progress/i }));
     expect(screen.getByText("Open attempt")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open attempt/ })).toHaveAttribute("href", "/exam/open-now");
 
     await user.click(screen.getByRole("tab", { name: /Results/ }));
     expect(screen.queryByText("Open attempt")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: /Being marked/ }));
+    await user.click(screen.getByRole("tab", { name: /Being marked/i }));
     expect(screen.queryByText("Open attempt")).not.toBeInTheDocument();
   });
 

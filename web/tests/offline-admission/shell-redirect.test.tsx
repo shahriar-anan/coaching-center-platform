@@ -19,7 +19,6 @@ function renderShell(route: string, admissions: unknown) {
   return api;
 }
 
-const tabBar = () => document.querySelector('[data-tabbar="true"]');
 
 /** Lets the admissions answer arrive. The checks below are negative ones, so they need the answer to have landed. */
 async function settle() {
@@ -27,12 +26,11 @@ async function settle() {
 }
 
 describe("a walk-in student whose admission is not onboarded is held on the admission pages (plan 4.5)", () => {
-  it("is sent to the form from another student page, with no tab bar and no page content", async () => {
+  it("is sent to the form from another student page, with no page content", async () => {
     renderShell("/my-modules", [admissionView("AWAITING_FORM", { source: "DESK" })]);
 
     await waitFor(() => expect(routerState.replace).toHaveBeenCalledWith("/admission/form"));
     expect(screen.queryByText("page content")).not.toBeInTheDocument();
-    await waitFor(() => expect(tabBar()).toBeNull());
   });
 
   it("is sent from the home page too", async () => {
@@ -41,12 +39,11 @@ describe("a walk-in student whose admission is not onboarded is held on the admi
     await waitFor(() => expect(routerState.replace).toHaveBeenCalledWith("/admission/form"));
   });
 
-  it("stays on the admission form, which shows the content and no tab bar", async () => {
+  it("stays on the admission form, which shows the content", async () => {
     renderShell("/admission/form", [admissionView("CHANGES_REQUESTED", { source: "DESK", changesReason: "Fix the photo." })]);
 
     expect(await screen.findByText("page content")).toBeInTheDocument();
     await settle();
-    await waitFor(() => expect(tabBar()).toBeNull());
     expect(routerState.replace).not.toHaveBeenCalled();
   });
 
@@ -65,7 +62,6 @@ describe("everyone else keeps the whole site (admission-access-plan.md)", () => 
     await waitFor(() => expect(api.calls.some((call) => call.path === "/api/v1/me/admissions")).toBe(true));
     await settle();
     expect(routerState.replace).not.toHaveBeenCalled();
-    expect(tabBar()).not.toBeNull();
   }
 
   it("a student with no admission", async () => {

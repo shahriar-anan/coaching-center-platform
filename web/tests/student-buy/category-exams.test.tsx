@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { CategoryExams } from "@/components/student/catalog/category-exams";
@@ -92,14 +92,14 @@ describe("the category exam list (S2.1)", () => {
     renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren={false} />, { locale: "en", route: "/mcq/c/c1?view=FREE" });
 
     expect(await screen.findByText("No free exams here yet.")).toBeInTheDocument();
-    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Coming soon$/i)).not.toBeInTheDocument();
   });
 
   it("a category with nothing in it and no subcategory shows the coming-soon note", async () => {
     mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": () => page([], 0, 1) });
     renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren={false} />, { locale: "en" });
 
-    expect(await screen.findByText("Coming soon")).toBeInTheDocument();
+    expect(await screen.findByText(/^Coming soon$/i)).toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
@@ -108,25 +108,29 @@ describe("the category exam list (S2.1)", () => {
     renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren />, { locale: "en" });
 
     expect(await screen.findByText("No exams in this category yet.")).toBeInTheDocument();
-    expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Coming soon$/i)).not.toBeInTheDocument();
   });
 });
 
 describe("the category toolbar (plan 14.3)", () => {
-  it("the list is labelled Exams for screen readers only, with no visible heading", async () => {
+  /** The tabs show only for a list of more than four exams (the list is short otherwise), so these tests use five. */
+  const five = () => page([1, 2, 3, 4, 5].map((n) => exam("e" + n, "Exam " + n)), 0, 1);
+
+  it("the list has a visible Exams title, and a short list has no tabs", async () => {
     mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": () => page([exam("e1", "First exam")], 0, 1) });
     renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren />, { locale: "en" });
 
     expect(await screen.findByText("First exam")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Exams" })).toHaveClass("sr-only");
+    expect(screen.getByRole("heading", { name: "Exams" })).not.toHaveClass("sr-only");
+    expect(screen.queryByRole("group", { name: /^Show exams$/i })).not.toBeInTheDocument();
   });
 
   it("the tabs are one pill-style segmented control: the pressed one is filled", async () => {
-    mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": () => page([exam("e1", "First exam")], 0, 1) });
+    mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": five });
     renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren />, { locale: "en", route: "/mcq/c/c1?view=live" });
 
-    expect(await screen.findByText("First exam")).toBeInTheDocument();
-    const group = screen.getByRole("group", { name: "Show exams" });
+    expect(await screen.findByText("Exam 1")).toBeInTheDocument();
+    const group = screen.getByRole("group", { name: /^Show exams$/i });
     expect(group).toHaveClass("rounded-full", "bg-card", "border");
     const live = screen.getByRole("button", { name: "Live" });
     expect(live).toHaveClass("bg-action", "text-on-action");
@@ -135,34 +139,31 @@ describe("the category toolbar (plan 14.3)", () => {
     expect(all).not.toHaveClass("bg-action");
   });
 
-  it("the switch sits on the tabs' row, and only shows on a category with subcategories", async () => {
-    mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": () => page([exam("e1", "First exam")], 0, 1) });
+  it("the switch sits beside the Exams title, and only shows on a category with subcategories", async () => {
+    mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": five });
     const { unmount } = renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren />, { locale: "en" });
 
-    expect(await screen.findByText("First exam")).toBeInTheDocument();
-    const toolbar = screen.getByRole("group", { name: "Show exams" }).parentElement as HTMLElement;
-    expect(toolbar).toHaveClass("flex", "flex-wrap", "justify-between");
-    expect(within(toolbar).getByRole("switch", { name: "Include exams in subcategories" })).toBeInTheDocument();
+    expect(await screen.findByText("Exam 1")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Include exams in subcategories" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /^Show exams$/i })).toBeInTheDocument();
     unmount();
 
     renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren={false} />, { locale: "en" });
-    expect(await screen.findByText("First exam")).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Show exams" })).toBeInTheDocument();
+    expect(await screen.findByText("Exam 1")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /^Show exams$/i })).toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 });
 
-describe("the tabs column (desktop) and the single row (phone)", () => {
-  it("the tabs and the switch appear once, in one toolbar, and the list sits in its own column beside them", async () => {
-    mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": () => page([exam("e1", "First exam")], 0, 1) });
+describe("the tabs and the list", () => {
+  it("the tabs and the switch appear once, and the list is a single list of exams", async () => {
+    mockApi({ "GET /api/v1/public/live-exam-categories/c1/exams": () => page([1, 2, 3, 4, 5].map((n) => exam("e" + n, "Exam " + n)), 0, 1) });
     renderWithProviders(<CategoryExams categoryId="c1" door="mcq" hasChildren />, { locale: "en" });
 
-    expect(await screen.findByText("First exam")).toBeInTheDocument();
-    const group = screen.getByRole("group", { name: "Show exams" });
+    expect(await screen.findByText("Exam 1")).toBeInTheDocument();
     expect(screen.getAllByRole("switch", { name: "Include exams in subcategories" })).toHaveLength(1);
-    expect(screen.getAllByRole("group", { name: "Show exams" })).toHaveLength(1);
-    expect(group.parentElement?.parentElement).toHaveClass("lg:col-start-1", "lg:row-start-1");
-    expect(screen.getByText("First exam").closest("ul")?.parentElement).toHaveClass("lg:col-start-2", "lg:row-start-1", "min-w-0");
+    expect(screen.getAllByRole("group", { name: /^Show exams$/i })).toHaveLength(1);
+    expect(screen.getByText("Exam 1").closest("ul")?.querySelectorAll(":scope > li")).toHaveLength(5);
   });
 });
 

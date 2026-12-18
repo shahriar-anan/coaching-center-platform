@@ -48,7 +48,7 @@ describe("the publish confirm lists what changed since the save (F12)", () => {
     renderConfirm(sheet({ status: "STAGED", publishedAt: null, publishedBy: null, notifyCount: 2, changedSinceSave: CHANGED }));
 
     // The list comes with the sheet view, so the test waits for it.
-    await screen.findByText("Changed since the save");
+    await screen.findByText("Changed Since the Save");
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Sumi Akter: roll 192002 now 192102")).toBeInTheDocument();
     expect(within(dialog).getByText("Kamal Hossain: closed")).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe("the publish confirm lists what changed since the save (F12)", () => {
       sheet({ status: "STAGED", publishedAt: null, publishedBy: null, notifyCount: 2, changedSinceSave: CHANGED }),
     );
 
-    await screen.findByText("Changed since the save");
+    await screen.findByText("Changed Since the Save");
     const dialog = screen.getByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Publish" }));
 
@@ -70,6 +70,6 @@ describe("the publish confirm lists what changed since the save (F12)", () => {
     renderConfirm(sheet({ status: "STAGED", publishedAt: null, publishedBy: null, notifyCount: 2, changedSinceSave: [] }));
 
     await screen.findByText("2 students will be told in the app.");
-    expect(screen.queryByText("Changed since the save")).toBeNull();
+    expect(screen.queryByText("Changed Since the Save")).toBeNull();
   });
 });

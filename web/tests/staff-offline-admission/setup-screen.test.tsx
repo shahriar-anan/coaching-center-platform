@@ -116,7 +116,7 @@ describe("the setup on its own screen", () => {
     expect(screen.getByLabelText(/Course fee for this student/)).toHaveValue("9000");
     expect(screen.getByRole("heading", { name: "Instalments" })).toBeInTheDocument();
     expect(screen.getByLabelText(/Number of instalments/)).toHaveValue(3);
-    expect(screen.getByText("Ready checklist")).toBeInTheDocument();
+    expect(screen.getByText("Ready Checklist")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mark ready" })).toBeEnabled();
   });
 

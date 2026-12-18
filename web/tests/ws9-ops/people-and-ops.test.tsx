@@ -107,7 +107,7 @@ describe("student page", () => {
       { user: fixtures.masterAdmin, locale: "en", route: `/staff/students/${STUDENT}` },
     );
 
-    const heading = await screen.findByRole("heading", { name: "Exam history" });
+    const heading = await screen.findByRole("heading", { name: "Exam History" });
     expect(heading).toBeInTheDocument();
     expect((await screen.findAllByRole("link", { name: "Evidence Act" })).length).toBeGreaterThan(0);
   });

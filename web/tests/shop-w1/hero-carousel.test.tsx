@@ -23,7 +23,7 @@ function setReducedMotion(reduce: boolean) {
 }
 
 function shown(): string | null {
-  return ["First banner", "Second banner"].find((title) => screen.queryByText(title) !== null) ?? null;
+  return ["First banner", "Second banner"].find((title) => screen.queryByAltText(title) !== null) ?? null;
 }
 
 describe("the home banner carousel", () => {
@@ -59,12 +59,12 @@ describe("the home banner carousel", () => {
   it("holds the current banner while the pointer is over it", () => {
     setReducedMotion(false);
     renderWithProviders(<HeroCarousel banners={home.banners} />, { locale: "en" });
-    fireEvent.mouseEnter(screen.getByRole("region", { name: "Bookstore" }));
+    fireEvent.mouseEnter(screen.getByRole("region", { name: "Featured books" }));
     act(() => {
       vi.advanceTimersByTime(ADVANCE_MS * 2);
     });
     expect(shown()).toBe("First banner");
-    fireEvent.mouseLeave(screen.getByRole("region", { name: "Bookstore" }));
+    fireEvent.mouseLeave(screen.getByRole("region", { name: "Featured books" }));
     act(() => {
       vi.advanceTimersByTime(ADVANCE_MS);
     });

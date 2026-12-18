@@ -69,15 +69,15 @@ class ShopCatalogStaffIT extends LearnTestSupport {
 	}
 
 	@Test
-	void aSystemAdminCannotPublishAndCannotChangeAPublishedPrice() throws Exception {
+	void aSystemAdminCanPublishHideAndChangeAPublishedPrice() throws Exception {
 		UUID category = data.category("Law " + suffix());
 		String id = create(masterToken, bookBody("Shelf " + suffix(), 200, category)).get("id").asText();
 		asToken(post("/api/v1/staff/shop/books/" + id + "/publish"), masterToken).andExpect(status().isOk());
 
-		asToken(post("/api/v1/staff/shop/books/" + id + "/publish"), systemToken).andExpect(status().isForbidden());
-		asToken(post("/api/v1/staff/shop/books/" + id + "/hide"), systemToken).andExpect(status().isForbidden());
+		asToken(post("/api/v1/staff/shop/books/" + id + "/hide"), systemToken).andExpect(status().isOk());
+		asToken(post("/api/v1/staff/shop/books/" + id + "/publish"), systemToken).andExpect(status().isOk());
 		asToken(put("/api/v1/staff/shop/books/" + id).contentType(MediaType.APPLICATION_JSON)
-				.content(bookBody("Shelf " + suffix(), 250, category)), systemToken).andExpect(status().isForbidden());
+				.content(bookBody("Shelf " + suffix(), 250, category)), systemToken).andExpect(status().isOk());
 	}
 
 	@Test

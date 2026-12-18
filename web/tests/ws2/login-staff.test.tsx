@@ -66,7 +66,7 @@ describe("admin panel sign-in (admin host)", () => {
 
   it("is written in English when the language is English", () => {
     staffLogin("en");
-    expect(screen.getByRole("heading", { level: 1, name: "Sign in to the admin panel" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Sign in to the Admin Panel" })).toBeInTheDocument();
     expect(screen.getByText("Master Admin")).toBeInTheDocument();
   });
 });

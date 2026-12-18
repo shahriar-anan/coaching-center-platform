@@ -6,9 +6,6 @@ import { renderWithProviders } from "../helpers";
 
 const labels: PaperLabels = {
   selected: "Selected",
-  mark: "Mark",
-  marked: "Marked",
-  marks: (marks) => `${marks} marks`,
   selectAll: "Select all that apply.",
   confirm: "Confirm this answer",
   final: "Final: this answer cannot be changed.",
@@ -77,14 +74,12 @@ describe("one question on the paper", () => {
           question={question}
           index={1}
           selectedOptionIds={[]}
-          flagged={false}
           paperLanguage="EN"
           editable
           labels={labels}
           questionLabel="Question 1"
           letters={["A", "B"]}
           onPick={() => undefined}
-          onFlag={() => undefined}
           {...props}
         />
       </PaperLayer>,
@@ -120,12 +115,10 @@ describe("one question on the paper", () => {
     expect(screen.getByText("Who issues a warrant?")).toHaveClass("font-[family-name:var(--paper-serif)]");
   });
 
-  it("shows the marks in square brackets and a Mark button that toggles the flag", () => {
-    const onFlag = vi.fn();
-    renderQuestion({ onFlag });
-    expect(screen.getByText("[5 marks]")).toBeInTheDocument();
-    screen.getByRole("button", { name: "Mark" }).click();
-    expect(onFlag).toHaveBeenCalledWith("q1");
+  it("shows no marks and no Mark button on the paper", () => {
+    renderQuestion();
+    expect(screen.queryByText(/marks\]/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Mark" })).toBeNull();
   });
 
   it("a locked answer refuses taps and shows the final note", () => {

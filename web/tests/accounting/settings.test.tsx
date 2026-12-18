@@ -36,7 +36,7 @@ describe("settings: groups", () => {
     });
     renderSettings();
 
-    await user.click(await screen.findByRole("button", { name: "Add group" }));
+    await user.click(await screen.findByRole("button", { name: "Add Group" }));
     await user.type(screen.getByLabelText(/^Name \(English\)/), "Books");
     await user.selectOptions(screen.getByLabelText(/^Money/), "INCOME");
 
@@ -59,7 +59,7 @@ describe("settings: groups", () => {
     const api = mockApi({ "GET /api/v1/accounting/groups": GROUPS });
     renderSettings();
 
-    await user.click(await screen.findByRole("button", { name: "Add group" }));
+    await user.click(await screen.findByRole("button", { name: "Add Group" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(api.calls.some((call) => call.method === "POST")).toBe(false);
@@ -150,7 +150,7 @@ describe("settings: who may see it", () => {
     const api = mockApi({ "GET /api/v1/accounting/groups": GROUPS });
     renderSettings("en", fixtures.systemAdmin);
 
-    expect(await screen.findByText("Accounting is for the Master Admin")).toBeInTheDocument();
+    expect(await screen.findByText("Accounting Is for the Master Admin")).toBeInTheDocument();
     expect(api.calls.some((call) => call.path.startsWith("/api/v1/accounting"))).toBe(false);
   });
 });

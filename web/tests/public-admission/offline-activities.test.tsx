@@ -38,7 +38,7 @@ describe("the Offline activities page without an offline admission (P15)", () =>
     });
     renderWithProviders(<OfflineActivitiesPage />, { user: fixtures.student, locale: "en", route: "/offline-activities" });
 
-    expect(await screen.findByRole("heading", { name: "Offline activities", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^Offline activities$/i, level: 1 })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: /Batch 4/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Batches you can apply for" })).toBeInTheDocument();
     expect(applyLinks()).toEqual(["/admission/apply/b-1", "/admission/apply/b-2"]);
@@ -58,12 +58,12 @@ describe("the Offline activities page with one offline admission (P15)", () => {
     });
     renderWithProviders(<OfflineActivitiesPage />, { user: fixtures.student, locale: "en", route: "/offline-activities" });
 
-    expect(await screen.findByRole("tab", { name: /My batches/, selected: true })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: /My batches/i, selected: true })).toBeInTheDocument();
     // My batches is a list of cards, each opening that batch's own page.
     expect(await screen.findByRole("link", { name: /Batch 3 \(Evening\)/ })).toHaveAttribute("href", "/offline-activities/batch/adm-a");
     expect(applyLinks()).toEqual([]);
 
-    await userEvent.click(screen.getByRole("tab", { name: "Batches on offer" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Batches on Offer" }));
     expect(routerState.replace).toHaveBeenCalledWith("/offline-activities?tab=offers", { scroll: false });
     cleanup();
     renderWithProviders(<OfflineActivitiesPage />, { user: fixtures.student, locale: "en", route: "/offline-activities?tab=offers" });
@@ -89,7 +89,7 @@ describe("the Offline activities page with several offline admissions (P11, P15)
     const underReview = screen.getByRole("link", { name: /Batch 5/ });
     expect(underReview).toHaveAttribute("href", "/offline-activities/batch/adm-c");
     expect(within(underReview).getByText("Under review")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Batches on offer" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Batches on Offer" }));
     expect(routerState.replace).toHaveBeenCalledWith("/offline-activities?tab=offers", { scroll: false });
     cleanup();
     renderWithProviders(<OfflineActivitiesPage />, { user: fixtures.student, locale: "en", route: "/offline-activities?tab=offers" });
@@ -102,7 +102,7 @@ describe("the Offline activities page for a visitor", () => {
     mockApi({ "GET /api/v1/public/offline-batches": [OPEN_B1, OPEN_B2] });
     renderWithProviders(<OfflineActivitiesPage />, { locale: "en", route: "/offline-activities" });
 
-    expect(await screen.findByRole("heading", { name: "Offline activities", level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^Offline activities$/i, level: 1 })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: /Batch 3 \(Evening\)/ })).toBeInTheDocument();
     expect(applyLinks()).toEqual(["/admission/apply/b-1", "/admission/apply/b-2"]);
     expect(screen.queryByRole("heading", { name: "My admission" })).toBeNull();
@@ -122,7 +122,7 @@ describe("one batch's own page (16 Nov)", () => {
     renderWithProviders(<MyBatchPage admissionId="adm-a" />, { user: fixtures.student, locale: "en", route: "/offline-activities/batch/adm-a" });
 
     expect(await screen.findByRole("heading", { name: "Batch 3 (Evening)", level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Offline activities" })).toHaveAttribute("href", "/offline-activities?tab=mine");
+    expect(screen.getByRole("link", { name: /^Offline activities$/i })).toHaveAttribute("href", "/offline-activities?tab=mine");
     expect(screen.queryByText("Batch 4")).toBeNull();
   });
 
@@ -154,6 +154,6 @@ describe("one batch's own page (16 Nov)", () => {
   it("is not found for an admission that is not the student's", async () => {
     mockApi({ "GET /api/v1/me/admissions": [] });
     renderWithProviders(<MyBatchPage admissionId="nope" />, { user: fixtures.student, locale: "en", route: "/offline-activities/batch/nope" });
-    expect(await screen.findByRole("link", { name: "Offline activities" })).toHaveAttribute("href", "/offline-activities?tab=mine");
+    expect(await screen.findByRole("link", { name: /^Offline activities$/i })).toHaveAttribute("href", "/offline-activities?tab=mine");
   });
 });

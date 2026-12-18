@@ -37,7 +37,7 @@ describe("the links on the purchase result (Phase 4, S4.6)", () => {
     mockApi({ "GET /api/v1/live-exam-orders/status": { status: "PENDING", examName: "BCS" } });
     renderWithProviders(<PurchaseResult />, { user: fixtures.student, locale: "en", route: "/purchase/result?tranId=tran-1" });
 
-    expect(await screen.findByText("Confirming your payment…")).toBeInTheDocument();
+    expect(await screen.findByText("Confirming Your Payment…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Download receipt" })).not.toBeInTheDocument();
   });
 });

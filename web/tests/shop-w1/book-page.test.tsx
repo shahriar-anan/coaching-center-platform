@@ -42,7 +42,7 @@ describe("the book page's buy choice", () => {
     expect(screen.getAllByText("Out of stock", { selector: "p" }).length).toBeGreaterThan(0);
   });
 
-  it("offers Add to cart for a book in stock, in the card and in the bottom bar", async () => {
+  it("offers Add to cart for a book in stock, in the buy row and in the bottom bar", async () => {
     mockApi({
       [`GET /api/v1/public/shop/books/${inStockBook.id}`]: inStockBook,
       [`GET /api/v1/public/shop/books/${inStockBook.id}/related`]: related,
@@ -51,7 +51,7 @@ describe("the book page's buy choice", () => {
 
     await waitFor(() => expect(screen.getAllByTestId("add-to-cart").length).toBeGreaterThan(0));
     const variants = screen.getAllByTestId("add-to-cart").map((node) => node.getAttribute("data-variant"));
-    expect(variants).toEqual(expect.arrayContaining(["page", "bar"]));
+    expect(variants).toEqual(expect.arrayContaining(["row", "bar"]));
     expect(screen.queryAllByTestId("notify-me")).toHaveLength(0);
   });
 
@@ -62,7 +62,7 @@ describe("the book page's buy choice", () => {
     });
     renderWithProviders(<BookPage id={inStockBook.id} />, { locale: "en" });
 
-    expect(await screen.findByText("We could not find this book")).toBeInTheDocument();
+    expect(await screen.findByText("We Could Not Find This Book")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });

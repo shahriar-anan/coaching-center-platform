@@ -55,7 +55,7 @@ describe("the notices page tabs (A8)", () => {
     });
     renderWithProviders(<NoticesPage />, { user: fixtures.student, locale: "en", route: "/notices?tab=ANNOUNCEMENTS" });
 
-    const tabs = await screen.findByRole("tablist", { name: "Notice sections" });
+    const tabs = await screen.findByRole("tablist", { name: "Notice Sections" });
     await waitFor(() => expect(within(tabs).getByRole("tab", { name: /Results/ })).toHaveTextContent("2"));
     expect(within(tabs).getByRole("tab", { name: /Exams/ })).toHaveTextContent("3");
     expect(within(tabs).getByRole("tab", { name: /Announcements/ })).toHaveAttribute("aria-selected", "true");
@@ -68,7 +68,7 @@ describe("the notices page tabs (A8)", () => {
     });
     renderWithProviders(<NoticesPage />, { user: fixtures.student, locale: "en", route: "/notices" });
 
-    const tabs = await screen.findByRole("tablist", { name: "Notice sections" });
+    const tabs = await screen.findByRole("tablist", { name: "Notice Sections" });
     await waitFor(() => expect(within(tabs).getByRole("tab", { name: /Courses/ })).toBeInTheDocument());
     expect(within(tabs).getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["All", "Courses", "Announcements"]);
   });
@@ -94,7 +94,7 @@ describe("the notices page tabs (A8)", () => {
     });
     renderWithProviders(<NoticesPage />, { user: fixtures.student, locale: "en", route: "/notices?tab=RESULTS" });
 
-    await user.click(await screen.findByRole("button", { name: "Mark this tab as read" }));
+    await user.click(await screen.findByRole("button", { name: "Mark This Tab as Read" }));
     const marked = api.calls.find((call) => call.path === "/api/v1/me/notices/read-all");
     expect(marked?.search).toBe("?group=RESULTS");
   });

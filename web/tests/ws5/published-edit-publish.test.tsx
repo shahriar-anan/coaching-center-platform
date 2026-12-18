@@ -39,7 +39,7 @@ describe("editing a published package's details", () => {
     const user = userEvent.setup();
     renderWithProviders(<ModuleDetails module={published} />, { user: fixtures.masterAdmin, locale: "en" });
 
-    const title = screen.getByLabelText(/English title/);
+    const title = screen.getByLabelText(/English title/i);
     await user.clear(title);
     await user.type(title, "Published package (edited)");
     const form = title.closest("form") as HTMLElement;

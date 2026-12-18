@@ -55,7 +55,7 @@ describe("the Analytics tab on the staff pay page", () => {
     mockApi({ "GET /api/v1/staff-pay/analytics": analytics });
     renderWithProviders(<PayAnalytics />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay" });
 
-    expect(await screen.findByRole("heading", { name: "Payroll by month" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Payroll by Month" })).toBeInTheDocument();
     expect(
       screen.getByRole("group", { name: "Mar: salary ৳20,000.00, marking ৳100.00, paid ৳60.00" }),
     ).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe("the Analytics tab on the staff pay page", () => {
     mockApi({ "GET /api/v1/staff-pay/analytics": analytics });
     renderWithProviders(<PayAnalytics />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay" });
 
-    await screen.findByRole("heading", { name: "Payroll by month" });
+    await screen.findByRole("heading", { name: "Payroll by Month" });
     expect(screen.getByText("৳20,100.00")).toBeInTheDocument();
     // Rahim's paid in the people table is the same amount, so the salary cell is one of two.
     expect(screen.getAllByText("৳20,000.00", { selector: "td" }).length).toBeGreaterThan(0);
@@ -81,7 +81,7 @@ describe("the Analytics tab on the staff pay page", () => {
     mockApi({ "GET /api/v1/staff-pay/analytics": analytics });
     renderWithProviders(<PayAnalytics />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay" });
 
-    const section = sectionUnder(await screen.findByRole("heading", { name: "Sheets published per teacher" }));
+    const section = sectionUnder(await screen.findByRole("heading", { name: "Sheets Published per Teacher" }));
     const row = within(section)
       .getAllByRole("row")
       .find((candidate) => candidate.textContent?.includes("Nasrin Sultana"));
@@ -95,7 +95,7 @@ describe("the Analytics tab on the staff pay page", () => {
     mockApi({ "GET /api/v1/staff-pay/analytics": analytics });
     renderWithProviders(<PayAnalytics />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay" });
 
-    const section = sectionUnder(await screen.findByRole("heading", { name: "Each person in this range" }));
+    const section = sectionUnder(await screen.findByRole("heading", { name: "Each Person in This Range" }));
     expect(within(section).getAllByText("৳20,500.00").length).toBeGreaterThan(0);
     expect(within(section).getAllByText("৳500.00").length).toBeGreaterThan(0);
     expect(within(section).getAllByText("৳40.00").length).toBeGreaterThan(0);
@@ -104,7 +104,7 @@ describe("the Analytics tab on the staff pay page", () => {
   it("refuses a range that ends before it starts, and asks the server for nothing for it", async () => {
     const api = mockApi({ "GET /api/v1/staff-pay/analytics": analytics });
     renderWithProviders(<PayAnalytics />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay" });
-    await screen.findByRole("heading", { name: "Payroll by month" });
+    await screen.findByRole("heading", { name: "Payroll by Month" });
 
     fireEvent.change(screen.getByLabelText("To (month)"), { target: { value: "2020-01" } });
 
@@ -146,11 +146,11 @@ describe("the staff pay page's tabs", () => {
     renderWithProviders(<PayPeoplePage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay" });
 
     expect(await screen.findByText("Owed now")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Payroll by month" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Payroll by Month" })).not.toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Analytics" }));
-    expect(await screen.findByRole("heading", { name: "Payroll by month" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Payroll by Month" })).toBeInTheDocument();
     expect(screen.queryByText("Owed now")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "People" }));

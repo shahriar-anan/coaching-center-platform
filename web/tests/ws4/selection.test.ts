@@ -3,7 +3,6 @@ import {
   answerPayload,
   mergeSelection,
   nextRetryDelay,
-  toggleFlag,
   toggleOption,
 } from "@/components/student/sitting/selection";
 import { crossedWarning, inFinalMinute } from "@/components/student/sitting/warnings";
@@ -24,27 +23,22 @@ describe("selection", () => {
     expect(answerPayload({}, new Set(), true)).toEqual([]);
   });
 
-  it("flags toggle without touching the answers", () => {
-    expect(toggleFlag([], "q1")).toEqual(["q1"]);
-    expect(toggleFlag(["q1", "q2"], "q1")).toEqual(["q2"]);
-  });
-
   it("keeps the server copy when there is no backup", () => {
     expect(mergeSelection({ q1: ["a"] }, 1000, null)).toEqual({ q1: ["a"] });
   });
 
   it("uses the backup when this device is newer than the server copy", () => {
-    const backup = { selection: { q1: ["b"], q2: ["c"] }, flagged: [], savedAt: 2000 };
+    const backup = { selection: { q1: ["b"], q2: ["c"] }, savedAt: 2000 };
     expect(mergeSelection({ q1: ["a"] }, 1000, backup)).toEqual({ q1: ["a"], q2: ["c"] });
   });
 
   it("server wins where both have an answer when the server copy is at least as new", () => {
-    const backup = { selection: { q1: ["b"] }, flagged: [], savedAt: 1000 };
+    const backup = { selection: { q1: ["b"] }, savedAt: 1000 };
     expect(mergeSelection({ q1: ["a"] }, 2000, backup)).toEqual({ q1: ["a"] });
   });
 
   it("when the server has no save time, the backup fills in", () => {
-    const backup = { selection: { q3: ["d"] }, flagged: [], savedAt: 500 };
+    const backup = { selection: { q3: ["d"] }, savedAt: 500 };
     expect(mergeSelection({}, null, backup)).toEqual({ q3: ["d"] });
   });
 

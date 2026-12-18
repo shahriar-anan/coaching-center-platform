@@ -17,8 +17,8 @@ describe("the admin home tabs for a System Admin", () => {
 
     const tabs = await screen.findByRole("tablist");
     expect(within(tabs).getByRole("tab", { name: "Exams" })).toHaveAttribute("aria-selected", "true");
-    expect(within(tabs).getByRole("tab", { name: "Payment management" })).toBeInTheDocument();
-    expect(within(tabs).queryByRole("tab", { name: "Submitted answer sheets" })).toBeNull();
+    expect(within(tabs).getByRole("tab", { name: "Payment Management" })).toBeInTheDocument();
+    expect(within(tabs).queryByRole("tab", { name: "Submitted Answer Sheets" })).toBeNull();
   });
 
   it("falls back to the exams tab when the URL asks for submissions", async () => {
@@ -31,7 +31,7 @@ describe("the admin home tabs for a System Admin", () => {
 
     const tabs = await screen.findByRole("tablist");
     expect(within(tabs).getByRole("tab", { name: "Exams" })).toHaveAttribute("aria-selected", "true");
-    expect(within(tabs).queryByRole("tab", { name: "Submitted answer sheets" })).toBeNull();
+    expect(within(tabs).queryByRole("tab", { name: "Submitted Answer Sheets" })).toBeNull();
   });
 
   it("the Master Admin keeps the submitted answer sheets tab", async () => {
@@ -39,6 +39,6 @@ describe("the admin home tabs for a System Admin", () => {
     renderWithProviders(<AdminHome isMasterAdmin />, { user: fixtures.masterAdmin, locale: "en" });
 
     const tabs = await screen.findByRole("tablist");
-    expect(within(tabs).getByRole("tab", { name: "Submitted answer sheets" })).toBeInTheDocument();
+    expect(within(tabs).getByRole("tab", { name: "Submitted Answer Sheets" })).toBeInTheDocument();
   });
 });

@@ -237,7 +237,7 @@ describe("LandingPage", () => {
     mockApi({
       "GET /api/v1/public/live-exam-categories": [],
       "GET /api/v1/public/live-exams": { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0 },
-      "GET /api/v1/public/homepage-video": {},
+      "GET /api/v1/public/homepage-video": { videos: [] },
     });
     renderWithProviders(<LandingPage />, { user: null, locale: "en" });
     expect(await screen.findByRole("img", { name: en.photoAlt })).toBeInTheDocument();
@@ -248,7 +248,7 @@ describe("LandingPage", () => {
     mockApi({
       "GET /api/v1/public/live-exam-categories": [],
       "GET /api/v1/public/live-exams": { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0 },
-      "GET /api/v1/public/homepage-video": { videoId: "abcDEF12345", title: "Welcome" },
+      "GET /api/v1/public/homepage-video": { videos: [{ videoId: "abcDEF12345", title: "Welcome" }] },
     });
     const { container } = renderWithProviders(<LandingPage />, { user: null, locale: "en" });
     const play = await screen.findByRole("button", { name: en.videoPlayNamed.replace("{title}", "Welcome") });

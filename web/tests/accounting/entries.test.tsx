@@ -94,7 +94,7 @@ describe("entries list", () => {
     const api = routes();
     renderWithProviders(<EntriesPage />, { user: fixtures.systemAdmin, locale: "en", route: "/staff/accounting/entries" });
 
-    expect(await screen.findByText("Accounting is for the Master Admin")).toBeInTheDocument();
+    expect(await screen.findByText("Accounting Is for the Master Admin")).toBeInTheDocument();
     expect(api.calls.some((call) => call.path === "/api/v1/accounting/entries")).toBe(false);
     expect(within(document.body).queryByRole("table")).toBeNull();
   });

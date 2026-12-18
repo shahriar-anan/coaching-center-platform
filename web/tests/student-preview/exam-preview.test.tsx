@@ -85,7 +85,7 @@ describe("the paper preview page", () => {
 
   it("shows the question paper inline, in the viewer, for a written exam that has one", async () => {
     mount({ ...mcqPaper, examType: "WRITTEN", questions: null, maximum: 50, hasPaper: true });
-    expect(await screen.findByTestId("pdf-viewer")).toHaveTextContent("Question paper");
+    expect(await screen.findByTestId("pdf-viewer")).toHaveTextContent("Question Paper");
     expect(screen.queryByRole("button", { name: "Open question paper (PDF)" })).not.toBeInTheDocument();
     expect(screen.queryByText("Which section defines murder?")).not.toBeInTheDocument();
   });

@@ -195,7 +195,7 @@ function renderHistory() {
 
 /** The history section, by its heading. The send form is above it on the same page. */
 async function historySection() {
-  const section = await screen.findByRole("region", { name: "Sent announcements" });
+  const section = await screen.findByRole("region", { name: "Sent Announcements" });
   // The rows are on their way at first; the tests read them only once the first one is on the page.
   await within(section).findAllByText("Exam moved");
   return section;

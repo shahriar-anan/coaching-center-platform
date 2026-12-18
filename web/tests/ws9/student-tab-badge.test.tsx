@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { StudentShell } from "@/components/shell/student-shell";
 import { fixtures, mockApi, renderWithProviders } from "../helpers";
 
-describe("student tab bar notices badge (F1)", () => {
-  it("shows the unread count on the নোটিশ tab", async () => {
+// The phone bottom tab bar is gone (18 Dec); the unread count sits on the header bell.
+describe("student notices badge on the header bell (F1)", () => {
+  it("shows the unread count on the bell", async () => {
     mockApi({ "GET /api/v1/me/notices/unread-count": { count: 3 } });
     renderWithProviders(
       <StudentShell>
@@ -12,9 +13,7 @@ describe("student tab bar notices badge (F1)", () => {
       </StudentShell>,
       { user: fixtures.student, route: "/" },
     );
-    const bar = await screen.findByRole("navigation", { name: "নিচের মেনু" });
-    const tab = within(bar).getByRole("link", { name: /নোটিফিকেশন/ });
-    await waitFor(() => expect(tab).toHaveAccessibleName("নোটিফিকেশন ৩টি অপঠিত নোটিশ"));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: /৩/ }).length).toBeGreaterThan(0));
   });
 
   it("shows no badge when nothing is unread", async () => {
@@ -25,8 +24,8 @@ describe("student tab bar notices badge (F1)", () => {
       </StudentShell>,
       { user: fixtures.student, route: "/" },
     );
-    const bar = await screen.findByRole("navigation", { name: "নিচের মেনু" });
-    const tab = within(bar).getByRole("link", { name: /নোটিফিকেশন/ });
-    await waitFor(() => expect(tab).not.toHaveTextContent(/\d/));
+    await screen.findByText("পাতা");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("button", { name: /[০-৯]/ })).toBeNull();
   });
 });

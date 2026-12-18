@@ -65,11 +65,11 @@ describe("the Offline activities doors on the dashboard (16 Nov)", () => {
   it("with no admission, says no batch yet and how many batches are open, each door opening its tab", async () => {
     renderTile([]);
 
-    expect(await screen.findByRole("heading", { name: "Offline activities" })).toBeInTheDocument();
-    const mine = screen.getByRole("link", { name: /My offline batches/ });
+    expect(await screen.findByRole("heading", { name: /^Offline activities$/i })).toBeInTheDocument();
+    const mine = screen.getByRole("link", { name: /My offline batches/i });
     expect(mine).toHaveAttribute("href", "/offline-activities?tab=mine");
     expect(within(mine).getByText("No batch yet")).toBeInTheDocument();
-    const offers = screen.getByRole("link", { name: /Batches on offer/ });
+    const offers = screen.getByRole("link", { name: /Batches on offer/i });
     expect(offers).toHaveAttribute("href", "/offline-activities?tab=offers");
     expect(await within(offers).findByText("1 open for admission")).toBeInTheDocument();
     // Minimal: no batch names or fees on the dashboard.
@@ -94,6 +94,6 @@ describe("the Offline activities doors on the dashboard (16 Nov)", () => {
   it("is not shown at all while the offline switch is off", () => {
     flags.offline = false;
     renderTile([]);
-    expect(screen.queryByRole("heading", { name: "Offline activities" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^Offline activities$/i })).toBeNull();
   });
 });

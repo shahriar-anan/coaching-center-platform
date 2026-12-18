@@ -55,14 +55,11 @@ function moduleRoutes(reviews: PublicReviews, ratingCount: number) {
 }
 
 describe("the exam filter tabs", () => {
-  it("are a pill row by default, and a vertical list from lg only when stacked", () => {
-    const { rerender } = renderWithProviders(<ExamViewTabs value="ALL" onChange={vi.fn()} />, { user: null, locale: "en" });
+  it("are one pill row on every screen width, never a vertical list", () => {
+    renderWithProviders(<ExamViewTabs value="ALL" onChange={vi.fn()} />, { user: null, locale: "en" });
     const group = screen.getByRole("group", { name: "Show exams" });
     expect(group).toHaveClass("rounded-full");
     expect(group).not.toHaveClass("lg:flex-col");
-
-    rerender(<ExamViewTabs value="ALL" onChange={vi.fn()} stacked />);
-    expect(screen.getByRole("group", { name: "Show exams" })).toHaveClass("lg:flex-col");
   });
 });
 

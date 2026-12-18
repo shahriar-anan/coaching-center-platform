@@ -38,7 +38,7 @@ describe("category counts (Phase 4, A4)", () => {
     renderWithProviders(<DoorPage door="mcq" />, { locale: "en", route: "/mcq" });
 
     const card = await screen.findByRole("link", { name: /Judiciary/ });
-    expect(card).toHaveTextContent("1 categories · 9 exams · 3 packages");
+    expect(card).toHaveTextContent("1 category · 9 exams · 3 packages");
   });
 
   it("a leaf card shows only its own exams and leaves out the zero parts", async () => {
@@ -58,7 +58,7 @@ describe("category counts (Phase 4, A4)", () => {
     renderWithProviders(<DoorPage door="mcq" />, { locale: "en", route: "/mcq" });
 
     const card = await screen.findByRole("link", { name: /Empty/ });
-    expect(card).toHaveTextContent("Coming soon");
+    expect(card).toHaveTextContent("Coming Soon");
   });
 });
 
@@ -73,6 +73,6 @@ describe("the subcategories on a category page", () => {
     expect(await screen.findByRole("heading", { name: "Subcategories" })).toBeInTheDocument();
     const card = screen.getByRole("link", { name: /Civil/ });
     expect(card).toHaveAttribute("href", "/mcq/c/civil");
-    expect(card).toHaveTextContent("1 categories · 7 exams · 2 packages");
+    expect(card).toHaveTextContent("1 category · 7 exams · 2 packages");
   });
 });

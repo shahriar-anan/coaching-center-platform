@@ -15,7 +15,7 @@ describe("exam cover uploader (Phase 4, S4.7)", () => {
   it("offers an upload and says the change is live at once", () => {
     renderWithProviders(<ExamCoverUploader exam={exam as never} />, { locale: "en" });
 
-    expect(screen.getByRole("heading", { name: "Cover image" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Cover image$/i })).toBeInTheDocument();
     expect(screen.getByText("The cover goes live at once, as a package cover does.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Upload cover" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove cover" })).not.toBeInTheDocument();

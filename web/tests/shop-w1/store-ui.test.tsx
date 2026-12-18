@@ -11,8 +11,8 @@ const categories = [{ id: "094c66b8-e5ac-4821-8114-fbc37a50dc81", titleEn: "Civi
 describe("a book card on sale", () => {
   it("shows the sale price, the struck list price and the percentage off", () => {
     renderWithProviders(<BookCard book={saleBook} />, { locale: "en" });
-    expect(screen.getByText("৳560.00")).toBeInTheDocument();
-    expect(screen.getByText("৳650.00")).toBeInTheDocument();
+    expect(screen.getByText("৳560")).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("List price ৳650");
     expect(screen.getByText("13% off")).toBeInTheDocument();
   });
 
@@ -20,7 +20,7 @@ describe("a book card on sale", () => {
     renderWithProviders(<BookCard book={{ ...saleBook, price: { price: 680, listPrice: 680, discountPercent: 0, source: "LIST" } }} />, {
       locale: "en",
     });
-    expect(screen.getByText("৳680.00")).toBeInTheDocument();
+    expect(screen.getByText("৳680")).toBeInTheDocument();
     expect(screen.queryByText(/% off/)).toBeNull();
   });
 });
@@ -46,7 +46,7 @@ describe("the browse page", () => {
     });
     renderWithProviders(<BrowsePage />, { locale: "en", route: "/books/browse" });
 
-    const subject = await screen.findByRole("button", { name: /Civil law/ });
+    const subject = await screen.findByRole("checkbox", { name: /Civil law/ });
     await userEvent.click(subject);
     expect(routerState.replace).toHaveBeenCalledWith(
       "/books/browse?category=094c66b8-e5ac-4821-8114-fbc37a50dc81",

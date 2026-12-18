@@ -58,7 +58,7 @@ class ShopStorefrontIT extends PostgresIntegrationTest {
 	private PasswordEncoder passwords;
 
 	@Test
-	void anEditorCannotShowASection() throws Exception {
+	void aSystemAdminCanShowASection() throws Exception {
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 		UUID book = new ShopTestData(jdbc).publishedBook("Pick " + StoreItSupport.tag(), 300, 5);
 		String editor = editorToken(jdbc);
@@ -66,13 +66,13 @@ class ShopStorefrontIT extends PostgresIntegrationTest {
 		JsonNode saved = json.readTree(send(post("/api/v1/staff/shop/sections"), editor,
 				section("MANUAL", "Editor's pick", List.of(book), true, null, null, null))
 			.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
-		assertThat(saved.get("visible").asBoolean()).isFalse();
+		assertThat(saved.get("visible").asBoolean()).isTrue();
 
 		String id = saved.get("id").asText();
 		JsonNode updated = json.readTree(send(put("/api/v1/staff/shop/sections/" + id), editor,
 				section("MANUAL", "Editor's pick, renamed", List.of(book), true, null, null, null))
 			.andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-		assertThat(updated.get("visible").asBoolean()).isFalse();
+		assertThat(updated.get("visible").asBoolean()).isTrue();
 		assertThat(updated.get("titleEn").asText()).isEqualTo("Editor's pick, renamed");
 	}
 

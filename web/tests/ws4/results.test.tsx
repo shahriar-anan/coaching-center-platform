@@ -91,7 +91,7 @@ describe("results hub", () => {
     });
     renderWithProviders(<ResultsHub />, { locale: "en" });
     expect(await screen.findByText("No results yet")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: /Being marked/ }));
+    await user.click(screen.getByRole("tab", { name: /Being marked/i }));
     expect(screen.getByText("No scripts are waiting to be marked.")).toBeInTheDocument();
   });
 
@@ -114,13 +114,13 @@ describe("results hub", () => {
     expect(screen.getByRole("link", { name: /Alpha exam/ })).toHaveAttribute("href", "/exam/ex-a/result");
 
     // A submitted attempt with no result yet is being marked, not in progress: the answers are final.
-    await user.click(screen.getByRole("tab", { name: /Being marked/ }));
+    await user.click(screen.getByRole("tab", { name: /Being marked/i }));
     expect(screen.getByText("Beta exam")).toBeInTheDocument();
     expect(screen.getByText("Gamma exam")).toBeInTheDocument();
     expect(screen.queryByText("Alpha exam")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Gamma exam/ })).toHaveAttribute("href", "/exam/ex-c/result");
 
-    await user.click(screen.getByRole("tab", { name: /In progress/ }));
+    await user.click(screen.getByRole("tab", { name: /In progress/i }));
     expect(screen.queryByText("Beta exam")).not.toBeInTheDocument();
     expect(screen.queryByText("Gamma exam")).not.toBeInTheDocument();
     expect(screen.getByText("No exams in progress.")).toBeInTheDocument();
@@ -296,8 +296,8 @@ describe("written answer on the result page", () => {
       },
     });
     renderWithProviders(<ResultPage examId="ex-1" />, { locale: "en" });
-    expect(await screen.findByRole("tab", { name: "Evaluated paper" })).toHaveAttribute("aria-selected", "true");
-    await user.click(screen.getByRole("tab", { name: "Submitted paper" }));
+    expect(await screen.findByRole("tab", { name: "Evaluated Paper" })).toHaveAttribute("aria-selected", "true");
+    await user.click(screen.getByRole("tab", { name: "Submitted Paper" }));
     expect(await screen.findByTestId("pdf-viewer")).toHaveTextContent("Your submitted answer");
     await waitFor(() =>
       expect(api.calls.some((call) => call.method === "GET" && call.path === "/api/v1/live-exams/ex-1/answer-pdf")).toBe(true),
@@ -310,9 +310,9 @@ describe("written answer on the result page", () => {
       "GET /api/v1/live-exams/ex-1/result": { score: null, maximum: 50, passed: null, status: "SUBMITTED", questions: null, comment: null, evaluatedPdf: null, answerPdf: true },
     });
     renderWithProviders(<ResultPage examId="ex-1" />, { locale: "en" });
-    expect(await screen.findByRole("tab", { name: "Submitted paper" })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "Submitted Paper" })).toBeInTheDocument();
     expect(screen.getByText("The evaluated paper is not available yet.")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Submitted paper" }));
+    await user.click(screen.getByRole("tab", { name: "Submitted Paper" }));
     expect(await screen.findByTestId("pdf-viewer")).toHaveTextContent("Your submitted answer");
   });
   it("shows the submitted tab when the exam read is refused for an archived written exam", async () => {
@@ -336,9 +336,9 @@ describe("written answer on the result page", () => {
       },
     });
     renderWithProviders(<ResultPage examId="ex-1" />, { locale: "en" });
-    expect(await screen.findByRole("tab", { name: "Submitted paper" })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "Submitted Paper" })).toBeInTheDocument();
     expect(screen.queryByText("This exam was not found")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Submitted paper" }));
+    await user.click(screen.getByRole("tab", { name: "Submitted Paper" }));
     await waitFor(() =>
       expect(api.calls.some((call) => call.method === "GET" && call.path === "/api/v1/live-exams/ex-1/answer-pdf")).toBe(true),
     );

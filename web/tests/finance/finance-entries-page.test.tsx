@@ -89,7 +89,7 @@ describe("the entries page", () => {
     mockApi(routes());
     renderWithProviders(<StaffFinanceEntriesPage />, { user: fixtures.systemAdmin, locale: "en", route: ROUTE });
 
-    expect(await screen.findByText("Finance is for the Master Admin")).toBeInTheDocument();
+    expect(await screen.findByText("Finance Is for the Master Admin")).toBeInTheDocument();
   });
 
   it("shows the totals, the streams with their totals, and money in and out with their signs", async () => {

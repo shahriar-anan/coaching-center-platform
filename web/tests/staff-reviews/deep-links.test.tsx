@@ -68,7 +68,7 @@ describe("the Reviews link in the exam and package menus", () => {
       </ul>,
       { user: fixtures.masterAdmin, locale: "en" },
     );
-    await user.click(screen.getByRole("button", { name: "More actions" }));
+    await user.click(screen.getByRole("button", { name: "More Actions" }));
     expect(await screen.findByRole("menuitem", { name: "Reviews" })).toHaveAttribute(
       "href",
       `/staff/reviews?kind=exam&targetId=${examId}`,
@@ -84,7 +84,7 @@ describe("the Reviews link in the exam and package menus", () => {
       </ul>,
       { user: fixtures.instructor, locale: "en" },
     );
-    await user.click(screen.getByRole("button", { name: "More actions" }));
+    await user.click(screen.getByRole("button", { name: "More Actions" }));
     expect(await screen.findByRole("menuitem", { name: "Reviews" })).toHaveAttribute(
       "href",
       `/staff/reviews?kind=exam&targetId=${examId}`,

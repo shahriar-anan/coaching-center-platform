@@ -9,7 +9,7 @@ import { fixtures, mockApi, renderWithProviders, routerState } from "../helpers"
 const moduleId = "aaaaaaaa-0000-0000-0000-000000000021";
 
 /** The not-found page RequireStaff shows for a role the page does not admit. */
-const NOT_FOUND = "Page not found";
+const NOT_FOUND = "Page Not Found";
 
 /**
  * A params promise that is already resolved. React's `use` reads a fulfilled `status` at once, so the page does not

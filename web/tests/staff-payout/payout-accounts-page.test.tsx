@@ -44,7 +44,7 @@ describe("the payout accounts section on the staff account page", () => {
     mockApi({ [LIST]: [bankAccount, walletAccount] });
     renderWithProviders(<AccountPage />, { user: fixtures.instructor, locale: "en", route: "/staff/account" });
 
-    expect(await screen.findByRole("heading", { name: "Payout accounts" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^Payout accounts$/i })).toBeInTheDocument();
     expect(await screen.findByText("Sonali Bank")).toBeInTheDocument();
     expect(screen.getByText("•••• 7890")).toBeInTheDocument();
     expect(screen.getByText("•••• 5678")).toBeInTheDocument();
@@ -57,8 +57,8 @@ describe("the payout accounts section on the staff account page", () => {
     const api = mockApi({});
     renderWithProviders(<AccountPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/account" });
 
-    expect(await screen.findByRole("heading", { name: "Change password" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Payout accounts" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^Change password$/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^Payout accounts$/i })).not.toBeInTheDocument();
     expect(api.calls.some((call) => call.path === "/api/v1/me/payout-accounts")).toBe(false);
   });
 
@@ -66,7 +66,7 @@ describe("the payout accounts section on the staff account page", () => {
     mockApi({ [LIST]: [] });
     renderWithProviders(<AccountPage />, { user: fixtures.systemAdmin, locale: "en", route: "/staff/account" });
 
-    expect(await screen.findByText("Not set yet")).toBeInTheDocument();
+    expect(await screen.findByText("Not Set Yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add account" })).toBeEnabled();
   });
 
@@ -88,7 +88,7 @@ describe("the payout accounts section on the staff account page", () => {
     renderWithProviders(<AccountPage />, { user: fixtures.instructor, locale: "en", route: "/staff/account" });
 
     await user.click(await screen.findByRole("button", { name: "Add account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Add a payout account" });
+    const dialog = await screen.findByRole("dialog", { name: "Add a Payout Account" });
 
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(within(dialog).getAllByText("This is needed.").length).toBeGreaterThan(0);
@@ -123,7 +123,7 @@ describe("the payout accounts section on the staff account page", () => {
     renderWithProviders(<AccountPage />, { user: fixtures.systemAdmin, locale: "en", route: "/staff/account" });
 
     await user.click(await screen.findByRole("button", { name: "Add account" }));
-    const dialog = await screen.findByRole("dialog", { name: "Add a payout account" });
+    const dialog = await screen.findByRole("dialog", { name: "Add a Payout Account" });
     await user.selectOptions(within(dialog).getByLabelText(/Account type/), "BKASH");
     await user.type(within(dialog).getByLabelText(/Mobile number/), "01712345678");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));

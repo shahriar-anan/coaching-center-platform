@@ -63,7 +63,7 @@ describe("My exams for an instructor", () => {
     });
     renderWithProviders(<MyPayPage />, { user: fixtures.instructor, locale: "en", route: "/staff/my-pay" });
 
-    expect(await screen.findByRole("heading", { name: "My exams" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^My exams$/i })).toBeInTheDocument();
   });
 
   it("is hidden on My pay for a System Admin, and its route is never called", async () => {
@@ -74,7 +74,7 @@ describe("My exams for an instructor", () => {
     renderWithProviders(<MyPayPage />, { user: fixtures.systemAdmin, locale: "en", route: "/staff/my-pay" });
 
     expect(await screen.findByText("Balance")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "My exams" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^My exams$/i })).not.toBeInTheDocument();
     expect(api.calls.some((call) => call.path === "/api/v1/me/pay/exams")).toBe(false);
   });
 });

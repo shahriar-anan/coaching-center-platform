@@ -86,7 +86,7 @@ describe("one person's pay (Master Admin)", () => {
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Record payment" }));
-    const form = await screen.findByRole("form", { name: "Record a payment" });
+    const form = await screen.findByRole("form", { name: "Record a Payment" });
     const amount = within(form).getByLabelText("Amount") as HTMLInputElement;
     expect(amount.value).toBe("600.00");
 

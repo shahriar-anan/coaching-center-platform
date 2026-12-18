@@ -72,7 +72,7 @@ describe("a routine counts from the day it is uploaded", () => {
     renderWithProviders(<RoutinePreview batchId="b1" routineId={ROUTINE_ID} />, { user: fixtures.masterAdmin, locale: "en" });
 
     expect(await screen.findByText("Counts from 1 November, the day it was uploaded")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Earlier dates (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Earlier dates \(1\)$/i })).toBeInTheDocument();
     expect(screen.queryByText("Contract Act")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Show" }));

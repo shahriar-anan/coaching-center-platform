@@ -13,7 +13,7 @@ describe("the staff sidebar by role", () => {
 
     expect(screen.queryByRole("button", { name: "Packages" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Packages" })).toBeNull();
-    expect(screen.getByRole("button", { name: "My exams" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^My exams$/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Exams" })).toBeNull();
     expect(screen.getByRole("link", { name: "Submissions" })).toHaveAttribute("href", "/staff/submissions");
   });
@@ -25,7 +25,7 @@ describe("the staff sidebar by role", () => {
     });
 
     expect(screen.queryByRole("link", { name: "Submissions" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Results & marking" })).toHaveAttribute("href", "/staff/participation");
+    expect(screen.getByRole("link", { name: "Results & Marking" })).toHaveAttribute("href", "/staff/participation");
     expect(screen.getByRole("button", { name: "Exams" })).toBeInTheDocument();
   });
 });

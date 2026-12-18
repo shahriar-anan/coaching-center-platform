@@ -50,7 +50,7 @@ it("shows the welcome card once after registration, then clears the flag", async
 
 it("hides the welcome card when no registration flag is set", async () => {
   renderWithQuery(<HomePage />);
-  expect(await screen.findByRole("link", { name: /My orders/ })).toBeInTheDocument();
+  expect(await screen.findByRole("link", { name: /My orders/i })).toBeInTheDocument();
   expect(screen.queryByText(/Welcome to SYMAM LAW/)).not.toBeInTheDocument();
 });
 
@@ -75,9 +75,9 @@ it("shows the section labels, and an upcoming exam as a row in Coming up with it
 
   renderWithQuery(<HomePage />);
 
-  expect(await screen.findByRole("heading", { name: "Next exam" })).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "Coming up" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /My orders/ })).toHaveAttribute("href", "/my-modules");
+  expect(await screen.findByRole("heading", { name: "Next Exam" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /^Coming up$/i })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /My orders/i })).toHaveAttribute("href", "/my-modules");
   const row = await screen.findByRole("link", { name: /Mock test one/ });
   expect(row).toHaveAttribute("href", "/exam/r1");
   expect(within(row).getByText("Upcoming")).toBeInTheDocument();
@@ -104,8 +104,8 @@ it("shows four doors before the next exam, and has no Live now list", async () =
 
   renderWithQuery(<HomePage />);
 
-  const next = await screen.findByRole("heading", { name: "Next exam" });
-  const packages = screen.getByRole("link", { name: /Exam packages/ });
+  const next = await screen.findByRole("heading", { name: "Next Exam" });
+  const packages = screen.getByRole("link", { name: /Exam packages/i });
   expect(packages.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   // The separate list of exams that are live now is gone; the one next exam still shows.
   expect(screen.queryByRole("heading", { name: "Live now" })).not.toBeInTheDocument();

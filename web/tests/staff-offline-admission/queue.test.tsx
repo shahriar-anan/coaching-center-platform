@@ -66,7 +66,7 @@ describe("the admissions queue tabs (plan 6.3)", () => {
       route: "/staff/admissions?tab=CLOSED",
     });
 
-    expect(await screen.findByText("No closed admissions")).toBeInTheDocument();
+    expect(await screen.findByText("No Closed Admissions")).toBeInTheDocument();
     expect(screen.getByText(/Admissions that have ended or been closed/)).toBeInTheDocument();
   });
 });

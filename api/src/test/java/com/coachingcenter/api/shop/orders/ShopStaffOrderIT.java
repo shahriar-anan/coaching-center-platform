@@ -84,7 +84,7 @@ class ShopStaffOrderIT extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void aSystemAdminCannotCancelButTheMasterAdminCancelsAndGetsTheStockBack() throws Exception {
+	void aSystemAdminCancelsAnOrderAndGetsTheStockBack() throws Exception {
 		UUID book = new ShopTestData(jdbc).publishedBook("Staff cancel " + UUID.randomUUID(), 200, 4);
 		UUID order = new ShopTestData(jdbc).order(buyer, "PLACED", "COD", book, 2, 200);
 		mockMvc.perform(post("/api/v1/staff/shop/orders/" + order + "/action").header("Authorization", "Bearer " + master)
@@ -93,10 +93,6 @@ class ShopStaffOrderIT extends PostgresIntegrationTest {
 
 		String cancel = "{\"kind\":\"CANCEL\",\"reason\":\"Test cancel\"}";
 		mockMvc.perform(post("/api/v1/staff/shop/orders/" + order + "/action").header("Authorization", "Bearer " + systemAdmin)
-			.contentType(MediaType.APPLICATION_JSON).content(cancel))
-			.andExpect(status().isForbidden());
-
-		mockMvc.perform(post("/api/v1/staff/shop/orders/" + order + "/action").header("Authorization", "Bearer " + master)
 			.contentType(MediaType.APPLICATION_JSON).content(cancel))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("CANCELLED"));

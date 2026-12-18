@@ -40,7 +40,7 @@ describe("site footer, full variant", () => {
     expect(within(info).getByText("Binodpur Bazar, Motihar, Rajshahi, Bangladesh")).toBeInTheDocument();
 
     expect(within(info).getByRole("heading", { name: "Company" })).toBeInTheDocument();
-    expect(within(info).getByRole("link", { name: "Terms and conditions" })).toHaveAttribute("href", "/terms");
+    expect(within(info).getByRole("link", { name: "Terms and Conditions" })).toHaveAttribute("href", "/terms");
     expect(within(info).getByRole("link", { name: "Return Refund" })).toHaveAttribute("href", "/refund");
     expect(within(info).getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
     expect(within(info).getByRole("link", { name: "About Us" })).toHaveAttribute("href", "/about");
@@ -51,7 +51,7 @@ describe("site footer, full variant", () => {
     expect(within(footer).queryByRole("link", { name: "App Store" })).not.toBeInTheDocument();
     expect(within(footer).queryByRole("link", { name: "Google Play" })).not.toBeInTheDocument();
     expect(within(footer).getByText("App Store")).toHaveAttribute("aria-disabled", "true");
-    expect(within(footer).getByText("Google Play")).toHaveAttribute("title", "Coming soon");
+    expect(within(footer).getByText("Google Play")).toHaveAttribute("title", "Coming Soon");
 
     const social = within(footer).getByRole("navigation", { name: "Social media" });
     expect(within(social).getByRole("link", { name: "Facebook" })).toHaveAttribute(
@@ -124,7 +124,7 @@ describe("site footer on every page", () => {
       renderShell(route, "en");
       const footer = await fullFooter();
       expect(within(footer).getByRole("heading", { name: "Contact Information" })).toBeInTheDocument();
-      expect(within(footer).getByRole("link", { name: "Terms and conditions" })).toHaveAttribute("href", "/terms");
+      expect(within(footer).getByRole("link", { name: "Terms and Conditions" })).toHaveAttribute("href", "/terms");
       expect(within(footer).getByText(en.footer.copyright)).toBeInTheDocument();
     });
   }

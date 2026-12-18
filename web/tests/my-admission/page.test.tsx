@@ -40,7 +40,7 @@ describe("a student without an admission (D22)", () => {
   it("sees the not-found page, not an empty My admission page", async () => {
     renderPage(apiError(404, "RESOURCE_NOT_FOUND", "Resource not found."));
 
-    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Page Not Found" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Payments" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "My form" })).not.toBeInTheDocument();
   });
@@ -52,7 +52,7 @@ describe("the page sections (plan 6.4)", () => {
 
     expect(await screen.findByText("Active")).toBeInTheDocument();
     const headings = (await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent);
-    expect(headings).toEqual(["Routine", "Results", "Payments", "Exams and packages", "My form"]);
+    expect(headings).toEqual(["Routine", "Results", "Payments", "Exams and Packages", "My Form"]);
     const glance = screen.getByRole("region", { name: "At a glance" });
     expect(glance).toHaveTextContent("Next class");
     expect(glance).toHaveTextContent("Next payment");
@@ -199,7 +199,7 @@ describe("the overdue line (D21)", () => {
     const line = await screen.findByText(/was due on 15 Jan/);
     expect(line).toHaveTextContent("৳3,000.00 was due on 15 Jan");
     expect(line).toHaveClass("text-warn");
-    expect(screen.getByText("A payment is overdue")).toBeInTheDocument();
+    expect(screen.getByText("A Payment Is Overdue")).toBeInTheDocument();
     expect(screen.getByText("Overdue since 15 January")).toBeInTheDocument();
   });
 

@@ -7,13 +7,13 @@ import { mockApi, renderWithProviders } from "../helpers";
 
 const PAGES: { key: ComingSoonKey; href: string; bn: string; en: string }[] = [
   { key: "publications", href: "/publications", bn: "প্রকাশনা", en: "Publications" },
-  { key: "blog", href: "/blog", bn: "ব্লগ", en: "Blog" },
+  { key: "blog", href: "/blog", bn: "ব্লগ ও কেস স্টাডি", en: "Blog & Case Study" },
   { key: "media", href: "/media", bn: "মিডিয়া", en: "Media" },
   { key: "resources", href: "/resources", bn: "রিসোর্স", en: "Resources" },
   { key: "materials", href: "/materials", bn: "ম্যাটেরিয়ালস", en: "Materials" },
 ];
 
-/** Of the five, only Materials and Blog are on the menu (Blog inside "Extra" since 12 Dec); the other three are off it (D2). */
+/** Of the five, only Materials and Blog are on the menu (Blog inside "More" since 12 Dec); the other three are off it (D2). */
 const ON_MENU = PAGES.filter((page) => page.key === "materials" || page.key === "blog");
 const OFF_MENU = PAGES.filter((page) => !ON_MENU.includes(page));
 
@@ -27,8 +27,8 @@ describe("landing menu: coming-soon pages", () => {
 
   it("is written in English when the language is English", () => {
     renderWithProviders(<ComingSoonPage page="blog" />, { locale: "en" });
-    expect(screen.getByRole("heading", { level: 1, name: "Blog" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Coming soon" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /^Blog & Case Study$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Coming Soon" })).toBeInTheDocument();
   });
 
   it("Materials and Blog are on the landing menu, each with its own page; the other three are not", async () => {
@@ -41,8 +41,8 @@ describe("landing menu: coming-soon pages", () => {
     );
     const menu = await screen.findByRole("navigation", { name: "মূল মেনু" });
     expect(within(menu).getByRole("link", { name: "ম্যাটেরিয়ালস" })).toHaveAttribute("href", "/materials");
-    await userEvent.click(within(menu).getByRole("button", { name: /অন্যান্য/ }));
-    expect(await screen.findByRole("link", { name: "ব্লগ" })).toHaveAttribute("href", "/blog");
+    await userEvent.click(within(menu).getByRole("button", { name: /আরও/i }));
+    expect(await screen.findByRole("link", { name: /^ব্লগ ও কেস স্টাডি$/i })).toHaveAttribute("href", "/blog");
     for (const page of OFF_MENU) {
       expect(screen.queryByRole("link", { name: page.bn })).not.toBeInTheDocument();
     }

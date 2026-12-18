@@ -9,7 +9,6 @@ import { fixtures, renderWithProviders } from "../helpers";
 
 const labels: OptionLabels = {
   selected: "Selected",
-  flag: "Flag",
   yourAnswer: "Your answer",
   correct: "Correct",
   explanation: "Explanation",
@@ -37,7 +36,6 @@ function renderQuestion(props: Partial<Parameters<typeof McqQuestion>[0]> = {}) 
       question={multiQuestion}
       index={1}
       selectedOptionIds={[]}
-      flagged={false}
       paperLanguage="EN"
       editable
       reviewing={false}
@@ -45,7 +43,6 @@ function renderQuestion(props: Partial<Parameters<typeof McqQuestion>[0]> = {}) 
       questionLabel="Question 1"
       letters={["A", "B", "C"]}
       onPick={() => undefined}
-      onFlag={() => undefined}
       {...props}
     />,
     { user: fixtures.masterAdmin },

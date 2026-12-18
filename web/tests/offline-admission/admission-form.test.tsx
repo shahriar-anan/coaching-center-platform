@@ -183,7 +183,7 @@ describe("changes requested", () => {
       submitCount: 1,
     });
 
-    expect(screen.getByText("Changes requested")).toBeInTheDocument();
+    expect(screen.getByText(/^Changes requested$/i)).toBeInTheDocument();
     const reason = screen.getByText("Please upload a clearer photo.");
     const firstField = screen.getByLabelText(/^Full name/);
     expect(reason.compareDocumentPosition(firstField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

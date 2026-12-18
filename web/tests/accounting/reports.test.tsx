@@ -65,7 +65,7 @@ describe("reports", () => {
     });
     renderWithProviders(<ReportsPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/accounting/reports" });
 
-    await user.click(await screen.findByRole("tab", { name: "By month" }));
+    await user.click(await screen.findByRole("tab", { name: "By Month" }));
     expect(await screen.findByRole("columnheader", { name: "November 2026" })).toBeInTheDocument();
     const call = api.calls.find((item) => item.path === "/api/v1/accounting/reports/monthly");
     expect(call?.search).toContain(`from=${lastTwelve[0]}`);
@@ -81,7 +81,7 @@ describe("reports", () => {
     });
     renderWithProviders(<ReportsPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/accounting/reports" });
 
-    await user.click(await screen.findByRole("tab", { name: "By month" }));
+    await user.click(await screen.findByRole("tab", { name: "By Month" }));
     const from = await screen.findByLabelText(/^From month/);
     fireEvent.change(from, { target: { value: "2020-01" } });
 
@@ -97,7 +97,7 @@ describe("reports", () => {
     });
     renderWithProviders(<ReportsPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/accounting/reports" });
 
-    await user.click(await screen.findByRole("tab", { name: "Group summary" }));
+    await user.click(await screen.findByRole("tab", { name: "Group Summary" }));
     expect(await screen.findByText("Choose a group and a date range to see its summary.")).toBeInTheDocument();
   });
 });

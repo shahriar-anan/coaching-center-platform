@@ -1,5 +1,6 @@
 package com.coachingcenter.api.shop.catalog;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -74,10 +75,14 @@ class ShopDiscountIT extends LearnTestSupport {
 	}
 
 	@Test
-	void aSystemAdminCannotChangeDiscounts() throws Exception {
-		asToken(post("/api/v1/staff/shop/discounts").contentType(MediaType.APPLICATION_JSON)
-				.content(campaign("PERCENT", 10, "ALL", null, null, null, true)), systemToken)
-				.andExpect(status().isForbidden());
+	void aSystemAdminCanCreateADiscountButNotDeleteOne() throws Exception {
+		// Created switched off, so a shared test database never keeps a running discount that changes other tests' prices.
+		String created = asToken(post("/api/v1/staff/shop/discounts").contentType(MediaType.APPLICATION_JSON)
+				.content(campaign("PERCENT", 10, "ALL", null, null, null, false)), systemToken)
+				.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+		String id = new com.fasterxml.jackson.databind.ObjectMapper().readTree(created).get("id").asText();
+		asToken(delete("/api/v1/staff/shop/discounts/" + id), systemToken).andExpect(status().isForbidden());
+		asToken(delete("/api/v1/staff/shop/discounts/" + id), masterToken).andExpect(status().isNoContent());
 	}
 
 	@Test

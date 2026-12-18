@@ -115,7 +115,7 @@ describe("where the section appears on the admission page", () => {
     renderWithProviders(<MyAdmissionPage />, { user: fixtures.student, locale: "en", route: "/my-admission" });
 
     const headings = (await screen.findAllByRole("heading", { level: 2 })).map((h) => h.textContent);
-    expect(headings).toEqual(["Routine", "Results", "Payments", "Exams and packages", "My form"]);
+    expect(headings).toEqual(["Routine", "Results", "Payments", "Exams and Packages", "My Form"]);
 
     const glance = await screen.findByRole("region", { name: "At a glance" });
     await waitFor(() => expect(glance).toHaveTextContent("Last result"));

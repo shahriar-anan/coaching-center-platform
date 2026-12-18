@@ -88,6 +88,6 @@ describe("the exam leaderboard (plan 7.11)", () => {
   it("shows the not-found page when the admission is not the student's own", async () => {
     renderBoard(apiError(404, "RESOURCE_NOT_FOUND", "Resource not found."));
 
-    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Page Not Found" })).toBeInTheDocument();
   });
 });

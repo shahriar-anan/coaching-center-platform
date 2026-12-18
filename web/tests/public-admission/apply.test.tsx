@@ -55,7 +55,7 @@ describe("a visitor needs an account first (16 Nov)", () => {
     mockApi(batchRoutes());
     renderWithProviders(<ApplyPage batchId="b-2" />, { locale: "en", route: "/admission/apply/b-2" });
 
-    expect(await screen.findByRole("heading", { name: "Create an account to apply" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Create an Account to Apply" })).toBeInTheDocument();
     const next = encodeURIComponent("/admission/apply/b-2");
     expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", `/register?next=${next}`);
     expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", `/login?next=${next}`);

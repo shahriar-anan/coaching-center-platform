@@ -8,7 +8,7 @@ describe("the browse filters in the address", () => {
     );
     expect(filters).toEqual({
       q: "CPC",
-      category: "abc",
+      category: ["abc"],
       lang: undefined,
       min: undefined,
       max: 300,
@@ -26,8 +26,17 @@ describe("the browse filters in the address", () => {
     expect(parseBookFilters(bookParams(filters))).toEqual(filters);
   });
 
+  it("reads a repeated value as a list, once each, and writes each back", () => {
+    const filters = parseBookFilters(new URLSearchParams("category=a&category=b&category=a&writer=w1&publisher=%20Alpha%20"));
+    expect(filters.category).toEqual(["a", "b"]);
+    expect(filters.writer).toEqual(["w1"]);
+    expect(filters.publisher).toEqual(["Alpha"]);
+    expect(bookParams(filters).toString()).toBe("category=a&category=b&writer=w1&publisher=Alpha");
+    expect(filterCount(filters)).toBe(4);
+  });
+
   it("leaves out empty values and the page", () => {
-    expect(bookParams({ q: "   ", category: "", inStock: false, sale: true }).toString()).toBe("sale=true");
+    expect(bookParams({ q: "   ", category: [], inStock: false, sale: true }).toString()).toBe("sale=true");
   });
 
   it("counts the filters in use, the search text included", () => {

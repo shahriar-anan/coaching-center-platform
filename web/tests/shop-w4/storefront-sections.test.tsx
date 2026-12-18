@@ -24,7 +24,7 @@ function section(overrides: Partial<StaffSection> = {}): StaffSection {
 }
 
 describe("storefront sections", () => {
-  it("a section saved as hidden shows the waiting note to an admin who cannot publish", async () => {
+  it("a section saved as hidden shows no waiting note to a System Admin, who can show it too", async () => {
     mockApi({
       "GET /api/v1/staff/shop/sections": [section({ visible: false })],
       "GET /api/v1/staff/shop/categories": [],
@@ -33,7 +33,7 @@ describe("storefront sections", () => {
     renderWithProviders(<SectionsPanel />, { user: fixtures.systemAdmin, locale: "en", route: "/staff/bookstore/storefront" });
 
     expect((await screen.findAllByText("Summer shelf")).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(WAITING).length).toBeGreaterThan(0);
+    expect(screen.queryByText(WAITING)).not.toBeInTheDocument();
   });
 
   it("the Master Admin sees a hidden section without the waiting note", async () => {

@@ -118,7 +118,7 @@ describe("the setup shows the overlaps the detail reports (plan 4.4)", () => {
     );
     renderSetup();
 
-    const heading = await screen.findByText("Already holds this from an online order");
+    const heading = await screen.findByText("Already Holds This from an Online Order");
     const alert = heading.parentElement as HTMLElement;
     expect(alert).toHaveTextContent("Physics Mock 1");
     expect(alert).toHaveTextContent("Physics Package");
@@ -129,7 +129,7 @@ describe("the setup shows the overlaps the detail reports (plan 4.4)", () => {
     renderSetup();
 
     await screen.findByRole("button", { name: "Mark ready" });
-    expect(screen.queryByText("Already holds this from an online order")).not.toBeInTheDocument();
+    expect(screen.queryByText("Already Holds This from an Online Order")).not.toBeInTheDocument();
   });
 });
 

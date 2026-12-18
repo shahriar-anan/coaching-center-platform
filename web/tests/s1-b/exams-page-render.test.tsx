@@ -48,7 +48,7 @@ describe("the Exams page", () => {
   it("shows the empty state when there are no exams", async () => {
     renderPage([]);
 
-    expect(await screen.findByText("No exams yet")).toBeInTheDocument();
+    expect(await screen.findByText(/^No exams yet$/i)).toBeInTheDocument();
   });
 
   it("groups an exam under its package, with an Open button and the pending dot", async () => {

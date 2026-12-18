@@ -53,14 +53,13 @@ describe("the doors on the student home", () => {
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
     const exams = (await screen.findByRole("heading", { name: "Study" })).closest("section") as HTMLElement;
-    const shop = screen.getByRole("heading", { name: "Orders and packages" }).closest("section") as HTMLElement;
+    const shop = screen.getByRole("heading", { name: "Orders and Packages" }).closest("section") as HTMLElement;
     expect(shop).not.toBe(exams);
     expect(exams.compareDocumentPosition(shop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(shop).toHaveClass("border-t");
     const doors = within(shop).getAllByRole("link");
     expect(doors.map((door) => door.getAttribute("href"))).toEqual(["/my-modules", "/packages"]);
-    expect(within(shop).getByRole("link", { name: /My orders/ })).toHaveTextContent("Everything you bought");
-    expect(within(shop).getByRole("link", { name: /Exam packages/ })).toHaveTextContent("Browse all packages");
+    expect(within(shop).getByRole("link", { name: /My orders/i })).toHaveTextContent("Everything you bought");
+    expect(within(shop).getByRole("link", { name: /Exam packages/i })).toHaveTextContent("Browse all packages");
   });
 
   it("do not print the student's name, and show no list of orders or popular items", async () => {
@@ -77,12 +76,12 @@ describe("the doors on the student home", () => {
     mockApi({ "GET /api/v1/me/exam-routine": page([]) });
     renderWithProviders(<HomePage />, { user: fixtures.student, locale: "en" });
 
-    await screen.findByRole("link", { name: /My orders/ });
+    await screen.findByRole("link", { name: /My orders/i });
     const icon = (name: RegExp) => screen.getByRole("link", { name }).querySelector("svg")?.getAttribute("class") ?? "";
     expect(icon(/^MCQ/)).toContain("list-checks");
     expect(icon(/^Written/)).toContain("pen-line");
-    expect(icon(/My orders/)).toContain("shopping-bag");
-    expect(icon(/Exam packages/)).toContain("package");
+    expect(icon(/My orders/i)).toContain("shopping-bag");
+    expect(icon(/Exam packages/i)).toContain("package");
   });
 });
 

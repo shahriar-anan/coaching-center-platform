@@ -40,7 +40,7 @@ function exam(overrides: Partial<StaffExam> = {}): StaffExam {
 }
 
 async function openMenu(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "More actions" }));
+  await user.click(screen.getByRole("button", { name: "More Actions" }));
 }
 
 describe("the exam row for a teacher", () => {

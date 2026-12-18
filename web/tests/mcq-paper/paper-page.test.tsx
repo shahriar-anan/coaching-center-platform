@@ -111,10 +111,10 @@ describe("the printed paper", () => {
     expect(screen.queryByText(/Wrong answer/)).toBeNull();
   });
 
-  it("numbers a Bangla paper in Bangla digits, with the marks in brackets", () => {
+  it("numbers a Bangla paper in Bangla digits, with no marks printed beside the questions", () => {
     renderPaper(exam({ paperLanguage: "BN" }), { locale: "bn" });
     expect(screen.getByText("১.")).toBeInTheDocument();
-    expect(screen.getAllByText("[১ নম্বর]")).toHaveLength(3);
+    expect(screen.queryByText("[১ নম্বর]")).not.toBeInTheDocument();
     expect(screen.getAllByRole("radio", { name: "ক option a" })[0]).toBeInTheDocument();
   });
 
@@ -126,17 +126,16 @@ describe("the printed paper", () => {
     expect(document.querySelector('[data-final-minute="true"]')).toBeNull();
   });
 
-  it("the grid marks answered and flagged questions", async () => {
+  it("the grid marks answered questions, and there is no flag", async () => {
     mockApi({ "PUT /api/v1/live-exams/ex-1/answers": () => undefined });
     const user = userEvent.setup();
     renderPaper(exam());
-    await user.click(screen.getAllByRole("button", { name: "Mark" })[0]);
+    expect(screen.queryByRole("button", { name: "Mark" })).not.toBeInTheDocument();
     await user.click(screen.getAllByRole("radio")[2]);
     await user.click(screen.getByRole("button", { name: "Questions" }));
     const nav = screen.getByRole("navigation");
     expect(nav.querySelectorAll('[data-answered="true"]')).toHaveLength(1);
-    expect(nav.querySelectorAll('[data-flagged="true"]')).toHaveLength(1);
-    expect(nav.querySelector('[data-flagged="true"]')).toHaveTextContent("1⚑");
+    expect(nav.querySelectorAll('[data-flagged="true"]')).toHaveLength(0);
   });
 
   it("a locked answer refuses a tap and shows the final note", async () => {
@@ -149,18 +148,15 @@ describe("the printed paper", () => {
     expect(screen.getAllByText("Final: this answer cannot be changed.").length).toBeGreaterThan(0);
   });
 
-  it("the submit dialog counts the answers and lists the flagged numbers, and Escape cancels it", async () => {
+  it("the submit dialog counts the answers, lists no flagged numbers, and Escape cancels it", async () => {
     mockApi({ "PUT /api/v1/live-exams/ex-1/answers": () => undefined });
     const user = userEvent.setup();
     renderPaper(exam());
-    await user.click(screen.getAllByRole("button", { name: "Mark" })[0]);
-    // Once question 1 is marked its button reads "Marked", so the next unmarked one is first in the list.
-    await user.click(screen.getAllByRole("button", { name: "Mark" })[0]);
     await user.click(screen.getAllByRole("radio")[2]);
     await user.click(screen.getByRole("button", { name: "Submit" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("You answered 1 questions. 2 are unanswered.");
-    expect(dialog).toHaveTextContent("Marked to review later: 1, 2");
+    expect(dialog).not.toHaveTextContent("Marked to review later");
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();

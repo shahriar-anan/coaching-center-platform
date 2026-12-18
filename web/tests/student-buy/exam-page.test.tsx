@@ -76,7 +76,7 @@ describe("the exam detail purchase options (S2.3)", () => {
   it("an exam with no price of its own, sold only in a package, has no buy button and shows its package cards", async () => {
     mount(exam({ pricing: offer(null, null, { moduleOnly: true }), packages: [{ id: "m1", titleEn: "Package one", titleBn: "Package one" }] }), fixtures.student);
     expect(await screen.findByText("Package one")).toBeInTheDocument();
-    expect(screen.getByText("Packages with this exam")).toBeInTheDocument();
+    expect(screen.getByText("Packages with This Exam")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Buy this exam/ })).not.toBeInTheDocument();
     const link = screen.getByRole("link", { name: /Package one/ });
     expect(link).toHaveAttribute("href", "/mcq/m/m1");
@@ -86,7 +86,7 @@ describe("the exam detail purchase options (S2.3)", () => {
   it("an exam in no package shows no packages section", async () => {
     mount(exam({ pricing: offer(400, 400), price: 400, packages: [] }), fixtures.student);
     expect(await screen.findByRole("button", { name: /Buy this exam/ })).toBeInTheDocument();
-    expect(screen.queryByText("Packages with this exam")).not.toBeInTheDocument();
+    expect(screen.queryByText("Packages with This Exam")).not.toBeInTheDocument();
   });
 });
 

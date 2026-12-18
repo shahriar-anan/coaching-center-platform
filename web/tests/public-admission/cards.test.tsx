@@ -91,7 +91,7 @@ describe("the batch page shows the student's own application (admission-access-p
   it("says the application is under review, with the print link, in place of Apply", async () => {
     renderOwn([admissionView("SUBMITTED", { batchId: "b-1", source: "ACCOUNT" })]);
 
-    expect(await screen.findByRole("heading", { name: "Your application" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your Application" })).toBeInTheDocument();
     expect(screen.getByText("Under review. The office will tell you when it is decided.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View / print my form" })).toHaveAttribute("href", "/admission/print");
     expect(screen.queryByRole("link", { name: "Apply" })).toBeNull();
@@ -114,6 +114,6 @@ describe("the batch page shows the student's own application (admission-access-p
     renderOwn([admissionView("SUBMITTED", { id: "adm-2", batchId: "b-9" }), admissionView("CLOSED", { batchId: "b-1" })]);
 
     expect(await screen.findByRole("link", { name: "Apply" })).toHaveAttribute("href", "/admission/apply/b-1");
-    expect(screen.queryByRole("heading", { name: "Your application" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Your Application" })).toBeNull();
   });
 });

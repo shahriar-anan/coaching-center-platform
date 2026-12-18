@@ -57,7 +57,7 @@ it("says no money was taken when the payment failed", async () => {
 
   renderWithQuery(<PurchaseResult />);
 
-  expect(await screen.findByRole("heading", { name: "Payment not completed" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Payment Not Completed" })).toBeInTheDocument();
   expect(screen.getByText("No money was taken. You can try again.")).toBeInTheDocument();
 });
 
@@ -66,7 +66,7 @@ it("shows the cancelled state with a retry", async () => {
 
   renderWithQuery(<PurchaseResult />);
 
-  expect(await screen.findByRole("heading", { name: "Payment cancelled" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Payment Cancelled" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Try again" })).toBeInTheDocument();
 });
 
@@ -75,7 +75,7 @@ it("shows pending while the payment is confirmed", async () => {
 
   renderWithQuery(<PurchaseResult />);
 
-  expect(await screen.findByRole("heading", { name: "Confirming your payment…" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Confirming Your Payment…" })).toBeInTheDocument();
   await waitFor(() => expect(apiRequest).toHaveBeenCalled());
 });
 
@@ -84,7 +84,7 @@ it("asks a signed-out visitor to log in and makes no status call", () => {
 
   renderWithQuery(<PurchaseResult />);
 
-  expect(screen.getByRole("heading", { name: "Log in to see this payment" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Log in to See This Payment" })).toBeInTheDocument();
   expect(apiRequest).not.toHaveBeenCalled();
 });
 

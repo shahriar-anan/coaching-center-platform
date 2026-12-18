@@ -50,7 +50,7 @@ describe("change list copy for a withdrawn or published exam (D9, D10)", () => {
   it("shows neither line for a change that is about neither", async () => {
     renderList({ ...empty, fields: [{ field: "titleEn", before: "Old", after: "New" }] } as PendingChangeList);
 
-    expect(await screen.findByText("English title")).toBeInTheDocument();
+    expect(await screen.findByText("English Title")).toBeInTheDocument();
     expect(screen.queryByText(KEEP_SCORE)).not.toBeInTheDocument();
     expect(screen.queryByText(KEEP_RULES)).not.toBeInTheDocument();
   });

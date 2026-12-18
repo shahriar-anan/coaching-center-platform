@@ -152,9 +152,9 @@ describe("the reads that show a finished sitting are refreshed at once", () => {
 
     await user.click(screen.getByRole("button", { name: "send upload" }));
 
-    await user.click(screen.getByRole("tab", { name: /Being marked/ }));
+    await user.click(screen.getByRole("tab", { name: /Being marked/i }));
     expect(await screen.findByText("Stored BJS")).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: /In progress/ }));
+    await user.click(screen.getByRole("tab", { name: /In progress/i }));
     expect(screen.queryByText("Stored BJS")).not.toBeInTheDocument();
     expect(spy).toHaveBeenCalledWith({ queryKey: sittingKeys.exam("ex-w") });
     expect(spy).toHaveBeenCalledWith({ queryKey: ["sitting", "my-results"] });

@@ -29,7 +29,7 @@ describe("the staff sidebar's Offline admission group", () => {
       locale: "en",
     });
 
-    expect(screen.queryByRole("heading", { name: "Offline admission" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /^Offline admission$/i })).toBeNull();
     expect(document.querySelector('a[href="/staff/admissions"]')).toBeNull();
     expect(document.querySelector('a[href="/staff/offline-fees"]')).toBeNull();
     expect(document.querySelector('a[href="/staff/offline-batches"]')).toBeNull();
@@ -44,7 +44,7 @@ describe("the staff sidebar's Offline admission group", () => {
       locale: "en",
     });
 
-    expect(screen.getByRole("heading", { name: "Offline admission" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Offline admission$/i })).toBeInTheDocument();
     expect(container.querySelector('a[href="/staff/admissions"]')).not.toBeNull();
     expect(container.querySelector('a[href="/staff/offline-fees"]')).not.toBeNull();
     expect(container.querySelector('a[href="/staff/offline-batches"]')).not.toBeNull();

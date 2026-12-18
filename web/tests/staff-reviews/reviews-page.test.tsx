@@ -273,7 +273,7 @@ describe("the Reviews page: the target picker", () => {
     await screen.findByText("Nusrat Jahan");
 
     await user.click(screen.getByRole("button", { name: "Any exam or package" }));
-    const dialog = await screen.findByRole("dialog", { name: "Choose an exam or a package" });
+    const dialog = await screen.findByRole("dialog", { name: "Choose an Exam or a Package" });
     expect(within(dialog).getByText("kind:either")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Pick other exam" }));
     await user.click(within(dialog).getByRole("button", { name: "Show these reviews" }));
@@ -413,17 +413,17 @@ describe("the Reviews page: teachers and states", () => {
     serve((call) => (call.path === "/api/v1/staff/reviews" ? { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } : defaultAnswer(call)));
     const user = userEvent.setup();
     renderPage();
-    expect(await screen.findByText("Nothing is waiting")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing Is Waiting")).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: /Hidden/ }));
-    expect(await screen.findByText("No hidden reviews")).toBeInTheDocument();
+    expect(await screen.findByText("No Hidden Reviews")).toBeInTheDocument();
   });
 
   it("a filtered empty list says that no review matches", async () => {
     route("/staff/reviews?q=zzz");
     serve((call) => (call.path === "/api/v1/staff/reviews" ? { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } : defaultAnswer(call)));
     renderPage();
-    expect(await screen.findByText("No reviews match these filters")).toBeInTheDocument();
+    expect(await screen.findByText("No Reviews Match These Filters")).toBeInTheDocument();
   });
 
   it("a failed load shows an error with retry, and retry loads the list", async () => {

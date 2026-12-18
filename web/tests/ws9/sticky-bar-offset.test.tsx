@@ -15,34 +15,19 @@ function Page() {
   );
 }
 
-describe("StickyActionBar above the student tab bar (FN-2)", () => {
-  it("sits above the tab bar: the shell publishes its height and the bar follows it", () => {
+describe("StickyActionBar with no student tab bar (FN-2, tab bar removed 18 Dec)", () => {
+  it.each(["/exam/1", "/exam/1/sit"])("on %s the bar sits on the bottom edge and the shell publishes no offset", (route) => {
     mockApi({ "GET /api/v1/me/notices/unread-count": { count: 0 } });
     renderWithProviders(
       <StudentShell>
         <Page />
       </StudentShell>,
-      { user: fixtures.student, route: "/exam/1" },
-    );
-    const surface = screen.getByRole("button", { name: "পরীক্ষা শুরু করুন" }).closest("[data-surface]");
-    expect(surface).toHaveAttribute("data-tabbar", "true");
-    expect((surface as HTMLElement).style.getPropertyValue("--tabbar-h")).toContain("3.5rem");
-    expect(screen.getByRole("navigation", { name: "নিচের মেনু" })).toBeInTheDocument();
-    const bar = screen.getByRole("button", { name: "পরীক্ষা শুরু করুন" }).closest("[data-sticky-bar]");
-    expect(bar).not.toBeNull();
-  });
-
-  it("with no tab bar (the paper screen) the bar sits on the bottom edge and publishes no offset", () => {
-    mockApi({ "GET /api/v1/me/notices/unread-count": { count: 0 } });
-    renderWithProviders(
-      <StudentShell>
-        <Page />
-      </StudentShell>,
-      { user: fixtures.student, route: "/exam/1/sit" },
+      { user: fixtures.student, route },
     );
     const surface = screen.getByRole("button", { name: "পরীক্ষা শুরু করুন" }).closest("[data-surface]");
     expect(surface).not.toHaveAttribute("data-tabbar");
     expect((surface as HTMLElement).style.getPropertyValue("--tabbar-h")).toBe("");
     expect(screen.queryByRole("navigation", { name: "নিচের মেনু" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "পরীক্ষা শুরু করুন" }).closest("[data-sticky-bar]")).not.toBeNull();
   });
 });

@@ -56,7 +56,8 @@ class FinanceSwitchOffIT extends PostgresIntegrationTest {
 
 		JsonNode summary = respond(get("/api/v1/finance/summary?from=2100-01-01&to=2100-01-31").header("Authorization", "Bearer " + master));
 		for (JsonNode source : summary.get("sources")) {
-			assertThat(source.get("source").asText()).doesNotStartWith("OFFLINE_");
+			// OFFLINE_BOOK_SALES is a bookstore source, not an offline-admission one, so only the two admission sources must be absent.
+			assertThat(source.get("source").asText()).isNotIn("OFFLINE_FEES", "OFFLINE_INSTRUCTORS");
 		}
 
 		JsonNode named = respond(get("/api/v1/finance/summary?from=2100-01-01&to=2100-01-31&sources=OFFLINE_FEES,OFFLINE_INSTRUCTORS")

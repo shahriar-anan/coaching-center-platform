@@ -32,6 +32,9 @@ const rows: Record<(typeof NOTICE_KINDS)[number], { notice: Record<string, unkno
   EXAM_TIME_CHANGED: { notice: { exam }, href: "/exam/e1" },
   ACCESS_GRANTED: { notice: { exam }, href: "/exam/e1" },
   RETAKE_AVAILABLE: { notice: { exam }, href: "/exam/e1" },
+  // The request notices open the result page, where the request panel shows its status.
+  RETAKE_REQUESTED: { notice: { exam }, href: "/exam/e1/result" },
+  RETAKE_DECLINED: { notice: { exam }, href: "/exam/e1/result" },
   ANNOUNCEMENT: {
     notice: {
       exam: null,

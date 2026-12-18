@@ -43,15 +43,14 @@ describe("the public blog", () => {
     mockApi({ "GET /api/v1/public/blog/posts": { items: [article, video], hasMore: false } });
     renderWithProviders(<BlogListPage />, { locale: "en", route: "/blog" });
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Law, explained plainly" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Law, Explained Plainly" })).toBeInTheDocument();
     // No follow link is set yet, so both read as coming soon and are not links.
     expect(screen.getAllByText(/Link coming soon/)).toHaveLength(2);
     expect(screen.queryByRole("link", { name: /Follow on YouTube/ })).toBeNull();
     expect(await screen.findByRole("link", { name: /What a writ petition is/ })).toBeInTheDocument();
-    // A video opens YouTube in a new tab, not a page of its own.
-    const videoLink = screen.getByRole("link", { name: "বিচার বিভাগ কীভাবে কাজ করে" });
-    expect(videoLink).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
-    expect(videoLink).toHaveAttribute("target", "_blank");
+    // A video card opens the video's own post page, where the YouTube player link is.
+    const videoLink = screen.getByRole("link", { name: /বিচার বিভাগ কীভাবে কাজ করে/ });
+    expect(videoLink).toHaveAttribute("href", "/blog/v1");
   });
 
   it("likes a post and shows the count the server answers with", async () => {

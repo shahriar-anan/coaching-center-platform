@@ -96,7 +96,7 @@ describe("the finance page", () => {
   it("shows an access message to anyone who is not the Master Admin", async () => {
     mockApi(routes());
     renderWithProviders(<StaffFinancePage />, { user: fixtures.systemAdmin, locale: "en", route: ROUTE });
-    expect(await screen.findByText("Finance is for the Master Admin")).toBeInTheDocument();
+    expect(await screen.findByText("Finance Is for the Master Admin")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Income and expenditure" })).not.toBeInTheDocument();
   });
 

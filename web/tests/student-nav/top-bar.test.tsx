@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { StudentShell } from "@/components/shell/student-shell";
 import { fixtures, mockApi, renderWithProviders } from "../helpers";
 
-const TOP_BAR = "Student menu";
+const TOP_BAR = "Student Menu";
 
 function renderShell(route: string, user: typeof fixtures.student | null) {
   mockApi({ "GET /api/v1/me/notices/unread-count": { count: 0 } });
@@ -21,7 +21,7 @@ describe("student top bar (S1.1)", () => {
     renderShell("/results", fixtures.student);
     const bar = await screen.findByRole("navigation", { name: TOP_BAR });
     const links = within(bar).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual(["Dashboard", "My orders", "Results", "Routine"]);
+    expect(links.map((link) => link.textContent)).toEqual(["Dashboard", "My Orders", "Results", "Routine"]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/dashboard", "/my-modules", "/results", "/routine"]);
     expect(within(bar).queryByRole("link", { name: "MCQ" })).not.toBeInTheDocument();
     expect(within(bar).queryByRole("link", { name: "Written" })).not.toBeInTheDocument();

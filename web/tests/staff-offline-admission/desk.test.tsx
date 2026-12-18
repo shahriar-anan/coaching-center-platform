@@ -48,7 +48,7 @@ describe("the activation code of a desk admission", () => {
     );
 
     expect(screen.getByText("K7Q2-9PXA", { selector: "p" })).toBeInTheDocument();
-    expect(screen.getByText("Read these steps to the student")).toBeInTheDocument();
+    expect(screen.getByText("Read These Steps to the Student")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Open the site on the student's phone.",
       'Tap "Activate account".',

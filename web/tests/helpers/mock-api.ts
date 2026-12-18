@@ -36,6 +36,11 @@ export function mockApi(routes: Record<string, RouteBody | RouteHandler>) {
   });
 
   vi.stubGlobal("fetch", fetchMock);
+  // Uploads go through XMLHttpRequest (for the progress bar), so answer them from the same routes.
+  // A test that already spies on XMLHttpRequest.prototype.send keeps its own answer.
+  if (!vi.isMockFunction(XMLHttpRequest.prototype.send)) {
+    vi.stubGlobal("XMLHttpRequest", fakeXhr(fetchMock));
+  }
   return { fetch: fetchMock, calls };
 }
 
@@ -62,4 +67,39 @@ function jsonResponse(status: number, body: unknown): Response {
     status,
     headers: { "Content-Type": "application/json", Date: new Date().toUTCString() },
   });
+}
+
+/** A small XMLHttpRequest that sends its request through the fetch mock, so a mocked route answers an upload too. */
+function fakeXhr(fetchMock: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) {
+  return class FakeXhr {
+    status = 0;
+    responseText = "";
+    withCredentials = false;
+    upload: { onprogress: ((event: ProgressEvent) => void) | null } = { onprogress: null };
+    onload: ((event: ProgressEvent) => void) | null = null;
+    onerror: ((event: ProgressEvent) => void) | null = null;
+    onabort: ((event: ProgressEvent) => void) | null = null;
+    private method = "GET";
+    private url = "";
+    private headers = "";
+    open(method: string, url: string) {
+      this.method = method;
+      this.url = url;
+    }
+    setRequestHeader() {}
+    getAllResponseHeaders() {
+      return this.headers;
+    }
+    abort() {
+      this.onabort?.(new ProgressEvent("abort"));
+    }
+    send(body: unknown) {
+      void fetchMock(this.url, { method: this.method, body: body as BodyInit }).then(async (response) => {
+        Object.defineProperty(this, "status", { value: response.status, configurable: true, writable: true });
+        this.responseText = await response.text();
+        this.headers = `date: ${response.headers.get("Date") ?? ""}\r\n`;
+        this.onload?.(new ProgressEvent("load"));
+      });
+    }
+  };
 }

@@ -79,7 +79,7 @@ describe("staff book editor", () => {
     expect((await screen.findAllByText("Preview Title")).length).toBeGreaterThan(0);
   });
 
-  it("a System Admin cannot change the prices of a published book", async () => {
+  it("a System Admin can change the prices of a published book and save it", async () => {
     routes(book({ status: "PUBLISHED" }));
     renderWithProviders(<BookEditor id={BOOK_ID} />, {
       user: fixtures.systemAdmin,
@@ -88,12 +88,11 @@ describe("staff book editor", () => {
     });
 
     const listPrice = await screen.findByLabelText(/^List price/);
-    expect(listPrice).toBeDisabled();
-    expect(screen.getByText("Only the Master Admin can change the prices of a published book.")).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Student price/)).toBeDisabled();
-    // The server refuses any save of a published book without the publish right, so there is no Save button.
-    expect(screen.getByText("This book is published, so only the Master Admin can change it.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(listPrice).toBeEnabled();
+    expect(screen.queryByText("Only the Master Admin can change the prices of a published book.")).toBeNull();
+    expect(screen.getByLabelText(/^Student price/)).toBeEnabled();
+    expect(screen.queryByText("This book is published, so only the Master Admin can change it.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 
   it("the Master Admin can change the prices of a published book", async () => {

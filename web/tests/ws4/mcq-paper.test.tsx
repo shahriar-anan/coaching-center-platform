@@ -144,7 +144,8 @@ describe("MCQ paper", () => {
       <McqPaper exam={exam()} studentId={STUDENT} startedAt={STARTED} deadlineAt={open(60 * 60_000)} kind="LIVE" onClosed={() => {}} />,
     );
     expect(screen.getAllByRole("radio")[11]).toHaveAttribute("aria-checked", "true");
-    expect(screen.getAllByRole("button", { name: "চিহ্নিত" })[0]).toHaveAttribute("aria-pressed", "true");
+    // An older backup may still hold flags; the paper has no flag button any more, so they are ignored.
+    expect(screen.queryByRole("button", { name: "চিহ্নিত" })).not.toBeInTheDocument();
   });
 
   it("the later attempt is labelled as practice", () => {
@@ -154,14 +155,12 @@ describe("MCQ paper", () => {
     expect(screen.getByRole("note")).toHaveTextContent("এটি অনুশীলন। এর নম্বর মেধাতালিকায় আসবে না।");
   });
 
-  it("flags stay off the server", async () => {
+  it("has no flag button, and nothing but answers goes to the server", async () => {
     const { calls } = mockApi({ "PUT /api/v1/live-exams/ex-1/answers": () => undefined });
-    const user = userEvent.setup();
     renderWs4(
       <McqPaper exam={exam()} studentId={STUDENT} startedAt={STARTED} deadlineAt={open(60 * 60_000)} kind="LIVE" onClosed={() => {}} />,
     );
-    await user.click(screen.getAllByRole("button", { name: "পরে দেখব" })[0]);
-    expect(screen.getAllByRole("button", { name: "চিহ্নিত" })[0]).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "পরে দেখব" })).not.toBeInTheDocument();
     expect(calls.filter((c) => c.method === "PUT")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "প্রশ্ন" }));
     expect(screen.getByRole("navigation")).toBeInTheDocument();

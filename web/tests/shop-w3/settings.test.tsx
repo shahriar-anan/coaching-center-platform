@@ -17,15 +17,14 @@ function renderSettings(user: typeof fixtures.masterAdmin | typeof fixtures.syst
 }
 
 describe("staff bookstore settings: who may change them", () => {
-  it("is read-only for the System Admin: no save, no courier changes", async () => {
+  it("lets the System Admin change the settings and the couriers (a delete stays with the Master Admin)", async () => {
     renderSettings(fixtures.systemAdmin);
 
     const fee = await screen.findByLabelText("Inside Rajshahi city fee");
-    expect(fee).toBeDisabled();
-    expect(screen.getByText("Only the Master Admin can change these.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Save settings" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Add courier" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Turn off" })).toBeNull();
+    expect(fee).toBeEnabled();
+    expect(screen.queryByText("Only the Master Admin can change these.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Save settings" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add courier" })).toBeInTheDocument();
   });
 
   it("lets the Master Admin change a value and save it", async () => {

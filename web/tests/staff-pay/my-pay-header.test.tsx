@@ -40,7 +40,7 @@ describe("the My pay header link to payment details", () => {
     });
     renderWithProviders(<MyPayPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/my-pay" });
 
-    await screen.findByRole("heading", { name: "My pay" });
+    await screen.findByRole("heading", { name: /^My pay$/i });
     expect(screen.queryByRole("link", { name: "Update payment details" })).not.toBeInTheDocument();
   });
 });

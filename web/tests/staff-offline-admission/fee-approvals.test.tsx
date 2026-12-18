@@ -47,7 +47,7 @@ describe("fee approvals (plan 6.3)", () => {
     feeRoutes();
     renderWithProviders(<FeeApprovals />, { user: fixtures.systemAdmin, locale: "en", route: "/staff/offline-fees" });
 
-    expect(await screen.findByText("Payments I recorded")).toBeInTheDocument();
+    expect(await screen.findByText("Payments I Recorded")).toBeInTheDocument();
     expect((await screen.findAllByText("Rahim Uddin")).length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reject" })).not.toBeInTheDocument();

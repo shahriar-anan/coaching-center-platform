@@ -84,7 +84,7 @@ describe("the pay defaults (Master Admin)", () => {
     });
     renderWithProviders(<PayDefaultsPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay/settings" });
 
-    const form = await screen.findByRole("form", { name: "Pay defaults" });
+    const form = await screen.findByRole("form", { name: "Pay Defaults" });
     const user = userEvent.setup();
     const unpaid = within(form).getByLabelText("Remind after (days)");
     await user.clear(unpaid);
@@ -102,7 +102,7 @@ describe("the pay defaults (Master Admin)", () => {
     });
     renderWithProviders(<PayDefaultsPage />, { user: fixtures.masterAdmin, locale: "en", route: "/staff/pay/settings" });
 
-    const form = await screen.findByRole("form", { name: "Pay defaults" });
+    const form = await screen.findByRole("form", { name: "Pay Defaults" });
     const user = userEvent.setup();
     const unpaid = within(form).getByLabelText("Remind after (days)");
     await user.clear(unpaid);

@@ -203,14 +203,15 @@ describe("route guards", () => {
 });
 
 describe("StudentShell", () => {
-  it("shows the bottom tab bar to a signed-in student on the dashboard", () => {
+  it("has no bottom tab bar for a signed-in student: the phone menu holds the pages", () => {
     renderWithProviders(
       <StudentShell>
         <p>home</p>
       </StudentShell>,
       { user: fixtures.student, route: "/" },
     );
-    expect(screen.getByRole("navigation", { name: "নিচের মেনু" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "নিচের মেনু" })).toBeNull();
+    expect(screen.getByText("home")).toBeInTheDocument();
   });
 
   it("still renders the header when the API sends no name for the account", () => {
@@ -225,7 +226,7 @@ describe("StudentShell", () => {
     expect(screen.getByText("home")).toBeInTheDocument();
   });
 
-  it("hides the tab bar on the paper so it never covers the questions", () => {
+  it("shows no tab bar on the paper either, so nothing covers the questions", () => {
     renderWithProviders(
       <StudentShell>
         <p>paper</p>

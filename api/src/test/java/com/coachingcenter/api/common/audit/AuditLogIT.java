@@ -823,6 +823,29 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"GET /api/v1/staff/shop/cod-blocks",
 			"POST /api/v1/staff/shop/cod-blocks",
 			"DELETE /api/v1/staff/shop/cod-blocks/{id}",
+			// Preparation tracks (18 Dec): the public homepage, and the staff read, edit and clear
+			"GET /api/v1/public/homepage/prep-tracks",
+			"GET /api/v1/staff/homepage/prep-tracks",
+			"PUT /api/v1/staff/homepage/prep-tracks",
+			"DELETE /api/v1/staff/homepage/prep-tracks",
+			// Exam question paper for a student who sat the exam (18 Dec)
+			"GET /api/v1/live-exams/{id}/my-question-pdf",
+			// Library activity and book facts (19 Dec): Master Admin only
+			"GET /api/v1/staff/shop/activity",
+			"GET /api/v1/staff/shop/activity/staff",
+			"GET /api/v1/staff/shop/books/{id}/facts",
+			// Offline book sales (19 Dec, V123): the sales, receipts, CSV, cash summary and void
+			"GET /api/v1/staff/shop/offline-sales",
+			"GET /api/v1/staff/shop/offline-sales.csv",
+			"GET /api/v1/staff/shop/offline-sales/cash-summary",
+			"GET /api/v1/staff/shop/offline-sales/price",
+			"GET /api/v1/staff/shop/offline-sales/staff",
+			"GET /api/v1/staff/shop/offline-sales/{id}",
+			"GET /api/v1/staff/shop/offline-sales/{id}/receipt.pdf",
+			"POST /api/v1/staff/shop/offline-sales",
+			"POST /api/v1/staff/shop/offline-sales/{id}/void",
+			// Blog post view count (18 Dec): public, no sign-in
+			"POST /api/v1/public/blog/posts/{id}/view",
 			"GET /api/v1/staff/shop/overview",
 			"POST /api/v1/accounting/entries/{id}/void", "DELETE /api/v1/accounting/entries/{id}");
 

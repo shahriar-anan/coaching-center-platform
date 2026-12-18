@@ -95,7 +95,7 @@ describe("staff navigation by role", () => {
     expect(keysFor("INSTRUCTOR")).not.toContain("coursePackages");
     expect(STAFF_NAV.find((item) => item.key === "noticeBoard")?.group).toBe("website");
     const website = staffNavFor("MASTER_ADMIN").filter((item) => item.group === "website").map((item) => item.key);
-    expect(website).toEqual(["noticeBoard", "blog", "materials", "homepageVideo"]);
+    expect(website).toEqual(["noticeBoard", "blog", "materials", "homepageVideo", "prepTracks"]);
     expect(keysFor("SYSTEM_ADMIN")).toEqual(expect.arrayContaining(["blog", "materials"]));
     expect(keysFor("INSTRUCTOR")).not.toContain("blog");
   });
