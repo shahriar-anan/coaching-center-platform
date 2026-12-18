@@ -25,3 +25,20 @@ admin sidebar headings, prep-tracks editor (max 4, validation, live preview, Ban
 ## Not checked
 Dark and Bangla variants of V-02/04/21/28/29, phone views of the sitting/result pages and the editor, V-18, V-33 at 768 px/dark,
 staff-page regression sweep, post-Wave-G pass (V4).
+
+## Round 2 checks (18 Dec 2026, evening)
+Sample DB, Playwright, from `F:\cc-wt\cui-main`.
+
+| Area | Result |
+|---|---|
+| Contrast and icon audit, 20 admin pages, light and dark | One finding (tab count badges in dark mode, 2.13:1); fixed with `text-on-warn`. Not re-run after the fix. |
+| Student pages, 390 px, Bangla, dark, reduced motion | No horizontal overflow on `/`, `/packages`, `/blog`, `/materials`, `/courses`, `/exams`. "How to Start" shows all three steps at once with reduced motion. |
+| Upload progress (staff package routine PDF, 6 MB, throttled to 600 KB/s) | Percentage rose 15, 29, 45, 61, 78, 93, then the bar went away. The other upload forms are wired the same way but each was not exercised. |
+| PDF pinch (CDP touch events, 390 px) | A two-finger spread zoomed to 300% about the fingers' midpoint and scrolled to keep the spot; a one-finger drag scrolled natively. Emulation only. |
+| Retake panel (API response faked, light, dark, 390 px) | Ask, pending and declined states render; no overflow. The real request and the `RETAKE_REQUESTED` notice were **not** run: no student in the sample DB can ask. |
+| Exam tabs | Hidden on short lists, horizontal row on desktop, four equal segments on a phone. A list of more than four exams was not available to check. |
+| Prep-tracks editor | Link switches show words; points inputs are 401 px beside the preview. |
+| Admin rail wordmark | Checked in light (dark captured); fine. |
+
+Still not checked: Bangla on the retake panel and category header, dark mode of the exam tabs, the notice list row for the new notice kinds.
+
