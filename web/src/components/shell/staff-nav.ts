@@ -98,7 +98,9 @@ export type StaffNavKey =
   | "shopStock"
   | "shopReviews"
   | "shopCustomers"
-  | "shopSettings";
+  | "shopSettings"
+  | "shopOfflineSales"
+  | "shopActivity";
 
 /**
  * The sidebar groups, in the order they show. Group names are in `common.staffNavGroup`. Exams and Courses each have their own
@@ -254,6 +256,13 @@ export const STAFF_NAV: StaffNavItem[] = [
     icon: Truck,
   },
   {
+    key: "shopOfflineSales",
+    group: "bookstore",
+    href: "/staff/bookstore/offline-sales",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Receipt,
+  },
+  {
     key: "shopBooks",
     group: "bookstore",
     href: "/staff/bookstore/books",
@@ -329,6 +338,13 @@ export const STAFF_NAV: StaffNavItem[] = [
     href: "/staff/bookstore/settings",
     access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
     icon: Settings,
+  },
+  {
+    key: "shopActivity",
+    group: "bookstore",
+    href: "/staff/bookstore/activity",
+    access: { MASTER_ADMIN: "full" },
+    icon: Activity,
   },
   {
     key: "students",

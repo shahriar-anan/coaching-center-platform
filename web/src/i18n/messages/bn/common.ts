@@ -96,6 +96,8 @@ const common = {
     shopReviews: "রিভিউ",
     shopCustomers: "ক্রেতা",
     shopSettings: "স্টোর সেটিংস",
+    shopOfflineSales: "অফলাইন বিক্রি",
+    shopActivity: "লাইব্রেরির কার্যক্রম",
     courses: "কোর্স",
     courseCategories: "কোর্সের বিভাগ",
     courseInstructors: "কোর্সের শিক্ষক",

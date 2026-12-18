@@ -96,6 +96,8 @@ const common = {
     shopReviews: "Reviews",
     shopCustomers: "Customers",
     shopSettings: "Store Settings",
+    shopOfflineSales: "Offline Sales",
+    shopActivity: "Library Activity",
     courses: "Courses",
     courseCategories: "Course Categories",
     courseInstructors: "Course Teachers",
