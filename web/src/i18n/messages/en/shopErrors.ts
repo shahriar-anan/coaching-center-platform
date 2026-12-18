@@ -42,6 +42,11 @@ const shopErrors = {
   sectionNeedsBooks: "Pick at least one book for this section.",
   sectionNeedsTarget: "Choose a category or tag for this section.",
   priceChanged: "Prices changed while you were checking out. Please check the new total.",
+  offlineLineRepeated: "A book or set is in the list twice. Change its quantity instead.",
+  offlineDateRange: "Pick a sale date from the last 365 days, not in the future.",
+  offlineStockShort: "Not enough copies in stock. Correct the stock first, then save the sale.",
+  offlineAlreadyVoid: "This sale is already void.",
+  offlineNoLines: "Add at least one book.",
 } satisfies MessageTree;
 
 export default shopErrors;
