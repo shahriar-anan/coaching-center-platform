@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dashboard B: Control board</title><link rel=stylesheet href=_base.css>
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;border-top:4px solid var(--gold)}.st b{display:block;font:800 28px/1.1 Montserrat;color:var(--navy)}.st span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}.span2{grid-column:span 2}
+.card h2{font-size:16px;color:var(--navy);margin-bottom:10px;display:flex;justify-content:space-between}.card h2 a{font:600 13px Inter;color:var(--goldtx)}
+.l{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.l:last-child{border:0}
+.nx{background:var(--navy);color:var(--cream);border:0}.nx h2{color:#fff}.nx .big{font:800 30px Montserrat;color:var(--gold)}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.heat i{aspect-ratio:1;border-radius:4px;background:#e2e8f0}.heat i.a{background:#f0d9a0}.heat i.b{background:var(--gold)}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.span2{grid-column:auto}}
+</style>
+<header class="top"><span class="menu">&#9776;</span><span class="mark">S</span><span class="word">SYMAM <i>LAW</i></span><span class="sp"></span><span class="bell">&#128276;<b>5</b></span></header><div class=shell><aside><div class="grp"><div class="gh">Overview</div><div class="it on"><span class="ic"></span>Dashboard</div><div class="it"><span class="ic"></span>Home</div></div><div class="grp"><div class="gh">Exams</div><div class="it"><span class="ic"></span>All Exams</div><div class="it"><span class="ic"></span>Routine</div><div class="it"><span class="ic"></span>My Exams</div><div class="it"><span class="ic"></span>Results<span class="n">2</span></div></div><div class="grp"><div class="gh">Courses</div><div class="it"><span class="ic"></span>Browse Courses</div><div class="it"><span class="ic"></span>My Courses</div></div><div class="grp"><div class="gh">Read and Learn</div><div class="it"><span class="ic"></span>Notice Board<span class="n">3</span></div><div class="it"><span class="ic"></span>Blog &amp; Case Study</div><div class="it"><span class="ic"></span>Materials</div></div><div class="grp"><div class="gh">Account</div><div class="it"><span class="ic"></span>Profile</div></div></aside><main>
+<h1 style="font-size:22px;color:var(--navy);margin-bottom:14px">Dashboard</h1>
+<div class=stats><div class=st><b>14</b><span>Exams taken</span></div><div class=st><b>78%</b><span>Average score</span></div><div class=st><b>#12</b><span>Best rank</span></div><div class=st><b>3</b><span>Unread notices</span></div></div>
+<div class=grid>
+<div class="card nx"><h2>Next exam</h2><div class=big>02:14:09</div><p style="margin:6px 0 14px">Bar Council Model Test 4</p><span class=btn>Open</span></div>
+<div class="card span2"><h2>Coming up <a>See all</a></h2><div class=l><span>Criminal Law Written 2</span><span class=note>21 Dec, 6:00 PM</span></div><div class=l><span>Evidence Act MCQ</span><span class=note>23 Dec, 8:30 PM</span></div><div class=l><span>Constitution Revision</span><span class=note>26 Dec, 7:00 PM</span></div></div>
+<div class="card span2"><h2>Recent results <a>All results</a></h2><div class=l><span>Contract Law MCQ</span><b>82 / 100</b></div><div class=l><span>Torts Written 1</span><b>Evaluated, 61 / 80</b></div><div class=l><span>Family Law MCQ</span><b>74 / 100</b></div></div>
+<div class=card><h2>Study streak</h2><div class=heat><i class=></i>
+<i class=></i>
+<i class=a></i>
+<i class=></i>
+<i class=b></i>
+<i class=a></i>
+<i class=></i>
+<i class=></i>
+<i class=a></i>
+<i class=b></i>
+<i class=></i>
+<i class=a></i>
+<i class=></i>
+<i class=></i>
+<i class=b></i>
+<i class=></i>
+<i class=></i>
+<i class=a></i>
+<i class=></i>
+<i class=b></i>
+<i class=a></i>
+<i class=></i>
+<i class=></i>
+<i class=a></i>
+<i class=b></i>
+<i class=></i>
+<i class=a></i>
+<i class=></i></div><p class=note style="margin:10px 0 0">Active 9 of the last 28 days</p></div>
+<div class="card span2"><h2>My courses <a>Open</a></h2><div class=l><span>Bar Preliminary Course</span><span style="width:120px"><div class=bar><i style="width:40%"></i></div></span></div><div class=l><span>Evidence Act Crash Course</span><span style="width:120px"><div class=bar><i style="width:75%"></i></div></span></div></div>
+<div class=card><h2>Notices <a>Board</a></h2><div class=l><span>Schedule updated for January</span></div><div class=l><span>Holiday class change</span></div></div>
+</div><p class=note style="margin-top:20px">Mockup B: control board. Everything visible at once, in a grid of equal-weight panels.</p>
+</main></div>
