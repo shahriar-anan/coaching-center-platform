@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D-3, D-4, D-5 mockups</title>
+<style>
+:root{--bg:#e9eef6;--card:#f8f9fd;--text:#0b2644;--muted:#515965;--acc:#1e4c8a;--band:#0e2746;--bd:#d3dcec;--wash:#e9f0fa;--warn:#a83c0b;--ok:#1f7a35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.5 Inter,system-ui,"Segoe UI",sans-serif;padding:28px}
+h1{font:800 22px Montserrat,Inter,sans-serif;margin:0 0 4px}h2{font:800 18px Montserrat,Inter;margin:46px 0 4px}.lead{color:var(--muted);margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:22px;align-items:start}
+.opt>.cap{font:800 13px Montserrat,Inter;margin:0 0 8px;color:var(--acc)}.opt>.why{font-size:13px;color:var(--muted);margin:8px 0 0}
+.frame{background:var(--bg);border:1px dashed #9fb0cc;border-radius:14px;padding:16px}
+.phone{width:390px;max-width:100%;background:var(--bg);border:1px dashed #9fb0cc;border-radius:22px;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
+.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--text)}
+.btnlabel{display:inline-block;background:var(--acc);color:#fff;font:800 14px Montserrat,Inter;padding:8px 14px;border-radius:10px;box-shadow:inset 0 -2px 0 #8db8ee}
+.pill{display:inline-block;font:700 12px/1 Inter;padding:5px 9px;border-radius:99px;background:var(--wash);color:var(--acc)}
+.pill.soon{background:#fdf0d8;color:#7a4e06}.pill.ok{background:#dcf1e2;color:#14532d}.pill.warn{background:#fde7dc;color:var(--warn)}
+.btn{display:inline-block;background:var(--acc);color:#fff;font:700 14px Inter;padding:10px 16px;border-radius:12px}.btn.o{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.ic{width:38px;height:38px;border-radius:11px;background:var(--wash);color:var(--acc);display:grid;place-items:center;font-weight:800;flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* D-3 A */
+.hA{background:linear-gradient(135deg,var(--band),#1e4c8a);border-radius:18px;padding:20px 22px;color:#f2f5fa}
+.hA .crumb{color:#b9c8e0}.hA .crumb b{color:#fff}.hA h3{font:800 28px Montserrat,Inter;margin:6px 0 10px}
+.hA .stats{display:flex;gap:8px;flex-wrap:wrap}.hA .stats span{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 11px;font-weight:700;font-size:13px}
+.subA{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.subA div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.subA small{display:block;color:var(--muted);font-weight:500}.subA .go{margin-left:auto;color:var(--acc)}
+/* D-3 B */
+.hB .t{display:flex;align-items:center;gap:12px;margin:8px 0 14px}.hB h3{font:800 26px Montserrat,Inter;margin:0}
+.hB .lab{margin:0 0 10px}.tile{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px;position:relative;overflow:hidden}
+.tile b{display:block;font:800 16px Montserrat,Inter}.tile small{color:var(--muted)}.tile .arrow{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--wash);color:var(--acc);display:grid;place-items:center}
+.tile .row{display:flex;gap:6px;margin-top:10px}
+/* D-3 C */
+.hC{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}.hC .top{padding:14px 16px;border-bottom:1px solid var(--bd)}
+.hC h3{font:800 24px Montserrat,Inter;margin:4px 0 0}.hC .chips{display:flex;gap:8px;padding:10px 16px;overflow:auto;background:var(--wash)}
+.chip{white-space:nowrap;border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px;background:#fff;border:1px solid var(--bd);color:var(--text)}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip i{font-style:normal;opacity:.7;margin-left:6px;font-size:12px}
+/* D-4 */
+.stripe{border-left:6px solid var(--acc);border-radius:16px}.stripe.pend{border-left-color:#c27a10}.stripe.dec{border-left-color:var(--warn)}
+.steps{display:flex;align-items:center;gap:0;margin:12px 0 6px}.steps .s{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--muted)}
+.steps .d{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--bd);display:grid;place-items:center;font-size:11px}
+.steps .s.on{color:var(--text)}.steps .s.on .d{background:var(--acc);border-color:var(--acc);color:#fff}.steps .s.bad .d{background:var(--warn);border-color:var(--warn);color:#fff}
+.steps .l{flex:1;height:2px;background:var(--bd);margin:0 8px}.steps .l.on{background:var(--acc)}
+.contactrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.contactrow span{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
+.note{background:#fde7dc;border-radius:12px;padding:10px 12px;margin-top:10px}.note b{color:var(--warn);font-size:13px}
+.split{display:grid;grid-template-columns:1.4fr 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--bd);background:var(--card)}
+.split .l{padding:18px}.split .r{background:var(--band);color:#e8eef8;padding:18px;display:grid;gap:10px;align-content:start;font-size:13.5px}
+.split .r h4{margin:0;font:800 14px Montserrat,Inter;color:#fff}.split .r div{display:flex;gap:8px}.split .r i{font-style:normal;color:#8db8ee}
+.state{font:800 12px Montserrat,Inter;color:var(--muted);margin:16px 0 6px}
+/* D-5 */
+.under{display:flex;border-bottom:1px solid var(--bd);overflow:auto}.under a{padding:12px 16px;font-weight:700;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent}
+.under a.on{color:var(--acc);border-color:var(--acc)}.under a i{font-style:normal;font-size:12px;background:var(--wash);border-radius:99px;padding:2px 7px;margin-left:6px;color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:#dfe7f3;border-radius:14px;padding:4px;gap:4px}.seg a{text-align:center;padding:9px 0;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg a.on{background:var(--acc);color:#fff;box-shadow:0 2px 6px rgba(14,39,70,.25)}.seg a small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cards a{background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:10px 4px;text-align:center;font-weight:700;font-size:13px}
+.cards a.on{background:var(--band);border-color:var(--band);color:#fff}.cards b{display:block;font:800 18px Montserrat,Inter}
+.sw{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px}.sw u{width:40px;height:23px;border-radius:99px;background:#b9c4d6;position:relative;text-decoration:none;flex:none}.sw u:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff}
+.empty{border:1.5px dashed var(--bd);border-radius:16px;padding:22px;text-align:center;background:var(--card)}.empty b{font:800 16px Montserrat,Inter}
+.ex{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-top:8px;display:flex;gap:10px;align-items:center}.ex small{color:var(--muted);display:block}
+.stick{position:sticky;top:0}
+</style></head><body>
+<h1>D-3, D-4 and D-5: two or three looks each</h1>
+<p class="lead">Content stays exactly as it is today. Only the look changes. Colours are the new site blue. Pick one per item, or mix.</p>
+
+<h2>D-3 Category and subcategory headers</h2>
+<p class="lead">Today: a plain title, a plain "Subcategories" heading and two white cards. Real content below (QA2 with two subcategories).</p>
+<div class="opts">
+ <div class="opt"><p class="cap">A · Navy banner</p><div class="frame">
+  <div class="hA"><div class="crumb">Home › MCQ › <b>QA2</b></div><h3>QA2</h3><div class="stats"><span>2 subcategories</span><span>0 exams</span></div></div>
+  <div class="subA"><div><span class="ic">Q</span><span><b>QA2 Subcategory</b><small>Coming Soon</small></span><span class="go">›</span></div><div><span class="ic">Q</span><span><b>QA2 sub category</b><small>Coming Soon</small></span><span class="go">›</span></div></div>
+ </div><p class="why">A strong top, the same navy as the homepage band. Subcategories stay compact rows. Calm, and clearly the "top" of the page.</p></div>
+
+ <div class="opt"><p class="cap">B · Button-style label and tiles</p><div class="frame hB">
+  <div class="crumb">Home › MCQ › <b>QA2</b></div>
+  <div class="t"><span class="ic">Q</span><h3>QA2</h3></div>
+  <p class="lab"><span class="btnlabel">Subcategories</span></p>
+  <div class="grid2"><div class="tile"><span class="arrow">↗</span><b>QA2 Subcategory</b><small>Open to see exams</small><div class="row"><span class="pill soon">Coming Soon</span></div></div>
+  <div class="tile"><span class="arrow">↗</span><b>QA2 sub category</b><small>Open to see exams</small><div class="row"><span class="pill soon">Coming Soon</span></div></div></div>
+ </div><p class="why">Matches the dashboard: the same button-shaped section label and rounded tiles with the arrow chip. Most consistent with what you approved.</p></div>
+
+ <div class="opt"><p class="cap">C · Header card with switcher chips</p><div class="frame">
+  <div class="hC"><div class="top"><div class="crumb">Home › MCQ › <b>QA2</b></div><h3>QA2</h3></div>
+   <div class="chips"><span class="chip on">All QA2<i>0</i></span><span class="chip">QA2 Subcategory<i>soon</i></span><span class="chip">QA2 sub category<i>soon</i></span></div></div>
+ </div><p class="why">Subcategories become chips inside the header, so there is no separate block and the exam list moves up the page. Best on phones. Changes the layout a little (no tiles).</p></div>
+</div>
+
+<h2>D-4 Retake request panel</h2>
+<p class="lead">Shown on a written result. Three states: can request, waiting, declined. Contact details show in every state.</p>
+<div class="opts">
+ <div class="opt"><p class="cap">A · Status stripe with a progress line</p><div class="frame">
+  <div class="state" style="margin-top:0">CAN REQUEST</div>
+  <div class="card stripe"><span class="btnlabel">Ask for Another Retake</span><p style="margin:10px 0">A written retake needs the centre's approval. Send a request and the centre will reply.</p>
+   <div class="steps"><span class="s on"><b class="d">1</b>Request</span><span class="l"></span><span class="s"><b class="d">2</b>With the centre</span><span class="l"></span><span class="s"><b class="d">3</b>Decision</span></div>
+   <p style="margin:12px 0 0"><span class="btn">Request a retake</span></p>
+   <div class="contactrow"><span>📞 +8801601561225</span><span>✉ info@symamlaw.com</span><span>🕙 10:00 AM - 6:00 PM</span><span>📍 Binodpur Bazar, Motihar, Rajshahi</span></div></div>
+  <div class="state">WAITING</div>
+  <div class="card stripe pend"><span class="btnlabel">Ask for Another Retake</span> <span class="pill soon" style="margin-left:6px">Waiting</span>
+   <p style="margin:10px 0 0">Your request is with the centre. You will be notified when it is decided.</p>
+   <div class="steps"><span class="s on"><b class="d">✓</b>Request</span><span class="l on"></span><span class="s on"><b class="d">2</b>With the centre</span><span class="l"></span><span class="s"><b class="d">3</b>Decision</span></div>
+   <small style="color:var(--muted)">Requested at 18 Dec 2026, 3:40 PM</small></div>
+  <div class="state">DECLINED</div>
+  <div class="card stripe dec"><span class="btnlabel">Ask for Another Retake</span> <span class="pill warn" style="margin-left:6px">Declined</span>
+   <div class="steps"><span class="s on"><b class="d">✓</b>Request</span><span class="l on"></span><span class="s on"><b class="d">✓</b>With the centre</span><span class="l on"></span><span class="s bad"><b class="d">✕</b>Decision</span></div>
+   <div class="note"><b>The centre declined your last request.</b><div>Please see the office with your admit card.</div></div><p style="margin:12px 0 0"><span class="btn o">Request a retake</span></p></div>
+ </div><p class="why">The three steps make the state obvious at a glance. Contact becomes small chips instead of a four-row list, so the panel is much shorter.</p></div>
+
+ <div class="opt"><p class="cap">B · Message with a navy contact side</p><div class="frame">
+  <div class="state" style="margin-top:0">CAN REQUEST</div>
+  <div class="split"><div class="l"><span class="btnlabel">Ask for Another Retake</span><p style="margin:12px 0">A written retake needs the centre's approval. Send a request and the centre will reply.</p><span class="btn">Request a retake</span></div>
+   <div class="r"><h4>Contact SYMAM LAW</h4><div><i>☎</i>+8801601561225</div><div><i>✉</i>info@symamlaw.com</div><div><i>◷</i>10:00 AM - 6:00 PM</div><div><i>⌂</i>Binodpur Bazar, Motihar, Rajshahi, Bangladesh</div></div></div>
+  <div class="state">WAITING</div>
+  <div class="split"><div class="l"><span class="btnlabel">Ask for Another Retake</span> <span class="pill soon">Waiting</span><p style="margin:12px 0 4px">Your request is with the centre. You will be notified when it is decided.</p><small style="color:var(--muted)">Requested at 18 Dec 2026, 3:40 PM</small></div>
+   <div class="r"><h4>Contact SYMAM LAW</h4><div><i>☎</i>+8801601561225</div><div><i>✉</i>info@symamlaw.com</div></div></div>
+  <div class="state">DECLINED</div>
+  <div class="split"><div class="l"><span class="btnlabel">Ask for Another Retake</span> <span class="pill warn">Declined</span><div class="note"><b>The centre declined your last request.</b><div>Please see the office with your admit card.</div></div><p style="margin:12px 0 0"><span class="btn o">Request a retake</span></p></div>
+   <div class="r"><h4>Contact SYMAM LAW</h4><div><i>☎</i>+8801601561225</div><div><i>✉</i>info@symamlaw.com</div></div></div>
+ </div><p class="why">Contact is always visible in its own navy panel, which suits a student who needs to call. On phones the navy panel drops below the message.</p></div>
+</div>
+
+<h2>D-5 All / Free / Live / Archived tabs on phones</h2>
+<p class="lead">Today: a small pill group that stops at the left and leaves empty space. Shown at 390 px with the "include subcategories" checkbox and an empty list.</p>
+<div class="opts">
+ <div class="opt"><p class="cap">A · Underline tabs with counts</p><div class="phone">
+  <div class="under"><a class="on">All<i>12</i></a><a>Free<i>3</i></a><a>Live<i>2</i></a><a>Archived<i>7</i></a></div>
+  <div class="sw"><u></u>Include exams in subcategories</div>
+  <div class="empty"><b>No exams in this category yet.</b><div style="color:var(--muted);margin-top:6px">Exams added here will appear on this list.</div></div></div>
+  <p class="why">Light and familiar, like app tabs. Counts tell the student what is in each tab before they tap.</p></div>
+
+ <div class="opt"><p class="cap">B · Full-width segmented bar</p><div class="phone">
+  <div class="seg"><a class="on">All</a><a>Free</a><a>Live</a><a>Archived</a></div>
+  <div class="sw"><u></u>Include exams in subcategories</div>
+  <div class="ex"><span class="ic">M</span><span><b>BJS Model Test 4</b><small>Free · Live now</small></span></div>
+  <div class="ex"><span class="ic">M</span><span><b>Bar Preliminary 2</b><small>৳ 150 · Starts 20 Dec</small></span></div></div>
+  <p class="why">Four equal, thumb-sized segments across the full width, same family as the MCQ/Written switch. Simplest and most robust at small widths, including Bangla.</p></div>
+
+ <div class="opt"><p class="cap">C · Four count cards</p><div class="phone">
+  <div class="cards"><a class="on"><b>12</b>All</a><a><b>3</b>Free</a><a><b>2</b>Live</a><a><b>7</b>Archived</a></div>
+  <div class="sw"><u></u>Include exams in subcategories</div>
+  <div class="empty"><b>No exams in this category yet.</b><div style="color:var(--muted);margin-top:6px">Exams added here will appear on this list.</div></div></div>
+  <p class="why">A small summary and a filter in one. Biggest touch targets and the clearest picture, but it takes the most height.</p></div>
+</div>
+</body></html>

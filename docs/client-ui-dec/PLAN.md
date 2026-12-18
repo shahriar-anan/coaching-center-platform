@@ -691,3 +691,46 @@ Re-run V-01, V-08, V-11, V-21, V-29, V-33 and V-35 in English, and look at ten m
 
 ### V5. Report
 `docs/client-ui-dec/V-REPORT.md`: one table of every ID with pass, fail or not checked, the viewport/theme/language tried, the screenshot name, and for each fail the observed result, the expected result and the likely file. Failures go back to the owner section's agent as a fix task; the whole failing row is re-run afterwards.
+
+---
+
+## §H. Round 2 plan (18 Dec 2026, evening): what is left, re-checked
+
+Status after the design talks and the Title Case sweep. Everything below is on `feat/client-ui-dec` in `F:\cc-wt\cui-main`; nothing is pushed.
+
+### H0. Done since the plan was written
+D-1 dashboard (navy doors, button-style titles, sidebars), D-2 wordmark (Montserrat), D-3 category header band and button-style titles, D-4 retake panel (amber, status card, notice `RETAKE_REQUESTED` with Flyway **V121**, My Orders chip), D-5 exam tabs (one horizontal row, only above 4 exams, four equal segments on a phone), PDF-based palette for light and dark, "How to Start" animated section, prep-tracks wide editor with Full Preview and Hide Preview, Title Case on English titles, plural fixes ("1 package"), tighter student sidebar.
+
+### H1. Re-check of what the updates change (read before building)
+- **Title Case changed 478 English strings.** Any test, Playwright script or doc that matches an English title is stale. Tests wait for Wave 4.
+- **V121 is new.** The release must run it, and the API code needs it (a retake request inserts `RETAKE_REQUESTED`). Rehearse on a production copy.
+- **The Retake panel and My Orders chip make one extra request per written exam row.** Fine now; watch it if a student owns many written exams.
+- **`SectionHeading` now wraps** (`flex-wrap`), which affects every dashboard section. Checked on the dashboard and category pages only.
+- **The exam tabs hide on short lists.** `view=` in a URL keeps them visible (so a student can leave a filtered tab).
+
+### H2. Wave 2, uploads with a progress bar (decision 17)
+**Finding.** `apiUpload` already reports progress (XHR, with a stall timeout and one token refresh). `FileDrop` (`ui/file-drop.tsx`) already draws a progress bar. Only three upload paths use them: the LMS file drop, the staff question PDF (`written-paper.tsx`) and the student's written answer PDF (`written-sitting.tsx`). The other uploads either use `apiUpload` without `onProgress`, or use plain `apiRequest` with a `FormData` body, which has no progress at all.
+
+**What "large" means here.** Every document upload (PDF, Word, Excel) and every answer script. Photos and covers (images) keep their busy state; they are small and capped.
+
+**Build.**
+1. One shared pair: a `useUploadProgress()` hook (percent or null, `onProgress`, `reset`) and an `UploadProgress` bar (a `role="progressbar"` with the percentage as text, English and Bangla). `FileDrop` keeps using its own bar.
+2. Move the document uploads from `apiRequest` to `apiUpload` with `onProgress`: staff routine PDF (`staff-catalog.ts` ~489), offline signed form, batch routine (`offline-admin.ts`), batch-pay routine (`offline-batch-pay.ts`), offline result sheets (`offline-results.ts`), notice PDF (`site-notices.ts`).
+3. Add `onProgress` and the bar to the uploads that already use `apiUpload`: materials file, staff evaluation PDF (marking and people), book sample PDF, Word question import, book import.
+4. Each form shows the bar from the first byte and removes it when the upload ends or fails. A failure shows the existing error text and a way to retry.
+
+**Check.** Throttled network in Playwright (CDP `Network.emulateNetworkConditions`) with a multi-MB PDF; the percentage rises and ends at 100; a 401 mid-upload still refreshes once.
+
+### H3. D-6, phone full-screen PDF pinch
+From `W0-PDF-ZOOM.md`: the scroller's `touch-action: pan-x pan-y` blocks the browser pinch and the app's own handler is cancelled by the browser. Fix in one file (`pdf-viewer-impl.tsx`): the scroller owns the gesture (`touch-none overscroll-contain`), one finger pans, two fingers pinch about their midpoint, scroll is corrected on release. Full screen already opens at 80%. **Verified only with Playwright touch emulation here; it still needs a real iPhone and Android before release.**
+
+### H4. Prep-tracks editor polish
+E-01: each link switch gets a visible word, not only an aria-label. E-02: the "Points" inputs get a usable width in the editor.
+
+### H5. Decisions still needed from Shahriar
+- **N-05, `/my-question-pdf`.** Strict (serve only the viewing copy; refuse until one exists) or serve the original when no viewing copy exists. Default until answered: leave as is, and say so in the release note.
+- **Agent commit trailers.** Rewrite the Haiku/Opus trailers on the agent commits before the final merge, or keep them.
+- **Cover and photo uploads.** Leave without a percentage (as in H2), or add the bar there too.
+
+### H6. After the builds
+V4 browser pass (dark, Bangla, phone), staff-page sweep, reduced-motion check on "How to Start", admin rail wordmark; then update `V-REPORT.md`, `ORCHESTRATOR-STATUS.md` and the memory file. Wave 4 (tests) and Wave 5 (release) wait for the go.
