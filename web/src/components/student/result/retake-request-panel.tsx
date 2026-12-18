@@ -192,7 +192,7 @@ export function RetakeStatusChip({ examId, enabled }: { examId: string; enabled:
   const { t } = useLocale();
   const state = useMyRetakeRequest(examId, enabled);
   const status = state.data?.request?.status;
-  if (status === "PENDING") return <Pill tone="warn">{t("result.retake.chipRequested")}</Pill>;
-  if (status === "DECLINED" && state.data?.canRequest) return <Pill tone="danger">{t("result.retake.chipDeclined")}</Pill>;
+  if (status === "PENDING") return <div className="flex"><Pill tone="warn">{t("result.retake.chipRequested")}</Pill></div>;
+  if (status === "DECLINED" && state.data?.canRequest) return <div className="flex"><Pill tone="danger">{t("result.retake.chipDeclined")}</Pill></div>;
   return null;
 }
