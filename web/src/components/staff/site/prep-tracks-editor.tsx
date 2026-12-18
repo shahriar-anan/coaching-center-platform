@@ -491,7 +491,8 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
           </Field>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        {/* The two languages sit side by side only when the editor has the whole width; beside the preview each needs a full row. */}
+        <div className={cn("grid gap-6", !showPreview && "xl:grid-cols-2")}>
           {renderPoints(index, track, "bulletsEn", `${t("prepTracks.points")} (${t("prepTracks.english")})`)}
           {renderPoints(index, track, "bulletsBn", `${t("prepTracks.points")} (${t("prepTracks.bangla")})`)}
         </div>
@@ -503,6 +504,7 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
               checked={track.examLink.show}
               onCheckedChange={(show) => patchTrack(index, { examLink: { ...track.examLink, show } })}
               label={t("prepTracks.linkExams")}
+              showLabel
             />
             {track.examLink.show ? (
               <Select
@@ -527,6 +529,7 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
                 checked={track.courseLink.show}
                 onCheckedChange={(show) => patchTrack(index, { courseLink: { ...track.courseLink, show } })}
                 label={t("prepTracks.linkCourses")}
+                showLabel
               />
               {track.courseLink.show ? (
                 <Select
@@ -554,6 +557,7 @@ function PrepTracksForm({ saved, onReset }: { saved: PrepTracks | null; onReset:
             checked={track.packagesLink.show}
             onCheckedChange={(show) => patchTrack(index, { packagesLink: { show } })}
             label={t("prepTracks.linkPackages")}
+            showLabel
           />
         </div>
       </Card>
