@@ -32,7 +32,7 @@ const landing: typeof bn = {
   chipOffline: "Offline Batches",
   ctaSignUp: "Create account",
   callNow: "Call now",
-  photoAlt: "Students writing an exam in a classroom",
+  photoAlt: "Scales of justice, law books and a gavel",
 
   batchesTitle: "Running Batches",
   batchesSubtitle: "Admissions are currently open for online and offline batches.",

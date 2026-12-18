@@ -18,7 +18,7 @@ export type HeroViewer = "visitor" | "student" | "staff";
 /**
  * The first screen: a navy band with the promise and one link (create an account, or back to the dashboard or admin panel). Beside
  * it, the Master Admin's homepage videos as a row to swipe through when any are set; otherwise a white card with the next live
- * exam and the time left to it (as in the client's page design); and only when no exam is coming either, the classroom photo in
+ * exam and the time left to it (as in the client's page design); and only when no exam is coming either, the drawn picture in
  * a rounded frame. On phones the picture follows the text. The band leaves room at its foot for the figures card,
  * which floats over its lower edge (see Numbers).
  */
@@ -37,7 +37,7 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
       aria-labelledby="landing-hero"
       className="relative overflow-hidden bg-band bg-[linear-gradient(135deg,color-mix(in_oklab,var(--band)_88%,black)_0%,var(--band)_45%,color-mix(in_oklab,var(--band)_82%,#3b6cc4)_100%)] px-4 pb-40 pt-10 text-on-band md:pb-52 md:pt-14"
     >
-      {/* A soft gold light behind the photo. Decorative. */}
+      {/* A soft gold light behind the picture. Decorative. */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_45%,color-mix(in_oklab,var(--accent)_22%,transparent),transparent_60%)]"
@@ -45,7 +45,7 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
       <div
         className={cn(
           "relative mx-auto grid max-w-6xl items-center gap-10 lg:gap-14",
-          // The landscape video, photo and exam card share one split.
+          // The landscape video, picture and exam card share one split.
           "md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
         )}
       >
@@ -76,38 +76,38 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
 }
 
 /**
- * The classroom photo in a landscape frame with rounded corners and the same thin gold outline set off behind it as the video
- * frames have, so a photo and a video look alike. (The arched, courthouse-window frame it had before was not wanted.)
+ * The fallback picture: an illustration drawn for the site (scales of justice, law books, a gavel, a courthouse behind, in the
+ * navy and gold of the brand), in a landscape frame with rounded corners and the same thin gold outline set off behind it as the
+ * video frames have, so an illustration and a video look alike.
  */
-function ClassroomPhoto() {
+function HeroArt() {
   const { t } = useLocale();
   return (
-    // The outline sits up and to the end of the photo, inside this box, so its outer edge lines up with the page's content edge.
+    // The outline sits up and to the end of the picture, inside this box, so its outer edge lines up with the page's content edge.
     <div className="relative w-full pe-3 pt-3 md:pe-4 md:pt-4">
       <span aria-hidden="true" className="absolute bottom-3 end-0 start-3 top-0 rounded-2xl border-2 border-accent/70 md:bottom-4 md:start-4" />
-      {/* The photo still carries the old banner's navy wedge at its lower left; a landscape slice from the top leaves it out. */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-elev-3 md:aspect-video">
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl shadow-elev-3">
         <Image
-          src="/brand/classroom.webp"
+          src="/brand/hero-art.svg"
           alt={t("landing.photoAlt")}
-          width={419}
-          height={582}
+          width={800}
+          height={450}
           priority
-          sizes="(min-width: 1152px) 560px, 100vw"
-          className="absolute inset-0 size-full object-cover object-[50%_30%]"
+          unoptimized
+          className="absolute inset-0 size-full object-cover"
         />
       </div>
     </div>
   );
 }
 
-/** With no video: the next live exam as a card, or the classroom photo when no exam is announced. */
+/** With no video: the next live exam as a card, or the drawn picture when no exam is announced. */
 function NextExamOrPhoto() {
   const mcq = useUpcomingExams("MCQ");
   const written = useUpcomingExams("WRITTEN");
   if (mcq.isPending || written.isPending) return null;
   const [exam] = nextExams([mcq.data ?? [], written.data ?? []], 1);
-  return exam && exam.liveAt ? <NextExamCard exam={exam} liveAt={exam.liveAt} /> : <ClassroomPhoto />;
+  return exam && exam.liveAt ? <NextExamCard exam={exam} liveAt={exam.liveAt} /> : <HeroArt />;
 }
 
 /** A two-digit number in the reader's digits. */
