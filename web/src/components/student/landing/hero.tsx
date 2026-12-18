@@ -19,7 +19,7 @@ export type HeroViewer = "visitor" | "student" | "staff";
  * The first screen: a navy band with the promise and one link (create an account, or back to the dashboard or admin panel). Beside
  * it, the Master Admin's homepage videos as a row to swipe through when any are set; otherwise a white card with the next live
  * exam and the time left to it (as in the client's page design); and only when no exam is coming either, the classroom photo in
- * an arched frame, the shape of a courthouse window. On phones the picture follows the text. The band leaves room at its foot for the figures card,
+ * a rounded frame. On phones the picture follows the text. The band leaves room at its foot for the figures card,
  * which floats over its lower edge (see Numbers).
  */
 export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
@@ -45,8 +45,8 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
       <div
         className={cn(
           "relative mx-auto grid max-w-6xl items-center gap-10 lg:gap-14",
-          // A landscape video needs the wider column; the tall photo the narrower one.
-          videos.length > 0 ? "md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]" : "md:grid-cols-[1.3fr_0.7fr] lg:gap-16",
+          // The landscape video, photo and exam card share one split.
+          "md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]",
         )}
       >
         <div>
@@ -75,24 +75,26 @@ export function Hero({ viewer = "visitor" }: { viewer?: HeroViewer }) {
   );
 }
 
-/** The classroom photo with a rounded top, and a thin gold outline of the same arch set off behind it. */
-function ArchPhoto() {
+/**
+ * The classroom photo in a landscape frame with rounded corners and the same thin gold outline set off behind it as the video
+ * frames have, so a photo and a video look alike. (The arched, courthouse-window frame it had before was not wanted.)
+ */
+function ClassroomPhoto() {
   const { t } = useLocale();
   return (
     // The outline sits up and to the end of the photo, inside this box, so its outer edge lines up with the page's content edge.
-    <div className="relative mx-auto w-full max-w-[242px] ps-0 pe-3 pt-3 sm:max-w-[292px] md:mx-0 md:max-w-[320px] md:justify-self-end md:pe-5 md:pt-5">
-      <span aria-hidden="true" className="absolute bottom-3 end-0 start-3 top-0 rounded-t-full border-2 border-accent/70 md:bottom-5 md:start-5" />
-      {/* The photo still carries the old banner's navy wedge at its lower left, so it is drawn a little larger from the top right
-          corner and the wedge falls outside the arch. */}
-      <div className="relative aspect-[419/582] w-full overflow-hidden rounded-t-full shadow-elev-3">
+    <div className="relative w-full pe-3 pt-3 md:pe-4 md:pt-4">
+      <span aria-hidden="true" className="absolute bottom-3 end-0 start-3 top-0 rounded-2xl border-2 border-accent/70 md:bottom-4 md:start-4" />
+      {/* The photo still carries the old banner's navy wedge at its lower left; a landscape slice from the top leaves it out. */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl shadow-elev-3 md:aspect-video">
         <Image
           src="/brand/classroom.webp"
           alt={t("landing.photoAlt")}
           width={419}
           height={582}
           priority
-          sizes="(min-width: 768px) 400px, 380px"
-          className="absolute inset-0 size-full origin-top-right scale-[1.32] object-cover"
+          sizes="(min-width: 1152px) 560px, 100vw"
+          className="absolute inset-0 size-full object-cover object-[50%_30%]"
         />
       </div>
     </div>
@@ -105,7 +107,7 @@ function NextExamOrPhoto() {
   const written = useUpcomingExams("WRITTEN");
   if (mcq.isPending || written.isPending) return null;
   const [exam] = nextExams([mcq.data ?? [], written.data ?? []], 1);
-  return exam && exam.liveAt ? <NextExamCard exam={exam} liveAt={exam.liveAt} /> : <ArchPhoto />;
+  return exam && exam.liveAt ? <NextExamCard exam={exam} liveAt={exam.liveAt} /> : <ClassroomPhoto />;
 }
 
 /** A two-digit number in the reader's digits. */
