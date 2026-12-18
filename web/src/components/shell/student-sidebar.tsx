@@ -153,10 +153,11 @@ export function StudentNavList({ collapsed = false, onNavigate }: { collapsed?: 
         <section key={group} aria-labelledby={`student-nav-${group}${idSuffix}`} className="grid gap-1">
           <h2
             id={`student-nav-${group}${idSuffix}`}
-            className={cn("flex items-center gap-2 px-3 pt-2 font-display text-label font-extrabold text-text", collapsed && "sr-only")}
+            className={cn("mb-1 mt-2 flex", collapsed && "sr-only")}
           >
-            <span aria-hidden="true" className="h-4 w-1 shrink-0 rounded-full bg-accent" />
-            {t(`common.studentNavGroup.${group}`)}
+            <span className="inline-flex items-center rounded-control bg-action px-3.5 py-1.5 font-display text-label font-extrabold text-on-action shadow-[inset_0_-2px_0_var(--accent)]">
+              {t(`common.studentNavGroup.${group}`)}
+            </span>
           </h2>
           {collapsed ? <hr aria-hidden="true" className="mx-2 border-border" /> : null}
           <ul className="grid gap-1">

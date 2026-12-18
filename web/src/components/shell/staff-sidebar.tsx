@@ -166,10 +166,11 @@ export function StaffNavList({
         <section key={group} aria-labelledby={`staff-nav-${group}`} className="grid gap-1 border-t border-sidebar-line pt-3 first:border-t-0 first:pt-0">
           <h2
             id={`staff-nav-${group}`}
-            className={cn("px-3 pb-1 text-[0.8125rem] font-bold tracking-wide text-sidebar-text", collapsed && "sr-only")}
+            className={cn("mb-1 flex", collapsed && "sr-only")}
           >
-            <span aria-hidden="true" className="me-2 inline-block h-3.5 w-1 rounded-full bg-accent align-[-2px]" />
-            {t(`common.staffNavGroup.${group}`)}
+            <span className="inline-flex items-center rounded-control bg-[#c8962e] px-3.5 py-1.5 font-display text-label font-extrabold text-[#14213d]">
+              {t(`common.staffNavGroup.${group}`)}
+            </span>
           </h2>
           {collapsed ? <hr aria-hidden="true" className="mx-2 border-sidebar-line" /> : null}
           <ul className="grid gap-1">
