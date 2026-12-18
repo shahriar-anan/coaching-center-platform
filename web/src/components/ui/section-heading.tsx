@@ -8,7 +8,7 @@ import { cn } from "./cn";
  */
 export function SectionHeading({ id, children, action, className }: { id: string; children: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("mb-3 flex items-center justify-between gap-3", className)}>
+    <div className={cn("mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1", className)}>
       <h2
         id={id}
         className="inline-flex items-center rounded-control bg-action px-4 py-2 font-display text-label font-extrabold tracking-[-0.005em] text-on-action shadow-[inset_0_-2px_0_var(--accent)]"

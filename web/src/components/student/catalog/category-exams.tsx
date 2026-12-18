@@ -81,7 +81,7 @@ function CategoryExamsList({ categoryId, door, hasChildren }: { categoryId: stri
         className="mb-0"
         action={
           hasChildren ? (
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-body text-muted">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap text-meta text-muted sm:text-body">
               <input
                 type="checkbox"
                 role="switch"

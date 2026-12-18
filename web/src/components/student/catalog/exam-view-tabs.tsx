@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/components/ui/cn";
-import { segmentClasses, segmentGroupClasses } from "@/components/ui/segmented-control";
+import { fx } from "@/components/ui/fx";
 import { useLocale } from "@/i18n/locale-context";
 import type { ExamView } from "@/lib/api/exam/catalog";
 import { parseExamView, withExamView } from "./exam-view";
@@ -50,10 +50,8 @@ export function ExamViewTabs({
     <div
       role="group"
       aria-label={t("catalog.examView.label")}
-      className={cn(
-        segmentGroupClasses,
-        "items-center self-start",
-      )}
+      // A phone: four equal segments across the full width. From sm up: a compact pill row at the left.
+      className="grid w-full grid-cols-4 items-center gap-0.5 rounded-full border border-border bg-card p-1 text-meta sm:inline-flex sm:w-auto sm:gap-1 sm:self-start"
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -64,8 +62,9 @@ export function ExamViewTabs({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-              segmentClasses(active),
+              "inline-flex min-h-11 min-w-0 items-center justify-center rounded-full px-1 font-medium fx-transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4",
+              fx.press,
+              active ? "bg-action text-on-action fx:shadow-elev-1 fx:animate-fade-in" : cn("text-muted hover:text-text", fx.tint),
             )}
           >
             {option.label}
