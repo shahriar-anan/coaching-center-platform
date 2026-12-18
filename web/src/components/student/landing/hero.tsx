@@ -84,8 +84,8 @@ function HeroArt() {
   const { t } = useLocale();
   return (
     // The outline sits up and to the end of the picture, inside this box, so its outer edge lines up with the page's content edge.
-    <div className="relative w-full pe-3 pt-3 md:pe-4 md:pt-4">
-      <span aria-hidden="true" className="absolute bottom-3 end-0 start-3 top-0 rounded-2xl border-2 border-accent/70 md:bottom-4 md:start-4" />
+    <div className="relative w-full p-2.5">
+      <span aria-hidden="true" className="absolute inset-0 rounded-3xl border-2 border-accent/70" />
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl shadow-elev-3">
         <Image
           src="/brand/hero-art.svg"
@@ -180,9 +180,10 @@ function VideoCarousel({ videos }: { videos: HomepageVideo[] }) {
   return (
     // The outline sits up and to the end of the videos, inside this box, so its outer edge lines up with the page's content edge
     // (the figures card under the hero ends at the same line).
-    <div className="relative w-full pe-3 pt-3 md:pe-4 md:pt-4">
-      <span aria-hidden="true" className="absolute bottom-3 end-0 start-3 top-0 rounded-2xl border-2 border-accent/70 md:bottom-4 md:start-4" />
-      <div className="relative">
+    <div className="w-full">
+      <div className="relative p-2.5">
+        <span aria-hidden="true" className="absolute inset-0 rounded-3xl border-2 border-accent/70" />
+        <div className="relative">
         <div
           ref={scroller}
           onScroll={onScroll}
@@ -209,9 +210,10 @@ function VideoCarousel({ videos }: { videos: HomepageVideo[] }) {
             <ArrowButton side="end" label={t("landing.videoNext")} disabled={active === videos.length - 1} onClick={() => go(active + 1)} />
           </>
         ) : null}
+        </div>
       </div>
       {many ? (
-        <div className="mt-3 flex justify-center gap-2">
+        <div className="mt-1 flex justify-center gap-2">
           {videos.map((video, index) => (
             <button
               key={video.videoId}
