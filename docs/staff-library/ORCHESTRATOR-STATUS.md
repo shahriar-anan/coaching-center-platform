@@ -98,3 +98,32 @@ Later in round 4, on the same sample DB, as System Admin unless stated: discount
 5. Not fixed (nits): the offline list says "1 sales" (English plural). The cash summary with end before start shows only the API message. Neither blocks release.
 6. Nothing pushed, no tests run, not released. The shop stays off in the release until you decide.
 7. After 09:00 Dhaka on 19 Dec: check that the Master Admin's daily summary arrives (ACTIVITY_DAILY_SUMMARY for 18 Dec, only if a figure is non-zero).
+## Browser re-run (19 Dec, early morning, after round 4)
+Driver: my own headless Chrome on port 9333 (DevTools protocol), not the Playwright MCP tool, which still cannot start (profile held by pid 25936, not stopped). Its tree was stopped by pid 11536 after the re-run. Results: `scratchpad/qa-master-results.json` and `qa-system-results.json` (session scratchpad).
+
+Master Admin (22 checks): 22 pass after inspection.
+- M02b "voided" text match was wrong: the list shows a "Void" badge (screenshot 02).
+- M13 book editor at 375 px flagged 9 elements, all in the rich-text toolbar's own `overflow-x: auto` scroller. Page sideways scroll is 0. Pass.
+- Everything else passed first time: overview, offline list, new sale form, void detail, cash summary, activity, stock history, finance, notifications tabs, book facts, dark mode, Bangla list and activity, phone pages 18–20, 24, 25.
+
+System Admin (21 checks): 21 pass.
+- No delete action on book, set, books list, writers, tags, categories, discounts, reviews, storefront, settings, customers. Book and set editors still show row-remove buttons with aria-label "Delete" (1 and 3). They remove a row, so they are edit controls per the brief. See open question 3.
+- Offline sale created through the UI (OFS-000004) and voided through the UI with a reason. Master got ACTIVITY_OFFLINE_SALE_VOIDED for it.
+- Library Activity: "Page Not Found" for System Admin.
+- Notification tabs: no Activity tab. Nav: Offline Sales yes, Library Activity no.
+- Phone 375 px, offline list and book editor: page sideways scroll 0.
+
+Order actions as System Admin (done in the UI, sample DB):
+- BK-000036 (COD): Confirm, Mark packed, Mark shipped (courier "Sample Courier" required), Mark delivered, Cash received. Result over the API: DELIVERED, paid 1670, due 0.
+- BK-000026 (COD): Cancel order with reason "Browser check: cancel test". Result over the API: CANCELLED, due 0. No Master alert for a cancel: the code defines no cancel kind, only BOOK_ORDER_NEW for new orders.
+
+Master notifications, real mouse clicks (the tab reacts to pointer events; a scripted `.click()` does not select it):
+- Activity: the void OFS-000004, the refund on BK-000030 and the two price changes are listed.
+- Needs Action: "Nothing needs action" (the refund-due and review tasks were cleared).
+- Bookstore: new-order notices. Refund and review alerts are tasks, not here.
+
+Still open after the re-run:
+1. The 09:00 Dhaka daily summary has not run yet (the re-run was at about 2 AM Dhaka on 19 Dec). Check that ACTIVITY_DAILY_SUMMARY for 18 Dec reached the Master Admin.
+2. The Playwright MCP browser is still blocked by pid 25936. Stop it or keep it: your call.
+3. The row-remove buttons on the book and set editors have aria-label "Delete" for a System Admin. The brief says deletes are Master-only. Keep the label, or rename it to "Remove from set" / "Remove writer"?
+4. Nits not fixed: "1 sales" (English plural) on the offline list; cash summary with end before start shows only the API message.
