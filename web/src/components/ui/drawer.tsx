@@ -63,7 +63,7 @@ export function Drawer({
               <IconButton label={t("common.actions.close")} icon={<X aria-hidden="true" className="size-5" />} />
             </RadixDialog.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
           {footer ? (
             <div className="border-t border-border px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>
           ) : null}

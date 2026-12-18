@@ -9,7 +9,7 @@ import { formatDate, formatTime, pickTitle } from "@/lib/format";
 import { useLocale } from "@/i18n/locale-context";
 import { useServerNow } from "@/lib/time/clock";
 import { Button } from "@/components/ui/button";
-import { BookOpen, ChevronRight, ClipboardCheck, ListChecks, PenLine, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BookOpen, ClipboardCheck, ListChecks, PenLine, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { fx } from "@/components/ui/fx";
@@ -96,35 +96,53 @@ const DOORS: Record<"mcq" | "written" | "exams" | "courses" | "orders" | "packag
 };
 
 /** One door: the mockup's large card. An icon tile, a title and one line, and nothing else. */
-function DoorLink({ href, icon, title, sub }: { href: string; icon: keyof typeof DOORS; title: string; sub: string }) {
+/**
+ * One door. A large tile: `solid` is the navy gradient of the course cards, `soft` the light card of the exam categories (the
+ * home page's two card looks). The icon sits in a tile, the title and one line under it, a round arrow marks it as a link, and a
+ * big faint copy of the icon fills the corner. On a phone the tile is a row; from md up it is a tall tile.
+ */
+function DoorLink({ href, icon, title, sub, look = "soft" }: { href: string; icon: keyof typeof DOORS; title: string; sub: string; look?: "solid" | "soft" }) {
   const { Icon, tone } = DOORS[icon];
+  const solid = look === "solid";
   return (
     <Link
       href={href}
       className={cn(
-        "group flex items-center gap-3.5 p-4 fx-transition hover:bg-bg md:rounded-[14px] md:border md:border-border md:bg-inset md:hover:border-accent md:hover:bg-inset",
+        "group relative isolate flex items-center gap-4 overflow-hidden rounded-[20px] border p-4 fx-transition hover:-translate-y-0.5 hover:shadow-elev-2 md:min-h-[150px] md:flex-col md:items-start md:justify-between md:p-5",
+        solid
+          ? "border-transparent bg-[linear-gradient(135deg,var(--band)_0%,color-mix(in_oklab,var(--band)_62%,#1e4c8a)_100%)] text-on-band"
+          : "border-border bg-card text-text",
         fx.press,
       )}
     >
-      <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>
+      <Icon
+        aria-hidden="true"
+        strokeWidth={1.25}
+        className={cn("pointer-events-none absolute -bottom-5 -end-4 -z-10 size-28 -rotate-12 md:size-36", solid ? "text-white/[0.07]" : "text-accent/[0.08]")}
+      />
+      <span aria-hidden="true" className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", solid ? "bg-white/12 text-white" : tone)}>
         <Icon className="size-6" strokeWidth={1.75} />
       </span>
       <span className="grid min-w-0">
-        <span className="font-display text-card-title font-extrabold leading-tight">{title}</span>
-        <span className="text-meta text-muted">{sub}</span>
+        <span className="font-display text-card-title font-extrabold leading-tight md:text-[19px]">{title}</span>
+        <span className={cn("text-meta", solid ? "text-on-band/75" : "text-muted")}>{sub}</span>
       </span>
-      <ChevronRight aria-hidden="true" className="ms-auto size-5 shrink-0 text-muted md:hidden" />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "ms-auto grid size-9 shrink-0 place-items-center rounded-full fx-transition group-hover:translate-x-0.5 md:absolute md:end-4 md:top-4 md:ms-0",
+          solid ? "bg-white/15 text-white" : "bg-[#e9f0fa] text-[#1e4c8a] dark:bg-accent/15 dark:text-accent",
+        )}
+      >
+        <ArrowUpRight className="size-[18px]" />
+      </span>
     </Link>
   );
 }
 
-/** The doors of one section. A phone gets one grouped card with a row per door; from md up the doors are two tiles side by side. */
+/** The doors of one section: a column of tiles on a phone, two side by side from md up. */
 function DoorGroup({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid divide-y divide-border overflow-hidden rounded-card border border-border bg-card md:grid-cols-2 md:gap-3 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent">
-      {children}
-    </div>
-  );
+  return <div className="grid gap-3 md:grid-cols-2 md:gap-4">{children}</div>;
 }
 
 /**
@@ -134,17 +152,17 @@ function DoorGroup({ children }: { children: ReactNode }) {
 function ExamDoors() {
   const { t } = useLocale();
   return (
-    <SectionPanel id="study-doors" title={t("home.studyTitle")} className="mt-0 md:mt-0">
+    <SectionPanel id="study-doors" title={t("home.studyTitle")} className="mt-0">
       <DoorGroup>
         {coursesEnabled ? (
           <>
-            <DoorLink href="/exams" icon="exams" title={t("home.examsTitle")} sub={t("home.examsSub")} />
-            <DoorLink href="/courses" icon="courses" title={t("home.coursesTitle")} sub={t("home.coursesSub")} />
+            <DoorLink href="/exams" icon="exams" title={t("home.examsTitle")} sub={t("home.examsSub")} look="solid" />
+            <DoorLink href="/courses" icon="courses" title={t("home.coursesTitle")} sub={t("home.coursesSub")} look="solid" />
           </>
         ) : (
           <>
-            <DoorLink href="/mcq" icon="mcq" title={t("home.doorMcqTitle")} sub={t("home.doorMcqSub")} />
-            <DoorLink href="/written" icon="written" title={t("home.doorWrittenTitle")} sub={t("home.doorWrittenSub")} />
+            <DoorLink href="/mcq" icon="mcq" title={t("home.doorMcqTitle")} sub={t("home.doorMcqSub")} look="solid" />
+            <DoorLink href="/written" icon="written" title={t("home.doorWrittenTitle")} sub={t("home.doorWrittenSub")} look="solid" />
           </>
         )}
       </DoorGroup>
