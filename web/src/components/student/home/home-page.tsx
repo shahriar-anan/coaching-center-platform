@@ -2,14 +2,14 @@
 
 import { RequireStudent } from "@/lib/auth/guards";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRoutine, type RoutineRow } from "@/lib/api/exam/catalog";
 import { useSession } from "@/lib/auth/session-context";
 import { formatDate, formatTime, pickTitle } from "@/lib/format";
 import { useLocale } from "@/i18n/locale-context";
 import { useServerNow } from "@/lib/time/clock";
 import { Button } from "@/components/ui/button";
-import { BookOpen, ClipboardCheck, ListChecks, PenLine, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardCheck, ListChecks, PenLine, GraduationCap, Package, School, ShoppingBag, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/components/ui/cn";
 import { fx } from "@/components/ui/fx";
@@ -17,7 +17,7 @@ import { Countdown } from "@/components/ui/countdown";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pill } from "@/components/ui/pill";
 import { Reveal } from "@/components/ui/reveal";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionEmpty, SectionPanel } from "@/components/ui/section-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 import { MyCoursesStrip } from "@/components/lms/student/my-courses-page";
@@ -102,17 +102,28 @@ function DoorLink({ href, icon, title, sub }: { href: string; icon: keyof typeof
     <Link
       href={href}
       className={cn(
-        "group block rounded-card border border-border border-b-[3px] border-b-accent/60 bg-card p-7 text-center fx-transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--card-shadow)]",
-        fx.liftCard,
+        "group flex items-center gap-3.5 p-4 fx-transition hover:bg-bg md:rounded-[14px] md:border md:border-border md:bg-inset md:hover:border-accent md:hover:bg-inset",
         fx.press,
       )}
     >
-      <span aria-hidden="true" className={`mx-auto mb-3 flex size-16 items-center justify-center rounded-2xl fx-transition group-hover:scale-105 fx:group-hover:scale-108 ${tone}`}>
-        <Icon className="size-8" strokeWidth={1.75} />
+      <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>
+        <Icon className="size-6" strokeWidth={1.75} />
       </span>
-      <span className="block font-display text-title font-extrabold">{title}</span>
-      <span className="block text-meta text-muted">{sub}</span>
+      <span className="grid min-w-0">
+        <span className="font-display text-card-title font-extrabold leading-tight">{title}</span>
+        <span className="text-meta text-muted">{sub}</span>
+      </span>
+      <ChevronRight aria-hidden="true" className="ms-auto size-5 shrink-0 text-muted md:hidden" />
     </Link>
+  );
+}
+
+/** The doors of one section. A phone gets one grouped card with a row per door; from md up the doors are two tiles side by side. */
+function DoorGroup({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid divide-y divide-border overflow-hidden rounded-card border border-border bg-card md:grid-cols-2 md:gap-3 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent">
+      {children}
+    </div>
   );
 }
 
@@ -123,9 +134,8 @@ function DoorLink({ href, icon, title, sub }: { href: string; icon: keyof typeof
 function ExamDoors() {
   const { t } = useLocale();
   return (
-    <section aria-labelledby="study-doors">
-      <SectionHeading id="study-doors">{t("home.studyTitle")}</SectionHeading>
-      <div className="grid grid-cols-2 gap-3">
+    <SectionPanel id="study-doors" title={t("home.studyTitle")} className="mt-0 md:mt-0">
+      <DoorGroup>
         {coursesEnabled ? (
           <>
             <DoorLink href="/exams" icon="exams" title={t("home.examsTitle")} sub={t("home.examsSub")} />
@@ -137,8 +147,8 @@ function ExamDoors() {
             <DoorLink href="/written" icon="written" title={t("home.doorWrittenTitle")} sub={t("home.doorWrittenSub")} />
           </>
         )}
-      </div>
-    </section>
+      </DoorGroup>
+    </SectionPanel>
   );
 }
 
@@ -147,13 +157,12 @@ function ShopDoors() {
   const { t } = useLocale();
   return (
     <Reveal>
-      <section aria-labelledby="shop-doors" className="mt-8 border-t border-border pt-6">
-        <SectionHeading id="shop-doors">{t("home.shopTitle")}</SectionHeading>
-        <div className="grid grid-cols-2 gap-3">
+      <SectionPanel id="shop-doors" title={t("home.shopTitle")}>
+        <DoorGroup>
           <DoorLink href="/my-modules" icon="orders" title={t("home.doorOrdersTitle")} sub={t("home.doorOrdersSub")} />
           <DoorLink href="/packages" icon="packages" title={t("home.doorPackagesTitle")} sub={t("home.doorPackagesSub")} />
-        </div>
-      </section>
+        </DoorGroup>
+      </SectionPanel>
     </Reveal>
   );
 }
@@ -191,13 +200,12 @@ export function OfflineActivitiesTile() {
 
   return (
     <Reveal>
-      <section aria-labelledby="offline-activities" className="mt-8 border-t border-border pt-6">
-        <SectionHeading id="offline-activities">{t("publicAdmission.tile.title")}</SectionHeading>
-        <div className="grid grid-cols-2 gap-3">
+      <SectionPanel id="offline-activities" title={t("publicAdmission.tile.title")}>
+        <DoorGroup>
           <DoorLink href="/offline-activities?tab=mine" icon="myBatches" title={t("publicAdmission.tile.mineTitle")} sub={mine} />
           <DoorLink href="/offline-activities?tab=offers" icon="batchOffers" title={t("publicAdmission.tile.onOffer")} sub={offers} />
-        </div>
-      </section>
+        </DoorGroup>
+      </SectionPanel>
     </Reveal>
   );
 }
@@ -296,14 +304,13 @@ function SignedInHome({ hasPhone, emailVerified, name }: {
       <ShopDoors />
       <OfflineActivitiesTile />
 
-      <section className="mt-6" aria-labelledby="next-exam">
-        <SectionHeading id="next-exam">{t("home.nextExam")}</SectionHeading>
+      <SectionPanel id="next-exam" title={t("home.nextExam")}>
         {routine.isPending ? (
           <Skeleton variant="card" />
         ) : routine.isError && !routine.data ? (
           <ErrorState error={routine.error} onRetry={() => void routine.refetch()} />
         ) : !next ? (
-          <p className="text-muted">{t("home.noUpcoming")}</p>
+          <SectionEmpty>{t("home.noUpcoming")}</SectionEmpty>
         ) : isLive(next, now) ? (
           <Card href={examPath(next.id)}>
             <span aria-hidden="true" className="inline-block size-2 rounded-full bg-accent fx:animate-pulse" />
@@ -318,18 +325,15 @@ function SignedInHome({ hasPhone, emailVerified, name }: {
             <p className="text-body text-muted">{formatDate(next.liveAt, locale, { year: "auto" })} · {formatTime(next.liveAt, locale)}</p>
           </Card>
         )}
-      </section>
+      </SectionPanel>
 
-      <section className="mt-6" aria-labelledby="upcoming-section">
-        <SectionHeading id="upcoming-section" action={<Link href="/routine" className="text-label font-semibold text-text-accent hover:underline">{t("home.seeAll")}</Link>}>
-          {t("home.upcomingSection")}
-        </SectionHeading>
+      <SectionPanel id="upcoming-section" title={t("home.upcomingSection")} action={<Link href="/routine" className="text-label font-semibold text-text-accent hover:underline">{t("home.seeAll")}</Link>}>
         {soon.length === 0 ? (
-          <p className="text-muted">{t("home.noUpcoming")}</p>
+          <SectionEmpty>{t("home.noUpcoming")}</SectionEmpty>
         ) : (
           <div className="grid gap-2.5">{soon.map((row) => <RoutineLine key={row.id} row={row} />)}</div>
         )}
-      </section>
+      </SectionPanel>
 
     </>
   );

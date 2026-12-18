@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionPanel } from "@/components/ui/section-panel";
 import { PlayCircle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, pickTitle } from "@/lib/format";
@@ -92,10 +92,7 @@ export function MyCoursesStrip() {
   const rows = (query.data ?? []).slice(0, 3);
   if (query.isPending || rows.length === 0) return null;
   return (
-    <section className="mt-8 border-t border-border pt-6" aria-labelledby="my-courses-strip">
-      <SectionHeading id="my-courses-strip" action={<Link href="/my-courses" className="text-label font-semibold text-text-accent hover:underline">{t("home.seeAll")}</Link>}>
-        {t("courses.myCourses")}
-      </SectionHeading>
+    <SectionPanel id="my-courses-strip" title={t("courses.myCourses")} action={<Link href="/my-courses" className="text-label font-semibold text-text-accent hover:underline">{t("home.seeAll")}</Link>}>
       <div className="grid gap-3">
         {rows.map((row) => (
           <Card key={row.course.id} href={row.continueItem ? learnPath(row.course.id, row.continueItem.id) : coursePath(row.course.id)}>
@@ -111,6 +108,6 @@ export function MyCoursesStrip() {
           </Card>
         ))}
       </div>
-    </section>
+    </SectionPanel>
   );
 }
