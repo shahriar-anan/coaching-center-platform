@@ -69,7 +69,7 @@ public class BlogStaffService {
 			       p.status, p.pinned, p.published_at, p.created_at, p.updated_at,
 			       (select count(*) from blog_likes l where l.post_id = p.id) as like_count,
 			       (select count(*) from blog_comments c where c.post_id = p.id and c.deleted_at is null) as comment_count,
-			       p.view_count
+			       p.view_count, p.category_id
 			from blog_posts p
 			""";
 
@@ -87,8 +87,10 @@ public class BlogStaffService {
 
 	private final LmsYoutubeService youtube;
 
+	private final BlogCategoryService categories;
+
 	public BlogStaffService(JdbcTemplate jdbc, AuditRecorder audit, PermissionChecker permissions, RichTextSanitizer sanitizer,
-			ExamImageStorage images, LocalFileStorage fileStorage, LmsYoutubeService youtube) {
+			ExamImageStorage images, LocalFileStorage fileStorage, LmsYoutubeService youtube, BlogCategoryService categories) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.permissions = permissions;
@@ -96,20 +98,21 @@ public class BlogStaffService {
 		this.images = images;
 		this.fileStorage = fileStorage;
 		this.youtube = youtube;
+		this.categories = categories;
 	}
 
 	/**
 	 * What the editor sends. A video sends {@code youtubeUrl}; an article sends {@code body}. {@code writerName} is optional and is
-	 * kept for articles only.
+	 * kept for articles only. {@code categoryId} is optional: null means no category.
 	 */
 	public record PostInput(String kind, String language, String title, String summary, String body, String youtubeUrl,
-			String writerName) {
+			String writerName, UUID categoryId) {
 	}
 
 	/** One post as the staff screens show it. {@code body} is null in the list. */
 	public record StaffPost(UUID id, String kind, String language, String title, String summary, String writerName, String body,
 			String youtubeId, String coverUrl, String status, boolean pinned, Instant publishedAt, Instant createdAt,
-			Instant updatedAt, long likeCount, long commentCount, long viewCount) {
+			Instant updatedAt, long likeCount, long commentCount, long viewCount, UUID categoryId) {
 	}
 
 	/** The pinned posts first, then the newest. Either filter may be null. */
@@ -143,10 +146,11 @@ public class BlogStaffService {
 		UUID id = UUID.randomUUID();
 		UUID actor = actorId();
 		jdbc.update("""
-				insert into blog_posts (id, kind, language, title, summary, writer_name, body, youtube_id, status, created_by, updated_by)
-				values (?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?)
+				insert into blog_posts (id, kind, language, title, summary, writer_name, body, youtube_id, category_id, status, created_by,
+				    updated_by)
+				values (?, ?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?)
 				""", id, clean.kind(), clean.language(), clean.title(), clean.summary(), clean.writerName(), clean.body(),
-				clean.youtubeId(), actor, actor);
+				clean.youtubeId(), clean.categoryId(), actor, actor);
 		audit.record("BLOG_POST_CREATED", ENTITY, id);
 		return find(id);
 	}
@@ -158,11 +162,11 @@ public class BlogStaffService {
 		requireFor(row.status());
 		Clean clean = clean(input, row);
 		jdbc.update("""
-				update blog_posts set language = ?, title = ?, summary = ?, writer_name = ?, body = ?, youtube_id = ?, updated_by = ?,
-				    updated_at = now()
+				update blog_posts set language = ?, title = ?, summary = ?, writer_name = ?, body = ?, youtube_id = ?, category_id = ?,
+				    updated_by = ?, updated_at = now()
 				where id = ?
 				""", clean.language(), clean.title(), clean.summary(), clean.writerName(), clean.body(), clean.youtubeId(),
-				actorId(), id);
+				clean.categoryId(), actorId(), id);
 		audit.record("BLOG_POST_UPDATED", ENTITY, id);
 		return find(id);
 	}
@@ -306,7 +310,7 @@ public class BlogStaffService {
 	}
 
 	private record Clean(String kind, String language, String title, String summary, String writerName, String body,
-			String youtubeId) {
+			String youtubeId, UUID categoryId) {
 	}
 
 	private Row lock(UUID id) {
@@ -344,15 +348,19 @@ public class BlogStaffService {
 		}
 		String title = text(input.title(), "title", MAX_TITLE, true);
 		String summary = text(input.summary(), "summary", MAX_SUMMARY, false);
+		UUID categoryId = input.categoryId();
+		if (categoryId != null) {
+			categories.requireExists(categoryId);
+		}
 		if ("VIDEO".equals(kind)) {
-			return new Clean(kind, language, title, summary, null, null, videoId(input.youtubeUrl(), existing));
+			return new Clean(kind, language, title, summary, null, null, videoId(input.youtubeUrl(), existing), categoryId);
 		}
 		String writerName = text(input.writerName(), "writerName", MAX_WRITER_NAME, false);
 		String body = sanitizer.clean(input.body() == null ? "" : input.body().trim());
 		if (!hasText(body)) {
 			throw validation("body", "Write the main content.");
 		}
-		return new Clean(kind, language, title, summary, writerName, body, null);
+		return new Clean(kind, language, title, summary, writerName, body, null, categoryId);
 	}
 
 	/** The video's id. A link to the video already saved is not checked with YouTube again. */
@@ -401,7 +409,8 @@ public class BlogStaffService {
 		return new StaffPost(id, rs.getString("kind"), rs.getString("language"), rs.getString("title"), rs.getString("summary"),
 				rs.getString("writer_name"), rs.getString("body"), rs.getString("youtube_id"), cover, rs.getString("status"),
 				rs.getBoolean("pinned"), instant(rs, "published_at"), instant(rs, "created_at"), instant(rs, "updated_at"),
-				rs.getLong("like_count"), rs.getLong("comment_count"), rs.getLong("view_count"));
+				rs.getLong("like_count"), rs.getLong("comment_count"), rs.getLong("view_count"),
+				rs.getObject("category_id", UUID.class));
 	}
 
 	private static Instant instant(ResultSet rs, String column) throws SQLException {

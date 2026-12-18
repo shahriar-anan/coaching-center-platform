@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatNumber } from "@/lib/format";
 import { useRole } from "@/lib/auth/guards";
-import { useStaffBlogPosts, type BlogStatus, type StaffBlogPost } from "@/lib/api/content/blog";
+import { categoryName, useStaffBlogCategories, useStaffBlogPosts, type BlogStatus, type StaffBlogPost } from "@/lib/api/content/blog";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pill, type PillTone } from "@/components/ui/pill";
@@ -13,6 +13,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Table, type Column } from "@/components/ui/table";
 import { ErrorState } from "@/components/ui/error-state";
 import { postDate } from "@/components/content/blog/blog-links";
+import { BlogCategoriesDialog } from "@/components/content/blog/blog-categories-dialog";
 
 const STATUS_TONE: Record<BlogStatus, PillTone> = { DRAFT: "muted", PUBLISHED: "ok", HIDDEN: "warn" };
 
@@ -23,6 +24,8 @@ export function BlogStaffList() {
   const role = useRole();
   const [kind, setKind] = useState("ALL");
   const [status, setStatus] = useState("ALL");
+  const [managing, setManaging] = useState(false);
+  const categories = useStaffBlogCategories();
   const posts = useStaffBlogPosts(kind === "ALL" ? "" : kind, status === "ALL" ? "" : status);
 
   const columns: Column<StaffBlogPost>[] = [
@@ -41,6 +44,15 @@ export function BlogStaffList() {
       header: t("blog.staff.colType"),
       width: "w-32",
       cell: (post) => (post.kind === "VIDEO" ? t("blog.video") : t("blog.article")),
+    },
+    {
+      key: "category",
+      header: t("blog.staff.colCategory"),
+      width: "w-40",
+      cell: (post) => {
+        const category = (categories.data ?? []).find((item) => item.id === post.categoryId);
+        return category ? categoryName(category, locale) : <span className="text-muted">—</span>;
+      },
     },
     {
       key: "status",
@@ -84,6 +96,9 @@ export function BlogStaffList() {
         breadcrumbs={[{ label: t("common.nav.dashboard"), href: "/staff" }, { label: t("blog.staff.title") }]}
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={() => setManaging(true)}>
+              {t("blog.staff.manageCategories")}
+            </Button>
             <Button href="/staff/blog/comments" variant="ghost">
               {t("blog.comments.staffLink")}
             </Button>
@@ -120,6 +135,8 @@ export function BlogStaffList() {
           ]}
         />
       </div>
+
+      <BlogCategoriesDialog open={managing} onOpenChange={setManaging} canEdit={isMaster} />
 
       {posts.isError ? (
         <ErrorState error={posts.error} onRetry={() => void posts.refetch()} />

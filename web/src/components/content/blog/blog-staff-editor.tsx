@@ -12,7 +12,9 @@ import {
   useBlogPostAction,
   useDeleteBlogPost,
   useSaveBlogPost,
+  useStaffBlogCategories,
   useStaffBlogPost,
+  categoryName,
   type BlogKind,
   type BlogLanguage,
   type BlogPostInput,
@@ -25,6 +27,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pill } from "@/components/ui/pill";
+import { Select } from "@/components/ui/select";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/error-state";
@@ -35,7 +38,7 @@ import { youtubeThumb } from "@/components/content/blog/blog-links";
 
 const LIST = "/staff/blog";
 
-type Form = { language: BlogLanguage; title: string; summary: string; writerName: string; body: string; youtubeUrl: string };
+type Form = { language: BlogLanguage; title: string; summary: string; writerName: string; body: string; youtubeUrl: string; categoryId: string };
 
 function formOf(post: StaffBlogPost): Form {
   return {
@@ -45,10 +48,11 @@ function formOf(post: StaffBlogPost): Form {
     writerName: post.writerName ?? "",
     body: post.body ?? "",
     youtubeUrl: post.youtubeId ? `https://www.youtube.com/watch?v=${post.youtubeId}` : "",
+    categoryId: post.categoryId ?? "",
   };
 }
 
-const EMPTY: Form = { language: "BN", title: "", summary: "", writerName: "", body: "", youtubeUrl: "" };
+const EMPTY: Form = { language: "BN", title: "", summary: "", writerName: "", body: "", youtubeUrl: "", categoryId: "" };
 
 /** The editor for a new post (`?kind=`) or an existing one (`id`). An article has a main content and a cover; a video has a link. */
 export function BlogStaffEditor({ id, kindParam }: { id?: string; kindParam?: string }) {
@@ -60,9 +64,10 @@ export function BlogStaffEditor({ id, kindParam }: { id?: string; kindParam?: st
 }
 
 function Editor({ current, kind }: { current?: StaffBlogPost; kind: BlogKind }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
   const { toast } = useToast();
+  const categories = useStaffBlogCategories();
   const errorText = useErrorText();
   const role = useRole();
   const isMaster = role.isMasterAdmin;
@@ -92,6 +97,7 @@ function Editor({ current, kind }: { current?: StaffBlogPost; kind: BlogKind }) 
       writerName: isArticle ? form.writerName.trim() || null : null,
       body: isArticle ? form.body : null,
       youtubeUrl: isArticle ? null : form.youtubeUrl.trim() || null,
+      categoryId: form.categoryId || null,
     };
   }
 
@@ -224,6 +230,17 @@ function Editor({ current, kind }: { current?: StaffBlogPost; kind: BlogKind }) 
 
           <Field label={t("blog.staff.fieldTitle")} required>
             <TextInput value={form.title} onChange={(event) => set({ title: event.target.value })} maxLength={300} />
+          </Field>
+
+          <Field label={t("blog.staff.fieldCategory")} hint={t("blog.staff.categoryHelp")}>
+            <Select value={form.categoryId} onChange={(event) => set({ categoryId: event.target.value })}>
+              <option value="">{t("blog.staff.noCategory")}</option>
+              {(categories.data ?? []).map((category) => (
+                <option key={category.id} value={category.id}>
+                  {categoryName(category, locale)}
+                </option>
+              ))}
+            </Select>
           </Field>
 
           <Field label={t("blog.staff.fieldSummary")} hint={t("blog.staff.optional")}>

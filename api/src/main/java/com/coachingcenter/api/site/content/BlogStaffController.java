@@ -29,8 +29,33 @@ public class BlogStaffController {
 
 	private final BlogStaffService posts;
 
-	public BlogStaffController(BlogStaffService posts) {
+	private final BlogCategoryService categories;
+
+	public BlogStaffController(BlogStaffService posts, BlogCategoryService categories) {
 		this.posts = posts;
+		this.categories = categories;
+	}
+
+	@GetMapping("/api/v1/staff/blog/categories")
+	public List<BlogCategoryService.Category> categoryList() {
+		return categories.staffList();
+	}
+
+	@PostMapping("/api/v1/staff/blog/categories")
+	@ResponseStatus(HttpStatus.CREATED)
+	public BlogCategoryService.Category categoryCreate(@RequestBody BlogCategoryService.CategoryInput body) {
+		return categories.create(body);
+	}
+
+	@PutMapping("/api/v1/staff/blog/categories/{id}")
+	public BlogCategoryService.Category categoryUpdate(@PathVariable UUID id, @RequestBody BlogCategoryService.CategoryInput body) {
+		return categories.update(id, body);
+	}
+
+	@DeleteMapping("/api/v1/staff/blog/categories/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void categoryDelete(@PathVariable UUID id) {
+		categories.delete(id);
 	}
 
 	public record PinInput(boolean pinned) {

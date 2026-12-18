@@ -36,15 +36,25 @@ public class BlogPublicController {
 
 	private final BlogStaffService staff;
 
-	public BlogPublicController(BlogPublicService blog, BlogStaffService staff) {
+	private final BlogCategoryService categories;
+
+	public BlogPublicController(BlogPublicService blog, BlogStaffService staff, BlogCategoryService categories) {
 		this.blog = blog;
 		this.staff = staff;
+		this.categories = categories;
 	}
 
 	@GetMapping("/api/v1/public/blog/posts")
 	public Page list(@RequestParam(required = false) String kind, @RequestParam(required = false) String q,
-			@RequestParam(defaultValue = "0") int page, @RequestHeader(value = "X-Browser-Id", required = false) String browserId) {
-		return blog.list(kind, q, page, browserId);
+			@RequestParam(required = false) UUID categoryId, @RequestParam(defaultValue = "0") int page,
+			@RequestHeader(value = "X-Browser-Id", required = false) String browserId) {
+		return blog.list(kind, q, categoryId, page, browserId);
+	}
+
+	/** The categories that have a published post, for the filter beside the search. */
+	@GetMapping("/api/v1/public/blog/categories")
+	public java.util.List<BlogCategoryService.Category> categories() {
+		return categories.publicList();
 	}
 
 	@GetMapping("/api/v1/public/blog/posts/{id}")

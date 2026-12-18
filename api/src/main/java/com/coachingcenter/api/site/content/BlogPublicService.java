@@ -74,15 +74,19 @@ public class BlogPublicService {
 	public record LikeState(boolean liked, long likeCount) {
 	}
 
-	/** One page of posts, the pinned ones first and then the newest. {@code kind} and {@code q} may be null. */
+	/** One page of posts, the pinned ones first and then the newest. {@code kind}, {@code q} and {@code categoryId} may be null. */
 	@Transactional(readOnly = true)
-	public Page list(String kind, String q, int page, String browserId) {
+	public Page list(String kind, String q, UUID categoryId, int page, String browserId) {
 		List<Object> args = new ArrayList<>();
 		args.addAll(pair(voterKeys(browserId)));
 		StringBuilder where = new StringBuilder();
 		if ("ARTICLE".equals(kind) || "VIDEO".equals(kind)) {
 			where.append(" and p.kind = ?");
 			args.add(kind);
+		}
+		if (categoryId != null) {
+			where.append(" and p.category_id = ?");
+			args.add(categoryId);
 		}
 		if (q != null && !q.isBlank()) {
 			where.append(" and (p.title ilike ? or p.summary ilike ?)");

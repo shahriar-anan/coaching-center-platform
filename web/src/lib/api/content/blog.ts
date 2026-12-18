@@ -26,6 +26,14 @@ export type BlogCard = {
   readMinutes: number | null;
 };
 
+/** A blog category (one flat, optional list). `nameBn` is null when none was given; show `categoryName`. `postCount` counts published posts on the public list and all posts for staff. */
+export type BlogCategory = { id: string; nameEn: string; nameBn: string | null; postCount: number };
+
+/** The category's name in the reader's language: Bangla when there is one, else English. */
+export function categoryName(category: Pick<BlogCategory, "nameEn" | "nameBn">, locale: "en" | "bn"): string {
+  return locale === "bn" && category.nameBn ? category.nameBn : category.nameEn;
+}
+
 export type BlogPost = { card: BlogCard; body: string | null };
 export type BlogPage = { items: BlogCard[]; hasMore: boolean };
 export type BlogLike = { liked: boolean; likeCount: number };
@@ -50,6 +58,8 @@ export type StaffBlogPost = {
   likeCount: number;
   commentCount: number;
   viewCount: number;
+  /** The post's category, or null for none. */
+  categoryId: string | null;
 };
 
 export type BlogPostInput = {
@@ -60,6 +70,8 @@ export type BlogPostInput = {
   body: string | null;
   youtubeUrl: string | null;
   writerName?: string | null;
+  /** The category, or null for none. */
+  categoryId?: string | null;
 };
 
 /** Likes and views are shown with this many added to the real number. The stored numbers do not change. */
@@ -72,7 +84,9 @@ export function shownCount(n: number) {
 
 export const blogKeys = {
   public: ["blog", "public"] as const,
-  list: (kind: string, q: string) => [...blogKeys.public, "list", kind, q] as const,
+  list: (kind: string, q: string, categoryId: string) => [...blogKeys.public, "list", kind, q, categoryId] as const,
+  categories: ["blog", "public", "categories"] as const,
+  staffCategories: ["blog", "staff", "categories"] as const,
   post: (id: string) => [...blogKeys.public, "post", id] as const,
   staff: ["blog", "staff"] as const,
   staffList: (kind: string, status: string) => [...blogKeys.staff, "list", kind, status] as const,
@@ -86,18 +100,28 @@ function headers(): HeadersInit | undefined {
   return id ? { "X-Browser-Id": id } : undefined;
 }
 
-/** Published posts, a page at a time. `kind` is "" for both kinds; `q` filters by title or summary. */
-export function usePublicBlog(kind: "" | BlogKind, q: string) {
+/** Published posts, a page at a time. `kind` is "" for both kinds; `q` filters by title or summary; `categoryId` is "" for all. */
+export function usePublicBlog(kind: "" | BlogKind, q: string, categoryId = "") {
   return useInfiniteQuery({
-    queryKey: blogKeys.list(kind, q),
+    queryKey: blogKeys.list(kind, q, categoryId),
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams({ page: String(pageParam) });
       if (kind) params.set("kind", kind);
       if (q.trim()) params.set("q", q.trim());
+      if (categoryId) params.set("categoryId", categoryId);
       return apiRequest<BlogPage>(`/api/v1/public/blog/posts?${params.toString()}`, { signal, headers: headers() });
     },
     getNextPageParam: (last, pages) => (last.hasMore ? pages.length : undefined),
+  });
+}
+
+/** The categories that have a published post, for the filter beside the search. */
+export function usePublicBlogCategories() {
+  return useQuery({
+    queryKey: blogKeys.categories,
+    staleTime: 60_000,
+    queryFn: ({ signal }) => apiRequest<BlogCategory[]>("/api/v1/public/blog/categories", { signal }),
   });
 }
 
@@ -145,6 +169,37 @@ export function useStaffBlogPosts(kind: string, status: string) {
       if (status) params.set("status", status);
       return apiRequest<StaffBlogPost[]>(`/api/v1/staff/blog/posts?${params.toString()}`);
     },
+  });
+}
+
+/** Every category with its post count, for the editor's picker and the category manager. */
+export function useStaffBlogCategories() {
+  return useQuery({
+    queryKey: blogKeys.staffCategories,
+    queryFn: () => apiRequest<BlogCategory[]>("/api/v1/staff/blog/categories"),
+  });
+}
+
+/** Adds a category, or renames one when `id` is given. The API answers 400 on `nameEn` when the name is taken. */
+export function useSaveBlogCategory() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id?: string; nameEn: string; nameBn: string | null }) => {
+      const { id, ...body } = input;
+      return id
+        ? apiRequest<BlogCategory>(`/api/v1/staff/blog/categories/${id}`, { method: "PUT", body })
+        : apiRequest<BlogCategory>("/api/v1/staff/blog/categories", { method: "POST", body });
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: ["blog"] }),
+  });
+}
+
+/** Deletes a category; its posts stay, with no category. */
+export function useDeleteBlogCategory() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiRequest<void>(`/api/v1/staff/blog/categories/${id}`, { method: "DELETE" }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["blog"] }),
   });
 }
 

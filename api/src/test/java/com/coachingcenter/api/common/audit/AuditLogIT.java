@@ -382,6 +382,11 @@ class AuditLogIT extends PostgresIntegrationTest {
 			// The homepage video (site settings, 12 Dec 2026)
 			"GET /api/v1/public/homepage-video",
 			// Blog and materials (12 Dec): staff, and the public reading and likes
+			"GET /api/v1/public/blog/categories",
+			"GET /api/v1/staff/blog/categories",
+			"POST /api/v1/staff/blog/categories",
+			"PUT /api/v1/staff/blog/categories/{id}",
+			"DELETE /api/v1/staff/blog/categories/{id}",
 			"GET /api/v1/staff/blog/posts",
 			"GET /api/v1/staff/blog/posts/{id}",
 			"POST /api/v1/staff/blog/posts",

@@ -1,15 +1,18 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Clapperboard } from "lucide-react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Check, ChevronDown, Clapperboard, Search, Tag } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
-import { usePublicBlog, type BlogCard, type BlogKind } from "@/lib/api/content/blog";
+import { categoryName, usePublicBlog, usePublicBlogCategories, type BlogCard, type BlogKind } from "@/lib/api/content/blog";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SearchInput } from "@/components/ui/search-input";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { menuPanel } from "@/components/ui/menu";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,13 +32,20 @@ export function BlogListPage() {
 }
 
 function BlogListInner() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const kind: "" | BlogKind = params.get("kind") === "VIDEO" ? "VIDEO" : params.get("kind") === "ARTICLE" ? "ARTICLE" : "";
   const urlQuery = params.get("q") ?? "";
+  const categoryId = params.get("category") ?? "";
   const [text, setText] = useState(urlQuery);
+  // The search is an icon until tapped. It stays open while it holds text.
+  const [searchOpen, setSearchOpen] = useState(urlQuery !== "");
+  const searchBox = useRef<HTMLDivElement>(null);
+  const categories = usePublicBlogCategories();
+  const categoryList = categories.data ?? [];
+  const chosen = categoryList.find((category) => category.id === categoryId) ?? null;
 
   // The filters live in the address, so a filtered list can be shared. The search waits a moment after the last key.
   useEffect(() => {
@@ -46,7 +56,7 @@ function BlogListInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
-  function setQuery(change: { kind?: string | null; q?: string | null }) {
+  function setQuery(change: { kind?: string | null; q?: string | null; category?: string | null }) {
     const next = new URLSearchParams(params.toString());
     for (const [key, value] of Object.entries(change)) {
       if (value) next.set(key, value);
@@ -56,7 +66,7 @@ function BlogListInner() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  const list = usePublicBlog(kind, urlQuery);
+  const list = usePublicBlog(kind, urlQuery, categoryId);
   const items: BlogCard[] = list.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
@@ -108,8 +118,65 @@ function BlogListInner() {
               { value: "VIDEO", label: t("blog.filterVideos") },
             ]}
           />
-          <div className="w-full md:max-w-xs">
-            <SearchInput value={text} onChange={setText} placeholder={t("blog.searchPlaceholder")} id="blog-search" />
+          <div className="flex flex-wrap items-center gap-2 md:justify-end">
+            {searchOpen ? (
+              <div
+                ref={searchBox}
+                className="w-full sm:w-64"
+                onBlur={(event) => {
+                  if (!text && !event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false);
+                }}
+              >
+                <SearchInput value={text} onChange={setText} placeholder={t("blog.searchPlaceholder")} id="blog-search" />
+              </div>
+            ) : (
+              <IconButton
+                label={t("blog.searchOpen")}
+                icon={<Search aria-hidden="true" className="size-5" />}
+                className="border border-border-control bg-card"
+                onClick={() => {
+                  setSearchOpen(true);
+                  // The box mounts on the next render; focus it then.
+                  requestAnimationFrame(() => searchBox.current?.querySelector("input")?.focus());
+                }}
+              />
+            )}
+            {categoryList.length > 0 ? (
+              <DropdownMenu.Root>
+                <DropdownMenu.Trigger asChild>
+                  <button
+                    type="button"
+                    aria-label={t("blog.categoryLabel")}
+                    className={cn(
+                      "inline-flex min-h-11 max-w-[14rem] items-center gap-2 rounded-control border px-3.5 text-label font-semibold fx-transition hover:bg-bg focus-visible:outline-2 focus-visible:outline-accent",
+                      chosen ? "border-accent bg-accent/10 text-text-accent" : "border-border-control bg-card text-text",
+                    )}
+                  >
+                    <Tag aria-hidden="true" className="size-4 shrink-0" />
+                    <span className="truncate">{chosen ? categoryName(chosen, locale) : t("blog.categoryLabel")}</span>
+                    <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+                  </button>
+                </DropdownMenu.Trigger>
+                <DropdownMenu.Portal>
+                  <DropdownMenu.Content align="end" sideOffset={6} className={cn("grid max-h-80 min-w-52 gap-0.5 overflow-y-auto", menuPanel)}>
+                    <DropdownMenu.RadioGroup value={categoryId} onValueChange={(value) => setQuery({ category: value || null })}>
+                      {[{ id: "", label: t("blog.categoryAll") }, ...categoryList.map((category) => ({ id: category.id, label: categoryName(category, locale) }))].map((option) => (
+                        <DropdownMenu.RadioItem
+                          key={option.id || "all"}
+                          value={option.id}
+                          className="flex min-h-10 cursor-pointer select-none items-center justify-between gap-3 rounded-control px-3 text-label outline-none data-[highlighted]:bg-accent/10 data-[state=checked]:font-bold"
+                        >
+                          {option.label}
+                          <DropdownMenu.ItemIndicator>
+                            <Check aria-hidden="true" className="size-4 text-text-accent" />
+                          </DropdownMenu.ItemIndicator>
+                        </DropdownMenu.RadioItem>
+                      ))}
+                    </DropdownMenu.RadioGroup>
+                  </DropdownMenu.Content>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Root>
+            ) : null}
           </div>
         </div>
 
@@ -118,7 +185,7 @@ function BlogListInner() {
         ) : list.isError ? (
           <ErrorState error={list.error} onRetry={() => void list.refetch()} />
         ) : items.length === 0 ? (
-          urlQuery ? (
+          urlQuery || categoryId ? (
             <EmptyState title={t("blog.noMatch")} />
           ) : (
             <EmptyState title={t("blog.empty")} body={t("blog.emptyBody")} />
