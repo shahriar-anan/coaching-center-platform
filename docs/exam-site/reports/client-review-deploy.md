@@ -829,3 +829,16 @@ next live exam 19 Dec 12:01).
   server locks `web/.next` in the worktree); `web-3e67bddf-shop-off.tgz` works with the new API meanwhile.
 - **Rollback:** bookstore only: `SHOP_ENABLED=false`, restart, `deploy-web.ps1 -Package F:\cc-releases\web-3e67bddf-shop-off.tgz`. Whole release (before any book or offline sale):
   `api.jar.before-v123-20261219-051329` + its env file + `web-3e67bddf-shop-off.tgz`, together; the database stays at 123.
+
+## Library home: automatic shelves and delivery panel, 20 December 2026 (Dhaka)
+
+Shahriar's go after the screenshots: 20 Dec, "yes commit this and release it to symamlaw.com now". API swapped 20:34:04 Dhaka, website about a minute later.
+
+- **Code:** `b25ee602` on `feat/library-home` (from `d0771119`). No migration (Flyway stays 123), no environment change.
+- **API:** `F:\cc-releases\api-b25ee602.jar`, SHA-256 `5b3d3802…`, healthy after 30 s, 0 ERROR lines. The only 5xx seen are 502s during that restart.
+- **Website:** `F:\cc-releases\web-b25ee602-shop-on.tgz`, build `juH6IHQLw3DxU-ffY0tgq`; previous release at `/opt/coaching-web.before-20261220-143454`.
+- **Backups (stamp `20261220-203306`):** `/var/backups/coaching/coaching-pre-libhome-…dump` (also in `F:\cc-releases\backup-pre-libhome-20261220-203306\`), `api.jar.before-libhome-…`.
+- **Tests:** storefront and browse ITs 11/11; web 2557/2558 (the PDF worker check fails only on a CRLF checkout). The full API suite was not rerun.
+- **Checks after:** preflight 0 failed (before); books, orders, users and payments counts identical; public pages 200; staff routes 401; `/books` shows four shelves, the panel and
+  "Browse All 33 Books" on desktop and phone with no console error.
+- **Rollback:** `api.jar.before-libhome-20261220-203306` and `deploy-web.ps1 -Package F:\cc-releases\web-70d89b0a-shop-on.tgz`. The database needs nothing.
