@@ -139,7 +139,7 @@ export function HeroCovers({ books }: { books: BookCard[] }) {
   return (
     <ul aria-label={t("shopStore.home.hero.pictures")} className="flex items-end justify-center">
       {shown.map((book, position) => (
-        <li key={book.id} className={cn("w-28 shrink-0 drop-shadow-xl sm:w-32", place[position])}>
+        <li key={book.id} className={cn("w-24 shrink-0 drop-shadow-xl lg:w-28", place[position])}>
           <Link href={bookPath(book.id)} className={cn("block fx-transition duration-200 hover:-translate-y-1", RING)}>
             <BookCover src={book.coverUrl} title={book.title} writers={writerNames(book.writers, locale)} />
           </Link>

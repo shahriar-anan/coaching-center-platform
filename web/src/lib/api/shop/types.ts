@@ -132,7 +132,7 @@ export type BannerView = {
   imageUrl: string;
   linkUrl?: string | null;
 };
-export type ShopHome = { banners: BannerView[]; sections: SectionView[]; categories: CategoryCount[]; tags: TagCount[]; info: ShopInfo };
+export type ShopHome = { banners: BannerView[]; sections: SectionView[]; categories: CategoryCount[]; tags: TagCount[]; info: ShopInfo; /** How many books are on sale in all. */ bookCount?: number };
 
 /** Exactly one of bookId and setId; qty 1–20. */
 export type CartItem = { bookId?: string; setId?: string; qty: number };

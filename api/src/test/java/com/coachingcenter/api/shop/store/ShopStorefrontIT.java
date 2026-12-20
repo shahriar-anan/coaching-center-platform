@@ -27,6 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.coachingcenter.api.PostgresIntegrationTest;
 import com.coachingcenter.api.shop.ShopTestData;
@@ -36,7 +37,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * The storefront: an editor cannot show a section, the days decide what shows, the automatic and manual sections fill, empty ones are
- * left out, and the preview includes what is hidden. Written, not run. Banner uploads are not covered here.
+ * left out, the preview includes what is hidden, and a home without sections fills itself. Banner uploads are not covered here.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -152,6 +153,87 @@ class ShopStorefrontIT extends PostgresIntegrationTest {
 		shown.get("books").forEach(item -> ids.add(item.get("id").asText()));
 		assertThat(ids).contains(book.toString());
 		assertThat(ids.size()).isLessThanOrEqualTo(4);
+	}
+
+	/** Starts from no visible section and no book on sale; the test's transaction rolls it all back. */
+	private static ShopTestData emptyShop(JdbcTemplate jdbc) {
+		jdbc.update("update shop_sections set visible = false");
+		jdbc.update("update shop_books set status = 'DRAFT'");
+		return new ShopTestData(jdbc);
+	}
+
+	@Test
+	@Transactional
+	void aHomeWithoutSectionsFillsItself() throws Exception {
+		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+		ShopTestData data = emptyShop(jdbc);
+		assertThat(home().get("sections")).isEmpty();
+
+		UUID small = data.category("Small " + StoreItSupport.tag());
+		UUID middle = data.category("Middle " + StoreItSupport.tag());
+		UUID large = data.category("Large " + StoreItSupport.tag());
+		List<UUID> books = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			books.add(data.book("S" + i, 300, 5, "PUBLISHED", small));
+		}
+		for (int i = 0; i < 4; i++) {
+			books.add(data.book("M" + i, 300, 5, "PUBLISHED", middle));
+		}
+		for (int i = 0; i < 6; i++) {
+			books.add(data.book("L" + i, 300, 5, "PUBLISHED", large));
+		}
+		JsonNode home = home();
+		assertThat(kinds(home)).containsExactly("NEW", "CATEGORY", "CATEGORY");
+		assertThat(home.get("bookCount").asLong()).isEqualTo(13);
+		assertThat(home.get("sections").get(0).get("books")).hasSize(12);
+		assertThat(home.get("sections").get(0).get("titleBn").asText()).isEqualTo("নতুন বই");
+		assertThat(home.get("sections").get(1).get("seeAll").asText()).isEqualTo("category=" + large);
+		assertThat(home.get("sections").get(2).get("seeAll").asText()).isEqualTo("category=" + middle);
+		assertThat(sectionIds(home())).isEqualTo(sectionIds(home));
+		List<String> opening = new ArrayList<>();
+		for (int i = 0; i < 4; i++) {
+			opening.add(home.get("sections").get(0).get("books").get(i).get("id").asText());
+		}
+		JsonNode largest = home.get("sections").get(1).get("books");
+		assertThat(largest).hasSize(6);
+		long repeated = opening.stream().filter(id -> books.indexOf(UUID.fromString(id)) >= 7).count();
+		for (int i = 0; i < 6 - repeated; i++) {
+			assertThat(opening).doesNotContain(largest.get(i).get("id").asText());
+		}
+
+		UUID buyer = new StoreItSupport(jdbc, passwords, mockMvc, json).user("STUDENT");
+		for (int i = 0; i < 3; i++) {
+			data.order(buyer, "DELIVERED", "ONLINE", books.get(i), 1, 300);
+		}
+		for (int i = 0; i < 4; i++) {
+			jdbc.update("update shop_books set own = true where id = ?", books.get(i * 3));
+		}
+		assertThat(kinds(home())).containsExactly("NEW", "CATEGORY", "CATEGORY", "OWN");
+		data.order(buyer, "DELIVERED", "ONLINE", books.get(7), 1, 300);
+		assertThat(kinds(home())).containsExactly("BEST", "NEW", "CATEGORY", "CATEGORY", "OWN");
+	}
+
+	@Test
+	@Transactional
+	void automaticShelvesStepAsideForTheStaffAndNeverRepeat() throws Exception {
+		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+		ShopTestData data = emptyShop(jdbc);
+		UUID only = data.category("Only " + StoreItSupport.tag());
+		UUID book = null;
+		for (int i = 0; i < 5; i++) {
+			book = data.book("O" + i, 300, 5, "PUBLISHED", only);
+		}
+		assertThat(kinds(home())).containsExactly("NEW");
+
+		send(post("/api/v1/staff/shop/sections"), bootstrapMaster(),
+				section("MANUAL", "Picked", List.of(book), true, null, null, null)).andExpect(status().isCreated());
+		assertThat(kinds(home())).containsExactly("MANUAL");
+	}
+
+	private static List<String> kinds(JsonNode home) {
+		List<String> kinds = new ArrayList<>();
+		home.get("sections").forEach(section -> kinds.add(section.get("kind").asText()));
+		return kinds;
 	}
 
 	private JsonNode home() throws Exception {

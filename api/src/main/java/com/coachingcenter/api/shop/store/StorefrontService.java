@@ -1,9 +1,13 @@
 package com.coachingcenter.api.shop.store;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.core.io.InputStreamResource;
@@ -22,6 +26,7 @@ import com.coachingcenter.api.shop.store.BookBrowse.Sort;
 import com.coachingcenter.api.shop.store.BookCards.Row;
 import com.coachingcenter.api.shop.store.StoreViews.BannerView;
 import com.coachingcenter.api.shop.store.StoreViews.BookCard;
+import com.coachingcenter.api.shop.store.StoreViews.NamedCount;
 import com.coachingcenter.api.shop.store.StoreViews.SectionView;
 import com.coachingcenter.api.shop.store.StoreViews.SetCard;
 import com.coachingcenter.api.shop.store.StoreViews.ShopHome;
@@ -29,7 +34,8 @@ import com.coachingcenter.api.shop.store.StoreViews.ShopHome;
 /**
  * The storefront: the banners and the sections of the home page (contracts 3.4). A section shows when it is visible and its days hold
  * today (Dhaka); it is filled by its rule, and a section with nothing to show is left out. The staff preview shows the same home for
- * any day, including the sections and banners that are not visible yet.
+ * any day, including the sections and banners that are not visible yet. While no section has a book to show, the home fills itself with
+ * automatic shelves, so a shop with books never opens on an empty page.
  */
 @Service
 public class StorefrontService {
@@ -37,6 +43,13 @@ public class StorefrontService {
 	/** A section row: its kind, its title and its size. {@code target} is the category or tag of a CATEGORY or TAG section. */
 	private record SectionRow(UUID id, String kind, String titleEn, String titleBn, UUID target, int maxItems) {
 	}
+
+	/** An automatic shelf other than New Arrivals needs this many books; a shorter row looks broken. */
+	private static final int AUTO_MIN = 4;
+
+	private static final int AUTO_ITEMS = 12;
+
+	private static final int AUTO_CATEGORIES = 6;
 
 	private record FileRef(String stored, String type) {
 	}
@@ -114,7 +127,55 @@ public class StorefrontService {
 				sections.add(view);
 			}
 		}
-		return new ShopHome(banners, sections, catalogue.categories(), catalogue.tags(), catalogue.info());
+		List<NamedCount> categories = catalogue.categories();
+		if (sections.stream().allMatch(view -> view.books() == null)) {
+			sections.addAll(automatic(categories, session, ctx));
+		}
+		long bookCount = jdbc.queryForObject("select count(*) from shop_books b where " + BookBrowse.BASE,
+				new MapSqlParameterSource(), Long.class);
+		return new ShopHome(banners, sections, categories, catalogue.tags(), catalogue.info(), bookCount);
+	}
+
+	/**
+	 * The shelves the home shows on its own: Best Sellers, New Arrivals, the largest categories and our own books. A shelf with exactly
+	 * the books of an earlier one is left out, and the books that open an earlier shelf move to the end of a later one, so the page does
+	 * not repeat itself.
+	 */
+	private List<SectionView> automatic(List<NamedCount> categories, BookCards.Session session, ShopPricing.Context ctx) {
+		List<SectionRow> rows = new ArrayList<>();
+		rows.add(auto("BEST", "Best Sellers", "সর্বাধিক বিক্রীত", null));
+		rows.add(auto("NEW", "New Arrivals", "নতুন বই", null));
+		categories.stream().filter(category -> category.count() >= AUTO_MIN)
+			.sorted(Comparator.comparingLong(NamedCount::count).reversed()).limit(AUTO_CATEGORIES)
+			.forEach(category -> rows.add(auto("CATEGORY", category.titleEn(), category.titleBn(), category.id())));
+		rows.add(auto("OWN", "SYMAM LAW Publications", "SYMAM LAW প্রকাশনা", null));
+		List<SectionView> shelves = new ArrayList<>();
+		Set<Set<UUID>> seen = new HashSet<>();
+		Set<UUID> opened = new HashSet<>();
+		for (SectionRow row : rows) {
+			SectionView view = section(row, session, ctx);
+			if (view == null || (view.books().size() < AUTO_MIN && !"NEW".equals(row.kind()))) {
+				continue;
+			}
+			Set<UUID> ids = new HashSet<>();
+			view.books().forEach(book -> ids.add(book.id()));
+			if (!seen.add(ids)) {
+				continue;
+			}
+			List<BookCard> books = new ArrayList<>(view.books());
+			if (view.kind().equals("CATEGORY") || view.kind().equals("OWN")) {
+				books.sort(Comparator.comparing(book -> opened.contains(book.id())));
+			}
+			books.stream().limit(AUTO_MIN).forEach(book -> opened.add(book.id()));
+			shelves.add(new SectionView(view.id(), view.kind(), view.titleEn(), view.titleBn(), books, null, view.seeAll()));
+		}
+		return shelves;
+	}
+
+	/** An automatic shelf has no row in the database; its id is made from its rule, so it stays the same between requests. */
+	private static SectionRow auto(String kind, String titleEn, String titleBn, UUID target) {
+		UUID id = UUID.nameUUIDFromBytes(("shop-auto:" + kind + ":" + target).getBytes(StandardCharsets.UTF_8));
+		return new SectionRow(id, kind, titleEn, titleBn, target, AUTO_ITEMS);
 	}
 
 	/** One section filled by its rule, or null when it has nothing to show. */

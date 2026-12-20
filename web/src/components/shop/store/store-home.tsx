@@ -5,15 +5,17 @@ import { SetCard } from "@/components/shop/kit/set-card";
 import { ShelfRow } from "@/components/shop/kit/shelf-row";
 import { FREE_BOOKS, titleOf } from "@/components/shop/kit/shop-text";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/i18n/locale-context";
 import { bookParams, useShopHome } from "@/lib/api/shop/store";
-import type { BannerView, BookCard as BookCardData, TagCount } from "@/lib/api/shop/types";
+import type { BannerView, BookCard as BookCardData, SectionView, TagCount } from "@/lib/api/shop/types";
+import { formatNumber } from "@/lib/format";
 import { CategoryTiles } from "./category-tiles";
-import { DeliveryLine } from "./delivery-strip";
+import { DeliveryPanel } from "./delivery-strip";
 import { HeroCarousel, HeroCovers } from "./hero-carousel";
 import { HomeFilter } from "./home-filter";
 import { SearchBox } from "./search-box";
@@ -81,9 +83,22 @@ function HomeSkeleton() {
   );
 }
 
+/** One shelf: a row of books or sets that scrolls sideways. "See all" opens the browse page with that shelf's filter. */
+function HomeShelf({ section, tone }: { section: SectionView; tone: "plain" | "tint" }) {
+  const { locale } = useLocale();
+  return (
+    <ShelfRow title={titleOf(section, locale)} seeAllHref={section.seeAll ? `/books/browse?${section.seeAll}` : null} tone={tone}>
+      {section.sets && section.sets.length > 0
+        ? section.sets.map((set) => <SetCard key={set.id} set={set} />)
+        : (section.books ?? []).map((book) => <BookCard key={book.id} book={book} />)}
+    </ShelfRow>
+  );
+}
+
 /**
- * The Library home (PLAN 3.1, K3): the hero with the search and the pictures, the delivery line, the subjects, then the sections
- * the admin ordered. Each section is one row that scrolls sideways; "See all" opens the browse page with that section's filter.
+ * The Library home (PLAN 3.1, K3): the hero with the search and the pictures, the subjects, then the shelves: the sections the admin
+ * ordered, or the automatic ones the server sends while there are none. The delivery panel follows the first shelf, and a button to
+ * every book closes the page.
  */
 export function StoreHome() {
   const { t, locale } = useLocale();
@@ -100,31 +115,22 @@ export function StoreHome() {
     <div className="grid gap-6">
       <div className="grid gap-3">
         <StoreHero banners={data.banners} tags={data.tags} covers={covers} />
-        <DeliveryLine info={data.info} />
         <CategoryTiles categories={data.categories} />
       </div>
 
-      {data.sections.map((section, position) => {
-        const tone = position % 2 === 1 ? "tint" : "plain";
-        const title = titleOf(section, locale);
-        const seeAll = section.seeAll ? `/books/browse?${section.seeAll}` : null;
-        if (section.sets && section.sets.length > 0) {
-          return (
-            <ShelfRow key={section.id} title={title} seeAllHref={seeAll} tone={tone}>
-              {section.sets.map((set) => (
-                <SetCard key={set.id} set={set} />
-              ))}
-            </ShelfRow>
-          );
-        }
-        return (
-          <ShelfRow key={section.id} title={title} seeAllHref={seeAll} tone={tone}>
-            {(section.books ?? []).map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
-          </ShelfRow>
-        );
-      })}
+      {data.sections.map((section, position) => (
+        <Fragment key={section.id}>
+          <HomeShelf section={section} tone={position % 2 === 1 ? "tint" : "plain"} />
+          {position === 0 ? <DeliveryPanel info={data.info} /> : null}
+        </Fragment>
+      ))}
+      {data.sections.length === 0 ? <DeliveryPanel info={data.info} /> : null}
+
+      {data.bookCount ? (
+        <Button variant="secondary" size="lg" href="/books/browse" className="justify-self-center">
+          {t("shopStore.home.browseAllCount", { count: formatNumber(data.bookCount, locale) ?? "" })}
+        </Button>
+      ) : null}
     </div>
   );
 }

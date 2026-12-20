@@ -125,8 +125,9 @@ public final class StoreViews {
 			String linkUrl) {
 	}
 
+	/** {@code bookCount} is how many books are on sale in all. */
 	public record ShopHome(List<BannerView> banners, List<SectionView> sections, List<NamedCount> categories, List<NamedCount> tags,
-			ShopInfo info) {
+			ShopInfo info, long bookCount) {
 	}
 
 	/** Staff: a section. {@code startsAt} and {@code endsAt} are Dhaka days (YYYY-MM-DD), both inclusive; null when open. */

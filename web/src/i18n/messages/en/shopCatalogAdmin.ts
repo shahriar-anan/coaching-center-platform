@@ -277,7 +277,7 @@ const shopCatalogAdmin = {
     sectionAdd: "Add a Section",
     sectionEdit: "Edit Section",
     sectionNew: "New Section",
-    sectionEmpty: "No sections yet.",
+    sectionEmpty: "No sections yet. Until you add one, the Library shows New Arrivals, the largest categories and your own books by itself.",
     kind: {
       MANUAL: "Picked by hand",
       NEW: "New arrivals",
