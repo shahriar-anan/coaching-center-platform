@@ -69,6 +69,8 @@ const shopActivity = {
     IMAGES_CHANGED: "ছবি বদল",
     SAMPLE_CHANGED: "নমুনা বদল",
     VOIDED: "বাতিল",
+    RETURNED: "ফেরত নেওয়া হয়েছে",
+    PAYMENT_REVERSED: "পেমেন্ট ফেরত গেছে বলে চিহ্নিত",
     DISMISSED: "সরানো",
     CONFIRM: "নিশ্চিত",
     PHONE_CONFIRMED: "ফোনে নিশ্চিত",

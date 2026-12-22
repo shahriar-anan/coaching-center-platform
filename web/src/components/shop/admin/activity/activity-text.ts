@@ -23,6 +23,8 @@ export const KNOWN_CHANGES = new Set<string>([
   "IMAGES_CHANGED",
   "SAMPLE_CHANGED",
   "VOIDED",
+  "RETURNED",
+  "PAYMENT_REVERSED",
   "DISMISSED",
   "CONFIRM",
   "PHONE_CONFIRMED",
