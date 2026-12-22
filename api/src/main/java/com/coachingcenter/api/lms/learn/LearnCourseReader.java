@@ -145,7 +145,8 @@ public class LearnCourseReader {
 			.toList();
 		return new LearnViews.Card(courseId, draft.titleEn(), draft.titleBn(), draft.summaryEn(), draft.summaryBn(), draft.coverUrl(),
 				draft.categoryId(), pricing(draft, now()), draft.price().signum() > 0 && !draft.paymentOptions().isEmpty(),
-				draft.popular(), average, count, classes, exams, materials, minutes, instructors, favourite, enrolled);
+				draft.popular(), average, count, classes, exams, materials, minutes, instructors, favourite, enrolled,
+				draft.plannedClasses(), draft.plannedExams());
 	}
 
 	/** {@code PriceView}: free at price 0; the discount only while it is on. */
@@ -153,21 +154,24 @@ public class LearnCourseReader {
 		if (draft.price().signum() <= 0) {
 			return new LearnViews.Price(BigDecimal.ZERO, null, null, BigDecimal.ZERO, true, false);
 		}
-		boolean active = LmsStanding.discountActive(draft.discountPercent(), draft.discountEndsAt(), now);
-		BigDecimal effective = active ? LmsStanding.discounted(draft.price(), draft.discountPercent()) : draft.price();
-		return new LearnViews.Price(draft.price(), active ? draft.discountPercent() : null, active ? draft.discountEndsAt() : null,
-				effective, false, false);
+		boolean active = LmsStanding.discountActive(draft.discountPercent(), draft.discountAmount(), draft.discountEndsAt(), now);
+		BigDecimal effective = active ? LmsStanding.discounted(draft.price(), draft.discountPercent(), draft.discountAmount())
+				: draft.price();
+		Integer shown = active
+				? LmsStanding.shownPercent(draft.discountPercent(), draft.discountAmount(), draft.price(), effective) : null;
+		return new LearnViews.Price(draft.price(), shown, active ? draft.discountEndsAt() : null, effective, false, false);
 	}
 
-	/** The options a student buying today may pick: the discount applied, the available ones only (section 7). */
+	/**
+	 * The options a student buying today may pick: the available ones only (section 7). Instalments are never discounted: the course
+	 * discount is for full payment only.
+	 */
 	public List<LmsStanding.ResolvedOption> options(LmsCourseDraft draft) {
 		if (draft.price().signum() <= 0) {
 			return List.of();
 		}
-		boolean active = LmsStanding.discountActive(draft.discountPercent(), draft.discountEndsAt(), now());
-		Integer percent = active ? draft.discountPercent() : null;
 		return draft.paymentOptions().stream()
-			.map(option -> LmsStanding.resolveOption(option, percent, today()))
+			.map(option -> LmsStanding.resolveOption(option, null, today()))
 			.filter(LmsStanding.ResolvedOption::available)
 			.toList();
 	}
