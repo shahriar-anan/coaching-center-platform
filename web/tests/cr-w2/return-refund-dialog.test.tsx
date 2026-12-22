@@ -12,7 +12,7 @@ const lines: ReturnableLine[] = [
 ];
 
 function renderDialog(overrides: Partial<Parameters<typeof ReturnRefundDialog>[0]> = {}) {
-  const onSubmit = vi.fn(async (_input: ReturnInput) => undefined);
+  const onSubmit = vi.fn<(input: ReturnInput) => Promise<void>>(async () => undefined);
   const onClose = vi.fn();
   renderWithProviders(
     <ReturnRefundDialog

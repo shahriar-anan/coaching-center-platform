@@ -13,6 +13,10 @@ async function renderWithOneSet() {
       { id: "set1", titleEn: "Law Set", titleBn: "", price: 750, listTotal: 750, save: 0, status: "PUBLISHED", bookIds: [], position: 1 },
     ],
     [`GET ${base}/price`]: { setId: "set1", bookId: null, title: "Law Set", listPrice: 750, stockQty: null, counted: false },
+    "GET /api/v1/staff/shop/couriers": [
+      { id: "c1", name: "Steadfast", active: true, position: 1 },
+      { id: "c2", name: "Retired", active: false, position: 2 },
+    ],
     [`POST ${base}`]: { id: "s9", saleCode: "OFS-000009" },
   });
   renderWithProviders(<OfflineSaleForm />, { locale: "en" });
@@ -67,6 +71,72 @@ describe("the offline sale form: whole-sale discount (W2)", () => {
     await userEvent.type(screen.getByLabelText("Percent off"), "120");
     expect(screen.getByText("Enter a percent from 0.01 to 100.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save Sale" })).toBeDisabled();
+    expect(saleCall(calls)).toBeUndefined();
+  });
+});
+
+describe("the offline sale form: courier (W2)", () => {
+  async function fillCourier(name: string | null = "Rahim Ali") {
+    await userEvent.click(screen.getByRole("switch", { name: /Send by courier/ }));
+    if (name !== null) await userEvent.type(screen.getByLabelText(/^Recipient name/), name);
+    await userEvent.type(screen.getByLabelText(/^Recipient phone/), "01700000000");
+    await userEvent.selectOptions(screen.getByLabelText(/^District/), "Rajshahi");
+    await userEvent.type(screen.getByLabelText(/^Address/), "Ward 4, Binodpur");
+  }
+
+  it("sends the courier block, with the amount to collect defaulting to the total", async () => {
+    const { calls } = await renderWithOneSet();
+    await fillCourier();
+    await userEvent.selectOptions(screen.getByLabelText(/^Courier/), "c1");
+    expect(screen.getByLabelText(/^Amount to collect/)).toHaveValue("750");
+
+    await userEvent.click(screen.getByRole("button", { name: "Save Sale" }));
+    await waitFor(() => expect(saleCall(calls)).toBeDefined());
+    expect(saleCall(calls)?.body).toMatchObject({
+      courier: {
+        name: "Rahim Ali",
+        phone: "01700000000",
+        district: "Rajshahi",
+        addressLine: "Ward 4, Binodpur",
+        courierId: "c1",
+        collectAmount: 750,
+      },
+    });
+  });
+
+  it("sends no courier block when Send by courier is off", async () => {
+    const { calls } = await renderWithOneSet();
+    await userEvent.click(screen.getByRole("button", { name: "Save Sale" }));
+    await waitFor(() => expect(saleCall(calls)).toBeDefined());
+    expect(saleCall(calls)?.body).toMatchObject({ courier: null });
+  });
+
+  it("follows the discount: the amount to collect is the discounted total", async () => {
+    const { calls } = await renderWithOneSet();
+    await userEvent.type(screen.getByLabelText("Percent off"), "10");
+    await fillCourier();
+    expect(screen.getByLabelText(/^Amount to collect/)).toHaveValue("675");
+    await userEvent.click(screen.getByRole("button", { name: "Save Sale" }));
+    await waitFor(() => expect(saleCall(calls)).toBeDefined());
+    expect(saleCall(calls)?.body).toMatchObject({ courier: { collectAmount: 675 } });
+  });
+
+  it("asks for the recipient's name and refuses to save without it", async () => {
+    const { calls } = await renderWithOneSet();
+    await fillCourier(null);
+    await userEvent.click(screen.getByRole("button", { name: "Save Sale" }));
+    expect((await screen.findAllByText("Fill in this box.")).length).toBeGreaterThan(0);
+    expect(saleCall(calls)).toBeUndefined();
+  });
+
+  it("refuses an amount to collect above the total", async () => {
+    const { calls } = await renderWithOneSet();
+    await fillCourier();
+    const collect = screen.getByLabelText(/^Amount to collect/);
+    await userEvent.clear(collect);
+    await userEvent.type(collect, "800");
+    await userEvent.click(screen.getByRole("button", { name: "Save Sale" }));
+    expect(await screen.findByText("The amount to collect cannot be more than the total.")).toBeInTheDocument();
     expect(saleCall(calls)).toBeUndefined();
   });
 });
