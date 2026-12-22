@@ -127,6 +127,30 @@ class ShopSupportClientRoundIT extends LearnTestSupport {
 		}
 	}
 
+	@Test
+	void freeDeliveryFromIsSavedReadBackAndCleared() throws Exception {
+		JsonNode original = body(asToken(get("/api/v1/staff/shop/settings"), masterToken).andExpect(status().isOk()));
+		try {
+			ObjectNode edited = ((ObjectNode) original).deepCopy();
+			edited.put("freeFrom", 1000);
+			asToken(put("/api/v1/staff/shop/settings").contentType(MediaType.APPLICATION_JSON)
+					.content(json.writeValueAsString(edited)), masterToken)
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.freeFrom").value(1000));
+			asToken(get("/api/v1/staff/shop/settings"), masterToken).andExpect(jsonPath("$.freeFrom").value(1000));
+
+			edited.putNull("freeFrom");
+			asToken(put("/api/v1/staff/shop/settings").contentType(MediaType.APPLICATION_JSON)
+					.content(json.writeValueAsString(edited)), masterToken)
+					.andExpect(status().isOk());
+			asToken(get("/api/v1/staff/shop/settings"), masterToken).andExpect(jsonPath("$.freeFrom").doesNotExist());
+		}
+		finally {
+			asToken(put("/api/v1/staff/shop/settings").contentType(MediaType.APPLICATION_JSON)
+					.content(json.writeValueAsString(original)), masterToken);
+		}
+	}
+
 	/** The public bookstore info, with no sign-in. */
 	private ResultActions asAnonymous() throws Exception {
 		return mockMvc.perform(get("/api/v1/public/shop/info"));

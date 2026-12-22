@@ -25,6 +25,11 @@ public class ShopSettings {
 
 	private static final String PREFIX = "shop.";
 
+	/** Every setting name, from the record itself: a setting whose default is empty (free delivery from, the homepage section) has no key in the defaults tree. */
+	private static final List<String> FIELDS = java.util.Arrays.stream(Values.class.getRecordComponents())
+			.map(java.lang.reflect.RecordComponent::getName)
+			.toList();
+
 	private final JdbcTemplate jdbc;
 
 	private final ObjectMapper json;
@@ -59,7 +64,7 @@ public class ShopSettings {
 		ObjectNode tree = json.valueToTree(DEFAULTS);
 		for (String[] row : rows()) {
 			String field = row[0].substring(PREFIX.length());
-			if (tree.has(field)) {
+			if (FIELDS.contains(field)) {
 				tree.set(field, json.readTree(row[1]));
 			}
 		}
@@ -71,8 +76,9 @@ public class ShopSettings {
 		Values values = check(input);
 		ObjectNode tree = json.valueToTree(values);
 		Timestamp now = Timestamp.from(clock.instant());
-		for (String field : tree.propertyNames()) {
-			JsonNode value = tree.get(field);
+		// An empty setting is stored as JSON null, so clearing it works (valueToTree leaves empty ones out).
+		for (String field : FIELDS) {
+			JsonNode value = tree.has(field) ? tree.get(field) : json.nullNode();
 			jdbc.update("""
 					INSERT INTO site_settings (setting_key, value, updated_by, updated_at) VALUES (?, ?, ?, ?)
 					ON CONFLICT (setting_key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by,
