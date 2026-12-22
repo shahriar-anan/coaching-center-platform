@@ -1,28 +1,40 @@
 import Link from "next/link";
 import { useState } from "react";
-import { GraduationCap } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { cn } from "@/components/ui/cn";
+import { fx } from "@/components/ui/fx";
 import { Skeleton } from "@/components/ui/skeleton";
-import { segmentClasses, segmentGroupClasses } from "@/components/ui/segmented-control";
 import { CourseCard } from "@/components/lms/student/course-card";
 import { priceLabel } from "@/components/student/catalog/price-view";
 import { coursesEnabled } from "@/lib/config";
-import { formatMoney, formatNumber, pickTitle } from "@/lib/format";
+import { pickTitle } from "@/lib/format";
 import { useLmsCategories, useLmsCourses } from "@/lib/api/lms/hooks";
 import type { LmsCategory, LmsCourseCard } from "@/lib/api/lms/types";
 import { useLocale } from "@/i18n/locale-context";
-import { CategoryRow } from "@/components/student/landing/categories";
 import { SEE_ALL_LINK, Section } from "@/components/student/landing/section";
 
-type CourseView = "all" | "free" | "paid";
-const VIEWS: { value: CourseView; key: string }[] = [
-  { value: "all", key: "landing.courseViewAll" },
-  { value: "free", key: "landing.courseViewFree" },
-  { value: "paid", key: "landing.courseViewPaid" },
-];
+type PriceFilter = "free" | "paid";
+/** The tabs on top: All, then at most this many main categories. */
+const TAB_LIMIT = 4;
 /** Two rows of four on a wide screen. */
 const CARD_LIMIT = 8;
 
 const isFree = (course: LmsCourseCard) => priceLabel(course.pricing).kind === "free";
+
+/** The main (top-level) category a category sits under, or the category itself when it is one. Null for no category. */
+export function topCategoryOf(categories: LmsCategory[]): (id: string | null) => string | null {
+  const parentOf = new Map(categories.map((category) => [category.id, category.parentId]));
+  return (id) => {
+    let current = id;
+    // A guard against a loop in bad data: no tree is this deep.
+    for (let step = 0; current && step < 50; step += 1) {
+      const parent = parentOf.get(current);
+      if (!parent) return current;
+      current = parent;
+    }
+    return current;
+  };
+}
 
 export interface CourseCategoryCard {
   category: LmsCategory;
@@ -37,17 +49,7 @@ export interface CourseCategoryCard {
  * and the lowest course price in the branch.
  */
 export function courseCategoryCards(categories: LmsCategory[], courses: LmsCourseCard[]): CourseCategoryCard[] {
-  const parentOf = new Map(categories.map((category) => [category.id, category.parentId]));
-  const topOf = (id: string | null): string | null => {
-    let current = id;
-    // A guard against a loop in bad data: no tree is this deep.
-    for (let step = 0; current && step < 50; step += 1) {
-      const parent = parentOf.get(current);
-      if (!parent) return current;
-      current = parent;
-    }
-    return current;
-  };
+  const topOf = topCategoryOf(categories);
   return categories
     .filter((category) => category.parentId === null)
     .sort((a, b) => a.position - b.position)
@@ -67,35 +69,63 @@ export function courseCategoryCards(categories: LmsCategory[], courses: LmsCours
     .filter((card) => card.courseCount > 0);
 }
 
-/** All / Free / Paid, under the section title. Pressed state is announced with aria-pressed. */
-function ViewSwitch({ value, onChange }: { value: CourseView; onChange: (next: CourseView) => void }) {
-  const { t } = useLocale();
+/** One category tab: a box, filled when it is the chosen one. Pressed state is announced with aria-pressed. */
+function Tab({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
-    <div role="group" aria-label={t("landing.courseViewLabel")} className={segmentGroupClasses}>
-      {VIEWS.map((view) => (
-        <button
-          key={view.value}
-          type="button"
-          aria-pressed={view.value === value}
-          onClick={() => onChange(view.value)}
-          className={segmentClasses(view.value === value)}
-        >
-          {t(view.key)}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        "min-h-11 shrink-0 whitespace-nowrap rounded-control border px-4 text-label font-semibold fx-transition duration-150",
+        fx.press,
+        on
+          ? "border-action bg-action text-on-action fx:shadow-elev-1"
+          : "border-border bg-card text-muted hover:border-accent hover:text-text",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+/** A Free or Paid toggle: it shows a tick when on, and a second press turns it off. */
+function PriceToggle({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-label font-semibold fx-transition duration-150",
+        fx.press,
+        on ? "border-accent bg-accent/10 text-text" : "border-border bg-card text-muted hover:border-accent hover:text-text",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid size-4 place-items-center rounded-full border fx-transition duration-150",
+          on ? "border-accent bg-accent text-on-action" : "border-border",
+        )}
+      >
+        {on ? <Check className="size-3" strokeWidth={3} /> : null}
+      </span>
+      {label}
+    </button>
   );
 }
 
 /**
- * The courses after the packages. "All" (the default) lists the course categories as rows, the same as the exam section; "Free"
- * and "Paid" list the course cards themselves, newest first, up to two rows. Paid takes discounted and full-price courses alike.
- * With no categories set up, "All" shows the newest cards instead. The section hides itself when the courses switch is off or
- * nothing is published.
+ * The courses after the packages. The tabs on top are All and the main course categories (at most four, never their
+ * subcategories); the Free and Paid toggles sit at the other end of the same bar. Whatever is chosen, the matching course
+ * cards show underneath, newest first, up to two rows, with a link to the whole list. Paid takes discounted and full-price
+ * courses alike. The section hides itself when the courses switch is off or nothing is published.
  */
 export function LandingCourses() {
   const { t, locale } = useLocale();
-  const [view, setView] = useState<CourseView>("all");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [price, setPrice] = useState<PriceFilter | null>(null);
   // The hooks run before the switch check so the hook order never changes.
   const courses = useLmsCourses(null, "", coursesEnabled);
   const categories = useLmsCategories(coursesEnabled);
@@ -103,18 +133,10 @@ export function LandingCourses() {
 
   const title = t("landing.coursesTitle");
   const subtitle = t("landing.coursesSubtitle");
-  const action = (
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-      <ViewSwitch value={view} onChange={setView} />
-      <Link href="/courses" className={SEE_ALL_LINK}>
-        {t("landing.seeAll")}
-      </Link>
-    </div>
-  );
 
-  if (courses.isPending || (view === "all" && categories.isPending)) {
+  if (courses.isPending || categories.isPending) {
     return (
-      <Section id="landing-courses" title={title} subtitle={subtitle} action={action} align="center">
+      <Section id="landing-courses" title={title} subtitle={subtitle} align="center">
         <Skeleton variant="card" count={2} />
       </Section>
     );
@@ -123,57 +145,62 @@ export function LandingCourses() {
   const newest = [...(courses.data ?? [])].reverse();
   if (newest.length === 0) return null;
 
-  const rows = view === "all" ? courseCategoryCards(categories.data ?? [], newest) : [];
-  const cards =
-    view === "free" ? newest.filter(isFree) : view === "paid" ? newest.filter((course) => !isFree(course)) : rows.length ? [] : newest;
+  const tabs = courseCategoryCards(categories.data ?? [], newest)
+    .slice(0, TAB_LIMIT)
+    .map((card) => card.category);
+  // A tab that no longer exists (the list changed under the page) falls back to All.
+  const active = tabs.some((tab) => tab.id === selected) ? selected : null;
+  const topOf = topCategoryOf(categories.data ?? []);
+  const shown = newest
+    .filter((course) => active === null || topOf(course.categoryId) === active)
+    .filter((course) => (price === null ? true : price === "free" ? isFree(course) : !isFree(course)));
 
-  let body: React.ReactNode;
-  if (rows.length > 0) {
-    body = (
-      <ul className="grid gap-3 md:grid-cols-2">
-        {rows.map((row) => {
-          const money = formatMoney(row.fromPrice, locale);
-          const count = t(row.courseCount === 1 ? "courses.catalog.countOne" : "courses.catalog.count", {
-            count: formatNumber(row.courseCount, locale),
-          });
-          return (
-            <li key={row.category.id} className="flex">
-              <CategoryRow
-                href={`/courses/c/${row.category.id}`}
-                icon={GraduationCap}
-                title={pickTitle(row.category, locale)}
-                counts={[count]}
-                price={
-                  money
-                    ? { text: t("landing.categoryFrom", { price: money }), free: false }
-                    : row.hasFree
-                      ? { text: t("catalog.price.free"), free: true }
-                      : null
-                }
-              />
-            </li>
-          );
-        })}
-      </ul>
-    );
-  } else if (cards.length > 0) {
-    // One column on phones, two from 640 px, four from 1024 px. The cards take the inset colour (white in the light theme, the page colour in the dark) so they stand off the section.
-    body = (
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.slice(0, CARD_LIMIT).map((course) => (
-          <li key={course.id} className="min-w-0">
-            <CourseCard course={course} tone="inset" />
-          </li>
-        ))}
-      </ul>
-    );
-  } else {
-    body = <p className="text-body text-muted">{t(view === "free" ? "landing.coursesEmptyFree" : "landing.coursesEmptyPaid")}</p>;
-  }
+  const seeAllHref = active ? `/courses/c/${active}` : "/courses";
+  const empty = price === "free" ? t("landing.coursesEmptyFree") : price === "paid" ? t("landing.coursesEmptyPaid") : t("landing.coursesEmptyFilter");
 
   return (
-    <Section id="landing-courses" title={title} subtitle={subtitle} action={action} align="center">
-      {body}
+    <Section id="landing-courses" title={title} subtitle={subtitle} align="center">
+      <div className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-card p-3 md:flex-row md:items-center md:justify-between">
+        {/* On a phone the tabs scroll sideways rather than wrap, so the bar stays one line high. */}
+        <div
+          role="group"
+          aria-label={t("landing.courseCategoryLabel")}
+          className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <Tab label={t("landing.courseViewAll")} on={active === null} onClick={() => setSelected(null)} />
+          {tabs.map((tab) => (
+            <Tab key={tab.id} label={pickTitle(tab, locale)} on={active === tab.id} onClick={() => setSelected(tab.id)} />
+          ))}
+        </div>
+        <div
+          role="group"
+          aria-label={t("landing.courseViewLabel")}
+          className="flex shrink-0 items-center gap-2 border-t border-border pt-3 md:border-s md:border-t-0 md:ps-4 md:pt-0"
+        >
+          <PriceToggle label={t("landing.courseViewFree")} on={price === "free"} onClick={() => setPrice(price === "free" ? null : "free")} />
+          <PriceToggle label={t("landing.courseViewPaid")} on={price === "paid"} onClick={() => setPrice(price === "paid" ? null : "paid")} />
+        </div>
+      </div>
+
+      {shown.length > 0 ? (
+        // One column on phones, two from 640 px, four from 1024 px. The cards take the inset colour (white in the light theme, the page colour in the dark) so they stand off the section.
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {shown.slice(0, CARD_LIMIT).map((course) => (
+            <li key={course.id} className="min-w-0">
+              <CourseCard course={course} tone="inset" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-card border border-dashed border-border bg-card px-4 py-10 text-center text-body text-muted">{empty}</p>
+      )}
+
+      <div className="mt-8 flex justify-center">
+        <Link href={seeAllHref} className={cn(SEE_ALL_LINK, "group gap-2")}>
+          {t("landing.seeAll")}
+          <ArrowRight aria-hidden="true" className={cn("size-4 rtl:rotate-180", fx.arrowSlide)} />
+        </Link>
+      </div>
     </Section>
   );
 }

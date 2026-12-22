@@ -157,6 +157,8 @@ const landing: typeof bn = {
   courseViewPaid: "Paid",
   coursesEmptyFree: "No free courses yet.",
   coursesEmptyPaid: "No paid courses yet.",
+  coursesEmptyFilter: "No courses in this category yet.",
+  courseCategoryLabel: "Course categories",
   // Offline admission on the homepage (12 Dec).
   offlineTitle: "Learn in the Classroom, in an Offline Batch",
   offlineLead: "Prefer to study face to face? Our offline batches meet at the centre with instructors, and your routine, fees and results stay in your account online.",

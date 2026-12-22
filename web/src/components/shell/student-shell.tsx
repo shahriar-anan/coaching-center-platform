@@ -255,7 +255,7 @@ function StudentLinks({ className }: { className?: string }) {
   const pathname = usePathname() ?? "/";
   return (
     <nav aria-label={t("common.nav.studentMain")} className={cn("hidden min-w-0 flex-1 justify-center lg:flex", className)}>
-      <ul className="flex items-center gap-1 text-label font-semibold">
+      <ul className="flex items-center gap-2 text-label font-semibold">
         {TOP_LINKS.map((link) => {
           const active = isActive(pathname, link.href);
           return (
@@ -265,7 +265,6 @@ function StudentLinks({ className }: { className?: string }) {
                 prefetch
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center whitespace-nowrap rounded-control px-3 hover:bg-bg hover:text-text",
                   active ? navBarOn : cn("text-muted", navBar),
                 )}
               >
@@ -289,7 +288,7 @@ function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const items = useSiteNav();
   return (
     <nav aria-label={t("landing.navLabel")} className="hidden min-w-0 flex-1 justify-center xl:flex">
-      <ul className="flex items-center gap-8 whitespace-nowrap text-body font-bold text-muted">
+      <ul className="flex items-center gap-2 whitespace-nowrap text-label font-bold text-muted 2xl:gap-3 2xl:text-body">
         {items.map((item) => {
           if ("extra" in item) {
             const active = item.extra.some((link) => isActive(pathname, link.href));

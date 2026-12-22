@@ -48,55 +48,77 @@ beforeEach(() => {
 });
 
 describe("landing courses", () => {
-  it("lists the top-level course categories under All, each with its count and lowest price", () => {
+  function setup() {
     data.courses = [
-      courseCard({ id: "a", categoryId: "law" }),
-      courseCard({ id: "b", categoryId: "law-sub", pricing: { ...courseCard().pricing, price: 2000, effectivePrice: 1500, discountPercent: 25 } }),
-      courseCard({ id: "c", categoryId: "bar", pricing: FREE }),
+      courseCard({ id: "a", titleEn: "Law paid", categoryId: "law" }),
+      courseCard({ id: "b", titleEn: "Law sub paid", categoryId: "law-sub" }),
+      courseCard({ id: "c", titleEn: "Bar free", categoryId: "bar", pricing: FREE }),
+      courseCard({ id: "d", titleEn: "Bar paid", categoryId: "bar" }),
     ];
     data.categories = [
-      category({ id: "bar", titleEn: "Bar", position: 2, branchCourseCount: 1 }),
+      category({ id: "bar", titleEn: "Bar", position: 2, branchCourseCount: 2 }),
       category({ id: "law", titleEn: "Law", position: 1, branchCourseCount: 2 }),
-      category({ id: "law-sub", parentId: "law", branchCourseCount: 1 }),
-      category({ id: "empty", position: 3, branchCourseCount: 0 }),
+      category({ id: "law-sub", titleEn: "Law sub", parentId: "law", branchCourseCount: 1 }),
+      category({ id: "empty", titleEn: "Empty", position: 3, branchCourseCount: 0 }),
     ];
     renderWithProviders(<LandingCourses />, { user: null, locale: "en" });
+    return screen.getByRole("region", { name: en.coursesTitle });
+  }
 
-    const section = screen.getByRole("region", { name: en.coursesTitle });
-    expect(within(section).getByRole("button", { name: en.courseViewAll })).toHaveAttribute("aria-pressed", "true");
-    const rows = within(section).getAllByRole("listitem");
-    expect(rows).toHaveLength(2);
-    const law = within(rows[0]).getByRole("link");
-    expect(law).toHaveAttribute("href", "/courses/c/law");
-    expect(law).toHaveTextContent("Law");
-    expect(law).toHaveTextContent("2 courses");
-    expect(law).toHaveTextContent(en.categoryFrom.replace("{price}", "৳1,500.00"));
-    expect(within(rows[1]).getByRole("link")).toHaveTextContent("Free");
+  it("tabs are All and the main categories only, and All shows the newest cards", () => {
+    const section = setup();
+    const tabs = within(within(section).getByRole("group", { name: en.courseCategoryLabel })).getAllByRole("button");
+    expect(tabs.map((tab) => tab.textContent)).toEqual([en.courseViewAll, "Law", "Bar"]);
+    expect(tabs[0]).toHaveAttribute("aria-pressed", "true");
+    const cards = within(section).getAllByRole("listitem");
+    expect(cards).toHaveLength(4);
+    expect(within(cards[0]).getAllByText("Bar paid").length).toBeGreaterThan(0);
     expect(within(section).getByRole("link", { name: en.seeAll })).toHaveAttribute("href", "/courses");
   });
 
-  it("shows the course cards under Free and Paid, newest first, up to eight", async () => {
-    data.courses = [
-      ...Array.from({ length: 10 }, (_, index) => courseCard({ id: `p${index + 1}`, titleEn: `Paid ${index + 1}` })),
-      courseCard({ id: "f1", titleEn: "Free one", pricing: FREE }),
-    ];
-    data.categories = [category({ id: "cat1", branchCourseCount: 11 })];
+  it("shows at most four main categories", () => {
+    data.courses = ["a", "b", "c", "d", "e", "f"].map((id) => courseCard({ id, categoryId: "cat-" + id }));
+    data.categories = ["a", "b", "c", "d", "e", "f"].map((id, index) =>
+      category({ id: "cat-" + id, titleEn: "Cat " + id, position: index, branchCourseCount: 1 }),
+    );
     renderWithProviders(<LandingCourses />, { user: null, locale: "en" });
-    const section = screen.getByRole("region", { name: en.coursesTitle });
-
-    await userEvent.click(within(section).getByRole("button", { name: en.courseViewPaid }));
-    const paid = within(section).getAllByRole("listitem");
-    expect(paid).toHaveLength(8);
-    expect(within(paid[0]).getAllByText("Paid 10").length).toBeGreaterThan(0);
-    expect(within(section).queryByText("Free one")).not.toBeInTheDocument();
-
-    await userEvent.click(within(section).getByRole("button", { name: en.courseViewFree }));
-    const free = within(section).getAllByRole("listitem");
-    expect(free).toHaveLength(1);
-    expect(within(free[0]).getAllByText("Free one").length).toBeGreaterThan(0);
+    const group = screen.getByRole("group", { name: en.courseCategoryLabel });
+    expect(within(group).getAllByRole("button")).toHaveLength(5);
   });
 
-  it("says so when a view has no course", async () => {
+  it("a category tab shows the cards of its branch, subcategories included, and points See all at it", async () => {
+    const section = setup();
+    await userEvent.click(within(section).getByRole("button", { name: "Law" }));
+    const cards = within(section).getAllByRole("listitem");
+    expect(cards).toHaveLength(2);
+    expect(within(section).queryByText("Bar free")).not.toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: en.seeAll })).toHaveAttribute("href", "/courses/c/law");
+  });
+
+  it("the Free and Paid toggles filter inside the chosen category and turn off on a second press", async () => {
+    const section = setup();
+    await userEvent.click(within(section).getByRole("button", { name: "Bar" }));
+    await userEvent.click(within(section).getByRole("button", { name: en.courseViewFree }));
+    expect(within(section).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(section).getByRole("button", { name: en.courseViewFree })).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(within(section).getByRole("button", { name: en.courseViewPaid }));
+    expect(within(section).getByRole("button", { name: en.courseViewFree })).toHaveAttribute("aria-pressed", "false");
+    expect(within(section).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(section).getAllByText("Bar paid").length).toBeGreaterThan(0);
+
+    await userEvent.click(within(section).getByRole("button", { name: en.courseViewPaid }));
+    expect(within(section).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("shows up to eight cards", () => {
+    data.courses = Array.from({ length: 10 }, (_, index) => courseCard({ id: "p" + (index + 1), titleEn: "Paid " + (index + 1) }));
+    data.categories = [category({ id: "cat1", branchCourseCount: 10 })];
+    renderWithProviders(<LandingCourses />, { user: null, locale: "en" });
+    expect(within(screen.getByRole("region", { name: en.coursesTitle })).getAllByRole("listitem")).toHaveLength(8);
+  });
+
+  it("says so when a choice has no course", async () => {
     data.courses = sixCourses();
     data.categories = [category({ id: "cat1", branchCourseCount: 6 })];
     renderWithProviders(<LandingCourses />, { user: null, locale: "en" });
