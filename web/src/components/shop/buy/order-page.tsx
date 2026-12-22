@@ -62,6 +62,9 @@ export function MyBookOrder({ id }: { id: string }) {
           ? { tone: "danger" as const, text: t("shopBuy.order.paymentCancelled") }
           : null;
 
+  // The shop's refund policy, in the language the student reads; shown under the order only when the shop has written one.
+  const refundPolicy = (locale === "bn" ? info.data?.refundPolicyBn : info.data?.refundPolicyEn)?.trim() ?? "";
+
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-5">
       {backLink(t)}
@@ -131,6 +134,12 @@ export function MyBookOrder({ id }: { id: string }) {
           {order.data.due > 0 ? <Row label={t("shopBuy.order.due")} value={formatMoney(order.data.due, locale)} strong /> : null}
         </dl>
       </Section>
+
+      {refundPolicy ? (
+        <Section title={t("shopBuy.order.refundPolicy")}>
+          <p className="whitespace-pre-line text-body text-text">{refundPolicy}</p>
+        </Section>
+      ) : null}
     </div>
   );
 }

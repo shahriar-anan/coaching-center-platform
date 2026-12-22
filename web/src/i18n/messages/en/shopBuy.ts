@@ -110,6 +110,7 @@ const shopBuy = {
   order: {
     title: "Order {orderNo}",
     allOrders: "All book orders",
+    refundPolicy: "Refund policy",
     notFound: "We couldn't find this order.",
     paymentOk: "Payment received. Thank you.",
     paymentFailed: "The payment did not go through. You can pay again below.",
