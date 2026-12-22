@@ -43,6 +43,7 @@ import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.ShopStock;
 import com.coachingcenter.api.shop.ShopSupport;
 import com.coachingcenter.api.shop.offline.OfflineSales.CashRow;
+import com.coachingcenter.api.shop.offline.OfflineSales.DeletePreview;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineCourier;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineCourierInput;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineDiscountInput;
@@ -405,6 +406,39 @@ public class OfflineSaleService {
 		catch (DateTimeParseException invalid) {
 			throw ShopSupport.validation("refundedOn", "Use a date like 2026-12-19.");
 		}
+	}
+
+	/** What a delete of the sale would remove: its code and the copies still out. Master Admin only. */
+	@Transactional(readOnly = true)
+	public DeletePreview deletePreview(UUID id) {
+		access.require(Permissions.SHOP_DELETE);
+		List<String> codes = jdbc.query("select sale_code from shop_offline_sales where id = ?", (rs, i) -> rs.getString(1), id);
+		if (codes.isEmpty()) {
+			throw ShopSupport.notFound();
+		}
+		return new DeletePreview(codes.get(0), shopDeletes.copiesOutForSale(id), null);
+	}
+
+	/**
+	 * Deletes a sale. The copies still out go back to the stock when {@code restock} is true; either way the history shows the delete. The
+	 * sale, its lines and its returns are removed, and a snapshot of it is kept for the Master Admin. Master Admin only.
+	 */
+	@Transactional
+	public void delete(UUID id, boolean restock) {
+		access.require(Permissions.SHOP_DELETE);
+		List<SaleTotals> heads = jdbc.query("select sale_code, voided_at, total from shop_offline_sales where id = ? for update",
+				(rs, i) -> new SaleTotals(rs.getString("sale_code"), rs.getTimestamp("voided_at") != null, rs.getBigDecimal("total")), id);
+		if (heads.isEmpty()) {
+			throw ShopSupport.notFound();
+		}
+		SaleTotals head = heads.get(0);
+		OfflineSale sale = detail(id);
+		UUID actor = ShopSupport.actorId();
+		List<CopiesOut> copies = shopDeletes.copiesOutForSale(id);
+		shopDeletes.stockForDelete(copies, restock, true, id, head.saleCode(), actor);
+		shopDeletes.snapshot("OFFLINE_SALE", id, head.saleCode(), head.total(), restock && !copies.isEmpty(), sale, actor);
+		jdbc.update("delete from shop_offline_sales where id = ?", id);
+		audit.record("SHOP_OFFLINE_SALE_DELETED", "SHOP_OFFLINE_SALE", id);
 	}
 
 	/** One page of the sales list, newest sale date first, with the totals of the sales that are not void. */
