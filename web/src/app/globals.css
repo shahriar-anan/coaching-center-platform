@@ -143,6 +143,8 @@
   --color-band: var(--band);
   --color-inset: var(--inset);
   --color-on-band: var(--on-band);
+  --color-footer: var(--footer);
+  --color-on-footer: var(--on-footer);
   --color-sidebar: var(--sidebar);
   --color-sidebar-text: var(--sidebar-text);
   --color-sidebar-muted: var(--sidebar-muted);
@@ -330,6 +332,9 @@ html:lang(bn) {
   /* Navy band on the landing page: the logo's navy, with cream text. */
   --band: #0e2746;
   --on-band: #f2f5fa;
+  /* Footer: a brighter navy than the band, so the two never merge in light mode. Text on it is 10:1. */
+  --footer: #163a63;
+  --on-footer: #eef3fa;
   /* Text on the warn fill (unread badges): 6.1:1 on the darker orange. */
   --on-warn: #ffffff;
   --elev-0: none;
@@ -363,6 +368,8 @@ html:lang(bn) {
   --on-accent: #ffffff;
   --radius-card-value: 8px;
   --radius-control-value: 8px;
+  --footer: #163a63;
+  --on-footer: #eef3fa;
   /* Sidebar: a dark rail in both themes, tuned for contrast (every text pair is 6:1 or more). */
   --sidebar: #0b1c36;
   --sidebar-text: #eef3f8;
@@ -410,6 +417,8 @@ html:lang(bn) {
     --on-action: #ffffff;
     --band: #16263d;
     --on-band: #e8edf4;
+    --footer: var(--band);
+    --on-footer: var(--on-band);
   /* Text on the warn fill (unread badges). White reads on the orange in both themes. */
   --on-warn: #ffffff;
     --elev-0: none;
@@ -445,6 +454,8 @@ html:lang(bn) {
     --sidebar-active: #1c2c3e;
     --sidebar-on-active: #ffffff;
     --sidebar-accent: #7eb0d8;
+    --footer: var(--band);
+    --on-footer: var(--on-band);
     --elev-0: none;
     --elev-1: 0 1px 2px rgb(0 0 0 / 0.30);
     --elev-2: 0 4px 12px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
@@ -499,6 +510,8 @@ html:lang(bn) {
   --on-action: #ffffff;
   --band: #16263d;
   --on-band: #e8edf4;
+  --footer: var(--band);
+  --on-footer: var(--on-band);
   /* Text on the warn fill (unread badges). White reads on the orange in both themes. */
   --on-warn: #ffffff;
   --elev-0: none;
@@ -534,6 +547,8 @@ html:lang(bn) {
   --sidebar-active: #1c2c3e;
   --sidebar-on-active: #ffffff;
   --sidebar-accent: #7eb0d8;
+  --footer: var(--band);
+  --on-footer: var(--on-band);
   --elev-0: none;
   --elev-1: 0 1px 2px rgb(0 0 0 / 0.30);
   --elev-2: 0 4px 12px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.04);
