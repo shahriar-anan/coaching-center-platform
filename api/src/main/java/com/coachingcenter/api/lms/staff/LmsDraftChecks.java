@@ -223,7 +223,7 @@ public class LmsDraftChecks {
 	 * written. The second part is not compared with the first (the first is paid today), so a course whose fixed dates have passed
 	 * can still be saved.
 	 */
-	static void requireInstalmentOrder(List<LmsOptionPart> parts, LocalDate today) {
+	public static void requireInstalmentOrder(List<LmsOptionPart> parts, LocalDate today) {
 		List<LmsOptionPart> sorted = parts.stream().sorted(Comparator.comparingInt(LmsOptionPart::seq)).toList();
 		LocalDate previous = null;
 		for (int index = 1; index < sorted.size(); index++) {
