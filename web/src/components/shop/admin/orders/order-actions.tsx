@@ -16,7 +16,11 @@ import type { Courier, OrderAction, OrderActionKind, StaffOrder } from "@/lib/ap
 /** Steps that need a few words or a number from the staff. The rest need only a yes. */
 export const INPUT_KINDS: OrderActionKind[] = ["SHIP", "CANCEL", "REFUND", "RETURN", "NOTE"];
 
-/** The steps the order page offers as buttons. Notes, the address and the phone flag have their own place on the page. */
+/**
+ * The steps the order page offers as buttons. Notes, the address and the phone flag have their own place on the page. Return / Refund,
+ * Delete and Mark payment as reversed are offered on the page as their own buttons (client round), so the old RETURN and REFUND steps
+ * are not listed here any more; their dialog code stays for any other caller.
+ */
 export const BUTTON_KINDS: OrderActionKind[] = [
   "CONFIRM",
   "PACK",
@@ -25,8 +29,6 @@ export const BUTTON_KINDS: OrderActionKind[] = [
   "DELIVER",
   "COLLECT",
   "CASH_RECEIVED",
-  "RETURN",
-  "REFUND",
   "CANCEL",
 ];
 
