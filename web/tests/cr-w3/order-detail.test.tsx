@@ -2,7 +2,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StaffOrderDetail } from "@/components/shop/admin/orders/order-detail";
-import type { StaffOrder } from "@/lib/api/shop/types";
+import type { Me } from "@/lib/api/exam/types";
+import type { OrderActionKind, StaffOrder } from "@/lib/api/shop/types";
 import { fixtures, mockApi, renderWithProviders, routerState } from "../helpers";
 
 const ORDER_ID = "o-1";
@@ -33,6 +34,11 @@ vi.mock("@/components/shop/admin/money/delete-record-dialog", async () => {
       ),
   };
 });
+
+/** The API may list RETURN_REFUND, DELETE and REVERSE_PAYMENT; the web type does not name them yet (reported), so the tests cast. */
+function offered(...kinds: string[]): OrderActionKind[] {
+  return kinds as OrderActionKind[];
+}
 
 /** A delivered online order with two books, one copy of each still out. */
 function order(overrides: Partial<StaffOrder> = {}): StaffOrder {
@@ -78,7 +84,7 @@ function order(overrides: Partial<StaffOrder> = {}): StaffOrder {
   };
 }
 
-function renderOrder(data: StaffOrder, user = fixtures.masterAdmin) {
+function renderOrder(data: StaffOrder, user: Me = fixtures.masterAdmin) {
   const api = mockApi({
     [`GET /api/v1/staff/shop/orders/${ORDER_ID}`]: data,
     "GET /api/v1/staff/shop/couriers": [],
@@ -100,7 +106,7 @@ describe("order detail actions (client round)", () => {
   });
 
   it("shows the buttons the API offers and no old Return or Refund button", async () => {
-    renderOrder(order({ nextActions: ["PACK", "RETURN_REFUND", "REVERSE_PAYMENT", "DELETE"] }));
+    renderOrder(order({ nextActions: offered("PACK", "RETURN_REFUND", "REVERSE_PAYMENT", "DELETE") }));
     expect(await screen.findByRole("button", { name: "Mark packed" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Return / Refund" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Mark payment as reversed" })).toBeEnabled();
@@ -110,14 +116,14 @@ describe("order detail actions (client round)", () => {
   });
 
   it("offers no delete when the API does not list it (System Admin)", async () => {
-    renderOrder(order({ nextActions: ["PACK", "RETURN_REFUND"] }), fixtures.systemAdmin);
+    renderOrder(order({ nextActions: offered("PACK", "RETURN_REFUND") }), fixtures.systemAdmin);
     await screen.findByRole("button", { name: "Return / Refund" });
     expect(screen.queryByRole("button", { name: "Delete order" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mark payment as reversed" })).not.toBeInTheDocument();
   });
 
   it("gives the return dialog the returnable lines, the paid and refunded amounts, and restock on", async () => {
-    renderOrder(order({ nextActions: ["RETURN_REFUND"], refundAmount: 100 }));
+    renderOrder(order({ nextActions: offered("RETURN_REFUND"), refundAmount: 100 }));
     await userEvent.click(await screen.findByRole("button", { name: "Return / Refund" }));
     const dialog = await screen.findByTestId("return-dialog");
     expect(dialog).toHaveAttribute("data-lines", "2");
@@ -127,7 +133,7 @@ describe("order detail actions (client round)", () => {
   });
 
   it("opens the return dialog with refund only when nothing is returnable", async () => {
-    renderOrder(order({ status: "CANCELLED", nextActions: ["RETURN_REFUND"], returnable: [] }));
+    renderOrder(order({ status: "CANCELLED", nextActions: offered("RETURN_REFUND"), returnable: [] }));
     await userEvent.click(await screen.findByRole("button", { name: "Return / Refund" }));
     expect(await screen.findByTestId("return-dialog")).toHaveAttribute("data-lines", "0");
   });
@@ -159,8 +165,16 @@ describe("order detail actions (client round)", () => {
     expect(scope.getByText(/Refund .*250/)).toBeInTheDocument();
   });
 
+  it("Courier slip opens the print page for this order in a new tab", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    renderOrder(order({ nextActions: [] }));
+    await userEvent.click(await screen.findByRole("button", { name: "Courier slip" }));
+    expect(open).toHaveBeenCalledWith(`/staff/bookstore/print/slips?orders=${ORDER_ID}`, "_blank");
+    open.mockRestore();
+  });
+
   it("after a delete goes to the orders list", async () => {
-    const api = renderOrder(order({ nextActions: ["DELETE"] }));
+    const api = renderOrder(order({ nextActions: offered("DELETE") }));
     await userEvent.click(await screen.findByRole("button", { name: "Delete order" }));
     await userEvent.click(await screen.findByRole("button", { name: "Confirm delete stand-in" }));
     await waitFor(() => expect(routerState.push).toHaveBeenCalledWith("/staff/bookstore/orders"));
@@ -170,7 +184,7 @@ describe("order detail actions (client round)", () => {
   });
 
   it("mark payment as reversed needs a note before it can be sent", async () => {
-    const api = renderOrder(order({ nextActions: ["REVERSE_PAYMENT"] }));
+    const api = renderOrder(order({ nextActions: offered("REVERSE_PAYMENT") }));
     await userEvent.click(await screen.findByRole("button", { name: "Mark payment as reversed" }));
     const confirm = await screen.findByRole("button", { name: "Mark as reversed" });
     expect(confirm).toBeDisabled();

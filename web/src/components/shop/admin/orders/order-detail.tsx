@@ -33,7 +33,7 @@ import type { Address, OrderActionKind, OrderLine, OrderEvent, ReturnInput, Retu
 import { Panel } from "./panel";
 import { BUTTON_KINDS, OrderActionDialog } from "./order-actions";
 import { ReversePaymentDialog } from "./reverse-payment-dialog";
-import { openStaffPdf } from "./staff-files";
+import { openSlipSheet, openStaffPdf } from "./staff-files";
 import { statusTone } from "./shop-caps";
 
 /** Where the staff go after an order is deleted: the list it came from. */
@@ -229,9 +229,9 @@ export function StaffOrderDetail({ id }: { id: string }) {
     }
   }
 
-  async function print(kind: "invoice" | "slip") {
+  async function printInvoice() {
     try {
-      await openStaffPdf(`/api/v1/staff/shop/orders/${data?.id}/${kind}.pdf`);
+      await openStaffPdf(`/api/v1/staff/shop/orders/${data?.id}/invoice.pdf`);
     } catch {
       toast({ title: t("shopAdmin.common.fileFailed"), tone: "danger" });
     }
@@ -247,10 +247,10 @@ export function StaffOrderDetail({ id }: { id: string }) {
         title={t("shopAdmin.order.numberTitle", { orderNo: data.orderNo })}
         actions={
           <>
-            <Button variant="secondary" size="sm" onClick={() => void print("invoice")}>
+            <Button variant="secondary" size="sm" onClick={() => void printInvoice()}>
               {t("shopAdmin.order.documents.invoice")}
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => void print("slip")}>
+            <Button variant="secondary" size="sm" onClick={() => openSlipSheet([data.id])}>
               {t("shopAdmin.order.documents.slip")}
             </Button>
           </>

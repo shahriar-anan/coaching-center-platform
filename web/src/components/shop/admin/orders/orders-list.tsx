@@ -30,7 +30,7 @@ import {
   type StaffOrderFilters,
 } from "@/lib/api/shop/admin-orders";
 import type { OrderStatus, StaffOrderRow } from "@/lib/api/shop/types";
-import { downloadStaffFile, openStaffPdf } from "./staff-files";
+import { downloadStaffFile, openSlipSheet, openStaffPdf } from "./staff-files";
 import { shopCaps, statusTone } from "./shop-caps";
 
 const PAGE_SIZE = 50;
@@ -152,16 +152,25 @@ export function StaffOrdersList() {
     }
   }
 
-  async function printSelected(kind: "INVOICE" | "SLIP") {
+  async function printInvoices() {
     if (selectedIds.length === 0) {
       toast({ title: t("shopAdmin.orders.bulk.needOne"), tone: "danger" });
       return;
     }
     try {
-      await openStaffPdf(`/api/v1/staff/shop/orders/print.pdf?ids=${selectedIds.join(",")}&kind=${kind}`);
+      await openStaffPdf(`/api/v1/staff/shop/orders/print.pdf?ids=${selectedIds.join(",")}&kind=INVOICE`);
     } catch (error) {
       toast({ title: errorText(error), tone: "danger" });
     }
+  }
+
+  /** The courier slips open on the print page, one slip per A4 page; the page itself shows any refusal. */
+  function printSlips() {
+    if (selectedIds.length === 0) {
+      toast({ title: t("shopAdmin.orders.bulk.needOne"), tone: "danger" });
+      return;
+    }
+    openSlipSheet(selectedIds);
   }
 
   async function runBulk(action: "PACK" | "SHIP") {
@@ -385,10 +394,10 @@ export function StaffOrdersList() {
             >
               {t("shopAdmin.orders.bulk.ship")}
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => void printSelected("INVOICE")}>
+            <Button variant="secondary" size="sm" onClick={() => void printInvoices()}>
               {t("shopAdmin.orders.bulk.invoices")}
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => void printSelected("SLIP")}>
+            <Button variant="secondary" size="sm" onClick={printSlips}>
               {t("shopAdmin.orders.bulk.slips")}
             </Button>
           </div>
