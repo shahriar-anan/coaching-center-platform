@@ -842,3 +842,33 @@ Shahriar's go after the screenshots: 20 Dec, "yes commit this and release it to 
 - **Checks after:** preflight 0 failed (before); books, orders, users and payments counts identical; public pages 200; staff routes 401; `/books` shows four shelves, the panel and
   "Browse All 33 Books" on desktop and phone with no console error.
 - **Rollback:** `api.jar.before-libhome-20261220-203306` and `deploy-web.ps1 -Package F:\cc-releases\web-70d89b0a-shop-on.tgz`. The database needs nothing.
+
+## Client round of 22 December (V124), 23 December 2026 (Dhaka)
+
+Plan: [docs/client-round/TESTS-AND-RELEASE.md](../../client-round/TESTS-AND-RELEASE.md). Shahriar's go: 23 Dec, "run the release build and rehearsal and then release".
+API swapped 04:04:37 Dhaka, website 04:05 (no sitting in progress, no payment or order in the last 15 minutes; next live exam 23 Dec 12:01).
+
+- **Code:** `2437cd9f` on `feat/client-round` (from live `45df9430`; not pushed yet). The 14 client items, the buyer-flow fixes (returns from collected pickup orders;
+  empty shop settings such as "free delivery from" are saved and read back), boxed header links, the homepage courses section with main-category tabs and Free/Paid
+  toggles on a soft gradient, and "Live now" in the hero and upcoming list while an exam is on.
+- **Tests:** full API 1889/1889 (`cr-mvn.ps1 -Agent INT -Full -ResetDb`); web 2733/2734 (the PDF worker check fails only on a CRLF checkout); `tsc` clean.
+- **API:** `F:\cc-releases\api-2437cd9f.jar`, SHA-256 `bcbcfff8…`. "Successfully applied 1 migration" (V124), started in 26 s, 0 ERROR lines. No environment change.
+- **Website:** `F:\cc-releases\web-2437cd9f-shop-on.tgz` (build `uc7QkgGtxYfH_4hr_rZRF`, sha256 `4cc92e61…`), up after 1 s; previous release kept at
+  `/opt/coaching-web.before-20261222-220523`.
+- **Backups (stamp `20261223-040259`):** `/var/backups/coaching/coaching-pre-v124-…dump` (152 table-data entries), `api.jar.before-v124-…`,
+  `coaching-api.env.before-v124-…`, baseline before/after; dump, checksum and baseline pulled to `F:\cc-releases\backup-pre-v124-20261223-040259\` (checksum matches).
+- **Rehearsal** on the 23 Dec 02:30 nightly dump, restored into a database owned by a non-superuser role: V124 applied with no error; every table's row count and money
+  sums identical except `shop_offline_sales` (new `subtotal` = `total`, discount 0) and three new empty tables; the release jar served public routes 200 and staff 401,
+  and as Master Admin created a discounted offline sale, a return with refund and a deleted sale. A REVERSED payment row was added, then the live jar `api-b25ee602.jar`
+  started on the same database (Flyway: "newer than the latest available migration", 0 errors), read orders, offline sales, overview and Finance (all 200) and created an
+  offline sale (subtotal null). Rehearsal database and role dropped.
+- **Checks after:** preflight `MODE=live` 0 failed (before); baseline diff exactly as the rehearsal; Flyway 124; 0 API errors, 0 5xx; services active. `/`, `/courses`,
+  `/materials`, `/books`, `/books/browse`, `/admission` (home menu links to it), `/packages`, `/login`, `/mcq`, `/written`, `/blog`, `/notice-board` 200 and none is the
+  not-found page; public shop info 200; staff attention, slips and offline sales 401. Homepage in a browser: no console errors, courses tabs All | BAR COUNCIL | BJS.
+- **Known before release:** "20th BJS Foundation" has a 25% discount and an instalment option; instalment buyers now pay the undiscounted parts (discount is for full
+  payment only, as the client asked). The daily staff summary does not count offline refunds yet.
+- **Open:** Shahriar's signed-in checks (sidebar numbers, stock page, an offline sale with discount and courier → slip → return → delete, a course with planned counts);
+  push of `feat/client-round` and fast-forward of `demo/client-review` on his go. The student app must rename its `V124__app_orders.sql` (V125+) before its release.
+- **Rollback:** before any return, delete or reversed payment exists: `api.jar.before-v124-20261223-040259` + its env file + `deploy-web.ps1 -Package
+  F:\cc-releases\web-b25ee602-shop-on.tgz`; the database stays at 124 (the rehearsal proves the live jar works on it). After such rows exist: fix forward, or switch the
+  bookstore off.
