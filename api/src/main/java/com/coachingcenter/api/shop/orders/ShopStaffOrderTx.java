@@ -322,7 +322,8 @@ class ShopStaffOrderTx {
 		LocalDate day = returnDate(input.refundedOn());
 		String note = returns.checkHead(input.reason(), input.note(), input.refundAmount(), input.refundMethod(), day);
 		BigDecimal refund = input.refundAmount();
-		boolean shippedOrDelivered = SHIPPED.equals(facts.status()) || DELIVERED.equals(facts.status());
+		boolean shippedOrDelivered = SHIPPED.equals(facts.status()) || DELIVERED.equals(facts.status())
+				|| COLLECTED.equals(facts.status());
 		List<OrderItem> items = orderItems(orderId);
 		Map<String, Integer> back = returns.returnedByOrderLine(orderId);
 		// Lines are matched by book or set. An order that lists one book on two lines cannot be matched: refused.
@@ -373,7 +374,7 @@ class ShopStaffOrderTx {
 			orders.setStatus(orderId, RETURNED, now);
 			orders.event(orderId, ShopOrderRules.RETURN, RETURNED, note == null ? input.reason() : input.reason() + ": " + note, actorId,
 					now);
-			if (!"COURIER_FAILED".equals(input.reason())) {
+			if (!"COURIER_FAILED".equals(input.reason()) && !ShopOrderKinds.PICKUP.equals(facts.deliveryKind())) {
 				blockAfterReturns(orderId, actorId, now);
 			}
 		}

@@ -152,9 +152,10 @@ public class ShopStaffOrders {
 				returnStore.forOrder(id), returnable, paidOnline);
 	}
 
-	/** The lines copies can still come back from: only on a shipped or delivered order, each with the copies already back. */
+	/** The lines copies can still come back from: only on a shipped, delivered or collected order, each with the copies already back. */
 	private List<Returnable> returnable(String status, List<ShopOrderLine> lines, UUID orderId) {
-		if (!ShopOrderKinds.SHIPPED.equals(status) && !ShopOrderKinds.DELIVERED.equals(status)) {
+		if (!ShopOrderKinds.SHIPPED.equals(status) && !ShopOrderKinds.DELIVERED.equals(status)
+				&& !ShopOrderKinds.COLLECTED.equals(status)) {
 			return List.of();
 		}
 		Map<String, Integer> back = returnStore.returnedByOrderLine(orderId);

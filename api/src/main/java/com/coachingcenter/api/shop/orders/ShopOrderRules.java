@@ -121,8 +121,9 @@ final class ShopOrderRules {
 		if (money && total != null && paid.compareTo(total) > 0 && !out.contains(REFUND)) {
 			out.add(REFUND);
 		}
-		// Copies come back only from a shipped or delivered order; money not yet refunded can be returned in any status.
-		boolean shippedOrDelivered = ShopOrderKinds.SHIPPED.equals(status) || ShopOrderKinds.DELIVERED.equals(status);
+		// Copies come back only from a shipped, delivered or collected order; money not yet refunded can be returned in any status.
+		boolean shippedOrDelivered = ShopOrderKinds.SHIPPED.equals(status) || ShopOrderKinds.DELIVERED.equals(status)
+				|| ShopOrderKinds.COLLECTED.equals(status);
 		BigDecimal unrefunded = (paid == null ? BigDecimal.ZERO : paid).subtract(refunded == null ? BigDecimal.ZERO : refunded);
 		if ((shippedOrDelivered && copiesLeft) || unrefunded.signum() > 0) {
 			out.add(RETURN_REFUND);

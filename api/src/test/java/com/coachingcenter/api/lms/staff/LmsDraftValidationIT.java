@@ -159,7 +159,7 @@ class LmsDraftValidationIT extends PostgresIntegrationTest {
 		LmsCourseDraft withTeacher = new LmsCourseDraft(base.titleEn(), base.titleBn(), base.summaryEn(), base.summaryBn(),
 				base.descriptionEn(), base.descriptionBn(), base.categoryId(), base.coverUrl(), base.price(), base.discountPercent(),
 				base.discountEndsAt(), base.popular(), base.graceDays(), base.access(), base.whatsappUrl(),
-				List.of(UUID.randomUUID()), base.paymentOptions(), base.routinePdf(), base.sections(), null, null, null);
+				List.of(UUID.randomUUID()), base.paymentOptions(), base.routinePdf(), base.sections(), base.plannedClasses(), base.plannedExams(), base.discountAmount());
 		save(system, course, withTeacher)
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.fieldErrors[0].field").value("instructorIds"));
@@ -180,14 +180,14 @@ class LmsDraftValidationIT extends PostgresIntegrationTest {
 		return new LmsCourseDraft(base.titleEn(), base.titleBn(), base.summaryEn(), base.summaryBn(), base.descriptionEn(),
 				base.descriptionBn(), base.categoryId(), base.coverUrl(), base.price(), base.discountPercent(), base.discountEndsAt(),
 				base.popular(), base.graceDays(), base.access(), base.whatsappUrl(), base.instructorIds(), options, base.routinePdf(),
-				base.sections(), null, null, null);
+				base.sections(), base.plannedClasses(), base.plannedExams(), base.discountAmount());
 	}
 
 	private static LmsCourseDraft withCover(LmsCourseDraft base, String cover) {
 		return new LmsCourseDraft(base.titleEn(), base.titleBn(), base.summaryEn(), base.summaryBn(), base.descriptionEn(),
 				base.descriptionBn(), base.categoryId(), cover, base.price(), base.discountPercent(), base.discountEndsAt(),
 				base.popular(), base.graceDays(), base.access(), base.whatsappUrl(), base.instructorIds(), base.paymentOptions(),
-				base.routinePdf(), base.sections(), null, null, null);
+				base.routinePdf(), base.sections(), base.plannedClasses(), base.plannedExams(), base.discountAmount());
 	}
 
 }

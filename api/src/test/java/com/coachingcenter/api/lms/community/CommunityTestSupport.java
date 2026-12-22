@@ -90,7 +90,7 @@ final class CommunityTestSupport {
 		LmsCourseDraft base = LmsTestData.draft("Course", BigDecimal.valueOf(1000), 3, null, List.of(items));
 		return new LmsCourseDraft(base.titleEn(), base.titleBn(), "", "", "", "", null, null, base.price(), null, null, false,
 				base.graceDays(), new LmsAccessRule(LmsAccessKind.NONE, null, null), null, instructorIds, List.of(), null,
-				base.sections(), null, null, null);
+				base.sections(), base.plannedClasses(), base.plannedExams(), base.discountAmount());
 	}
 
 	/** A published course with its items indexed (as a publish does). */

@@ -844,6 +844,16 @@ class AuditLogIT extends PostgresIntegrationTest {
 			"GET /api/v1/staff/shop/offline-sales/{id}/receipt.pdf",
 			"POST /api/v1/staff/shop/offline-sales",
 			"POST /api/v1/staff/shop/offline-sales/{id}/void",
+			// Client round (23 Dec): returns, deletes, courier slips and the sidebar counts
+			"POST /api/v1/staff/shop/offline-sales/{id}/returns",
+			"GET /api/v1/staff/shop/offline-sales/{id}/delete-preview",
+			"DELETE /api/v1/staff/shop/offline-sales/{id}",
+			"POST /api/v1/staff/shop/orders/{id}/returns",
+			"POST /api/v1/staff/shop/orders/{id}/reverse-payment",
+			"GET /api/v1/staff/shop/orders/{id}/delete-preview",
+			"DELETE /api/v1/staff/shop/orders/{id}",
+			"GET /api/v1/staff/shop/slips",
+			"GET /api/v1/staff/shop/attention",
 			// Blog post view count (18 Dec): public, no sign-in
 			"POST /api/v1/public/blog/posts/{id}/view",
 			"GET /api/v1/staff/shop/overview",

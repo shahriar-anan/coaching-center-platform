@@ -187,7 +187,7 @@ class LmsCourseDraftIT extends PostgresIntegrationTest {
 		return new LmsCourseDraft(base.titleEn(), base.titleBn(), base.summaryEn(), base.summaryBn(), base.descriptionEn(),
 				base.descriptionBn(), base.categoryId(), base.coverUrl(), base.price(), base.discountPercent(), base.discountEndsAt(),
 				base.popular(), base.graceDays(), base.access(), base.whatsappUrl(), List.of(instructor), base.paymentOptions(),
-				base.routinePdf(), base.sections(), null, null, null);
+				base.routinePdf(), base.sections(), base.plannedClasses(), base.plannedExams(), base.discountAmount());
 	}
 
 	private int audit(String action, String entityId) {
