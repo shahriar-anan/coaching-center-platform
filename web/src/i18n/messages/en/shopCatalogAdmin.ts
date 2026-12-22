@@ -279,12 +279,12 @@ const shopCatalogAdmin = {
   },
   storefront: {
     title: "Storefront",
-    lead: "The Library home shows the banner pictures beside the search, then the sections in this order. A section or banner appears only when it is shown and its dates hold.",
+    lead: "The Bookstore home shows the banner pictures beside the search, then the sections in this order. A section or banner appears only when it is shown and its dates hold.",
     sectionsTitle: "Sections",
     sectionAdd: "Add a Section",
     sectionEdit: "Edit Section",
     sectionNew: "New Section",
-    sectionEmpty: "No sections yet. Until you add one, the Library shows New Arrivals, the largest categories and your own books by itself.",
+    sectionEmpty: "No sections yet. Until you add one, the Bookstore shows New Arrivals, the largest categories and your own books by itself.",
     kind: {
       MANUAL: "Picked by hand",
       NEW: "New arrivals",

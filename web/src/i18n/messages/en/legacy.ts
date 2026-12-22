@@ -161,7 +161,7 @@ const en = {
     hybridDelivery: "Attendance mode",
   },
   books: {
-    title: "Library",
+    title: "Bookstore",
     create: "New book",
     createTitle: "Create Book",
     empty: "No books yet.",

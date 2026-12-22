@@ -16,7 +16,7 @@ const landing: typeof bn = {
   navMedia: "Media",
   navResources: "Resources",
   navMaterials: "Materials",
-  navLibrary: "Library",
+  navLibrary: "Bookstore",
   navBookstore: "Bookstore",
   navFreeMaterials: "Free Materials",
   comingSoonTitle: "Coming Soon",

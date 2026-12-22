@@ -66,3 +66,7 @@
   StaffDailySummaryJob offline refunds: not added (record for later). A2: refund-only on any status allowed as the contract says; web hides it where wrong.
   Known test churn for phase 5: LmsDraftValidationIT/LmsCourseDraftIT/LmsPublishIT/LmsUploadIT fixtures need plannedClasses/plannedExams numbers.
 - 23 Dec 2026: wave 2 launched from 83e93db5 in F:\cc-wt\cr-w1..w3. Agent ids: W1 a2ff5c6068c7455ef, W2 a4769240e4f8d5ad6, W3 a48a2c33c18b88e05.
+- 23 Dec 2026: wave 2 merged (W2, W3, W1, no conflicts). Orchestrator fixes: OrderActionKind (+RETURN_REFUND/DELETE/REVERSE_PAYMENT), stock reasonDamaged wording,
+  offlineAlreadyVoid wording, tests nav-badge / shop-w4 stock-adjust / shop-w3 settings updated for the new UI. Phase 3 wording sweep done (Library->Bookstore, লাইব্রেরি/বইঘর->বুকস্টোর in messages).
+  Full vitest: 2729/2730 (only ws4/pdf-viewer worker-copy test fails, not from this round). tsc clean. eslint: 3 errors in untouched files (module assign, setState in effect).
+  NEXT: phase 4 browser check (BROWSER-CHECK.md), then phase 5 (API full suite incl. fixture counts for 4 course ITs), then release (needs go).

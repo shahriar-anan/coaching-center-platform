@@ -163,7 +163,7 @@ const bn = {
     hybridDelivery: "অংশগ্রহণ",
   },
   books: {
-    title: "লাইব্রেরি",
+    title: "বুকস্টোর",
     create: "নতুন বই",
     createTitle: "বই তৈরি",
     empty: "এখনও কোনো বই নেই।",

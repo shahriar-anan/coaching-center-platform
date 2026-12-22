@@ -14,7 +14,7 @@ const staffNotifications = {
     PAY: "বেতন ও খাতা দেখা",
     OFFLINE: "অফলাইন ভর্তি",
     COURSES: "কোর্স",
-    BOOKSTORE: "বইঘর",
+    BOOKSTORE: "বুকস্টোর",
     ACTIVITY: "কার্যক্রম",
   },
   emptyOpen: "কোনো কাজ বাকি নেই।",

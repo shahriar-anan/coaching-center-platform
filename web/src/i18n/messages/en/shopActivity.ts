@@ -2,7 +2,7 @@
 import type { MessageTree } from "../types";
 
 const shopActivity = {
-  title: "Library Activity",
+  title: "Bookstore Activity",
   lead: "Every change staff made in the bookstore, newest first.",
   from: "From",
   to: "To",

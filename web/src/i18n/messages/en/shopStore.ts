@@ -14,7 +14,7 @@ const shopStore = {
     noMatch: "Nothing matches “{query}”.",
   },
   home: {
-    title: "Library",
+    title: "Bookstore",
     lead: "Law books for Bar Council, BJS and LL.B., delivered across Bangladesh.",
     freeBooks: "Materials",
     allCategories: "All Categories",
