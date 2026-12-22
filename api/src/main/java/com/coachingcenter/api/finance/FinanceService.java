@@ -64,6 +64,9 @@ public class FinanceService {
 	/** Bookstore refunds, counted as an expense, dated on the day the refund was last recorded. */
 	public static final String BOOK_REFUNDS = "BOOK_REFUNDS";
 
+	/** Refunds of offline book sales (returns, client round), counted as an expense on the day of the refund. */
+	public static final String OFFLINE_BOOK_REFUNDS = "OFFLINE_BOOK_REFUNDS";
+
 	/** Offline book sales recorded by staff, counted as income on the sale date; void sales are left out. */
 	public static final String OFFLINE_BOOK_SALES = "OFFLINE_BOOK_SALES";
 
@@ -75,7 +78,7 @@ public class FinanceService {
 
 	public static final List<String> ALL = List.of(ONLINE_ORDERS, DIRECT_ENROLMENT, OFFLINE_FEES, OTHER_ONLINE, STAFF_PAY,
 			OFFLINE_INSTRUCTORS, ACCOUNTS_EXPENSE, ACCOUNTS_INCOME, COURSE_PAYMENTS, COURSE_REFUNDS, BOOK_SALES, OFFLINE_BOOK_SALES,
-			BOOK_REFUNDS);
+			BOOK_REFUNDS, OFFLINE_BOOK_REFUNDS);
 
 	static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
 
@@ -241,6 +244,11 @@ public class FinanceService {
 			  group by o.id
 			) s
 			where s.paid_on between ? and ?
+			""", OFFLINE_BOOK_REFUNDS, """
+			select 'OFFLINE_BOOK_REFUNDS' as source, r.refunded_on as paid_on, 'Offline book refund ' || s.sale_code as description,
+			  r.refund_amount as amount, 'EXPENSE' as direction, s.sale_code as reference, r.id as id, cast(null as uuid) as batch_id
+			from shop_returns r join shop_offline_sales s on s.id = r.offline_sale_id
+			where r.refund_amount > 0 and r.refunded_on between ? and ?
 			""");
 
 	/** The column each source filters by when a batch is chosen. */
@@ -542,7 +550,7 @@ public class FinanceService {
 
 	private static String direction(String source) {
 		return STAFF_PAY.equals(source) || OFFLINE_INSTRUCTORS.equals(source) || ACCOUNTS_EXPENSE.equals(source)
-				|| COURSE_REFUNDS.equals(source) || BOOK_REFUNDS.equals(source) ? EXPENSE : INCOME;
+				|| COURSE_REFUNDS.equals(source) || BOOK_REFUNDS.equals(source) || OFFLINE_BOOK_REFUNDS.equals(source) ? EXPENSE : INCOME;
 	}
 
 	private static Totals totals(List<Entry> entries) {
