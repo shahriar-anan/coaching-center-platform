@@ -51,3 +51,11 @@
   never restock them; online item returns only on SHIPPED/DELIVERED (old RETURN already gave stock back); instalment order check skips
   the 1st part so old courses with past dates still save; MCQ labels only in result-page; refund cap = `paid` (includes cash);
   W4 sends "" for a missing writer name; A1 test setup source; all named paths verified to exist.
+
+- 23 Dec 2026: phase 0 done. Commits 21504cde (docs) and e5a34ff4 (V124, ShopReturns/ShopDeletes, runner cr-mvn.ps1, types, namespaces, finance
+  OFFLINE_BOOK_REFUNDS, stubs, error texts). Gates: INT test-compile OK; tsc clean; vitest tests/shop-w3 + tests/finance 44/44.
+  QA DB cc_client_round_qa built from the sample DB; dev API started once on 8092: "now at version v124"; stopped again.
+  Extra foundation edits beyond the plan: stock-page reason map + shopCatalogAdmin texts for LOST/OFFLINE_RETURN/SALE_DELETED/ORDER_DELETED
+  (compile needed them; W2 may reword), test fixtures (tests/lms/support.ts, tests/shop-w3/fixtures.ts) with the new fields.
+- 23 Dec 2026: wave 1 launched (Haiku, high, background) in F:\cc-wt\cr-a1..a4, cr-w4, cr-w5 from e5a34ff4.
+  Agent ids: A1 a926a71cfeb0b143c, A2 afdc8883bd9caf398, A3 a221312c9a37448a4, A4 a4f9da3283c766187, W4 a00699d25bdb3d3f9, W5 ac2cd377db4058658.
