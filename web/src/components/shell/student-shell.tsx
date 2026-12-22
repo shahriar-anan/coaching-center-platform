@@ -35,11 +35,12 @@ import { useMyAdmissions } from "@/lib/api/exam/my-admission";
  * The student's top bar (S1.1, plan Q2). The bottom bar takes over below the large breakpoint. MCQ and Written are reached
  * from Home, so they are not in the bar (Phase 4, A2). Their routes stay.
  */
-const TOP_LINKS: { href: string; key: "dashboard" | "myExams" | "results" | "routine" }[] = [
+const TOP_LINKS: { href: string; key: "dashboard" | "myExams" | "results" | "routine" | "materials" }[] = [
   { href: "/dashboard", key: "dashboard" },
   { href: "/my-modules", key: "myExams" },
   { href: "/results", key: "results" },
   { href: "/routine", key: "routine" },
+  { href: "/materials", key: "materials" },
 ];
 
 /** Routes where the paper is on screen: no footer and no side menu, so nothing covers the questions. */
