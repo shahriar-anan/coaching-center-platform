@@ -4,9 +4,14 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -16,7 +21,9 @@ import com.coachingcenter.api.auth.PhoneNumbers;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
+import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.ShopSettings;
+import com.coachingcenter.api.shop.ShopStock;
 import com.coachingcenter.api.shop.ShopSupport;
 import com.coachingcenter.api.staffnotifications.StaffTasks;
 
@@ -57,18 +64,25 @@ class ShopStaffOrderTx {
 
 	private final ShopSettings settings;
 
-	ShopStaffOrderTx(JdbcTemplate jdbc, ShopOrderTx orders, ShopNotices notices, AuditRecorder audit, Clock clock, ShopSettings settings) {
+	private final ShopReturns returns;
+
+	private final ShopStock stock;
+
+	ShopStaffOrderTx(JdbcTemplate jdbc, ShopOrderTx orders, ShopNotices notices, AuditRecorder audit, Clock clock, ShopSettings settings,
+			ShopReturns returns, ShopStock stock) {
 		this.jdbc = jdbc;
 		this.orders = orders;
 		this.notices = notices;
 		this.audit = audit;
 		this.clock = clock;
 		this.settings = settings;
+		this.returns = returns;
+		this.stock = stock;
 	}
 
-	/** The order's facts the steps read, under its lock. */
+	/** The order's facts the steps read, under its lock. {@code refunded} is the refund column (0 when empty). */
 	private record Facts(String status, String deliveryKind, String paymentKind, BigDecimal paid, BigDecimal due, boolean phoneConfirmed,
-			UUID courierId, boolean cashed, BigDecimal total) {
+			UUID courierId, boolean cashed, BigDecimal total, BigDecimal refunded, String code) {
 
 		boolean pickup() {
 			return ShopOrderKinds.PICKUP.equals(deliveryKind);
@@ -78,6 +92,19 @@ class ShopStaffOrderTx {
 			return ShopOrderKinds.COD.equals(paymentKind);
 		}
 
+	}
+
+	/** One line of an order, as a return reads it. Exactly one of bookId/setId. */
+	private record OrderItem(UUID bookId, UUID setId, String title, int qty) {
+
+		String key() {
+			return bookId != null ? "B:" + bookId : "S:" + setId;
+		}
+
+	}
+
+	/** A line of a return: the order line, the copies and whether they go back on the shelf. */
+	private record ReturnPlan(OrderItem item, int qty, boolean restock) {
 	}
 
 	/** Does one staff step on the order, with its event, notice and audit row. The kind and the permissions are checked by the caller. */
@@ -279,6 +306,145 @@ class ShopStaffOrderTx {
 		}
 	}
 
+	/**
+	 * Copies back and/or a refund on an online order (contracts 3.6), under the order's lock. Copies come back only from a shipped or
+	 * delivered order. Each copy goes back on the shelf, or is written off (it comes back and leaves as damaged, so the count is the same).
+	 * A refund adds to the order's refund column. When every copy is back, the order becomes RETURNED.
+	 */
+	@Transactional
+	void returnItems(UUID orderId, ShopReturns.ReturnInput input, UUID actorId) {
+		Facts facts = facts(orderId).orElseThrow(ShopSupport::notFound);
+		Instant now = clock.instant();
+		List<ShopReturns.ReturnLineInput> asked = (input.lines() == null ? List.<ShopReturns.ReturnLineInput>of() : input.lines())
+			.stream()
+			.filter(line -> line != null && line.qty() > 0)
+			.toList();
+		LocalDate day = returnDate(input.refundedOn());
+		String note = returns.checkHead(input.reason(), input.note(), input.refundAmount(), input.refundMethod(), day);
+		BigDecimal refund = input.refundAmount();
+		boolean shippedOrDelivered = SHIPPED.equals(facts.status()) || DELIVERED.equals(facts.status());
+		List<OrderItem> items = orderItems(orderId);
+		Map<String, Integer> back = returns.returnedByOrderLine(orderId);
+		// Lines are matched by book or set. An order that lists one book on two lines cannot be matched: refused.
+		boolean oneLinePerBook = items.stream().map(OrderItem::key).distinct().count() == items.size();
+		if (!asked.isEmpty() && (!shippedOrDelivered || !oneLinePerBook)) {
+			throw ShopErrors.refuse("returnNotAllowed");
+		}
+		List<ReturnPlan> plan = new ArrayList<>();
+		int copies = 0;
+		for (ShopReturns.ReturnLineInput line : asked) {
+			OrderItem item = item(items, line);
+			int left = item.qty() - back.getOrDefault(item.key(), 0);
+			if (line.qty() > left) {
+				throw ShopErrors.refuse("returnTooMany");
+			}
+			plan.add(new ReturnPlan(item, line.qty(), line.restock()));
+			copies += line.qty();
+		}
+		if (copies == 0 && refund.signum() == 0) {
+			throw ShopErrors.refuse("returnNothing");
+		}
+		BigDecimal unrefunded = facts.paid().subtract(facts.refunded());
+		if (refund.signum() > 0 && refund.compareTo(unrefunded) > 0) {
+			throw ShopErrors.refuse("refundTooHigh");
+		}
+		boolean copiesLeft = shippedOrDelivered && items.stream().anyMatch(item -> back.getOrDefault(item.key(), 0) < item.qty());
+		// The payment flag is not read here: this check is about the return action only.
+		List<String> allowed = ShopOrderRules.allowed(facts.status(), facts.deliveryKind(), facts.paymentKind(), facts.due(), facts.paid(),
+				facts.total(), facts.refunded(), copiesLeft, false);
+		if (!allowed.contains(ShopOrderRules.RETURN_REFUND)) {
+			throw ShopErrors.refuse("returnNotAllowed");
+		}
+		String code = facts.code();
+		List<ShopReturns.Line> lines = new ArrayList<>();
+		for (ReturnPlan line : plan) {
+			for (UUID bookId : booksOf(line.item())) {
+				stockBack(bookId, line.qty(), line.restock(), orderId, code, actorId);
+			}
+			lines.add(new ShopReturns.Line(line.item().bookId(), line.item().setId(), null, line.item().title(), line.qty(), line.restock()));
+		}
+		if (copies > 0) {
+			orders.event(orderId, "RETURN_ITEMS", null, summary(plan), actorId, now);
+		}
+		returns.insert(null, orderId, input.reason(), note, refund, refund.signum() > 0 ? input.refundMethod() : null, day, lines,
+				actorId);
+		Map<String, Integer> after = returns.returnedByOrderLine(orderId);
+		if (copies > 0 && shippedOrDelivered && items.stream().allMatch(item -> after.getOrDefault(item.key(), 0) >= item.qty())) {
+			orders.setStatus(orderId, RETURNED, now);
+			orders.event(orderId, ShopOrderRules.RETURN, RETURNED, note == null ? input.reason() : input.reason() + ": " + note, actorId,
+					now);
+			if (!"COURIER_FAILED".equals(input.reason())) {
+				blockAfterReturns(orderId, actorId, now);
+			}
+		}
+		if (refund.signum() > 0) {
+			jdbc.update("update shop_orders set refund_amount = coalesce(refund_amount, 0) + ?, refund_note = ?, updated_at = ? where id = ?",
+					refund, note == null ? input.reason() : note, Timestamp.from(now), orderId);
+			orders.event(orderId, ShopOrderRules.REFUND, null, "Refund " + refund + ": " + input.refundMethod(), actorId, now);
+			notices.done(StaffTasks.bookRefund(orderId));
+			notices.refundRecorded(orderId, refund, actorId);
+		}
+		audit.record("SHOP_ORDER_RETURNED", "SHOP_ORDER", orderId);
+	}
+
+	/** One copy-count of a book: back on the shelf, or back and written off (a damaged move with no order link). */
+	private void stockBack(UUID bookId, int qty, boolean restock, UUID orderId, String code, UUID actor) {
+		stock.move(bookId, qty, "RETURN", orderId, code, actor);
+		if (!restock) {
+			stock.move(bookId, -qty, "DAMAGED", null, code + " returned damaged", actor);
+		}
+	}
+
+	/** The books a line stands for: the book itself, or each book of a set. Books deleted from the catalogue are left out. */
+	private List<UUID> booksOf(OrderItem item) {
+		if (item.bookId() != null) {
+			Integer live = jdbc.queryForObject("select count(*) from shop_books where id = ? and deleted_at is null", Integer.class,
+					item.bookId());
+			return live != null && live > 0 ? List.of(item.bookId()) : List.of();
+		}
+		return jdbc.queryForList("""
+				select sb.book_id from shop_set_books sb join shop_books b on b.id = sb.book_id
+				where sb.set_id = ? and b.deleted_at is null
+				""", UUID.class, item.setId());
+	}
+
+	private List<OrderItem> orderItems(UUID orderId) {
+		return jdbc.query("select book_id, set_id, title, qty from shop_order_items where order_id = ? order by title, id",
+				(rs, i) -> new OrderItem(rs.getObject("book_id", UUID.class), rs.getObject("set_id", UUID.class), rs.getString("title"),
+						rs.getInt("qty")),
+				orderId);
+	}
+
+	private static OrderItem item(List<OrderItem> items, ShopReturns.ReturnLineInput line) {
+		for (OrderItem item : items) {
+			boolean same = line.bookId() != null ? line.bookId().equals(item.bookId())
+					: line.setId() != null && line.setId().equals(item.setId());
+			if (same) {
+				return item;
+			}
+		}
+		throw ShopSupport.validation("lines", "Choose a line of this order.");
+	}
+
+	/** The date as sent (yyyy-mm-dd); null when empty, which the head check then refuses. */
+	private static LocalDate returnDate(String text) {
+		if (text == null || text.isBlank()) {
+			return null;
+		}
+		try {
+			return LocalDate.parse(text.trim());
+		}
+		catch (DateTimeParseException exception) {
+			throw ShopSupport.validation("refundedOn", "Choose today or an earlier date.");
+		}
+	}
+
+	private static String summary(List<ReturnPlan> plan) {
+		return plan.stream()
+			.map(line -> line.item().title() + " x" + line.qty() + (line.restock() ? "" : " (written off)"))
+			.collect(Collectors.joining(", "));
+	}
+
 	private void note(UUID id, ShopOrderAction input, UUID actor, Instant now) {
 		String note = ShopSupport.text(input.note(), "note", 1000, true);
 		orders.event(id, ShopOrderRules.NOTE, null, note, actor, now);
@@ -329,11 +495,13 @@ class ShopStaffOrderTx {
 
 	private Optional<Facts> facts(UUID orderId) {
 		return jdbc.query("""
-				select status, delivery_kind, payment_kind, paid, due, phone_confirmed, courier_id, cash_received_at is not null as cashed, total
+				select status, delivery_kind, payment_kind, paid, due, phone_confirmed, courier_id, cash_received_at is not null as cashed, total,
+				    coalesce(refund_amount, 0) as refunded, order_code
 				from shop_orders where id = ? for update
 				""", (rs, i) -> new Facts(rs.getString("status"), rs.getString("delivery_kind"), rs.getString("payment_kind"),
 				rs.getBigDecimal("paid"), rs.getBigDecimal("due"), rs.getBoolean("phone_confirmed"),
-				rs.getObject("courier_id", UUID.class), rs.getBoolean("cashed"), rs.getBigDecimal("total")), orderId).stream().findFirst();
+				rs.getObject("courier_id", UUID.class), rs.getBoolean("cashed"), rs.getBigDecimal("total"), rs.getBigDecimal("refunded"),
+				rs.getString("order_code")), orderId).stream().findFirst();
 	}
 
 }

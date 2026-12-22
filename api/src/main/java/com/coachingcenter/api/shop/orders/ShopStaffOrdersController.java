@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.coachingcenter.api.shop.ShopReturns;
+
 /** The staff order list, one order, its steps, the bulk steps, the printouts and the CSV (contracts 3.5). */
 @RestController
 public class ShopStaffOrdersController {
@@ -43,6 +45,11 @@ public class ShopStaffOrdersController {
 	@PostMapping("/api/v1/staff/shop/orders/{id}/action")
 	public ShopStaffOrder action(@PathVariable UUID id, @RequestBody ShopOrderAction input) {
 		return orders.act(id, input);
+	}
+
+	@PostMapping("/api/v1/staff/shop/orders/{id}/returns")
+	public ShopStaffOrder returns(@PathVariable UUID id, @RequestBody ShopReturns.ReturnInput input) {
+		return orders.returnItems(id, input);
 	}
 
 	@PostMapping("/api/v1/staff/shop/orders/bulk")

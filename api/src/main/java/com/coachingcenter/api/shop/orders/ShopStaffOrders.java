@@ -177,6 +177,16 @@ public class ShopStaffOrders {
 		return detail(id);
 	}
 
+	/** Copies back and/or a refund on one online order (contracts 3.6). The rules are checked in {@link ShopStaffOrderTx}. */
+	public ShopStaffOrder returnItems(UUID id, ShopReturns.ReturnInput input) {
+		access.require(Permissions.SHOP_ORDERS);
+		if (input == null) {
+			throw ShopSupport.validation("lines", "Choose at least one copy or a refund.");
+		}
+		tx.returnItems(id, input, ShopSupport.actorId());
+		return detail(id);
+	}
+
 	/**
 	 * Packs or ships many orders. Each order is its own step: an order that cannot take it is listed with its reason, and the rest still go
 	 * through.
