@@ -110,6 +110,7 @@ const shopBuy = {
   order: {
     title: "অর্ডার {orderNo}",
     allOrders: "সব বইয়ের অর্ডার",
+    refundPolicy: "রিফান্ড নীতি",
     notFound: "এই অর্ডারটি খুঁজে পাওয়া যায়নি।",
     paymentOk: "পেমেন্ট পাওয়া গেছে। ধন্যবাদ।",
     paymentFailed: "পেমেন্ট হয়নি। নিচ থেকে আবার পেমেন্ট করতে পারেন।",

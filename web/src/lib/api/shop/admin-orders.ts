@@ -13,9 +13,11 @@ import type {
   Courier,
   CustomerDetail,
   CustomerRow,
+  DeletePreview,
   Overview,
   OrderAction,
   OrderStatus,
+  ReturnInput,
   ShopSettings,
   StaffOrder,
   StaffOrderRow,
@@ -126,6 +128,61 @@ export function useBulkOrders() {
     mutationFn: (input: BulkOrderInput) =>
       shopRequest<BulkOrderResult>("/api/v1/staff/shop/orders/bulk", { method: "POST", body: input }),
     onSuccess: () => refresh(),
+  });
+}
+
+/* ---------- returns, reversed payments and deletes (client round, contracts 3.6) ---------- */
+
+/** Master Admin only: what a delete would take out of stock. Asked only while the delete dialog is open. */
+export function useOrderDeletePreview(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...shopKeys.staffItem("orders", id), "delete-preview"] as const,
+    queryFn: () => shopRequest<DeletePreview>(`/api/v1/staff/shop/orders/${id}/delete-preview`),
+    enabled: enabled && Boolean(id),
+    // The preview must show the copies as they are now, so it is never reused from an earlier open.
+    staleTime: 0,
+  });
+}
+
+/** Master Admin only. Removes the order; the answer is nothing (204). `restock` puts the copies still out back in stock. */
+export function useDeleteOrder() {
+  const queryClient = useQueryClient();
+  const refresh = useOrderWriteInvalidation();
+  return useMutation({
+    mutationFn: ({ id, restock }: { id: string; restock: boolean }) =>
+      shopRequest<void>(`/api/v1/staff/shop/orders/${id}?restock=${restock ? "true" : "false"}`, { method: "DELETE" }),
+    onSuccess: (_result, { id }) => {
+      queryClient.removeQueries({ queryKey: shopKeys.staffItem("orders", id) });
+      return refresh();
+    },
+  });
+}
+
+/** Records a return and/or a refund on an order. The answer is the order as it is now. */
+export function useOrderReturn() {
+  const queryClient = useQueryClient();
+  const refresh = useOrderWriteInvalidation();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: ReturnInput }) =>
+      shopRequest<StaffOrder>(`/api/v1/staff/shop/orders/${id}/returns`, { method: "POST", body: input }),
+    onSuccess: (order, { id }) => {
+      queryClient.setQueryData(shopKeys.staffItem("orders", id), order);
+      return refresh();
+    },
+  });
+}
+
+/** Master Admin only: marks every paid online payment of the order as reversed. `note` is required by the API. */
+export function useReversePayment() {
+  const queryClient = useQueryClient();
+  const refresh = useOrderWriteInvalidation();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note: string }) =>
+      shopRequest<StaffOrder>(`/api/v1/staff/shop/orders/${id}/reverse-payment`, { method: "POST", body: { note } }),
+    onSuccess: (order, { id }) => {
+      queryClient.setQueryData(shopKeys.staffItem("orders", id), order);
+      return refresh();
+    },
   });
 }
 
