@@ -128,6 +128,9 @@ public class ShopStockService {
 		if ("DAMAGED".equals(reason) && delta > 0) {
 			throw ShopSupport.validation("delta", "Damaged copies are a negative number.");
 		}
+		if ("LOST".equals(reason) && delta > 0) {
+			throw ShopSupport.validation("delta", "Lost copies are a negative number.");
+		}
 		String note = ShopSupport.text(input.note(), "note", 500, false);
 		stock.move(book.id(), delta, reason, null, note, ShopSupport.actorId());
 		audit.record("SHOP_STOCK_ADJUSTED", ShopBookService.ENTITY, book.id());
@@ -182,8 +185,8 @@ public class ShopStockService {
 
 	private static String reason(String value) {
 		String reason = value == null ? "" : value.trim().toUpperCase();
-		if (!"RECEIVED".equals(reason) && !"DAMAGED".equals(reason) && !"CORRECTION".equals(reason)) {
-			throw ShopSupport.validation("reason", "Choose received, damaged or correction.");
+		if (!"RECEIVED".equals(reason) && !"DAMAGED".equals(reason) && !"LOST".equals(reason) && !"CORRECTION".equals(reason)) {
+			throw ShopSupport.validation("reason", "Choose received, damaged, lost or correction.");
 		}
 		return reason;
 	}
