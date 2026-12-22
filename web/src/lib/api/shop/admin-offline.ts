@@ -4,7 +4,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 import { shopKeys } from "@/lib/api/shop/keys";
-import type { OfflineCourier, OfflineDiscountInput, OfflineSaleStatus, ReturnView } from "@/lib/api/shop/types";
+import type {
+  DeletePreview,
+  OfflineCourier,
+  OfflineDiscountInput,
+  OfflineSaleStatus,
+  ReturnInput,
+  ReturnView,
+} from "@/lib/api/shop/types";
 
 const base = "/api/v1/staff/shop/offline-sales";
 
@@ -163,6 +170,29 @@ export function useCreateOfflineSale() {
 export function useVoidOfflineSale() {
   return useShopWrite((input: { id: string; reason: string }) =>
     apiRequest<OfflineSale>(`${base}/${input.id}/void`, { method: "POST", body: { reason: input.reason } }),
+  );
+}
+
+/** What a delete would remove: the code and the copies still out, for the delete dialog. Waits until enabled. */
+export function useOfflineDeletePreview(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: shopKeys.staffItem("offline-delete-preview", id),
+    enabled: enabled && Boolean(id),
+    queryFn: ({ signal }) => apiRequest<DeletePreview>(`${base}/${id}/delete-preview`, { signal }),
+  });
+}
+
+/** Deletes a sale for good (Master Admin only). `restock` puts the copies still out back in stock. */
+export function useDeleteOfflineSale() {
+  return useShopWrite((input: { id: string; restock: boolean }) =>
+    apiRequest<void>(`${base}/${input.id}?restock=${input.restock ? "true" : "false"}`, { method: "DELETE" }),
+  );
+}
+
+/** Records copies coming back and/or a refund on a sale. Answers the sale as it now is. */
+export function useOfflineReturn() {
+  return useShopWrite((input: { id: string; body: ReturnInput }) =>
+    apiRequest<OfflineSale>(`${base}/${input.id}/returns`, { method: "POST", body: input.body }),
   );
 }
 
