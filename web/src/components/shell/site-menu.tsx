@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BookOpen, FileText, ListChecks, Menu, Newspaper, Package, PenLine, School, ShoppingBag, type LucideIcon } from "lucide-react";
+import { BookOpen, FileText, ListChecks, Menu, Newspaper, Package, PenLine, School, ShoppingBag, Trophy, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { LocalePill, ThemePill } from "@/components/shell/pills";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,7 @@ export function useSiteNav(): SiteNavItem[] {
       extra: [
         { label: t("landing.navNotices"), href: "/notice-board" },
         { label: t("landing.navBlog"), href: "/blog" },
+        { label: t("landing.navStories"), href: "/success-stories" },
       ],
     },
   ];
@@ -135,6 +136,7 @@ export function SiteMenu({ onOpenChange }: { onOpenChange: (open: boolean) => vo
         { href: "/materials", label: t("landing.navMaterials"), icon: FileText },
         { href: "/notice-board", label: t("common.nav.noticeBoard"), icon: Newspaper },
         { href: "/blog", label: t("landing.navBlog"), icon: PenLine },
+        { href: "/success-stories", label: t("landing.navStories"), icon: Trophy },
       ],
     },
   ];

@@ -13,6 +13,7 @@ const landing: typeof bn = {
   navNotices: "Notice Board",
   navPublications: "Publications",
   navBlog: "Blog & Case Study",
+  navStories: "Success Stories",
   navMedia: "Media",
   navResources: "Resources",
   navMaterials: "Materials",

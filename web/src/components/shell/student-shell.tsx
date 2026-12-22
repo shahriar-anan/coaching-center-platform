@@ -120,8 +120,8 @@ const CATEGORY_PATH = /^\/(mcq|written)\/c\//;
 
 /** The list pages (packages, courses, MCQ, Written and exams): from desktop width up they take the 1024 px column. */
 const LIST_PATH = /^\/(packages|courses|mcq|written|exams)\/?$/;
-/** The blog and the materials page lay out their own sections (bands and columns), so the shell gives them the full width too. */
-const FULL_BLEED_PATH = /^\/(blog|materials)(\/|$)/;
+/** The blog, the materials page and the success stories lay out their own sections (bands and columns), so the shell gives them the full width too. */
+const FULL_BLEED_PATH = /^\/(blog|materials|success-stories)(\/|$)/;
 
 /** A course category page (`/courses/c/<id>`): the same 1024 px column from desktop width up as the list pages. */
 const COURSE_CATEGORY_PATH = /^\/courses\/c\//;
@@ -280,21 +280,26 @@ function StudentLinks({ className }: { className?: string }) {
 
 /**
  * Landing-page links, from 1280 px up. Below that the bar keeps only the logo and the controls, so the links never wrap;
- * the site menu holds them there.
+ * the site menu holds them there. The English labels are longer than the Bangla ones: from 1280 to 1535 px the bar has room
+ * for all but one, so Materials moves into More there, and from 1536 px up the header widens to 1440 px and shows it again.
  */
+const MOVABLE_HREF = "/materials";
+
 function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const { t } = useLocale();
   const pathname = usePathname() ?? "/";
   const items = useSiteNav();
   return (
     <nav aria-label={t("landing.navLabel")} className="hidden min-w-0 flex-1 justify-center xl:flex">
-      <ul className="flex items-center gap-2 whitespace-nowrap text-label font-bold text-muted 2xl:gap-3 2xl:text-body">
+      <ul className="flex items-center gap-1.5 whitespace-nowrap text-label font-bold text-muted 2xl:gap-2">
         {items.map((item) => {
           if ("extra" in item) {
-            const active = item.extra.some((link) => isActive(pathname, link.href));
+            const movable = items.find((other): other is { label: string; href: string } => "href" in other && other.href === MOVABLE_HREF);
+            const links = movable ? [{ ...movable, className: "2xl:hidden" }, ...item.extra] : item.extra;
+            const active = links.some((link) => isActive(pathname, link.href));
             return (
               <li key={item.label}>
-                <ExtraPanel label={item.label} links={item.extra} active={active} onOpenChange={onOpenChange} />
+                <ExtraPanel label={item.label} links={links} active={active} onOpenChange={onOpenChange} />
               </li>
             );
           }
@@ -315,7 +320,7 @@ function WideNav({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
             );
           }
           return (
-            <li key={item.label}>
+            <li key={item.label} className={item.href === MOVABLE_HREF ? "hidden 2xl:block" : undefined}>
               <Link
                 href={item.href}
                 prefetch={false}
@@ -394,9 +399,9 @@ export function StudentShell({ children }: { children: ReactNode }) {
       ? "max-w-none"
       : "max-w-[760px] lg:max-w-5xl"
     : wide
-      ? "max-w-7xl"
+      ? "max-w-7xl 2xl:max-w-[1440px]"
       : wideNav
-        ? cn(column, "xl:max-w-7xl")
+        ? cn(column, "xl:max-w-7xl 2xl:max-w-[1440px]")
         : column;
   const footer = footerVariant(pathname);
   // The side menu is for signed-in students outside the exam pages, from desktop width up. On the server and on the

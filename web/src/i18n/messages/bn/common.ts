@@ -111,6 +111,7 @@ const common = {
     systemStatus: "সিস্টেম স্ট্যাটাস",
     homepageVideo: "হোমপেজের ভিডিও",
     prepTracks: "প্রস্তুতির ট্র্যাক",
+    successStories: "সাফল্যের গল্প",
     orders: "অপেক্ষমাণ পেমেন্ট",
     dashboard: "ড্যাশবোর্ড",
     categories: "পরীক্ষার ক্যাটাগরি",

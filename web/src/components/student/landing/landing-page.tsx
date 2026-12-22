@@ -9,6 +9,7 @@ import { Numbers } from "@/components/student/landing/numbers";
 import { OfflineAdmission } from "@/components/student/landing/offline";
 import { Reviews } from "@/components/student/landing/reviews";
 import { Steps } from "@/components/student/landing/steps";
+import { SuccessStories } from "@/components/student/landing/success-stories";
 import { Tracks } from "@/components/student/landing/tracks";
 import { Upcoming } from "@/components/student/landing/upcoming";
 
@@ -30,6 +31,7 @@ export function LandingPage({ viewer = "visitor" }: { viewer?: HeroViewer }) {
       {shopEnabled ? <BookstoreHomeRow /> : null}
       <OfflineAdmission />
       <Upcoming />
+      <SuccessStories />
       <Steps />
       <Reviews />
       <Contact />

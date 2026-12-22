@@ -11,6 +11,7 @@ const landing = {
   navNotices: "নোটিশ বোর্ড",
   navPublications: "প্রকাশনা",
   navBlog: "ব্লগ ও কেস স্টাডি",
+  navStories: "সাফল্যের গল্প",
   navMedia: "মিডিয়া",
   navResources: "রিসোর্স",
   navMaterials: "ম্যাটেরিয়ালস",

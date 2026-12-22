@@ -32,6 +32,11 @@ public class ExamImageProcessor {
 	private static final float JPEG_QUALITY = 0.72f;
 
 	public ProcessedImage process(InputStream input) throws IOException {
+		return process(input, MAX_LONGEST_SIDE);
+	}
+
+	/** The same, with the longest side scaled down to {@code maxLongestSide} (success story photos keep a full size and a thumb). */
+	public ProcessedImage process(InputStream input, int maxLongestSide) throws IOException {
 		byte[] bytes = input.readAllBytes();
 		int orientation = readOrientation(bytes);
 		try (ImageInputStream imageInput = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
@@ -47,7 +52,7 @@ public class ExamImageProcessor {
 				throw new IOException("Could not decode image.");
 			}
 			image = applyOrientation(image, orientation);
-			image = scaleDown(image);
+			image = scaleDown(image, maxLongestSide);
 			byte[] jpeg = encodeJpeg(image);
 			return new ProcessedImage(jpeg, "image/jpeg");
 		}
@@ -112,14 +117,14 @@ public class ExamImageProcessor {
 		return rotated;
 	}
 
-	private static BufferedImage scaleDown(BufferedImage image) {
+	private static BufferedImage scaleDown(BufferedImage image, int maxLongestSide) {
 		int width = image.getWidth();
 		int height = image.getHeight();
 		int longest = Math.max(width, height);
-		if (longest <= MAX_LONGEST_SIDE) {
+		if (longest <= maxLongestSide) {
 			return toRgb(image);
 		}
-		double scale = MAX_LONGEST_SIDE / (double) longest;
+		double scale = maxLongestSide / (double) longest;
 		int targetWidth = (int) Math.round(width * scale);
 		int targetHeight = (int) Math.round(height * scale);
 		BufferedImage scaled = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);

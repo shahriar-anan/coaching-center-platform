@@ -111,6 +111,7 @@ const common = {
     systemStatus: "System Status",
     homepageVideo: "Homepage Video",
     prepTracks: "Preparation Tracks",
+    successStories: "Success Stories",
     orders: "Pending Orders",
     dashboard: "Dashboard",
     categories: "Exam Categories",

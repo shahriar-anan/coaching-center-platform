@@ -73,6 +73,18 @@ class AuthorizationTest {
 		guard.rejectIfMasterAdmin(Role.STUDENT);
 	}
 
+	@Test
+	void successStoriesAreEditedByBothAdminsAndDeletedByTheMasterAdminOnly() {
+		PermissionCatalog catalog = new PermissionCatalog(
+				List.of(new com.coachingcenter.api.site.content.SuccessStoryPermissionContributor()));
+		assertThat(catalog.allows(Role.MASTER_ADMIN, Permissions.SUCCESS_STORY_EDIT, false)).isTrue();
+		assertThat(catalog.allows(Role.SYSTEM_ADMIN, Permissions.SUCCESS_STORY_EDIT, false)).isTrue();
+		assertThat(catalog.allows(Role.MASTER_ADMIN, Permissions.SUCCESS_STORY_DELETE, false)).isTrue();
+		assertThat(catalog.allows(Role.SYSTEM_ADMIN, Permissions.SUCCESS_STORY_DELETE, false)).isFalse();
+		assertThat(catalog.allows(Role.INSTRUCTOR, Permissions.SUCCESS_STORY_EDIT, false)).isFalse();
+		assertThat(catalog.allows(Role.STUDENT, Permissions.SUCCESS_STORY_EDIT, false)).isFalse();
+	}
+
 	private static PermissionCatalog catalog() {
 		return new PermissionCatalog(List.of(new IdentityPermissionContributor()));
 	}

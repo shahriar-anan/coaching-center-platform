@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock, FileText, ListChecks, PlayCircle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
-import { formatDuration, formatNumber, pickText, pickTitle } from "@/lib/format";
+import { formatNumber, pickText, pickTitle } from "@/lib/format";
 import type { LmsCourseCard } from "@/lib/api/lms/types";
 import { cn } from "@/components/ui/cn";
 import { fx } from "@/components/ui/fx";
@@ -75,7 +75,6 @@ export function CourseCard({ course, tone = "card" }: { course: LmsCourseCard; t
           <Fact icon={PlayCircle}>
             {t(countKey("courses.card.classes", counts.classes), { count: formatNumber(counts.classes, locale) })}
           </Fact>
-          {course.totalMinutes > 0 ? <Fact icon={Clock}>{formatDuration(course.totalMinutes, locale)}</Fact> : null}
           {counts.exams > 0 ? (
             <Fact icon={ListChecks}>{t(countKey("courses.card.exams", counts.exams), { count: formatNumber(counts.exams, locale) })}</Fact>
           ) : null}
