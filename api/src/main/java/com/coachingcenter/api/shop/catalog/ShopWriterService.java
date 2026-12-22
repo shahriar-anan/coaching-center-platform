@@ -129,8 +129,13 @@ public class ShopWriterService {
 		if (input == null) {
 			throw ShopSupport.validation("nameEn", "This is required.");
 		}
-		return new Clean(ShopSupport.text(input.nameEn(), "nameEn", CatalogSupport.MAX_TITLE, true),
-				ShopSupport.text(input.nameBn(), "nameBn", CatalogSupport.MAX_TITLE, true),
+		// One name is enough: a blank one takes the other language's name.
+		String nameEn = ShopSupport.text(input.nameEn(), "nameEn", CatalogSupport.MAX_TITLE, false);
+		String nameBn = ShopSupport.text(input.nameBn(), "nameBn", CatalogSupport.MAX_TITLE, false);
+		if (nameEn == null && nameBn == null) {
+			throw ShopErrors.refuse("writerNameMissing");
+		}
+		return new Clean(nameEn == null ? nameBn : nameEn, nameBn == null ? nameEn : nameBn,
 				ShopSupport.text(input.aboutEn(), "aboutEn", CatalogSupport.MAX_ABOUT, false),
 				ShopSupport.text(input.aboutBn(), "aboutBn", CatalogSupport.MAX_ABOUT, false));
 	}
