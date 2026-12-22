@@ -75,14 +75,20 @@ public final class StoreViews {
 	public record ShopInfo(BigDecimal insideFee, BigDecimal outsideFee, BigDecimal freeFrom, String insideDaysEn, String insideDaysBn,
 			String outsideDaysEn, String outsideDaysBn, boolean codEnabled, boolean codAdvance, boolean pickupEnabled,
 			String pickupAddressEn, String pickupAddressBn, String pickupHoursEn, String pickupHoursBn, boolean reviewsEnabled,
-			boolean reviewsOnCards, boolean homepageRow, String homepageSectionId) {
+			boolean reviewsOnCards, boolean homepageRow, String homepageSectionId, String refundPolicyEn, String refundPolicyBn) {
 
 		public static ShopInfo of(ShopSettings.Values v) {
 			DeliveryInfo d = DeliveryInfo.of(v);
 			return new ShopInfo(d.insideFee(), d.outsideFee(), d.freeFrom(), d.insideDaysEn(), d.insideDaysBn(), d.outsideDaysEn(),
 					d.outsideDaysBn(), d.codEnabled(), d.codAdvance(), d.pickupEnabled(), d.pickupAddressEn(), d.pickupAddressBn(),
 					d.pickupHoursEn(), d.pickupHoursBn(), v.reviewsEnabled(), v.reviewsOnCards(), v.homepageRow(),
-					v.homepageSectionId() == null ? null : v.homepageSectionId().toString());
+					v.homepageSectionId() == null ? null : v.homepageSectionId().toString(), blankToNull(v.refundPolicyEn()),
+					blankToNull(v.refundPolicyBn()));
+		}
+
+		/** The policy is left out of the answer when it is empty. */
+		private static String blankToNull(String text) {
+			return text == null || text.isBlank() ? null : text;
 		}
 	}
 

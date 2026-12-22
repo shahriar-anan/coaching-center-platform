@@ -45,13 +45,14 @@ public class ShopSettings {
 			Integer codBlockAfterReturns, boolean pickupEnabled, String pickupAddressEn, String pickupAddressBn, String pickupHoursEn,
 			String pickupHoursBn, String orderPrefix, String invoiceFooterEn, String invoiceFooterBn, int lowStockDefault,
 			int newDays, int bestCount, boolean studentPriceEnabled, boolean reviewsEnabled, String reviewsWho,
-			String reviewsModeration, boolean reviewsText, boolean reviewsOnCards, boolean homepageRow, UUID homepageSectionId) {
+			String reviewsModeration, boolean reviewsText, boolean reviewsOnCards, boolean homepageRow, UUID homepageSectionId,
+			String slipSenderName, String slipSenderPhone, String slipSenderAddress, String refundPolicyEn, String refundPolicyBn) {
 	}
 
 	public static final Values DEFAULTS = new Values(BigDecimal.valueOf(60), BigDecimal.valueOf(120), null, "1–2 days", "১–২ দিন",
 			"2–4 days", "২–৪ দিন", true, true, 2, 2, true, "Binodpur Bazar, Motihar, Rajshahi",
 			"বিনোদপুর বাজার, মতিহার, রাজশাহী", "10 AM – 6 PM", "সকাল ১০টা – সন্ধ্যা ৬টা", "BK", "", "", 3, 30, 10, false, true,
-			"BUYERS", "APPROVE_FIRST", true, true, false, null);
+			"BUYERS", "APPROVE_FIRST", true, true, false, null, "SYMAM LAW Bookstore", "", "Binodpur Bazar, Motihar, Rajshahi", "", "");
 
 	@Transactional(readOnly = true)
 	public Values get() {
@@ -111,6 +112,13 @@ public class ShopSettings {
 		if (!"APPROVE_FIRST".equals(v.reviewsModeration()) && !"PUBLISH_AT_ONCE".equals(v.reviewsModeration())) {
 			throw ShopSupport.validation("reviewsModeration", "Choose how reviews are published.");
 		}
+		// A field left out of the request (null) keeps its default; the policy texts are empty when left out.
+		String senderName = plain(v.slipSenderName() == null ? DEFAULTS.slipSenderName() : v.slipSenderName(), "slipSenderName", 1, 120);
+		String senderPhone = plain(v.slipSenderPhone(), "slipSenderPhone", 0, 32);
+		String senderAddress = plain(v.slipSenderAddress() == null ? DEFAULTS.slipSenderAddress() : v.slipSenderAddress(),
+				"slipSenderAddress", 0, 300);
+		String policyEn = plain(v.refundPolicyEn(), "refundPolicyEn", 0, 4000);
+		String policyBn = plain(v.refundPolicyBn(), "refundPolicyBn", 0, 4000);
 		return new Values(v.insideFee(), v.outsideFee(), v.freeFrom(), note(v.insideDaysEn(), "insideDaysEn"),
 				note(v.insideDaysBn(), "insideDaysBn"), note(v.outsideDaysEn(), "outsideDaysEn"),
 				note(v.outsideDaysBn(), "outsideDaysBn"), v.codEnabled(), v.codAdvance(), v.codMaxOpen(), v.codBlockAfterReturns(),
@@ -118,7 +126,17 @@ public class ShopSettings {
 				note(v.pickupHoursEn(), "pickupHoursEn"), note(v.pickupHoursBn(), "pickupHoursBn"), v.orderPrefix(),
 				note(v.invoiceFooterEn(), "invoiceFooterEn"), note(v.invoiceFooterBn(), "invoiceFooterBn"), v.lowStockDefault(),
 				v.newDays(), v.bestCount(), v.studentPriceEnabled(), v.reviewsEnabled(), v.reviewsWho(), v.reviewsModeration(),
-				v.reviewsText(), v.reviewsOnCards(), v.homepageRow(), v.homepageSectionId());
+				v.reviewsText(), v.reviewsOnCards(), v.homepageRow(), v.homepageSectionId(), senderName, senderPhone, senderAddress,
+				policyEn, policyBn);
+	}
+
+	/** Plain text: trimmed, never null, between {@code min} and {@code max} characters (line breaks kept). */
+	private static String plain(String value, String field, int min, int max) {
+		String trimmed = value == null ? "" : value.trim();
+		if (trimmed.length() < min || trimmed.length() > max) {
+			throw ShopSupport.validation(field, min == 0 ? "Use at most " + max + " characters." : "Use " + min + " to " + max + " characters.");
+		}
+		return trimmed;
 	}
 
 	private static void money(BigDecimal value, String field) {
