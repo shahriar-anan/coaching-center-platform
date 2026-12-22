@@ -304,6 +304,11 @@ html:lang(bn) {
   --section-wash-alt:
     radial-gradient(45% 55% at 0% 100%, rgb(14 39 70 / 0.07), transparent 70%),
     linear-gradient(200deg, #e9eff7 0%, #e1e8f3 55%, #d9e2f0 100%);
+  /* The courses section: the page colour with a soft navy light pouring down from the top centre and a faint one in the end corner. */
+  --section-wash-courses:
+    radial-gradient(60% 45% at 50% 0%, rgb(30 76 138 / 0.16), transparent 75%),
+    radial-gradient(35% 40% at 100% 100%, rgb(30 76 138 / 0.08), transparent 70%),
+    linear-gradient(180deg, #e2eaf6 0%, #e9eef6 55%, #e6ecf5 100%);
   /* Rows and cards that sit inside a lighter section: white here, the page colour in the dark theme. */
   --inset: #f8f9fd;
   --card: #f8f9fd;
@@ -397,6 +402,10 @@ html:lang(bn) {
     --section-wash-alt:
     radial-gradient(45% 55% at 0% 100%, rgb(110 161 224 / 0.06), transparent 70%),
       linear-gradient(200deg, #131a24 0%, #10161e 60%, #0d131b 100%);
+  --section-wash-courses:
+    radial-gradient(60% 45% at 50% 0%, rgb(110 161 224 / 0.13), transparent 75%),
+    radial-gradient(35% 40% at 100% 100%, rgb(110 161 224 / 0.06), transparent 70%),
+    linear-gradient(180deg, #172131 0%, #10161e 60%, #0f151d 100%);
     --inset: #10161e;
     --text: #e8edf4;
     --muted: #a1adbd;
@@ -490,6 +499,10 @@ html:lang(bn) {
   --section-wash-alt:
     radial-gradient(45% 55% at 0% 100%, rgb(110 161 224 / 0.06), transparent 70%),
       linear-gradient(200deg, #131a24 0%, #10161e 60%, #0d131b 100%);
+  --section-wash-courses:
+    radial-gradient(60% 45% at 50% 0%, rgb(110 161 224 / 0.13), transparent 75%),
+    radial-gradient(35% 40% at 100% 100%, rgb(110 161 224 / 0.06), transparent 70%),
+    linear-gradient(180deg, #172131 0%, #10161e 60%, #0f151d 100%);
   --inset: #10161e;
   --text: #e8edf4;
   --muted: #a1adbd;

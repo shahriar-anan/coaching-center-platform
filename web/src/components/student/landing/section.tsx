@@ -23,12 +23,12 @@ export function Section({
   title: string;
   subtitle?: string;
   action?: ReactNode;
-  tone?: "plain" | "surface";
+  tone?: "plain" | "surface" | "gradient";
   align?: "start" | "center";
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("px-4 py-12 md:py-16", tone === "surface" ? "bg-card bg-[image:var(--section-wash)]" : "bg-bg bg-[image:var(--section-wash-alt)]")}>
+    <section aria-labelledby={id} className={cn("px-4 py-12 md:py-16", tone === "surface" ? "bg-card bg-[image:var(--section-wash)]" : tone === "gradient" ? "bg-bg bg-[image:var(--section-wash-courses)]" : "bg-bg bg-[image:var(--section-wash-alt)]")}>
       <div className="mx-auto max-w-6xl">
         {align === "center" ? (
           <div className="mb-6 flex flex-col items-center gap-4 text-center md:mb-8">

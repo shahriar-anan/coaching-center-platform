@@ -122,7 +122,7 @@ function NextExamCard({ exam, liveAt }: { exam: UpcomingExam; liveAt: string }) 
   // Once the start has passed (and the window has not closed) the exam is live: the card says so instead of counting zeros.
   const endsAt = exam.endAt ? Date.parse(exam.endAt) : null;
   if (Date.parse(liveAt) <= now && (endsAt === null || endsAt > now)) {
-    return <LiveExamCard exam={exam} left={endsAt === null ? null : endsAt - now} />;
+    return <LiveExamCard exam={exam} liveAt={Date.parse(liveAt)} endsAt={endsAt} now={now} />;
   }
   const left = Math.max(0, Date.parse(liveAt) - now);
   const parts = [
@@ -153,30 +153,40 @@ function NextExamCard({ exam, liveAt }: { exam: UpcomingExam; liveAt: string }) 
   );
 }
 
-/** The card for an exam that is on now: a pulsing "Live now" tag, the exam name, how long the window has left, and a button in. */
-function LiveExamCard({ exam, left }: { exam: UpcomingExam; left: number | null }) {
+/**
+ * The card for an exam that is on now: a quiet "Live now" tag with a softly pulsing dot, the exam name, a thin bar for how much of
+ * the window has gone with the time left under it, and the same navy button as the upcoming card. Red stays on the tag alone.
+ */
+function LiveExamCard({ exam, liveAt, endsAt, now }: { exam: UpcomingExam; liveAt: number; endsAt: number | null; now: number }) {
   const { t, locale } = useLocale();
+  const left = endsAt === null ? null : Math.max(0, endsAt - now);
+  const share = endsAt === null || endsAt <= liveAt ? null : Math.min(100, Math.max(4, ((now - liveAt) / (endsAt - liveAt)) * 100));
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl bg-card p-5 text-text shadow-elev-3 md:ms-auto md:max-w-md md:p-6">
-      {/* A soft red wash along the top edge, so the card reads as on air next to the calm upcoming card. */}
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-danger" />
-      <p className="inline-flex items-center gap-2 rounded-full bg-danger/10 px-3 py-1 text-label font-extrabold uppercase tracking-wide text-danger">
-        <span aria-hidden="true" className="relative flex size-2.5">
-          <span className="absolute inline-flex size-full rounded-full bg-danger opacity-75 motion-safe:animate-ping" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-danger" />
+    <div className="w-full rounded-2xl border border-border/60 bg-card bg-[linear-gradient(160deg,transparent_55%,rgb(30_76_138/0.07))] p-5 text-text shadow-elev-3 md:ms-auto md:max-w-md md:p-6">
+      <p className="inline-flex items-center gap-2 rounded-full bg-danger/10 px-3 py-1 text-label font-bold text-danger">
+        <span aria-hidden="true" className="relative flex size-2">
+          <span className="absolute inline-flex size-full rounded-full bg-danger/70 motion-safe:animate-ping" />
+          <span className="relative inline-flex size-2 rounded-full bg-danger/80" />
         </span>
         {t("landing.nextExamLive")}
       </p>
       <h2 className="mt-3 line-clamp-2 font-display text-xl font-extrabold leading-snug md:text-2xl">{pickTitle(exam, locale)}</h2>
       {left !== null ? (
-        <p role="timer" className="mt-2 text-body text-muted">
-          {t("landing.nextExamEnds", { time: formatRelative(left, locale) })}
-        </p>
+        <div className="mt-4">
+          {share !== null ? (
+            <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-border/70">
+              <div className="h-full rounded-full bg-action" style={{ width: `${share}%` }} />
+            </div>
+          ) : null}
+          <p role="timer" className="mt-2 text-meta text-muted">
+            {t("landing.nextExamEnds", { time: formatRelative(left, locale) })}
+          </p>
+        </div>
       ) : null}
       <Link
         href={examPath(exam.id)}
         prefetch
-        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-danger px-5 text-label font-bold text-on-action fx-transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-action px-5 text-label font-bold text-on-action fx-transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {t("landing.nextExamLiveCta")}
         <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />

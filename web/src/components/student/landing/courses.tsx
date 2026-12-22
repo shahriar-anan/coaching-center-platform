@@ -160,7 +160,7 @@ export function LandingCourses() {
   const empty = price === "free" ? t("landing.coursesEmptyFree") : price === "paid" ? t("landing.coursesEmptyPaid") : t("landing.coursesEmptyFilter");
 
   return (
-    <Section id="landing-courses" title={title} subtitle={subtitle} align="center">
+    <Section id="landing-courses" title={title} subtitle={subtitle} align="center" tone="gradient">
       <div className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-card p-3 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
         {/* An empty first column keeps the tabs centred while the Free and Paid toggles stay at the far end. */}
         <div aria-hidden="true" className="hidden md:block" />
