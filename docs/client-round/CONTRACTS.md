@@ -264,7 +264,7 @@ Refund pre-fill (web only, for the form): line unit paid = `lineTotal / qty × (
 ### 3.5 Offline extras (A1)
 
 - List CSV adds columns `Subtotal,Sale discount,Refunded,Status` after `Total`.
-- Cash summary (`/cash-summary`) rows stay sales-only; the answer gains `refunds: [{ day, method, amount }]` (offline refunds in the range).
+- Cash summary (`/cash-summary`) stays exactly as it is (a sales-only array). Decision 23 Dec: no `refunds` key; offline refunds show in Finance (`OFFLINE_BOOK_REFUNDS`).
 - Receipt PDF (`ShopOfflineReceiptPdf`): after the lines: Subtotal; "Discount on the whole sale (10%)" or "(৳50)" when > 0; Total;
   then each return: date, copies, refund. A cancelled sale still prints VOID.
 - Finance (`api/finance/FinanceService.java`): new source **`OFFLINE_BOOK_REFUNDS`** (expense), added to the constants list and the
