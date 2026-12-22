@@ -33,6 +33,8 @@ import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.shop.ShopAccess;
+import com.coachingcenter.api.shop.ShopDeletes;
+import com.coachingcenter.api.shop.ShopDeletes.CopiesOut;
 import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopPricing;
@@ -136,12 +138,6 @@ public class OfflineSaleService {
 			select sb.book_id from shop_set_books sb join shop_books b on b.id = sb.book_id and b.deleted_at is null where sb.set_id = ?
 			""";
 
-	private static final String GIVE_BACK_SQL = """
-			select m.book_id, -sum(m.delta) as qty from shop_stock_moves m
-			join shop_books b on b.id = m.book_id and b.deleted_at is null
-			where m.offline_sale_id = ? group by m.book_id having sum(m.delta) < 0 order by m.book_id
-			""";
-
 	private final JdbcTemplate jdbc;
 
 	private final NamedParameterJdbcTemplate named;
@@ -162,16 +158,18 @@ public class OfflineSaleService {
 
 	private final ShopReturns shopReturns;
 
+	private final ShopDeletes shopDeletes;
+
 	/** The filters of the sales list and its CSV. Dates are inclusive; {@code status} is ALL, ACTIVE or VOID. */
 	public record Filter(LocalDate from, LocalDate to, String method, UUID staff, String q, String status) {
 	}
 
 	/**
-	 * Injects the database, the permission check, the stock, the prices, the audit log, the receipt, the clock, the notices and the
-	 * returns.
+	 * Injects the database, the permission check, the stock, the prices, the audit log, the receipt, the clock, the notices, the returns
+	 * and the delete helpers.
 	 */
 	public OfflineSaleService(JdbcTemplate jdbc, ShopAccess access, ShopStock stock, ShopPricing pricing, AuditRecorder audit,
-			ShopOfflineReceiptPdf receipts, Clock clock, ShopNotices notices, ShopReturns shopReturns) {
+			ShopOfflineReceiptPdf receipts, Clock clock, ShopNotices notices, ShopReturns shopReturns, ShopDeletes shopDeletes) {
 		this.jdbc = jdbc;
 		this.named = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
@@ -182,6 +180,7 @@ public class OfflineSaleService {
 		this.clock = clock;
 		this.notices = notices;
 		this.shopReturns = shopReturns;
+		this.shopDeletes = shopDeletes;
 	}
 
 	/**
@@ -290,9 +289,9 @@ public class OfflineSaleService {
 			throw ShopErrors.refuse("offlineAlreadyVoid");
 		}
 		UUID actor = ShopSupport.actorId();
-		for (Map.Entry<UUID, Integer> give : jdbc.query(GIVE_BACK_SQL,
-				(rs, i) -> Map.entry(rs.getObject("book_id", UUID.class), rs.getInt("qty")), id)) {
-			stock.move(give.getKey(), give.getValue(), "OFFLINE_VOID", null, id, head.saleCode(), actor);
+		// Only the copies still out: a copy returned earlier is already back (or written off) and must not go back twice.
+		for (CopiesOut copy : shopDeletes.copiesOutForSale(id)) {
+			stock.move(copy.bookId(), copy.qty(), "OFFLINE_VOID", null, id, head.saleCode(), actor);
 		}
 		jdbc.update("update shop_offline_sales set voided_at = ?, voided_by = ?, void_reason = ? where id = ?",
 				Timestamp.from(clock.instant()), actor, reason, id);
