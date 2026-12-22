@@ -401,6 +401,8 @@ const shopAdmin = {
       reviews: "Reviews",
       studentPrice: "Student price",
       homepage: "Homepage",
+      slipSender: "Courier slip sender",
+      refundPolicy: "Refund policy",
     },
     delivery: {
       insideFee: "Inside Rajshahi city fee",
@@ -477,6 +479,17 @@ const shopAdmin = {
       section: "Section to Show",
       none: "Choose a section",
       hint: "The row shows the section you pick.",
+    },
+    slip: {
+      hint: "Printed as the FROM box on every courier slip.",
+      name: "Shop name",
+      phone: "Phone",
+      address: "Address",
+    },
+    refund: {
+      hint: "Shown under the order on the student's order page, in the language the student reads. Leave empty to show nothing.",
+      en: "Refund policy, English",
+      bn: "Refund policy, Bangla",
     },
     invalidNumber: "Use a whole number, 0 or more.",
     invalidNumbers: "Check the amounts and counts: each must be a whole number, 0 or more.",

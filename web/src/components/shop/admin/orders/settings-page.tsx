@@ -217,6 +217,25 @@ function SettingsForm({ initial, canSave }: { initial: ShopSettings; canSave: bo
           </div>
         </Card>
 
+        <Card title={t("shopAdmin.settings.cards.slipSender")}>
+          <p className="text-meta text-muted">{t("shopAdmin.settings.slip.hint")}</p>
+          {textField("slipSenderName", t("shopAdmin.settings.slip.name"))}
+          {textField("slipSenderPhone", t("shopAdmin.settings.slip.phone"))}
+          <Field label={t("shopAdmin.settings.slip.address")}>
+            <Textarea rows={2} maxLength={300} value={draft.slipSenderAddress} disabled={locked} onChange={(event) => set("slipSenderAddress", event.target.value)} />
+          </Field>
+        </Card>
+
+        <Card title={t("shopAdmin.settings.cards.refundPolicy")}>
+          <p className="text-meta text-muted">{t("shopAdmin.settings.refund.hint")}</p>
+          <Field label={t("shopAdmin.settings.refund.en")}>
+            <Textarea rows={6} maxLength={4000} value={draft.refundPolicyEn} disabled={locked} onChange={(event) => set("refundPolicyEn", event.target.value)} />
+          </Field>
+          <Field label={t("shopAdmin.settings.refund.bn")}>
+            <Textarea rows={6} maxLength={4000} value={draft.refundPolicyBn} disabled={locked} onChange={(event) => set("refundPolicyBn", event.target.value)} />
+          </Field>
+        </Card>
+
         <Card title={t("shopAdmin.settings.cards.orders")}>
           {textField("orderPrefix", t("shopAdmin.settings.orders.prefix"), t("shopAdmin.settings.orders.prefixHint"))}
           <Field label={t("shopAdmin.settings.orders.footerEn")}>
