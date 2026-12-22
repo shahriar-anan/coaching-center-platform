@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -46,6 +47,9 @@ public class LmsDraftChecks {
 	private static final Pattern YOUTUBE_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
 
 	private static final int MAX_COURSE_TITLE = 300;
+
+	/** The largest planned number of classes or exams. */
+	private static final int MAX_PLANNED = 999;
 
 	private final JdbcTemplate jdbc;
 
@@ -84,14 +88,20 @@ public class LmsDraftChecks {
 		if (access == null || access.kind() == null) {
 			throw validation("access", "Choose how long access lasts.");
 		}
-		List<LmsPaymentOption> options = optionsOf(draft, price);
 		LocalDate today = LmsStanding.dhakaToday(clock);
+		List<LmsPaymentOption> options = optionsOf(draft, price, today);
 		if (!LmsStanding.optionsPastAccess(options, access, today).isEmpty()) {
 			throw LmsErrors.refuse("optionPastAccess");
 		}
+		requirePlanned(draft.plannedClasses(), "plannedClasses", "Enter the number of classes.");
+		requirePlanned(draft.plannedExams(), "plannedExams", "Enter the number of exams.");
 		Integer discount = draft.discountPercent();
 		if (discount != null && (discount < 1 || discount > 99)) {
 			throw LmsErrors.refuse("discount");
+		}
+		BigDecimal discountAmount = discountAmount(draft.discountAmount(), price);
+		if (discount != null && discountAmount != null) {
+			throw LmsErrors.refuse("discountBoth");
 		}
 		if (access.kind() == LmsAccessKind.FIXED_DATE && access.endsOn() == null) {
 			throw LmsErrors.refuse("accessDate");
@@ -131,7 +141,28 @@ public class LmsDraftChecks {
 		return new LmsCourseDraft(draft.titleEn().trim(), draft.titleBn().trim(), nz(draft.summaryEn()), nz(draft.summaryBn()),
 				nz(draft.descriptionEn()), nz(draft.descriptionBn()), categoryId, cover == null ? null : LmsUploadService.publicUrl(cover),
 				price, discount, draft.discountEndsAt(), draft.popular(), draft.graceDays(), access, blankToNull(draft.whatsappUrl()),
-				instructorIds, options, routine, sections);
+				instructorIds, options, routine, sections, draft.plannedClasses(), draft.plannedExams(), discountAmount);
+	}
+
+	/** A planned count is required and runs 0 to 999 (what the course promises, shown exactly as typed). */
+	private static void requirePlanned(Integer value, String field, String message) {
+		if (value == null) {
+			throw validation(field, message);
+		}
+		if (value < 0 || value > MAX_PLANNED) {
+			throw validation(field, "Use a number from 0 to " + MAX_PLANNED + ".");
+		}
+	}
+
+	/** A taka discount for the whole course: at least 1, below the price, at most two decimals. Null stays null. */
+	private static BigDecimal discountAmount(BigDecimal amount, BigDecimal price) {
+		if (amount == null) {
+			return null;
+		}
+		if (amount.compareTo(BigDecimal.ONE) < 0 || amount.compareTo(price) >= 0 || amount.stripTrailingZeros().scale() > 2) {
+			throw LmsErrors.refuse("discountAmount");
+		}
+		return amount.setScale(2, RoundingMode.HALF_UP);
 	}
 
 	/** Refuses a category that does not exist or is deleted. */
@@ -152,7 +183,7 @@ public class LmsDraftChecks {
 	}
 
 	/** The options with their amounts at two decimals, after the option rules. */
-	private static List<LmsPaymentOption> optionsOf(LmsCourseDraft draft, BigDecimal price) {
+	private static List<LmsPaymentOption> optionsOf(LmsCourseDraft draft, BigDecimal price, LocalDate today) {
 		List<LmsPaymentOption> options = list(draft.paymentOptions());
 		if (price.signum() == 0 && !options.isEmpty()) {
 			throw LmsErrors.refuse("optionsNeedPrice");
@@ -181,9 +212,28 @@ public class LmsDraftChecks {
 			for (LmsOptionPart part : parts) {
 				money.add(new LmsOptionPart(part.seq(), part.amount().setScale(2, RoundingMode.HALF_UP), part.dueDays(), part.dueDate()));
 			}
+			requireInstalmentOrder(money, today);
 			checked.add(new LmsPaymentOption(option.id(), option.labelEn(), option.labelBn(), money));
 		}
 		return checked;
+	}
+
+	/**
+	 * From the third part on, each part must fall strictly after the one before it. Days count from today; fixed dates are taken as
+	 * written. The second part is not compared with the first (the first is paid today), so a course whose fixed dates have passed
+	 * can still be saved.
+	 */
+	static void requireInstalmentOrder(List<LmsOptionPart> parts, LocalDate today) {
+		List<LmsOptionPart> sorted = parts.stream().sorted(Comparator.comparingInt(LmsOptionPart::seq)).toList();
+		LocalDate previous = null;
+		for (int index = 1; index < sorted.size(); index++) {
+			LmsOptionPart part = sorted.get(index);
+			LocalDate due = part.dueDate() != null ? part.dueDate() : today.plusDays(part.dueDays());
+			if (index >= 2 && !due.isAfter(previous)) {
+				throw LmsErrors.refuse("partOrder");
+			}
+			previous = due;
+		}
 	}
 
 	private LmsItemDraft item(LmsItemDraft item, boolean complete) {

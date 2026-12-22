@@ -43,7 +43,7 @@ class LmsFreeEnrolIT extends LearnTestSupport {
 				List.of(item(LmsItemKind.CLASS, true, null, "free-video", 15)));
 		LmsCourseDraft draft = new LmsCourseDraft("Free course " + UUID.randomUUID(), "ফ্রি", "s", "s", "d", "d", null, null,
 				BigDecimal.ZERO, null, null, false, 3, new LmsAccessRule(LmsAccessKind.DAYS, null, 30), null, List.of(), List.of(),
-				null, List.of(section));
+				null, List.of(section), null, null, null);
 		free = publish(draft);
 	}
 

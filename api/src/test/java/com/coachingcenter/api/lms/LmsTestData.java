@@ -51,7 +51,7 @@ public final class LmsTestData {
 	public static LmsCourseDraft draft(String titleEn, BigDecimal price, int graceDays, UUID categoryId, List<LmsItemDraft> items) {
 		LmsSectionDraft section = new LmsSectionDraft(UUID.randomUUID(), "Section", "সেকশন", items);
 		return new LmsCourseDraft(titleEn, "কোর্স", "", "", "", "", categoryId, null, price, null, null, false, graceDays,
-				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of(section));
+				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of(section), null, null, null);
 	}
 
 	/** A class item with no video, free or paid. */

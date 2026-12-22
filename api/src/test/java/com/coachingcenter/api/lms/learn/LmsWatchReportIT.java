@@ -61,7 +61,7 @@ class LmsWatchReportIT extends LearnTestSupport {
 		LmsSectionDraft section = new LmsSectionDraft(UUID.randomUUID(), "Section", "সেকশন", List.of(classA, classB, exam));
 		LmsCourseDraft taught = new LmsCourseDraft("Watch " + UUID.randomUUID(), "ওয়াচ", "s", "s", "d", "d", null, null,
 				BigDecimal.ZERO, null, null, false, 3, new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(instructor),
-				List.of(), null, List.of(section));
+				List.of(), null, List.of(section), null, null, null);
 		course = publish(taught);
 	}
 

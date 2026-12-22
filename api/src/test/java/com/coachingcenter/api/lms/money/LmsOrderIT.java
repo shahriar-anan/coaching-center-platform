@@ -252,7 +252,7 @@ class LmsOrderIT extends PostgresIntegrationTest {
 	private UUID course(BigDecimal price, Integer discountPercent, List<LmsPaymentOption> options, String status) {
 		LmsCourseDraft draft = new LmsCourseDraft("Criminal law", "ফৌজদারি আইন", "", "", "", "", category, null, price,
 				discountPercent, discountPercent == null ? null : Instant.parse("2027-01-01T00:00:00Z"), false, 3,
-				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), options, null, List.of());
+				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), options, null, List.of(), null, null, null);
 		return LmsTestData.course(jdbc, creator, draft, status);
 	}
 

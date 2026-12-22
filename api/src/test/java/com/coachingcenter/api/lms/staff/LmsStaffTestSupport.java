@@ -57,7 +57,7 @@ final class LmsStaffTestSupport {
 			java.util.List<com.coachingcenter.api.lms.LmsSectionDraft> sections) {
 		return new com.coachingcenter.api.lms.LmsCourseDraft(titleEn, "কোর্স", "", "", "", "", null, null, price, null, null, false, 3,
 				new com.coachingcenter.api.lms.LmsAccessRule(com.coachingcenter.api.lms.LmsAccessKind.NONE, null, null), null,
-				java.util.List.of(), java.util.List.of(), null, sections);
+				java.util.List.of(), java.util.List.of(), null, sections, null, null, null);
 	}
 
 	/** A section with the given items, in order. */

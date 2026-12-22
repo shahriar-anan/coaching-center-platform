@@ -134,7 +134,7 @@ class LmsPackageOrderIT extends PostgresIntegrationTest {
 
 	private UUID course(BigDecimal price, String status) {
 		LmsCourseDraft draft = new LmsCourseDraft("Course", "কোর্স", "", "", "", "", category, null, price, null, null, false, 3,
-				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of());
+				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of(), null, null, null);
 		return LmsTestData.course(jdbc, creator, draft, status);
 	}
 
