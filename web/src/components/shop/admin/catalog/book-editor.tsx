@@ -42,6 +42,7 @@ import {
 } from "./book-form";
 import { FilesSection, TagChecks, WriterPicker } from "./book-editor-parts";
 import { BookActionBar } from "./book-action-bar";
+import { BookPreviewDialog } from "./book-preview-dialog";
 
 /** A book's editor. `id` is "new" for a new book. The form starts from the saved book and is kept on its own afterwards. */
 export function BookEditor({ id }: { id: string }) {
@@ -78,6 +79,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
   const publishers = usePublishers(form.publisher.trim());
   const [submitted, setSubmitted] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const dirty = formKey(form) !== baseline;
   const errors: BookFormErrors = validateBookForm(form);
   const shown: BookFormErrors = submitted ? errors : {};
@@ -168,6 +170,7 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
           dirty={dirty}
           saving={save.isPending}
           busy={busy}
+          onPreview={() => setPreviewing(true)}
           onPublish={() => void act(() => state.mutateAsync({ id: bookId ?? "", action: "publish" }), t("shopCatalogAdmin.common.publish"))}
           onHide={() => void act(() => state.mutateAsync({ id: bookId ?? "", action: "hide" }), t("shopCatalogAdmin.common.hide"))}
           onDuplicate={() => {
@@ -377,6 +380,8 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
         <h2 className="text-card-title font-extrabold text-text">{t("shopCatalogAdmin.editor.sections.files")}</h2>
         <FilesSection book={book} />
       </section>
+
+      {previewing ? <BookPreviewDialog open onOpenChange={setPreviewing} form={form} book={book} dirty={dirty} /> : null}
 
       {confirmDelete && book ? (
         <ConfirmDialog

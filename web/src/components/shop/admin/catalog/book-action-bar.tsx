@@ -18,6 +18,7 @@ export function BookActionBar({
   dirty,
   saving,
   busy,
+  onPreview,
   onPublish,
   onHide,
   onDuplicate,
@@ -27,6 +28,7 @@ export function BookActionBar({
   dirty: boolean;
   saving: boolean;
   busy: boolean;
+  onPreview: () => void;
   onPublish: () => void;
   onHide: () => void;
   onDuplicate: () => void;
@@ -52,6 +54,9 @@ export function BookActionBar({
             {t("shopCatalogAdmin.common.save")}
           </Button>
         ) : null}
+        <Button variant="secondary" onClick={onPreview}>
+          {t("shopCatalogAdmin.editor.preview")}
+        </Button>
         {book && can.publish && book.status !== "PUBLISHED" ? (
           <Button variant="secondary" disabled={dirty || busy} onClick={onPublish}>
             {t("shopCatalogAdmin.common.publish")}
