@@ -1,6 +1,66 @@
-// Client round, 22 Dec 2026 (docs/client-round/CONTRACTS.md section 6). Filled by the owning agent.
+// Client round, 22 Dec 2026 (docs/client-round/CONTRACTS.md section 6). Owner: W2 (return, refund and delete dialogs).
 import type { MessageTree } from "../types";
 
-const shopReturns = {} satisfies MessageTree;
+const shopReturns = {
+  returnTitle: "Return / Refund",
+  refundTitle: "Refund",
+  lead: "Copies that came back go back on the shelf or are written off. Any money paid back is recorded here too.",
+  refundOnlyLead: "Copies can come back only once the order is shipped or delivered. You can still record a refund.",
+  paidSoFar: "Paid {paid} · Refunded so far {refunded}",
+  soldReturned: "Sold {sold} · Returned {returned}",
+  copiesBack: "Copies back",
+  backOnShelf: "Back on the shelf",
+  reasonLabel: "Why",
+  reason: {
+    CUSTOMER_RETURNED: "Customer returned it",
+    COURIER_FAILED: "Courier could not deliver",
+    PAYMENT_FAILED: "Payment did not go through",
+    DAMAGED: "Damaged in transit",
+    OTHER: "Other",
+  },
+  noteLabel: "Note",
+  noteRequired: "Write a short note for Other.",
+  refundLabel: "Refund amount",
+  refundHint: "Filled in from what was paid for these copies. Enter 0 if nothing is refunded.",
+  refundLeft: "Up to {amount} can still be refunded.",
+  refundTooHigh: "That is more than can still be refunded.",
+  amountInvalid: "Enter an amount of 0 or more, with at most two decimals.",
+  methodLabel: "Refund method",
+  methodPick: "Choose a method",
+  methodRequired: "Choose how the refund was paid.",
+  method: {
+    CASH: "Cash",
+    BKASH: "bKash",
+    NAGAD: "Nagad",
+    CARD: "Card",
+    BANK: "Bank",
+    SSLCOMMERZ: "SSLCommerz panel",
+    OTHER: "Other",
+  },
+  dateLabel: "Date of return",
+  dateRequired: "Pick a date.",
+  dateFuture: "The date cannot be in the future.",
+  copiesInvalid: "Enter a whole number of copies.",
+  tooMany: "Only {max} copies are left to return.",
+  nothingChosen: "Choose at least one copy to return, or enter a refund amount.",
+  saveReturn: "Save Return",
+  recordRefund: "Record Refund",
+  cancel: "Cancel",
+  failed: "Nothing was saved. Try again.",
+  deleteSaleTitle: "Delete sale",
+  deleteOrderTitle: "Delete order",
+  deleteSaleBody:
+    "The sale leaves the sales list, the CSV export, the cash summary and the Finance totals. A copy of the sale is kept in the records, and the Activity page keeps a line with its code.",
+  deleteOrderBody:
+    "The order leaves the orders list, the reports and the Finance totals, with its payments and returns. Student notices about it stay, without a link. A copy of the order is kept in the records, and the Activity page keeps a line with its code.",
+  deleteSaleButton: "Delete Sale",
+  deleteOrderButton: "Delete Order",
+  deleteLoading: "Checking what would be removed…",
+  restockTick: "Put the {count} copies back in stock",
+  restockList: "Copies still out",
+  restockItem: "{title} × {qty}",
+  restockOff: "Not ticked: the stock stays as it is. The history keeps a zero line that says the copies were not returned.",
+  paidWarning: "{amount} was paid online and has not been refunded. The payment stays on SSLCommerz.",
+} satisfies MessageTree;
 
 export default shopReturns;

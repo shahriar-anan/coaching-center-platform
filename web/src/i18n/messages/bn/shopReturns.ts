@@ -1,6 +1,66 @@
-// Client round, 22 Dec 2026 (docs/client-round/CONTRACTS.md section 6). Filled by the owning agent.
+// Client round, 22 Dec 2026 (docs/client-round/CONTRACTS.md section 6). Owner: W2 (return, refund and delete dialogs).
 import type { MessageTree } from "../types";
 
-const shopReturns = {} satisfies MessageTree;
+const shopReturns = {
+  returnTitle: "ফেরত / রিফান্ড",
+  refundTitle: "রিফান্ড",
+  lead: "যে কপিগুলো ফেরত এসেছে, সেগুলো আবার তাকে যাবে, নয়তো নষ্ট হিসেবে বাদ যাবে। ক্রেতাকে যে টাকা ফেরত দেওয়া হয়েছে, তাও এখানে লিখে রাখুন।",
+  refundOnlyLead: "অর্ডার পাঠানো বা পৌঁছানোর আগে কপি ফেরত নেওয়া যায় না। তবে রিফান্ডের হিসাব লেখা যাবে।",
+  paidSoFar: "পরিশোধ {paid} · এখন পর্যন্ত ফেরত {refunded}",
+  soldReturned: "বিক্রি {sold} · ফেরত {returned}",
+  copiesBack: "ফেরত আসা কপি",
+  backOnShelf: "আবার তাকে রাখা হবে",
+  reasonLabel: "কারণ",
+  reason: {
+    CUSTOMER_RETURNED: "ক্রেতা ফেরত দিয়েছেন",
+    COURIER_FAILED: "কুরিয়ার পৌঁছাতে পারেনি",
+    PAYMENT_FAILED: "পেমেন্ট সম্পন্ন হয়নি",
+    DAMAGED: "পথে নষ্ট হয়েছে",
+    OTHER: "অন্য কারণ",
+  },
+  noteLabel: "নোট",
+  noteRequired: "অন্য কারণ হলে একটি ছোট নোট লিখুন।",
+  refundLabel: "ফেরতের টাকা",
+  refundHint: "এই কপিগুলোর জন্য যে টাকা নেওয়া হয়েছিল, সেই হিসাবে আগে থেকে বসানো আছে। কিছু ফেরত না দিলে ০ লিখুন।",
+  refundLeft: "আর {amount} ফেরত দেওয়া যাবে।",
+  refundTooHigh: "এর চেয়ে বেশি ফেরত দেওয়া যাবে না।",
+  amountInvalid: "০ বা তার বেশি একটি টাকার অঙ্ক লিখুন, দশমিকের পর সর্বোচ্চ দুই ঘর।",
+  methodLabel: "ফেরতের মাধ্যম",
+  methodPick: "একটি মাধ্যম বাছুন",
+  methodRequired: "টাকা কীভাবে ফেরত দেওয়া হয়েছে, তা বাছুন।",
+  method: {
+    CASH: "ক্যাশ",
+    BKASH: "বিকাশ",
+    NAGAD: "নগদ",
+    CARD: "কার্ড",
+    BANK: "ব্যাংক",
+    SSLCOMMERZ: "SSLCommerz প্যানেল",
+    OTHER: "অন্যান্য",
+  },
+  dateLabel: "ফেরতের তারিখ",
+  dateRequired: "একটি তারিখ বাছুন।",
+  dateFuture: "ভবিষ্যতের তারিখ হতে পারে না।",
+  copiesInvalid: "কপির সংখ্যা পূর্ণ সংখ্যায় লিখুন।",
+  tooMany: "আর মাত্র {max}টি কপি ফেরত নেওয়া যাবে।",
+  nothingChosen: "অন্তত একটি কপি ফেরত বাছুন, অথবা ফেরতের টাকা লিখুন।",
+  saveReturn: "ফেরত সংরক্ষণ করুন",
+  recordRefund: "রিফান্ড লিখে রাখুন",
+  cancel: "থাক",
+  failed: "কিছু সংরক্ষণ হয়নি। আবার চেষ্টা করুন।",
+  deleteSaleTitle: "বিক্রি মুছে ফেলুন",
+  deleteOrderTitle: "অর্ডার মুছে ফেলুন",
+  deleteSaleBody:
+    "বিক্রিটি বিক্রির তালিকা, CSV, ক্যাশ হিসাব আর ফাইন্যান্সের হিসাব থেকে সরে যাবে। বিক্রির একটি নকল রেকর্ডে থাকবে, আর কার্যক্রম পাতায় এর কোডসহ একটি লাইন থাকবে।",
+  deleteOrderBody:
+    "অর্ডারটি অর্ডারের তালিকা, রিপোর্ট আর ফাইন্যান্সের হিসাব থেকে সরে যাবে, সেই সঙ্গে এর পেমেন্ট ও ফেরতের হিসাবও। শিক্ষার্থীদের নোটিশ থাকবে, তবে সেখানে আর লিংক থাকবে না। অর্ডারের একটি নকল রেকর্ডে থাকবে, আর কার্যক্রম পাতায় এর কোডসহ একটি লাইন থাকবে।",
+  deleteSaleButton: "বিক্রি মুছে ফেলুন",
+  deleteOrderButton: "অর্ডার মুছে ফেলুন",
+  deleteLoading: "কী কী মুছে যাবে, তা দেখা হচ্ছে…",
+  restockTick: "{count}টি কপি আবার স্টকে যোগ করুন",
+  restockList: "এখনও বাইরে আছে এমন কপি",
+  restockItem: "{title} × {qty}",
+  restockOff: "টিক না দিলে স্টক যেমন আছে তেমনই থাকবে। স্টকের ইতিহাসে একটি শূন্য লাইন থাকবে, যেখানে লেখা থাকবে কপিগুলো ফেরত আসেনি।",
+  paidWarning: "{amount} অনলাইনে পরিশোধ হয়েছে, কিন্তু ফেরত দেওয়া হয়নি। টাকাটি SSLCommerz-এ থেকে যাবে।",
+} satisfies MessageTree;
 
 export default shopReturns;
