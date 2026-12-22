@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, Clock, Heart, MessageCircle, PlayCircle } from "lucide-react";
+import { Clock, Heart, MessageCircle, PlayCircle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { isNotFoundError } from "@/lib/api/errors";
 import { categoryChain, coursesCategoryHref } from "@/lib/api/lms/category-tree";
@@ -115,7 +115,12 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
     <section aria-label={t("courses.page.buy")} className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2">
       <div className="grid gap-1">
         <span className="text-meta font-semibold uppercase tracking-wide text-muted">{free ? t("courses.page.freeCourse") : t("courses.page.fullCourse")}</span>
-        <PriceLine label={priceLabel(course.pricing)} size="detail" />
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <PriceLine label={priceLabel(course.pricing)} size="detail" />
+          {course.options.length && priceLabel(course.pricing).kind === "discounted" ? (
+            <span className="text-meta font-semibold text-muted">{t("courses.page.ifPaidInFull")}</span>
+          ) : null}
+        </div>
         {cheapest !== null && !free ? (
           <p className="text-body text-muted">{t("courses.page.orInstalments", { amount: formatMoney(cheapest, locale) ?? "" })}</p>
         ) : null}
