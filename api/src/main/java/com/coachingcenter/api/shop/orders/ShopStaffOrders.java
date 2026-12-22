@@ -120,16 +120,22 @@ public class ShopStaffOrders {
 				from shop_orders o where o.id = :id
 				""", new MapSqlParameterSource("id", id));
 		UUID userId = (UUID) extra.get("user_id");
-		java.math.BigDecimal paid = (java.math.BigDecimal) extra.get("paid");
-		List<String> allowed = new ArrayList<>(ShopOrderRules.allowed(row.status(), row.deliveryKind(), row.paymentKind(), row.due(), paid,
-				row.total()));
-		if (!access.has(Permissions.SHOP_MONEY)) {
-			allowed.removeAll(ShopOrderRules.MONEY);
-		}
+		BigDecimal paid = (BigDecimal) extra.get("paid");
+		BigDecimal refunded = (BigDecimal) extra.get("refund_amount");
 		List<ShopOrderLine> lines = views.lines(id);
+		List<Returnable> returnable = returnable(row.status(), lines, id);
+		boolean copiesLeft = returnable.stream().anyMatch(line -> line.returned() < line.sold());
 		BigDecimal paidOnline = jdbc.queryForObject(
 				"select coalesce(sum(amount), 0) from shop_payments where order_id = :id and status = 'PAID'",
 				new MapSqlParameterSource("id", id), BigDecimal.class);
+		List<String> allowed = new ArrayList<>(ShopOrderRules.allowed(row.status(), row.deliveryKind(), row.paymentKind(), row.due(), paid,
+				row.total(), refunded, copiesLeft, paidOnline.signum() > 0));
+		if (!access.has(Permissions.SHOP_MONEY)) {
+			allowed.removeAll(ShopOrderRules.MONEY);
+		}
+		if (!access.has(Permissions.SHOP_DELETE)) {
+			allowed.removeAll(ShopOrderRules.DELETES);
+		}
 		return new ShopStaffOrder(row.id(), row.orderNo(), row.createdAt(), row.status(), row.buyerName(), row.phone(), row.district(),
 				row.deliveryKind(), row.paymentKind(), row.total(), row.due(), row.itemCount(), row.phoneConfirmed(), row.risky(),
 				lines, new ShopAddress(row.buyerName(), row.phone(), row.district(), (String) extra.get("area"),
@@ -139,7 +145,7 @@ public class ShopStaffOrders {
 				views.courier((UUID) extra.get("courier_id"), (String) extra.get("tracking_code")), events(id), allowed,
 				instant(extra.get("cash_received_at")), (java.math.BigDecimal) extra.get("refund_amount"),
 				(String) extra.get("refund_note"), (String) extra.get("cancel_reason"), buyer(userId, row.buyerName(), row.phone()),
-				returnStore.forOrder(id), returnable(row.status(), lines, id), paidOnline);
+				returnStore.forOrder(id), returnable, paidOnline);
 	}
 
 	/** The lines copies can still come back from: only on a shipped or delivered order, each with the copies already back. */
