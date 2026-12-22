@@ -130,7 +130,7 @@ public class LmsCourseService {
 		LocalDate today = LmsStanding.dhakaToday(clock);
 		LmsCourseDraft draft = new LmsCourseDraft(titleEn, titleBn, "", "", "", "", categoryId, null, BigDecimal.ZERO, null, null,
 				false, 3, new LmsAccessRule(LmsAccessKind.FIXED_DATE, LmsStanding.addDays(today, 180), null), null, List.of(),
-				List.of(), null, List.of());
+				List.of(), null, List.of(), null, null, null);
 		UUID id = UUID.randomUUID();
 		jdbc.update("""
 				insert into lms_courses (id, status, live_draft, title_en, title_bn, category_id, price, popular, created_by)
@@ -162,7 +162,7 @@ public class LmsCourseService {
 			return view(id);
 		}
 		// Both sides go through the same checks, so a stored draft with other number scales still compares equal.
-		LmsCourseDraft live = checks.check(drafts.liveCourse(id), false);
+		LmsCourseDraft live = checks.check(drafts.liveCourse(id), false, false);
 		if (json.writeValueAsString(checked).equals(json.writeValueAsString(live))) {
 			clearStaged(id);
 			audit.record(LmsStaffAudit.COURSE_STAGE_DISCARDED, LmsStaffAudit.COURSE, id);

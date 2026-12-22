@@ -198,7 +198,7 @@ class LmsUploadIT extends PostgresIntegrationTest {
 	private static LmsCourseDraft routineOf(List<UUID> instructors, String storedName) {
 		LmsPdfRef routine = storedName == null ? null : new LmsPdfRef("Routine.pdf", PDF.length, true, storedName);
 		return new LmsCourseDraft("Files", "ফাইল", "", "", "", "", null, null, BigDecimal.ZERO, null, null, false, 3,
-				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, instructors, List.of(), routine, List.of());
+				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, instructors, List.of(), routine, List.of(), null, null, null);
 	}
 
 	/** A course draft that names the instructor profile and has the stored file as a material of its section. */
@@ -207,7 +207,7 @@ class LmsUploadIT extends PostgresIntegrationTest {
 				null, null, true, "", "", null, new LmsPdfRef("Notes.pdf", PDF.length, true, storedName), List.of());
 		LmsSectionDraft section = new LmsSectionDraft(UUID.randomUUID(), "Section", "সেকশন", List.of(material));
 		return new LmsCourseDraft("Taught", "পড়ানো", "", "", "", "", null, null, BigDecimal.ZERO, null, null, false, 3,
-				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(profile), List.of(), null, List.of(section));
+				new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(profile), List.of(), null, List.of(section), null, null, null);
 	}
 
 }

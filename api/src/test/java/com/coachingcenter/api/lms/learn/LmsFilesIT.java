@@ -103,7 +103,7 @@ class LmsFilesIT extends LearnTestSupport {
 		LmsSectionDraft section = new LmsSectionDraft(UUID.randomUUID(), "Section", "সেকশন", List.of());
 		LmsCourseDraft withRoutine = new LmsCourseDraft("Routine " + UUID.randomUUID(), "রুটিন", "s", "s", "d", "d", null, null,
 				BigDecimal.ZERO, null, null, false, 3, new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(),
-				new LmsPdfRef("Routine.pdf", PDF_BYTES.length, false, routineFile), List.of(section));
+				new LmsPdfRef("Routine.pdf", PDF_BYTES.length, false, routineFile), List.of(section), null, null, null);
 		UUID id = publish(withRoutine);
 		asStudent(get("/api/v1/lms/courses/" + id + "/routine.pdf")).andExpect(status().isOk())
 			.andExpect(header().string("Content-Type", "application/pdf"));

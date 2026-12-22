@@ -68,7 +68,7 @@ class LmsOrderCallbackIT extends PostgresIntegrationTest {
 		student = LmsTestData.user(jdbc, "STUDENT");
 		UUID category = LmsTestData.category(jdbc, "Law", "আইন");
 		LmsCourseDraft draft = new LmsCourseDraft("Civil law", "দেওয়ানি আইন", "", "", "", "", category, null, PRICE, null, null,
-				false, 3, new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of());
+				false, 3, new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of(), null, null, null);
 		course = LmsTestData.course(jdbc, creator, draft, "PUBLISHED");
 	}
 

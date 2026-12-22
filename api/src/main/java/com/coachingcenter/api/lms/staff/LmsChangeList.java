@@ -30,8 +30,8 @@ import tools.jackson.databind.ObjectMapper;
 public class LmsChangeList {
 
 	private static final List<String> FIELDS = List.of("titleEn", "titleBn", "summaryEn", "summaryBn", "descriptionEn",
-			"descriptionBn", "categoryId", "coverUrl", "price", "discountPercent", "discountEndsAt", "popular", "graceDays",
-			"whatsappUrl");
+			"descriptionBn", "categoryId", "coverUrl", "price", "discountPercent", "discountAmount", "discountEndsAt", "plannedClasses",
+			"plannedExams", "popular", "graceDays", "whatsappUrl");
 
 	private final JdbcTemplate jdbc;
 
@@ -265,7 +265,10 @@ public class LmsChangeList {
 			case "coverUrl" -> draft.coverUrl();
 			case "price" -> draft.price() == null ? null : draft.price().setScale(2, RoundingMode.HALF_UP);
 			case "discountPercent" -> draft.discountPercent();
+			case "discountAmount" -> draft.discountAmount() == null ? null : draft.discountAmount().setScale(2, RoundingMode.HALF_UP);
 			case "discountEndsAt" -> draft.discountEndsAt();
+			case "plannedClasses" -> draft.plannedClasses();
+			case "plannedExams" -> draft.plannedExams();
 			case "popular" -> draft.popular();
 			case "graceDays" -> draft.graceDays();
 			case "whatsappUrl" -> draft.whatsappUrl();

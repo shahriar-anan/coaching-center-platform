@@ -77,24 +77,28 @@ class LmsOrderQuote {
 		if (price.signum() <= 0) {
 			throw LmsErrors.refuse("freeCourse");
 		}
-		Integer percent = LmsStanding.discountActive(live.discountPercent(), live.discountEndsAt(), now)
-				? live.discountPercent() : null;
+		boolean inForce = LmsStanding.discountActive(live.discountPercent(), live.discountAmount(), live.discountEndsAt(), now);
 		if (LmsOrderRequest.FULL.equals(request.purpose())) {
-			BigDecimal amount = LmsStanding.discounted(price, percent).setScale(2, RoundingMode.HALF_UP);
+			// The course discount applies to full payment only (plan F3).
+			Integer percent = inForce ? live.discountPercent() : null;
+			BigDecimal off = inForce ? live.discountAmount() : null;
+			BigDecimal amount = LmsStanding.discounted(price, percent, off).setScale(2, RoundingMode.HALF_UP);
+			Integer shown = inForce ? LmsStanding.shownPercent(percent, off, price, amount) : null;
 			return new Quote(request.courseId(), course.titleEn(), course.titleBn(), request.purpose(), null, amount,
-					price.setScale(2, RoundingMode.HALF_UP), percent, List.of(new LmsStanding.Part(1, amount, today)), null);
+					price.setScale(2, RoundingMode.HALF_UP), shown, List.of(new LmsStanding.Part(1, amount, today)), null);
 		}
 		LmsPaymentOption option = live.paymentOptions().stream()
 			.filter(candidate -> candidate.id() != null && candidate.id().equals(request.optionId()))
 			.findFirst()
 			.orElseThrow(LmsOrderQuote::notFound);
-		LmsStanding.ResolvedOption resolved = LmsStanding.resolveOption(option, percent, today);
+		// Instalments are never discounted, so the quote has no discount percent.
+		LmsStanding.ResolvedOption resolved = LmsStanding.resolveOption(option, null, today);
 		if (!resolved.available() || resolved.parts().isEmpty()) {
 			throw LmsErrors.refuse("optionGone");
 		}
 		BigDecimal amount = resolved.parts().get(0).amount().setScale(2, RoundingMode.HALF_UP);
 		return new Quote(request.courseId(), course.titleEn(), course.titleBn(), request.purpose(), option.id(), amount,
-				price.setScale(2, RoundingMode.HALF_UP), percent, resolved.parts(), null);
+				price.setScale(2, RoundingMode.HALF_UP), null, resolved.parts(), null);
 	}
 
 	private Quote laterPart(Titles course, LmsOrderRequest request, Optional<LmsEnrolmentReader.Enrolment> enrolment) {

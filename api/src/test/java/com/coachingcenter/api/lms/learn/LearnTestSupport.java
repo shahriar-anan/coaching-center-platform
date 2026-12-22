@@ -106,7 +106,7 @@ public abstract class LearnTestSupport extends PostgresIntegrationTest {
 		LmsSectionDraft section = new LmsSectionDraft(UUID.randomUUID(), "Section", "সেকশন", items);
 		return new LmsCourseDraft(titleEn, titleBn, summaryEn, summaryBn, "Description", "বিবরণ", categoryId, null, price,
 				discountPercent, discountEndsAt, false, 3, new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(),
-				List.of(), null, List.of(section));
+				List.of(), null, List.of(section), null, null, null);
 	}
 
 	protected static LmsCourseDraft draft(String titleEn, BigDecimal price, List<LmsItemDraft> items) {

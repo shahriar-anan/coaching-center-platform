@@ -60,7 +60,7 @@ class LmsGrantIT extends PostgresIntegrationTest {
 		master = LmsTestData.user(jdbc, "MASTER_ADMIN");
 		UUID category = LmsTestData.category(jdbc, "Law", "আইন");
 		LmsCourseDraft draft = new LmsCourseDraft("Crime", "অপরাধ", "", "", "", "", category, null, new BigDecimal("5400"), null,
-				null, false, 3, new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of());
+				null, false, 3, new LmsAccessRule(LmsAccessKind.NONE, null, null), null, List.of(), List.of(), null, List.of(), null, null, null);
 		course = LmsTestData.course(jdbc, master, draft, "PUBLISHED");
 	}
 

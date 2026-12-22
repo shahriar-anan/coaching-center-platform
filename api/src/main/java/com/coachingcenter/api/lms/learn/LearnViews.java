@@ -43,7 +43,8 @@ public final class LearnViews {
 	@JsonInclude(JsonInclude.Include.ALWAYS)
 	public record Card(UUID id, String titleEn, String titleBn, String summaryEn, String summaryBn, String coverUrl, UUID categoryId,
 			Price pricing, boolean instalments, boolean popular, Double ratingAverage, long ratingCount, int classCount, int examCount,
-			int materialCount, int totalMinutes, List<InstructorCard> instructors, boolean favourite, boolean enrolled) {
+			int materialCount, int totalMinutes, List<InstructorCard> instructors, boolean favourite, boolean enrolled,
+			Integer plannedClasses, Integer plannedExams) {
 	}
 
 	/** {@code LmsCourseDetail}: the card, its fields, and the enrolled student's own state. */

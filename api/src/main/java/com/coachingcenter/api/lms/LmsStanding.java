@@ -68,6 +68,38 @@ public final class LmsStanding {
 	}
 
 	/**
+	 * A course discount is in force: a percent or a taka amount is set, and it is not past its end. A course has one or the other
+	 * (the checks refuse both), so either one turns the discount on.
+	 */
+	public static boolean discountActive(Integer percent, BigDecimal amount, Instant endsAt, Instant now) {
+		boolean set = (percent != null && percent > 0) || (amount != null && amount.signum() > 0);
+		return set && (endsAt == null || endsAt.isAfter(now));
+	}
+
+	/**
+	 * The course price after its discount: a taka amount takes that amount off the price, otherwise the percent rule of
+	 * {@link #discounted(BigDecimal, Integer)} applies. No discount returns the amount as it is.
+	 */
+	public static BigDecimal discounted(BigDecimal amount, Integer percent, BigDecimal off) {
+		if (off != null) {
+			return amount.subtract(off);
+		}
+		return discounted(amount, percent);
+	}
+
+	/**
+	 * The percent a page shows for a course discount: the typed percent, or for a taka amount the share of the price it takes off,
+	 * at least 1 (the view and the order show the percent next to the price). Null when no discount is in force.
+	 */
+	public static Integer shownPercent(Integer percent, BigDecimal off, BigDecimal price, BigDecimal effective) {
+		if (off == null) {
+			return percent;
+		}
+		BigDecimal share = price.subtract(effective).multiply(BigDecimal.valueOf(100)).divide(price, 0, RoundingMode.HALF_UP);
+		return Math.max(1, share.intValue());
+	}
+
+	/**
 	 * An option as a student buying today gets it (section 7): parts scaled by the discount (whole taka, the remainder on the last part),
 	 * dates resolved, and the fixed dates already past added to the first payment. Unavailable when every later date has passed.
 	 */

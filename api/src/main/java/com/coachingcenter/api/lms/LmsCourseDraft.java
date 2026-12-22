@@ -12,5 +12,6 @@ import java.util.UUID;
 public record LmsCourseDraft(String titleEn, String titleBn, String summaryEn, String summaryBn, String descriptionEn,
 		String descriptionBn, UUID categoryId, String coverUrl, BigDecimal price, Integer discountPercent, Instant discountEndsAt,
 		boolean popular, int graceDays, LmsAccessRule access, String whatsappUrl, List<UUID> instructorIds,
-		List<LmsPaymentOption> paymentOptions, LmsPdfRef routinePdf, List<LmsSectionDraft> sections) {
+		List<LmsPaymentOption> paymentOptions, LmsPdfRef routinePdf, List<LmsSectionDraft> sections, Integer plannedClasses,
+		Integer plannedExams, BigDecimal discountAmount) {
 }
