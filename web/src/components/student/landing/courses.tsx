@@ -70,14 +70,15 @@ export function courseCategoryCards(categories: LmsCategory[], courses: LmsCours
 }
 
 /** One category tab: a box, filled when it is the chosen one. Pressed state is announced with aria-pressed. */
-function Tab({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+function Tab({ label, on, onClick, wide }: { label: string; on: boolean; onClick: () => void; wide?: boolean }) {
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "min-h-11 shrink-0 whitespace-nowrap rounded-control border px-4 text-label font-semibold fx-transition duration-150",
+        "min-h-11 rounded-control border px-4 py-2 text-center text-label font-semibold leading-snug fx-transition duration-150 md:py-0",
+        wide && "col-span-2 md:col-span-1",
         fx.press,
         on
           ? "border-action bg-action text-on-action fx:shadow-elev-1"
@@ -97,7 +98,7 @@ function PriceToggle({ label, on, onClick }: { label: string; on: boolean; onCli
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-label font-semibold fx-transition duration-150",
+        "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-4 text-label font-semibold fx-transition duration-150 md:w-auto",
         fx.press,
         on ? "border-accent bg-accent/10 text-text" : "border-border bg-card text-muted hover:border-accent hover:text-text",
       )}
@@ -161,13 +162,13 @@ export function LandingCourses() {
   return (
     <Section id="landing-courses" title={title} subtitle={subtitle} align="center">
       <div className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-card p-3 md:flex-row md:items-center md:justify-between">
-        {/* On a phone the tabs scroll sideways rather than wrap, so the bar stays one line high. */}
+        {/* On a phone the tabs are a grid, All across the full width and the categories two by two, so nothing scrolls. From 768 px they sit in one row and wrap if a name is long. */}
         <div
           role="group"
           aria-label={t("landing.courseCategoryLabel")}
-          className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="grid grid-cols-2 gap-2 md:flex md:min-w-0 md:flex-wrap"
         >
-          <Tab label={t("landing.courseViewAll")} on={active === null} onClick={() => setSelected(null)} />
+          <Tab wide label={t("landing.courseViewAll")} on={active === null} onClick={() => setSelected(null)} />
           {tabs.map((tab) => (
             <Tab key={tab.id} label={pickTitle(tab, locale)} on={active === tab.id} onClick={() => setSelected(tab.id)} />
           ))}
@@ -175,7 +176,7 @@ export function LandingCourses() {
         <div
           role="group"
           aria-label={t("landing.courseViewLabel")}
-          className="flex shrink-0 items-center gap-2 border-t border-border pt-3 md:border-s md:border-t-0 md:ps-4 md:pt-0"
+          className="grid grid-cols-2 gap-2 border-t border-border pt-3 md:flex md:shrink-0 md:items-center md:border-s md:border-t-0 md:ps-4 md:pt-0"
         >
           <PriceToggle label={t("landing.courseViewFree")} on={price === "free"} onClick={() => setPrice(price === "free" ? null : "free")} />
           <PriceToggle label={t("landing.courseViewPaid")} on={price === "paid"} onClick={() => setPrice(price === "paid" ? null : "paid")} />
