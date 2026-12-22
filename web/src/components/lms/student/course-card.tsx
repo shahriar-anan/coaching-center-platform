@@ -12,6 +12,7 @@ import { PriceLine } from "@/components/student/catalog/price-line";
 import { priceLabel } from "@/components/student/catalog/price-view";
 import { RatingBadge } from "@/components/student/reviews/rating-badge";
 import { CourseCover, assetSrc, coursePath, countKey } from "@/components/lms/shared/lms-common";
+import { shownCounts } from "./course-view";
 
 /** One fact about what is inside the course, as a small tinted chip with its icon. */
 function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export function CourseCard({ course, tone = "card" }: { course: LmsCourseCard; t
   const summary = pickText({ ...course }, "summary", locale);
   const teachers = course.instructors.map((i) => (locale === "bn" ? i.nameBn : i.nameEn)).join(", ");
   const isFree = priceLabel(course.pricing).kind === "free";
+  const counts = shownCounts(course);
   return (
     <Link
       href={coursePath(course.id)}
@@ -71,11 +73,11 @@ export function CourseCard({ course, tone = "card" }: { course: LmsCourseCard; t
         <RatingBadge average={course.ratingAverage} count={course.ratingCount} />
         <p className="flex flex-wrap items-center gap-1.5 text-meta">
           <Fact icon={PlayCircle}>
-            {t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) })}
+            {t(countKey("courses.card.classes", counts.classes), { count: formatNumber(counts.classes, locale) })}
           </Fact>
           {course.totalMinutes > 0 ? <Fact icon={Clock}>{formatDuration(course.totalMinutes, locale)}</Fact> : null}
-          {course.examCount > 0 ? (
-            <Fact icon={ListChecks}>{t(countKey("courses.card.exams", course.examCount), { count: formatNumber(course.examCount, locale) })}</Fact>
+          {counts.exams > 0 ? (
+            <Fact icon={ListChecks}>{t(countKey("courses.card.exams", counts.exams), { count: formatNumber(counts.exams, locale) })}</Fact>
           ) : null}
           {course.materialCount > 0 ? (
             <Fact icon={FileText}>

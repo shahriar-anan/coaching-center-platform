@@ -25,6 +25,14 @@ export function withCourseView(params: URLSearchParams, view: CourseView): URLSe
   return next;
 }
 
+/**
+ * The class and exam numbers a course shows: the numbers the admin typed for it, or the uploaded counts when it was saved before
+ * those numbers existed (F2).
+ */
+export function shownCounts(course: Pick<LmsCourseCard, "classCount" | "examCount" | "plannedClasses" | "plannedExams">): { classes: number; exams: number } {
+  return { classes: course.plannedClasses ?? course.classCount, exams: course.plannedExams ?? course.examCount };
+}
+
 /** Whether a course shows under a tab: Free is a course with no price, Enrolled one the student is in. */
 export function matchesCourseView(course: Pick<LmsCourseCard, "pricing" | "enrolled">, view: CourseView): boolean {
   if (view === "FREE") return course.pricing.free;

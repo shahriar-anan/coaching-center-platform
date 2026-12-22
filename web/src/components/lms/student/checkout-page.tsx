@@ -114,6 +114,7 @@ function Plans({ course }: { course: LmsCourseDetail }) {
                   {t("courses.checkout.discount", { percent: formatNumber(course.pricing.discountPercent ?? 0, locale) })}
                   {course.pricing.discountEndsAt ? ` · ${t("courses.checkout.until", { date: formatDate(course.pricing.discountEndsAt, locale, { year: "auto" }) })}` : ""}
                 </span>
+                {course.options.length ? <span className="text-meta text-muted">{t("courses.checkout.ifPaidInFull")}</span> : null}
               </>
             ) : null}
           </span>

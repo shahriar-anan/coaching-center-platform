@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, Clock, Heart, MessageCircle, PlayCircle } from "lucide-react";
+import { Clock, Heart, MessageCircle, PlayCircle } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { isNotFoundError } from "@/lib/api/errors";
 import { categoryChain, coursesCategoryHref } from "@/lib/api/lms/category-tree";
@@ -33,6 +33,7 @@ import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment
 import { CourseReviews } from "./course-reviews";
 import { CourseRoutine } from "./course-routine";
 import { CoursePackagesBlock } from "./course-package-card";
+import { shownCounts } from "./course-view";
 
 type CourseTab = "contents" | "about" | "routine" | "reviews";
 
@@ -83,9 +84,10 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
   const free = course.pricing.free;
   const cheapest = course.options.length ? Math.min(...course.options.map((o) => o.parts[0]?.amount ?? 0)) : null;
 
+  const counts = shownCounts(course);
   const included = [
-    t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) }) + (course.totalMinutes ? ` · ${formatDuration(course.totalMinutes, locale)}` : ""),
-    ...(course.examCount ? [t(countKey("courses.page.includedExams", course.examCount), { count: formatNumber(course.examCount, locale) })] : []),
+    t(countKey("courses.card.classes", counts.classes), { count: formatNumber(counts.classes, locale) }) + (course.totalMinutes ? ` · ${formatDuration(course.totalMinutes, locale)}` : ""),
+    ...(counts.exams ? [t(countKey("courses.page.includedExams", counts.exams), { count: formatNumber(counts.exams, locale) })] : []),
     ...(course.materialCount ? [t(countKey("courses.page.includedMaterials", course.materialCount), { count: formatNumber(course.materialCount, locale) })] : []),
     t("courses.page.includedQa"),
     accessLine(course, t, locale),
@@ -113,7 +115,12 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
     <section aria-label={t("courses.page.buy")} className="grid gap-4 rounded-card border border-border border-t-4 border-t-accent bg-card p-5 fx:shadow-elev-2">
       <div className="grid gap-1">
         <span className="text-meta font-semibold uppercase tracking-wide text-muted">{free ? t("courses.page.freeCourse") : t("courses.page.fullCourse")}</span>
-        <PriceLine label={priceLabel(course.pricing)} size="detail" />
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <PriceLine label={priceLabel(course.pricing)} size="detail" />
+          {course.options.length && priceLabel(course.pricing).kind === "discounted" ? (
+            <span className="text-meta font-semibold text-muted">{t("courses.page.ifPaidInFull")}</span>
+          ) : null}
+        </div>
         {cheapest !== null && !free ? (
           <p className="text-body text-muted">{t("courses.page.orInstalments", { amount: formatMoney(cheapest, locale) ?? "" })}</p>
         ) : null}
@@ -234,7 +241,7 @@ export function CoursePage({ courseId }: { courseId: string }) {
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
               <span className="inline-flex items-center gap-1">
                 <PlayCircle aria-hidden="true" className="size-3.5" />
-                {t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) })}
+                {t(countKey("courses.card.classes", shownCounts(course).classes), { count: formatNumber(shownCounts(course).classes, locale) })}
               </span>
               {course.totalMinutes ? (
                 <span className="inline-flex items-center gap-1">
