@@ -21,6 +21,7 @@ import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.shop.ShopAccess;
+import com.coachingcenter.api.shop.ShopDeletes;
 import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.ShopSettings;
 import com.coachingcenter.api.shop.ShopSupport;
@@ -83,8 +84,10 @@ public class ShopStaffOrders {
 
 	private final ShopReturns returnStore;
 
+	private final ShopDeletes deletes;
+
 	public ShopStaffOrders(JdbcTemplate jdbc, ShopAccess access, ShopStaffOrderTx tx, ShopOrderViews views, ShopSettings settings,
-			ShopOrderPdfs pdfs, ShopReturns returnStore) {
+			ShopOrderPdfs pdfs, ShopReturns returnStore, ShopDeletes deletes) {
 		this.jdbc = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
 		this.tx = tx;
@@ -92,6 +95,7 @@ public class ShopStaffOrders {
 		this.settings = settings;
 		this.pdfs = pdfs;
 		this.returnStore = returnStore;
+		this.deletes = deletes;
 	}
 
 	@Transactional(readOnly = true)
@@ -185,6 +189,33 @@ public class ShopStaffOrders {
 		}
 		tx.returnItems(id, input, ShopSupport.actorId());
 		return detail(id);
+	}
+
+	/** What a delete of this order would take: the copies still out, and money paid online and not refunded (Master Admin only). */
+	@Transactional(readOnly = true)
+	public ShopOrderDeletePreview deletePreview(UUID id) {
+		access.require(Permissions.SHOP_DELETE);
+		ShopStaffOrder order = detail(id);
+		BigDecimal refunded = order.refundAmount() == null ? BigDecimal.ZERO : order.refundAmount();
+		BigDecimal unrefunded = order.paidOnline().subtract(refunded).max(BigDecimal.ZERO);
+		return new ShopOrderDeletePreview(order.orderNo(), deletes.copiesOutForOrder(id),
+				unrefunded.signum() > 0 ? unrefunded : null);
+	}
+
+	/**
+	 * Deletes one online order (Master Admin only; contracts 3.6), in one transaction: the lock, the copies still out (back on the shelf
+	 * when asked), the snapshot kept for the records, then the order removed. Student notices about it keep their rows.
+	 */
+	@Transactional
+	public void delete(UUID id, boolean restock) {
+		access.require(Permissions.SHOP_DELETE);
+		ShopStaffOrderTx.Locked order = tx.lockForDelete(id);
+		ShopStaffOrder snapshot = detail(id);
+		List<ShopDeletes.CopiesOut> copies = deletes.copiesOutForOrder(id);
+		UUID actor = ShopSupport.actorId();
+		deletes.stockForDelete(copies, restock, false, id, order.code(), actor);
+		deletes.snapshot("ONLINE_ORDER", id, order.code(), order.total(), restock && !copies.isEmpty(), snapshot, actor);
+		tx.remove(id);
 	}
 
 	/** Marks the online payments of one order as reversed, with a note (Master Admin only; contracts 3.6). */

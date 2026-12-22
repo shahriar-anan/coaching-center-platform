@@ -9,6 +9,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -55,6 +56,17 @@ public class ShopStaffOrdersController {
 	@PostMapping("/api/v1/staff/shop/orders/{id}/reverse-payment")
 	public ShopStaffOrder reversePayment(@PathVariable UUID id, @RequestBody ShopReversePayment input) {
 		return orders.reversePayment(id, input);
+	}
+
+	@GetMapping("/api/v1/staff/shop/orders/{id}/delete-preview")
+	public ShopOrderDeletePreview deletePreview(@PathVariable UUID id) {
+		return orders.deletePreview(id);
+	}
+
+	@DeleteMapping("/api/v1/staff/shop/orders/{id}")
+	public ResponseEntity<Void> delete(@PathVariable UUID id, @RequestParam(defaultValue = "true") boolean restock) {
+		orders.delete(id, restock);
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/api/v1/staff/shop/orders/bulk")

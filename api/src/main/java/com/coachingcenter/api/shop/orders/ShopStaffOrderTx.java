@@ -387,6 +387,28 @@ class ShopStaffOrderTx {
 		audit.record("SHOP_ORDER_RETURNED", "SHOP_ORDER", orderId);
 	}
 
+	/** The order's code and total, under its lock, for a delete. */
+	record Locked(String code, BigDecimal total) {
+	}
+
+	@Transactional
+	Locked lockForDelete(UUID orderId) {
+		Facts facts = facts(orderId).orElseThrow(ShopSupport::notFound);
+		return new Locked(facts.code(), facts.total());
+	}
+
+	/**
+	 * Removes the order row. Its lines, events, payments and returns go with it; stock moves and student notices keep their rows (their
+	 * link empties). The order's open staff tasks are finished first.
+	 */
+	@Transactional
+	void remove(UUID orderId) {
+		notices.done(StaffTasks.bookOrder(orderId));
+		notices.done(StaffTasks.bookRefund(orderId));
+		jdbc.update("delete from shop_orders where id = ?", orderId);
+		audit.record("SHOP_ORDER_DELETED", "SHOP_ORDER", orderId);
+	}
+
 	/**
 	 * Marks every PAID online payment of the order as reversed (the money did not stay with the shop). The order's paid falls by their sum,
 	 * its due rises by the same, and neither goes below zero. Nothing paid refuses {@code paymentNotPaid}.
