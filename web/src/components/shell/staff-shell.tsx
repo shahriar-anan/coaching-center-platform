@@ -8,7 +8,7 @@ import { useSession } from "@/lib/auth/session-context";
 import { Logo } from "@/components/shell/logo";
 import { UnsavedChangesDialog } from "@/components/shell/unsaved-changes-dialog";
 import { LocalePill, ThemePill } from "@/components/shell/pills";
-import { currentNavCollapsed, setNavCollapsed, staffNavFor, subscribeNavCollapsed } from "@/components/shell/staff-nav";
+import { activeNavFor, currentNavCollapsed, setNavCollapsed, staffNavFor, subscribeNavCollapsed } from "@/components/shell/staff-nav";
 import { StaffNavList, StaffSidebar } from "@/components/shell/staff-sidebar";
 import { RoleChip, StaffProfileMenu } from "@/components/shell/staff-profile-menu";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import { offlineAdmissionEnabled } from "@/lib/config";
 import { canModerateReviews } from "@/components/staff/reviews/review-access";
 import { useRole } from "@/lib/auth/guards";
 import { StaffNotificationBell } from "@/components/staff/notifications/staff-notification-bell";
+import { AttentionStrip } from "@/components/shell/attention-strip";
 
 /** Whether the page has scrolled down past a few pixels, so the header can show its shadow. The page scrolls the window. */
 function useScrolled(threshold = 4): boolean {
@@ -78,6 +79,9 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const staffCounts = { ...attention, admissions: offline.admissions, offlineFees: offline.offlineFees };
   // What each count is made of: the explanations on the sidebar numbers and the "Needs your attention" strip.
   const attentionParts = useAttentionParts(role, { ...staffCounts, exams: pendingCount, reviews: reviewsCount });
+  // The strip shows the parts of the page's own item, when that item has something waiting.
+  const activeKey = activeNavFor(pathname ?? "/staff", items)?.key ?? null;
+  const stripParts = activeKey ? (attentionParts[activeKey] ?? []) : [];
 
   function toggleCollapsed() {
     setNavCollapsed(!collapsed);
@@ -151,7 +155,10 @@ export function StaffShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className={cn("mx-auto w-full flex-1 px-4 py-6 md:px-6", widePage ? "max-w-[1680px]" : "max-w-[1120px]")}>{children}</main>
+        <main className={cn("mx-auto w-full flex-1 px-4 py-6 md:px-6", widePage ? "max-w-[1680px]" : "max-w-[1120px]")}>
+          <AttentionStrip parts={stripParts} />
+          {children}
+        </main>
       </div>
       <UnsavedChangesDialog />
       {canSearch ? (
