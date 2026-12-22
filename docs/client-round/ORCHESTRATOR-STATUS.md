@@ -1,0 +1,53 @@
+# Client round: orchestrator status
+
+**Start here** in a new session: read this file, then README.md, PLAN.md, CONTRACTS.md.
+
+## State (22 Dec 2026)
+
+- Plan written and self-checked; **waiting for Shahriar's go**. Nothing built, nothing committed.
+- Worktree `F:\cc-wt\cr-main` on new branch `feat/client-round` at `45df9430` (live code + release record). The docs are untracked there.
+- Not touched: `F:\coaching-center-platform` (feat/student-app, with its own uncommitted changes) and every `F:\cc-wt\app-*` worktree.
+- **Flyway clash to remember:** `feat/student-app` has `V124__app_orders.sql`, already applied to `coaching_center_sample`. This round
+  takes V124 for production; the student app must renumber before its release. QA uses `cc_client_round_qa` (foundation 0.4).
+
+## Phase checklist
+
+- [ ] 0 Foundation (foundation.md 0.1–0.6)
+- [ ] 1 Wave 1: A3 · A1 · A2 · A4 · W5 · W4 merged; smoke check
+- [ ] 2 Wave 2: W2 · W3 · W1 merged; eslint, vitest folders, next build
+- [ ] 3 Finish: F5 wording sweep, QA data, fixes
+- [ ] 4 Browser check (BROWSER-CHECK.md)
+- [ ] 5 Full tests (TESTS-AND-RELEASE.md section 1) → report → stop
+- [ ] 6 Release, only on Shahriar's go
+
+## Agents
+
+| Agent | Worktree | Agent id | Status | Merged as |
+|---|---|---|---|---|
+| A1 | cr-a1 | – | not started | – |
+| A2 | cr-a2 | – | not started | – |
+| A3 | cr-a3 | – | not started | – |
+| A4 | cr-a4 | – | not started | – |
+| W4 | cr-w4 | – | not started | – |
+| W5 | cr-w5 | – | not started | – |
+| W1 | cr-w1 | – | not started | – |
+| W2 | cr-w2 | – | not started | – |
+| W3 | cr-w3 | – | not started | – |
+
+## Merge review checklist (each agent)
+
+1. `git -C F:\cc-wt\cr-main diff --stat feat/client-round...cr/<branch>`: only owned files (README section 4).
+2. Read the whole diff. Look for: hard-coded text, new colours, `any`, unhandled promise, missing permission check, SQL built from input,
+   records changed without updating all constructor calls, contract drift (field names, order, error keys).
+3. Read the agent's progress file "Needs orchestrator" and do those edits on `feat/client-round` first.
+4. `git merge --no-ff cr/<branch>`; gate (API `test-compile` with `-Agent INT`, or web `tsc` + that agent's vitest folder).
+5. Log below.
+
+## Log
+
+- 22 Dec 2026: plan written (PLAN, README, CONTRACTS, foundation, briefs ×9, prompts, BROWSER-CHECK, TESTS-AND-RELEASE).
+- 22 Dec 2026, self-check: V124 dry-run in a rolled-back transaction on the sample DB (applies; constraint names match). Fixed:
+  `subtotal` nullable so the rollback jar can still insert sales; written-off returns recorded as return + unlinked DAMAGED so delete/cancel
+  never restock them; online item returns only on SHIPPED/DELIVERED (old RETURN already gave stock back); instalment order check skips
+  the 1st part so old courses with past dates still save; MCQ labels only in result-page; refund cap = `paid` (includes cash);
+  W4 sends "" for a missing writer name; A1 test setup source; all named paths verified to exist.
