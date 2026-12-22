@@ -12,6 +12,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -298,6 +299,112 @@ public class OfflineSaleService {
 		audit.record("SHOP_OFFLINE_SALE_VOIDED", "SHOP_OFFLINE_SALE", id);
 		notices.offlineSaleVoided(id, actor);
 		return detail(id);
+	}
+
+	/**
+	 * Takes copies back and/or records a refund on a sale. Each returned line is checked against the copies still out; a copy taken back
+	 * is restocked, or written off (it goes back and then leaves as damaged, so the count does not change). Not on a cancelled sale.
+	 */
+	@Transactional
+	public OfflineSale returnItems(UUID id, ShopReturns.ReturnInput input) {
+		access.require(Permissions.SHOP_ORDERS);
+		List<SaleTotals> heads = jdbc.query("select sale_code, voided_at, total from shop_offline_sales where id = ? for update",
+				(rs, i) -> new SaleTotals(rs.getString("sale_code"), rs.getTimestamp("voided_at") != null, rs.getBigDecimal("total")), id);
+		if (heads.isEmpty()) {
+			throw ShopSupport.notFound();
+		}
+		SaleTotals head = heads.get(0);
+		if (head.voided()) {
+			throw ShopErrors.refuse("returnCancelled");
+		}
+		ShopReturns.ReturnInput in = input == null ? new ShopReturns.ReturnInput(null, null, null, null, null, null) : input;
+		List<ShopReturns.ReturnLineInput> asked = in.lines() == null ? List.of() : in.lines();
+		Map<UUID, OfflineLine> items = new HashMap<>();
+		for (OfflineLine line : jdbc.query("select * from shop_offline_sale_items where sale_id = ?", (rs, i) -> line(rs, 0), id)) {
+			items.put(line.id(), line);
+		}
+		Map<UUID, Integer> back = shopReturns.returnedByOfflineItem(id);
+		Map<UUID, Integer> taking = new HashMap<>();
+		List<ShopReturns.Line> lines = new ArrayList<>();
+		int copies = 0;
+		for (int i = 0; i < asked.size(); i++) {
+			ShopReturns.ReturnLineInput ask = asked.get(i);
+			String at = "lines[" + i + "]";
+			if (ask == null) {
+				throw ShopSupport.validation(at, "Pick a line of this sale.");
+			}
+			if (ask.qty() < 0) {
+				throw ShopSupport.validation(at + ".qty", "Use zero or more copies.");
+			}
+			if (ask.qty() == 0) {
+				continue;
+			}
+			OfflineLine item = ask.lineId() == null ? null : items.get(ask.lineId());
+			if (item == null) {
+				throw ShopSupport.validation(at + ".lineId", "Pick a line of this sale.");
+			}
+			int taken = taking.merge(item.id(), ask.qty(), Integer::sum);
+			if (taken > item.qty() - back.getOrDefault(item.id(), 0)) {
+				throw ShopErrors.refuse("returnTooMany");
+			}
+			lines.add(new ShopReturns.Line(item.bookId(), item.setId(), item.id(), item.title(), ask.qty(), ask.restock()));
+			copies += ask.qty();
+		}
+		BigDecimal refund = in.refundAmount() == null ? BigDecimal.ZERO : in.refundAmount();
+		if (copies == 0 && refund.signum() == 0) {
+			throw ShopErrors.refuse("returnNothing");
+		}
+		if (refund.compareTo(head.total().subtract(shopReturns.refundedForSale(id))) > 0) {
+			throw ShopErrors.refuse("refundTooHigh");
+		}
+		LocalDate refundedOn = refundDate(in.refundedOn());
+		String note = shopReturns.checkHead(in.reason(), in.note(), in.refundAmount(), in.refundMethod(), refundedOn);
+		String method = refund.signum() > 0 ? in.refundMethod() : null;
+
+		UUID actor = ShopSupport.actorId();
+		for (ShopReturns.Line line : lines) {
+			List<UUID> books = line.bookId() != null ? List.of(line.bookId())
+					: jdbc.queryForList(SET_BOOKS_SQL, UUID.class, line.setId());
+			for (UUID bookId : books) {
+				if (line.bookId() != null && !activeBook(bookId)) {
+					continue;
+				}
+				giveBack(bookId, line.qty(), line.restock(), id, head.saleCode(), actor);
+			}
+		}
+		shopReturns.insert(id, null, in.reason(), note, refund, method, refundedOn, lines, actor);
+		audit.record("SHOP_OFFLINE_SALE_RETURNED", "SHOP_OFFLINE_SALE", id);
+		return detail(id);
+	}
+
+	/**
+	 * One copy batch taken back: the link to the sale shows the copies coming back. A restocked batch is done there; a written-off batch
+	 * then leaves as damaged with no link, so the copies no longer count as still out with the sale.
+	 */
+	private void giveBack(UUID bookId, int qty, boolean restock, UUID saleId, String code, UUID actor) {
+		stock.move(bookId, qty, "OFFLINE_RETURN", null, saleId, code + " returned", actor);
+		if (!restock) {
+			stock.move(bookId, -qty, "DAMAGED", null, null, code + " returned damaged", actor);
+		}
+	}
+
+	/** True when the book is still in the catalogue. A deleted book cannot take stock moves. */
+	private boolean activeBook(UUID bookId) {
+		Integer count = jdbc.queryForObject("select count(*) from shop_books where id = ? and deleted_at is null", Integer.class, bookId);
+		return count != null && count > 0;
+	}
+
+	/** The refund date: the one given (2026-12-19), or today in Dhaka when none is given. */
+	private LocalDate refundDate(String value) {
+		if (value == null || value.isBlank()) {
+			return LocalDate.now(clock.withZone(DHAKA));
+		}
+		try {
+			return LocalDate.parse(value.trim());
+		}
+		catch (DateTimeParseException invalid) {
+			throw ShopSupport.validation("refundedOn", "Use a date like 2026-12-19.");
+		}
 	}
 
 	/** One page of the sales list, newest sale date first, with the totals of the sales that are not void. */
@@ -841,6 +948,10 @@ public class OfflineSaleService {
 	}
 
 	private record SaleHead(String saleCode, Instant voidedAt) {
+	}
+
+	/** The code, whether it is cancelled, and the total of a sale, read under a lock for a return or a delete. */
+	private record SaleTotals(String saleCode, boolean voided, BigDecimal total) {
 	}
 
 }

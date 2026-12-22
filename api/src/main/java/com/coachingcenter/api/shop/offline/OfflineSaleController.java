@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.offline.OfflineSales.CashRow;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflinePrice;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineSale;
@@ -98,6 +99,12 @@ public class OfflineSaleController {
 	@PostMapping("/api/v1/staff/shop/offline-sales/{id}/void")
 	public OfflineSale voidSale(@PathVariable UUID id, @RequestBody OfflineVoidInput input) {
 		return service.voidSale(id, input);
+	}
+
+	/** Takes copies back and/or records a refund on a sale. Answers the sale. */
+	@PostMapping("/api/v1/staff/shop/offline-sales/{id}/returns")
+	public OfflineSale returns(@PathVariable UUID id, @RequestBody ShopReturns.ReturnInput input) {
+		return service.returnItems(id, input);
 	}
 
 	/** The receipt of a sale as a PDF. */
