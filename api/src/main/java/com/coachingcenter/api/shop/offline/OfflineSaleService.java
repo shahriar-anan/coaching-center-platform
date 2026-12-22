@@ -36,9 +36,11 @@ import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopPricing;
+import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.ShopStock;
 import com.coachingcenter.api.shop.ShopSupport;
 import com.coachingcenter.api.shop.offline.OfflineSales.CashRow;
+import com.coachingcenter.api.shop.offline.OfflineSales.OfflineCourier;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineCourierInput;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineDiscountInput;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineLine;
@@ -96,22 +98,37 @@ public class OfflineSaleService {
 
 	private static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
 
+	/** Copies sold on a sale, and copies returned on it (restocked or written off), as subqueries on the sale row s. */
+	private static final String SOLD_SQL = "(select coalesce(sum(i.qty), 0) from shop_offline_sale_items i where i.sale_id = s.id)";
+
+	private static final String RETURNED_SQL = "(select coalesce(sum(ri.qty), 0) from shop_return_items ri"
+			+ " join shop_returns r on r.id = ri.return_id where r.offline_sale_id = s.id)";
+
+	/** Refunds recorded through returns on a sale. */
+	private static final String REFUNDED_SQL = "(select coalesce(sum(r.refund_amount), 0) from shop_returns r where r.offline_sale_id = s.id)";
+
 	private static final String ROW_SQL = """
 			select s.id, s.sale_code, s.sold_on, s.buyer_name, s.payment_method, s.total, s.item_count, s.voided_at,
-			    (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as created_by_name
+			    (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as created_by_name,
+			    """ + SOLD_SQL + " as sold_copies, " + RETURNED_SQL + """
+			 as returned_copies
 			from shop_offline_sales s
 			""";
 
 	private static final String HEADER_SQL = """
 			select s.*,
 			    (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as created_by_name,
-			    (select ap.full_name from admin_profiles ap where ap.user_id = s.voided_by) as voided_by_name
+			    (select ap.full_name from admin_profiles ap where ap.user_id = s.voided_by) as voided_by_name,
+			    (select cr.name from shop_couriers cr where cr.id = s.courier_id) as courier_name
 			from shop_offline_sales s where s.id = ?
 			""";
 
 	private static final String CSV_SQL = """
 			select s.sale_code, s.sold_on, s.buyer_name, s.buyer_phone, s.payment_method, s.item_count, s.total, s.voided_at,
-			    s.void_reason, (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as staff_name
+			    s.void_reason, (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as staff_name,
+			    coalesce(s.subtotal, s.total) as subtotal, s.sale_discount, """ + REFUNDED_SQL + " as refunded, " + SOLD_SQL
+			+ " as sold_copies, " + RETURNED_SQL + """
+			 as returned_copies
 			from shop_offline_sales s
 			""";
 
@@ -143,13 +160,18 @@ public class OfflineSaleService {
 
 	private final ShopNotices notices;
 
+	private final ShopReturns shopReturns;
+
 	/** The filters of the sales list and its CSV. Dates are inclusive; {@code status} is ALL, ACTIVE or VOID. */
 	public record Filter(LocalDate from, LocalDate to, String method, UUID staff, String q, String status) {
 	}
 
-	/** Injects the database, the permission check, the stock, the prices, the audit log, the receipt, the clock and the notices. */
+	/**
+	 * Injects the database, the permission check, the stock, the prices, the audit log, the receipt, the clock, the notices and the
+	 * returns.
+	 */
 	public OfflineSaleService(JdbcTemplate jdbc, ShopAccess access, ShopStock stock, ShopPricing pricing, AuditRecorder audit,
-			ShopOfflineReceiptPdf receipts, Clock clock, ShopNotices notices) {
+			ShopOfflineReceiptPdf receipts, Clock clock, ShopNotices notices, ShopReturns shopReturns) {
 		this.jdbc = jdbc;
 		this.named = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
@@ -159,6 +181,7 @@ public class OfflineSaleService {
 		this.receipts = receipts;
 		this.clock = clock;
 		this.notices = notices;
+		this.shopReturns = shopReturns;
 	}
 
 	/**
@@ -236,9 +259,13 @@ public class OfflineSaleService {
 	@Transactional(readOnly = true)
 	public OfflineSale detail(UUID id) {
 		access.require(Permissions.SHOP_ORDERS);
+		Map<UUID, Integer> returned = shopReturns.returnedByOfflineItem(id);
 		List<OfflineLine> lines = jdbc.query("select * from shop_offline_sale_items where sale_id = ? order by position",
-				(rs, i) -> line(rs, 0), id);
-		List<OfflineSale> found = jdbc.query(HEADER_SQL, (rs, i) -> sale(rs, lines), id);
+				(rs, i) -> line(rs, returned.getOrDefault(rs.getObject("id", UUID.class), 0)), id);
+		Integer weight = weightGrams(id);
+		List<ShopReturns.View> returns = shopReturns.forSale(id);
+		BigDecimal refunded = shopReturns.refundedForSale(id);
+		List<OfflineSale> found = jdbc.query(HEADER_SQL, (rs, i) -> sale(rs, lines, weight, returns, refunded), id);
 		if (found.isEmpty()) {
 			throw ShopSupport.notFound();
 		}
@@ -314,7 +341,7 @@ public class OfflineSaleService {
 		List<String> rows = named.query(CSV_SQL + " where " + conditions.sql()
 				+ " order by s.sold_on desc, s.created_at desc limit :limit", params, (rs, i) -> csvLine(rs));
 		StringBuilder csv = new StringBuilder("﻿");
-		csv.append("Sale,Date,Buyer,Phone,Method,Copies,Total,Staff,Void,Void reason\r\n");
+		csv.append("Sale,Date,Buyer,Phone,Method,Copies,Total,Subtotal,Sale discount,Refunded,Status,Staff,Void,Void reason\r\n");
 		for (String row : rows) {
 			csv.append(row).append("\r\n");
 		}
@@ -691,22 +718,56 @@ public class OfflineSaleService {
 				rs.getBigDecimal("line_total"), returnedQty);
 	}
 
-	private static OfflineSale sale(ResultSet rs, List<OfflineLine> lines) throws SQLException {
+	/** The sale header. A sale written before the discount columns has no subtotal: its total is the subtotal. */
+	private static OfflineSale sale(ResultSet rs, List<OfflineLine> lines, Integer weight, List<ShopReturns.View> returns,
+			BigDecimal refunded) throws SQLException {
 		BigDecimal subtotal = rs.getBigDecimal("subtotal") == null ? rs.getBigDecimal("total") : rs.getBigDecimal("subtotal");
+		OfflineCourier courier = rs.getBoolean("ship_by_courier") ? new OfflineCourier(rs.getString("ship_name"),
+				rs.getString("ship_phone"), rs.getString("ship_district"), rs.getString("ship_area"), rs.getString("ship_address"),
+				rs.getObject("courier_id", UUID.class), rs.getString("courier_name"), rs.getBigDecimal("collect_amount"), weight) : null;
+		int sold = lines.stream().mapToInt(OfflineLine::qty).sum();
+		int back = lines.stream().mapToInt(OfflineLine::returnedQty).sum();
 		return new OfflineSale(rs.getObject("id", UUID.class), rs.getString("sale_code"), rs.getObject("sold_on", LocalDate.class),
 				rs.getString("buyer_name"), rs.getString("buyer_phone"), rs.getString("payment_method"), rs.getString("note"),
 				rs.getBigDecimal("list_total"), rs.getBigDecimal("total"), rs.getInt("item_count"), rs.getObject("created_by", UUID.class),
 				rs.getString("created_by_name"), instant(rs, "created_at"), instant(rs, "voided_at"), rs.getString("voided_by_name"),
 				rs.getString("void_reason"), lines, subtotal, rs.getBigDecimal("sale_discount"),
-				rs.getBigDecimal("sale_discount_percent"), null, rowStatus(instant(rs, "voided_at") != null, 0, 0), List.of(),
-				BigDecimal.ZERO);
+				rs.getBigDecimal("sale_discount_percent"), courier, rowStatus(instant(rs, "voided_at") != null, sold, back), returns,
+				refunded);
 	}
 
 	private static OfflineSaleRow row(ResultSet rs) throws SQLException {
+		boolean voided = rs.getTimestamp("voided_at") != null;
 		return new OfflineSaleRow(rs.getObject("id", UUID.class), rs.getString("sale_code"), rs.getObject("sold_on", LocalDate.class),
 				rs.getString("buyer_name"), rs.getString("payment_method"), rs.getBigDecimal("total"), rs.getInt("item_count"),
-				rs.getString("created_by_name"), rs.getTimestamp("voided_at") != null,
-				rowStatus(rs.getTimestamp("voided_at") != null, 0, 0));
+				rs.getString("created_by_name"), voided,
+				rowStatus(voided, rs.getInt("sold_copies"), rs.getInt("returned_copies")));
+	}
+
+	/**
+	 * The weight of a sale in grams: each book's weight times its copies, a set counting each of its books. Null when no book of the sale
+	 * has a weight.
+	 */
+	private Integer weightGrams(UUID saleId) {
+		List<Integer> parts = jdbc.query("""
+				select i.qty, b.weight_grams from shop_offline_sale_items i join shop_books b on b.id = i.book_id
+				where i.sale_id = ? and i.book_id is not null
+				union all
+				select i.qty, b.weight_grams from shop_offline_sale_items i join shop_set_books sb on sb.set_id = i.set_id
+				join shop_books b on b.id = sb.book_id where i.sale_id = ? and i.set_id is not null
+				""", (rs, i) -> {
+					Integer grams = rs.getObject("weight_grams", Integer.class);
+					return grams == null ? null : grams * rs.getInt("qty");
+				}, saleId, saleId);
+		int sum = 0;
+		boolean known = false;
+		for (Integer part : parts) {
+			if (part != null) {
+				sum += part;
+				known = true;
+			}
+		}
+		return known ? sum : null;
 	}
 
 	/** CANCELLED when voided; RETURNED when every copy came back; PARTLY_RETURNED when some did; else ACTIVE. */
@@ -721,11 +782,14 @@ public class OfflineSaleService {
 	}
 
 	private static String csvLine(ResultSet rs) throws SQLException {
+		boolean voided = rs.getTimestamp("voided_at") != null;
 		return String.join(",", cell(rs.getString("sale_code")), cell(rs.getObject("sold_on", LocalDate.class).toString()),
 				cell(rs.getString("buyer_name")), cell(rs.getString("buyer_phone")), cell(rs.getString("payment_method")),
 				cell(String.valueOf(rs.getInt("item_count"))), cell(rs.getBigDecimal("total").toPlainString()),
-				cell(rs.getString("staff_name")), cell(rs.getTimestamp("voided_at") == null ? "no" : "yes"),
-				cell(rs.getString("void_reason")));
+				cell(rs.getBigDecimal("subtotal").toPlainString()), cell(rs.getBigDecimal("sale_discount").toPlainString()),
+				cell(rs.getBigDecimal("refunded").toPlainString()),
+				cell(rowStatus(voided, rs.getInt("sold_copies"), rs.getInt("returned_copies"))),
+				cell(rs.getString("staff_name")), cell(voided ? "yes" : "no"), cell(rs.getString("void_reason")));
 	}
 
 	/** A CSV cell: quoted when it needs it, and a leading formula sign is neutralised so a spreadsheet does not run it. */
