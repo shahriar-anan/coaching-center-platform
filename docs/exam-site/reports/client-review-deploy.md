@@ -872,3 +872,27 @@ API swapped 04:04:37 Dhaka, website 04:05 (no sitting in progress, no payment or
 - **Rollback:** before any return, delete or reversed payment exists: `api.jar.before-v124-20261223-040259` + its env file + `deploy-web.ps1 -Package
   F:\cc-releases\web-b25ee602-shop-on.tgz`; the database stays at 124 (the rehearsal proves the live jar works on it). After such rows exist: fix forward, or switch the
   bookstore off.
+
+## Success stories (V125), 23 December 2026 (Dhaka)
+
+Plan: [docs/success-stories/PLAN.md](../../success-stories/PLAN.md). Shahriar's go: 23 Dec, "After the necessary checks are done, I give you a go for the release."
+API swapped 05:28:05 Dhaka, website 05:28 (no sitting in progress; next live exam 23 Dec 12:01).
+
+- **Code:** `ea6e85c7` on `feat/client-round` (merge of `feat/success-stories` into `2437cd9f`/`86e20a66`). Homepage success-stories collage (navy band, drifting
+  cards, story window), `/success-stories` page under More, staff editor for Master Admin and System Admin (photo with face focus, consent, publish/hide, order;
+  delete Master Admin only). Header links fit 1280–1535 px (Materials moves into More); course cards drop the hours chip.
+- **Tests:** full API 1890/1890 on an external empty test database; web 2733/2734 (the PDF worker CRLF check only); `tsc` and eslint clean. API seed checks 32/32;
+  browser checks of the collage, the full page, phone width, English/dark, and the staff editor as Master Admin and System Admin.
+- **API:** `F:\cc-releases\api-ea6e85c7.jar`, SHA-256 `4dd0b643…`. "Successfully applied 1 migration" (V125), started in 20 s, 0 ERROR lines. No environment change.
+- **Website:** `F:\cc-releases\web-ea6e85c7-shop-on.tgz` (build `9lipzhfUytYhvgXsSqpF0`, sha256 `3a7abf7f…`), up after 1 s; previous release kept at
+  `/opt/coaching-web.before-20261222-232845`.
+- **Backups (stamp `20261223-052755`):** `/var/backups/coaching/coaching-pre-v125-…dump` (sha `81722ff9…`), `api.jar.before-v125-…`, `coaching-api.env.before-v125-…`,
+  baseline before/after.
+- **Rehearsal** on a fresh production dump in a non-superuser database: V125 applied, create/photo/publish/public list/thumb/hide/delete 200; the live jar
+  `api-2437cd9f` then started on V125 with 0 errors. Rehearsal database and role dropped.
+- **Checks after:** baseline diff only `success_stories|0|`; Flyway 125; 0 API errors, 0 web errors, 0 5xx; services active. All public pages and `/success-stories`
+  200, staff pages 200, build ID matches. Live browser: header gaps EN 17 px at 1280 (6 links), 49 px at 1536 (7 links); BN 100/129 px. The homepage section stays
+  hidden until a story is published; `/success-stories` shows its empty state. No console errors.
+- **Open:** Master Admin adds and publishes the first real story (photo + consent) and checks it on the homepage. The student app must renumber its migrations past V125.
+- **Rollback:** `api.jar.before-v125-20261223-052755` + its env file + `deploy-web.ps1 -Package F:\cc-releases\web-2437cd9f-shop-on.tgz`; the database stays at 125
+  (the rehearsal proves the previous jar works on it).
