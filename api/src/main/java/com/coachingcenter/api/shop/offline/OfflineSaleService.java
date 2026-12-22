@@ -561,7 +561,8 @@ public class OfflineSaleService {
 					line.lineTotal()))
 			.toList();
 		return receipts.render(sale.saleCode(), sale.soldOn(), sale.buyerName(), sale.buyerPhone(), sale.paymentMethod(), lines,
-				sale.listTotal(), sale.total(), sale.voidedAt() != null);
+				sale.listTotal(), sale.subtotal(), sale.saleDiscount(), sale.saleDiscountPercent(), sale.total(), sale.returns(),
+				sale.voidedAt() != null);
 	}
 
 	/** The sale date: required, a date like 2026-12-19, not after today in Dhaka and not more than 365 days back. */
