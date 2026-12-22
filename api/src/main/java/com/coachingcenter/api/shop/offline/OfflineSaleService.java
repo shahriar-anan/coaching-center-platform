@@ -28,8 +28,10 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.coachingcenter.api.auth.PhoneNumbers;
 import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
+import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.shop.ShopAccess;
 import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
@@ -37,6 +39,8 @@ import com.coachingcenter.api.shop.ShopPricing;
 import com.coachingcenter.api.shop.ShopStock;
 import com.coachingcenter.api.shop.ShopSupport;
 import com.coachingcenter.api.shop.offline.OfflineSales.CashRow;
+import com.coachingcenter.api.shop.offline.OfflineSales.OfflineCourierInput;
+import com.coachingcenter.api.shop.offline.OfflineSales.OfflineDiscountInput;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineLine;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineLineInput;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflinePrice;
@@ -59,6 +63,9 @@ public class OfflineSaleService {
 
 	/** The payment methods a sale may use. */
 	static final List<String> METHODS = List.of("CASH", "BKASH", "NAGAD", "CARD", "OTHER");
+
+	/** The kinds of a whole-sale discount: a percent, a taka amount, or the new total. */
+	static final List<String> DISCOUNT_KINDS = List.of("PERCENT", "AMOUNT", "TOTAL");
 
 	/** The most lines one sale may have. */
 	static final int MAX_LINES = 50;
@@ -178,19 +185,22 @@ public class OfflineSaleService {
 		Map<UUID, Integer> need = copies(items);
 		lockStock(need);
 
-		BigDecimal total = BigDecimal.ZERO;
+		BigDecimal subtotal = BigDecimal.ZERO;
 		BigDecimal listTotal = BigDecimal.ZERO;
 		int itemCount = 0;
 		for (Item item : items) {
-			total = total.add(lineTotal(item));
+			subtotal = subtotal.add(lineTotal(item));
 			listTotal = listTotal.add(item.listPrice().multiply(BigDecimal.valueOf(item.qty())));
 			itemCount += item.qty();
 		}
-		total = total.setScale(2, RoundingMode.HALF_UP);
+		subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);
 		listTotal = listTotal.setScale(2, RoundingMode.HALF_UP);
-		if (total.compareTo(MAX_TOTAL) > 0 || listTotal.compareTo(MAX_TOTAL) > 0) {
+		if (subtotal.compareTo(MAX_TOTAL) > 0 || listTotal.compareTo(MAX_TOTAL) > 0) {
 			throw ShopSupport.validation("lines", "This sale is too large. Split it into two sales.");
 		}
+		Discount discount = discount(input.saleDiscount(), subtotal);
+		BigDecimal total = subtotal.subtract(discount.amount());
+		CourierRow courier = courier(input.courier(), total);
 
 		Long saleNo = jdbc.queryForObject("select nextval('shop_offline_sale_no_seq')", Long.class);
 		String saleCode = "OFS-" + String.format("%06d", saleNo);
@@ -198,10 +208,15 @@ public class OfflineSaleService {
 		UUID actor = ShopSupport.actorId();
 		jdbc.update("""
 				insert into shop_offline_sales (id, sale_no, sale_code, sold_on, buyer_name, buyer_phone, payment_method, note, list_total,
-				    total, item_count, created_by, created_at)
-				values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				    total, item_count, created_by, created_at, subtotal, sale_discount, sale_discount_percent, ship_by_courier, ship_name,
+				    ship_phone, ship_district, ship_area, ship_address, courier_id, collect_amount)
+				values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				""", id, saleNo, saleCode, soldOn, buyerName, buyerPhone, method, note, listTotal, total, itemCount, actor,
-				Timestamp.from(clock.instant()));
+				Timestamp.from(clock.instant()), subtotal, discount.amount(), discount.percent(), courier != null,
+				courier == null ? null : courier.name(), courier == null ? null : courier.phone(),
+				courier == null ? null : courier.district(), courier == null ? null : courier.area(),
+				courier == null ? null : courier.addressLine(), courier == null ? null : courier.courierId(),
+				courier == null ? null : courier.collectAmount());
 		for (int position = 0; position < items.size(); position++) {
 			Item item = items.get(position);
 			jdbc.update("""
@@ -222,7 +237,7 @@ public class OfflineSaleService {
 	public OfflineSale detail(UUID id) {
 		access.require(Permissions.SHOP_ORDERS);
 		List<OfflineLine> lines = jdbc.query("select * from shop_offline_sale_items where sale_id = ? order by position",
-				(rs, i) -> line(rs), id);
+				(rs, i) -> line(rs, 0), id);
 		List<OfflineSale> found = jdbc.query(HEADER_SQL, (rs, i) -> sale(rs, lines), id);
 		if (found.isEmpty()) {
 			throw ShopSupport.notFound();
@@ -440,6 +455,91 @@ public class OfflineSaleService {
 				&& Math.max(price.stripTrailingZeros().scale(), 0) <= 2;
 	}
 
+	/**
+	 * The whole-sale discount: a percent (0.01 to 100, rounded to taka), a taka amount, or a new total. Null means none. The discount
+	 * may not be more than the subtotal (or, for a new total, the total may not be more than the subtotal).
+	 */
+	private static Discount discount(OfflineDiscountInput input, BigDecimal subtotal) {
+		if (input == null) {
+			return new Discount(BigDecimal.ZERO, null);
+		}
+		String kind = upper(input.kind());
+		if (kind == null || !DISCOUNT_KINDS.contains(kind)) {
+			throw ShopSupport.validation("saleDiscount.kind", "Choose a percent, a taka amount or a new total.");
+		}
+		BigDecimal value = input.value();
+		if (value == null) {
+			throw ShopSupport.validation("saleDiscount.value", "This is required.");
+		}
+		if ("PERCENT".equals(kind)) {
+			if (value.compareTo(new BigDecimal("0.01")) < 0 || value.compareTo(new BigDecimal("100")) > 0
+					|| Math.max(value.stripTrailingZeros().scale(), 0) > 2) {
+				throw ShopSupport.validation("saleDiscount.value", "Use a percent from 0.01 to 100 with at most 2 decimals.");
+			}
+			BigDecimal amount = subtotal.multiply(value).divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+			return new Discount(amount, value.setScale(2, RoundingMode.HALF_UP));
+		}
+		if (!validPrice(value)) {
+			throw ShopSupport.validation("saleDiscount.value", "Use an amount from 0 with at most 2 decimals.");
+		}
+		if ("AMOUNT".equals(kind)) {
+			if (value.compareTo(subtotal) > 0) {
+				throw ShopErrors.refuse("discountTooHigh");
+			}
+			return new Discount(value.setScale(2, RoundingMode.HALF_UP), null);
+		}
+		if (value.compareTo(subtotal) > 0) {
+			throw ShopErrors.refuse("discountTooHigh");
+		}
+		return new Discount(subtotal.subtract(value).setScale(2, RoundingMode.HALF_UP), null);
+	}
+
+	/**
+	 * The courier block of a sale, checked as checkout checks an address: text limits, a normalised phone, an active courier when one is
+	 * picked, and the amount to collect from 0 up to the total. Null when the sale is not sent by courier.
+	 */
+	private CourierRow courier(OfflineCourierInput input, BigDecimal total) {
+		if (input == null) {
+			return null;
+		}
+		if (input.collectAmount() == null) {
+			throw ShopErrors.refuse("courierMissing");
+		}
+		String name = ShopSupport.text(input.name(), "courier.name", 120, true);
+		String phone = courierPhone(input.phone());
+		String district = ShopSupport.text(input.district(), "courier.district", 60, true);
+		String area = ShopSupport.text(input.area(), "courier.area", 120, false);
+		String addressLine = ShopSupport.text(input.addressLine(), "courier.addressLine", 300, true);
+		if (input.courierId() != null && !activeCourier(input.courierId())) {
+			throw ShopSupport.validation("courier.courierId", "Choose an active courier.");
+		}
+		BigDecimal collect = input.collectAmount();
+		if (!validPrice(collect) || collect.compareTo(total) > 0) {
+			throw ShopSupport.validation("courier.collectAmount", "Use an amount from 0 up to the total.");
+		}
+		return new CourierRow(name, phone, district, area, addressLine, input.courierId(), collect.setScale(2, RoundingMode.HALF_UP));
+	}
+
+	/** The phone as checkout normalises it (+8801… or 01…), or a field error. */
+	private static String courierPhone(String value) {
+		if (value == null || value.isBlank()) {
+			throw ShopSupport.validation("courier.phone", "This is required.");
+		}
+		try {
+			return PhoneNumbers.normalize(value);
+		}
+		catch (ApiException invalid) {
+			throw ShopSupport.validation("courier.phone", "Enter a valid phone number.");
+		}
+	}
+
+	/** True when the courier exists, is active and is not deleted. */
+	private boolean activeCourier(UUID courierId) {
+		Integer count = jdbc.queryForObject("select count(*) from shop_couriers where id = ? and active and deleted_at is null",
+				Integer.class, courierId);
+		return count != null && count > 0;
+	}
+
 	/** Each line with its title and the price it lists at now. A missing book or set is a 404. */
 	private List<Item> loadItems(List<OfflineLineInput> lines) {
 		List<UUID> bookIds = lines.stream().map(OfflineLineInput::bookId).filter(Objects::nonNull).toList();
@@ -585,24 +685,39 @@ public class OfflineSaleService {
 		return value == null || value.isBlank() ? null : value.trim().toUpperCase(Locale.ROOT);
 	}
 
-	private static OfflineLine line(ResultSet rs) throws SQLException {
+	private static OfflineLine line(ResultSet rs, int returnedQty) throws SQLException {
 		return new OfflineLine(rs.getObject("id", UUID.class), rs.getObject("book_id", UUID.class), rs.getObject("set_id", UUID.class),
 				rs.getString("title"), rs.getInt("qty"), rs.getBigDecimal("unit_price"), rs.getBigDecimal("list_price"),
-				rs.getBigDecimal("line_total"));
+				rs.getBigDecimal("line_total"), returnedQty);
 	}
 
 	private static OfflineSale sale(ResultSet rs, List<OfflineLine> lines) throws SQLException {
+		BigDecimal subtotal = rs.getBigDecimal("subtotal") == null ? rs.getBigDecimal("total") : rs.getBigDecimal("subtotal");
 		return new OfflineSale(rs.getObject("id", UUID.class), rs.getString("sale_code"), rs.getObject("sold_on", LocalDate.class),
 				rs.getString("buyer_name"), rs.getString("buyer_phone"), rs.getString("payment_method"), rs.getString("note"),
 				rs.getBigDecimal("list_total"), rs.getBigDecimal("total"), rs.getInt("item_count"), rs.getObject("created_by", UUID.class),
 				rs.getString("created_by_name"), instant(rs, "created_at"), instant(rs, "voided_at"), rs.getString("voided_by_name"),
-				rs.getString("void_reason"), lines);
+				rs.getString("void_reason"), lines, subtotal, rs.getBigDecimal("sale_discount"),
+				rs.getBigDecimal("sale_discount_percent"), null, rowStatus(instant(rs, "voided_at") != null, 0, 0), List.of(),
+				BigDecimal.ZERO);
 	}
 
 	private static OfflineSaleRow row(ResultSet rs) throws SQLException {
 		return new OfflineSaleRow(rs.getObject("id", UUID.class), rs.getString("sale_code"), rs.getObject("sold_on", LocalDate.class),
 				rs.getString("buyer_name"), rs.getString("payment_method"), rs.getBigDecimal("total"), rs.getInt("item_count"),
-				rs.getString("created_by_name"), rs.getTimestamp("voided_at") != null);
+				rs.getString("created_by_name"), rs.getTimestamp("voided_at") != null,
+				rowStatus(rs.getTimestamp("voided_at") != null, 0, 0));
+	}
+
+	/** CANCELLED when voided; RETURNED when every copy came back; PARTLY_RETURNED when some did; else ACTIVE. */
+	static String rowStatus(boolean voided, int sold, int returned) {
+		if (voided) {
+			return "CANCELLED";
+		}
+		if (returned <= 0) {
+			return "ACTIVE";
+		}
+		return returned >= sold ? "RETURNED" : "PARTLY_RETURNED";
 	}
 
 	private static String csvLine(ResultSet rs) throws SQLException {
@@ -645,6 +760,15 @@ public class OfflineSaleService {
 
 	/** A line to sell: its book or set, its title and list price, the copies and the price charged for one. */
 	private record Item(UUID bookId, UUID setId, String title, BigDecimal listPrice, int qty, BigDecimal unitPrice) {
+	}
+
+	/** The whole-sale discount in taka, and the percent when it was typed as one. */
+	private record Discount(BigDecimal amount, BigDecimal percent) {
+	}
+
+	/** A courier block as it is stored, checked. */
+	private record CourierRow(String name, String phone, String district, String area, String addressLine, UUID courierId,
+			BigDecimal collectAmount) {
 	}
 
 	private record SetRow(String title, BigDecimal price) {
