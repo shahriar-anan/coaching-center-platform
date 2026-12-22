@@ -9,12 +9,15 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.coachingcenter.api.shop.ShopReturns;
 
 /** The staff order list, one order, its steps, the bulk steps, the printouts and the CSV (contracts 3.5). */
 @RestController
@@ -43,6 +46,27 @@ public class ShopStaffOrdersController {
 	@PostMapping("/api/v1/staff/shop/orders/{id}/action")
 	public ShopStaffOrder action(@PathVariable UUID id, @RequestBody ShopOrderAction input) {
 		return orders.act(id, input);
+	}
+
+	@PostMapping("/api/v1/staff/shop/orders/{id}/returns")
+	public ShopStaffOrder returns(@PathVariable UUID id, @RequestBody ShopReturns.ReturnInput input) {
+		return orders.returnItems(id, input);
+	}
+
+	@PostMapping("/api/v1/staff/shop/orders/{id}/reverse-payment")
+	public ShopStaffOrder reversePayment(@PathVariable UUID id, @RequestBody ShopReversePayment input) {
+		return orders.reversePayment(id, input);
+	}
+
+	@GetMapping("/api/v1/staff/shop/orders/{id}/delete-preview")
+	public ShopOrderDeletePreview deletePreview(@PathVariable UUID id) {
+		return orders.deletePreview(id);
+	}
+
+	@DeleteMapping("/api/v1/staff/shop/orders/{id}")
+	public ResponseEntity<Void> delete(@PathVariable UUID id, @RequestParam(defaultValue = "true") boolean restock) {
+		orders.delete(id, restock);
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/api/v1/staff/shop/orders/bulk")

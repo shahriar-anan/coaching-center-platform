@@ -33,8 +33,20 @@ final class ShopOrderRules {
 
 	static final String ADDRESS = "ADDRESS";
 
+	/** Copies back and/or a refund, on its own route (contracts 3.6), so it is not in {@link #ALL}. */
+	static final String RETURN_REFUND = "RETURN_REFUND";
+
+	/** Deletes the order (Master Admin only). */
+	static final String DELETE = "DELETE";
+
+	/** Marks the paid online payment as reversed (Master Admin only). */
+	static final String REVERSE_PAYMENT = "REVERSE_PAYMENT";
+
 	/** The kinds that move money ({@code SHOP_MONEY}, held by both admins). */
 	static final List<String> MONEY = List.of(CANCEL, REFUND, CASH_RECEIVED);
+
+	/** The kinds that delete or reverse a payment ({@code SHOP_DELETE}, Master Admin only). */
+	static final List<String> DELETES = List.of(DELETE, REVERSE_PAYMENT);
 
 	/** Every kind a staff request may name. */
 	static final List<String> ALL = List.of(CONFIRM, PHONE_CONFIRMED, PACK, "SHIP", DELIVER, READY_FOR_PICKUP, COLLECT, CASH_RECEIVED,
@@ -49,9 +61,13 @@ final class ShopOrderRules {
 	private ShopOrderRules() {
 	}
 
-	/** The kinds allowed on an order now, before the permission check. */
+	/**
+	 * The kinds allowed on an order now, before the permission check. {@code refunded} is the order's refund column; {@code copiesLeft}
+	 * says a copy of a line is still out (the reader sets it only for a shipped or delivered order); {@code paidOnline} says a PAID
+	 * online payment exists.
+	 */
 	static List<String> allowed(String status, String deliveryKind, String paymentKind, BigDecimal due, BigDecimal paid,
-			BigDecimal total) {
+			BigDecimal total, BigDecimal refunded, boolean copiesLeft, boolean paidOnline) {
 		boolean pickup = ShopOrderKinds.PICKUP.equals(deliveryKind);
 		boolean money = paid != null && paid.signum() > 0;
 		List<String> out = new ArrayList<>();
@@ -104,6 +120,16 @@ final class ShopOrderRules {
 		// Paid more than the order costs (a second payment): the extra can be recorded as refunded in any status.
 		if (money && total != null && paid.compareTo(total) > 0 && !out.contains(REFUND)) {
 			out.add(REFUND);
+		}
+		// Copies come back only from a shipped or delivered order; money not yet refunded can be returned in any status.
+		boolean shippedOrDelivered = ShopOrderKinds.SHIPPED.equals(status) || ShopOrderKinds.DELIVERED.equals(status);
+		BigDecimal unrefunded = (paid == null ? BigDecimal.ZERO : paid).subtract(refunded == null ? BigDecimal.ZERO : refunded);
+		if ((shippedOrDelivered && copiesLeft) || unrefunded.signum() > 0) {
+			out.add(RETURN_REFUND);
+		}
+		out.add(DELETE);
+		if (paidOnline) {
+			out.add(REVERSE_PAYMENT);
 		}
 		out.add(NOTE);
 		return out;
