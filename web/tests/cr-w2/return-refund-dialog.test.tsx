@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ReturnRefundDialog, type ReturnableLine } from "@/components/shop/admin/money/return-refund-dialog";
+import type { ReturnInput } from "@/lib/api/shop/types";
 import { todayInDhaka } from "@/lib/api/shop/admin-offline";
 import { renderWithProviders } from "../helpers";
 
@@ -11,7 +12,7 @@ const lines: ReturnableLine[] = [
 ];
 
 function renderDialog(overrides: Partial<Parameters<typeof ReturnRefundDialog>[0]> = {}) {
-  const onSubmit = vi.fn(async () => undefined);
+  const onSubmit = vi.fn(async (_input: ReturnInput) => undefined);
   const onClose = vi.fn();
   renderWithProviders(
     <ReturnRefundDialog
