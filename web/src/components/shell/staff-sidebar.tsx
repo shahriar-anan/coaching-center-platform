@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import * as Popover from "@radix-ui/react-popover";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { Logo } from "@/components/shell/logo";
 import { activeNavFor, groupStaffNav, type StaffNavChild, type StaffNavItem, type StaffNavKey } from "@/components/shell/staff-nav";
 import { useLocale } from "@/i18n/locale-context";
 import { useFormat } from "@/lib/format/use-format";
+import type { AttentionParts } from "@/lib/api/exam/staff-attention";
 import { coursesEnabled, offlineAdmissionEnabled } from "@/lib/config";
 
 // The dark sidebar keeps its own hover colour; the UI overhaul adds only the transition and the icon slide.
@@ -19,6 +21,61 @@ const CURRENT = "bg-sidebar-active font-semibold text-sidebar-on-active hover:bg
 /** The bar on the left edge of the current item. Colour alone does not mark it, so screen readers also get `aria-current`. */
 function CurrentBar() {
   return <span aria-hidden="true" className="absolute inset-y-2 start-0 w-1 rounded-full bg-sidebar-accent" />;
+}
+
+/**
+ * A count beside its item's link (never inside it, so a click on the number does not navigate). Hovering or focusing it opens
+ * a small explanation, one line per part; leaving or pressing Escape closes it. On the collapsed rail it is a dot in the corner.
+ */
+function CountBadge({ count, shown, lines, collapsed }: { count: number; shown: string; lines: string[]; collapsed: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Anchor asChild>
+        <button
+          type="button"
+          aria-label={lines.join(", ")}
+          onPointerEnter={() => setOpen(true)}
+          onPointerLeave={() => setOpen(false)}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          className={cn(
+            collapsed
+              ? "absolute end-0 top-0 flex size-11 items-start justify-end p-2"
+              : "flex min-h-11 min-w-11 shrink-0 items-center justify-center",
+          )}
+        >
+          {collapsed ? (
+            <span key={count} aria-hidden="true" className="size-2.5 rounded-full bg-warn-fill fx:animate-pop" />
+          ) : (
+            <span
+              key={count}
+              aria-hidden="true"
+              className="min-w-6 rounded-full bg-warn-fill px-2 text-center text-pill font-bold tabular-nums text-on-warn fx:animate-pop"
+            >
+              {shown}
+            </span>
+          )}
+        </button>
+      </Popover.Anchor>
+      <Popover.Portal>
+        <Popover.Content
+          side="right"
+          align="start"
+          sideOffset={8}
+          role="tooltip"
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          className="z-50 grid max-w-72 gap-1.5 rounded-card border border-border bg-card p-3 text-body text-text shadow-lg"
+        >
+          <ul className="grid gap-1.5">
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
 }
 
 /** One sidebar item. With sub-items it is an accordion button; on the collapsed rail it is an icon link to its page. */
@@ -50,7 +107,6 @@ function NavEntry({
       <Icon aria-hidden="true" className="size-5 shrink-0 fx-transition fx:group-hover:translate-x-0.5" />
       {/* A long label (such as "Staff and online instructor pay") wraps onto a second line instead of being cut off. */}
       <span className={cn("min-w-0 flex-1 py-1.5 text-start leading-snug break-words line-clamp-2", collapsed && "sr-only")}>{label}</span>
-      {badge}
     </>
   );
 
@@ -58,16 +114,19 @@ function NavEntry({
     const listId = `staff-nav-sub-${item.key}`;
     return (
       <>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={listId}
-          onClick={onToggle}
-          className={cn(ROW, current && (currentChild ? "font-semibold text-sidebar-on-active" : CURRENT))}
-        >
-          {body}
-          <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={onToggle}
+            className={cn(ROW, "flex-1", current && (currentChild ? "font-semibold text-sidebar-on-active" : CURRENT))}
+          >
+            {body}
+            <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
+          </button>
+          {badge}
+        </div>
         {/* The list always renders, so it can animate open and shut; `inert` keeps the closed links out of the tab order. */}
         <div
           className={cn(
@@ -105,16 +164,19 @@ function NavEntry({
   }
 
   return (
-    <Link
-      href={item.href}
-      prefetch
-      onClick={onNavigate}
-      aria-current={current ? "page" : undefined}
-      title={collapsed ? label : undefined}
-      className={cn(ROW, collapsed && "justify-center px-0", current && CURRENT)}
-    >
-      {body}
-    </Link>
+    <div className="flex items-center gap-1">
+      <Link
+        href={item.href}
+        prefetch
+        onClick={onNavigate}
+        aria-current={current ? "page" : undefined}
+        title={collapsed ? label : undefined}
+        className={cn(ROW, "flex-1", collapsed && "justify-center px-0", current && CURRENT)}
+      >
+        {body}
+      </Link>
+      {badge}
+    </div>
   );
 }
 
@@ -129,12 +191,15 @@ export function StaffNavList({
   pendingCount = 0,
   reviewsCount = 0,
   counts = {},
+  parts = {},
   onNavigate = () => undefined,
 }: {
   items: StaffNavItem[];
   collapsed?: boolean;
   /** What waits for the signed-in person, per item. The Exams and Reviews counts above are used when this has none for them. */
   counts?: Partial<Record<StaffNavKey, number>>;
+  /** What each count is made of: one line per part, shown in the count's explanation. */
+  parts?: AttentionParts;
   /** Changes waiting to be published, shown as a count on the Exams item. */
   pendingCount?: number;
   /** Reviews waiting for approval, shown as a count on the Reviews item. */
@@ -186,21 +251,14 @@ export function StaffNavList({
                     : item.key === "exams"
                       ? t("common.staffNav.pendingChanges", { count: formatNumber(count) })
                       : t(`common.staffNav.waiting.${item.key}`, { count: formatNumber(count) });
+              // The explanation: one line per part of the count (zero parts are not in `parts`), or the one sentence if there are none.
+              const partLines = (parts[item.key] ?? []).map((part) => part.label);
+              const lines = partLines.length > 0 ? partLines : countLabel ? [countLabel] : [];
               // A long count is cut to 99+, so the pill stays one size.
               const shown = count > 99 ? `${formatNumber(99)}+` : formatNumber(count);
               const badge =
-                count > 0 ? (
-                  collapsed ? (
-                    <>
-                      <span key={count} aria-hidden="true" className="absolute end-2 top-2 size-2.5 rounded-full bg-warn-fill fx:animate-pop" />
-                      <span className="sr-only">{countLabel}</span>
-                    </>
-                  ) : (
-                    <span key={count} className="min-w-6 rounded-full bg-warn-fill px-2 text-center text-pill font-bold tabular-nums text-on-warn fx:animate-pop">
-                      <span aria-hidden="true">{shown}</span>
-                      <span className="sr-only">{countLabel}</span>
-                    </span>
-                  )
+                count > 0 && lines.length > 0 ? (
+                  <CountBadge count={count} shown={shown} lines={lines} collapsed={collapsed} />
                 ) : null;
               return (
                 <li key={item.key} className="relative">
@@ -231,12 +289,14 @@ export function StaffSidebar({
   pendingCount,
   reviewsCount,
   counts,
+  parts,
 }: {
   items: StaffNavItem[];
   collapsed: boolean;
   pendingCount: number;
   reviewsCount: number;
   counts?: Partial<Record<StaffNavKey, number>>;
+  parts?: AttentionParts;
 }) {
   const { t } = useLocale();
   return (
@@ -254,7 +314,7 @@ export function StaffSidebar({
           collapsed ? "px-2" : "px-3",
         )}
       >
-        <StaffNavList items={items} collapsed={collapsed} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={counts} />
+        <StaffNavList items={items} collapsed={collapsed} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={counts} parts={parts} />
       </nav>
     </aside>
   );

@@ -8,7 +8,7 @@ import { useSession } from "@/lib/auth/session-context";
 import { Logo } from "@/components/shell/logo";
 import { UnsavedChangesDialog } from "@/components/shell/unsaved-changes-dialog";
 import { LocalePill, ThemePill } from "@/components/shell/pills";
-import { currentNavCollapsed, setNavCollapsed, staffNavFor, subscribeNavCollapsed } from "@/components/shell/staff-nav";
+import { activeNavFor, currentNavCollapsed, setNavCollapsed, staffNavFor, subscribeNavCollapsed } from "@/components/shell/staff-nav";
 import { StaffNavList, StaffSidebar } from "@/components/shell/staff-sidebar";
 import { RoleChip, StaffProfileMenu } from "@/components/shell/staff-profile-menu";
 import { Button } from "@/components/ui/button";
@@ -20,12 +20,13 @@ import { cn } from "@/components/ui/cn";
 import { fx } from "@/components/ui/fx";
 import { usePendingChanges } from "@/lib/api/exam/staff-exams";
 import { usePendingReviewCount } from "@/lib/api/exam/staff-reviews";
-import { useStaffAttention } from "@/lib/api/exam/staff-attention";
+import { useAttentionParts, useStaffAttention } from "@/lib/api/exam/staff-attention";
 import { useOfflineAttention } from "@/lib/api/exam/offline-admin";
 import { offlineAdmissionEnabled } from "@/lib/config";
 import { canModerateReviews } from "@/components/staff/reviews/review-access";
 import { useRole } from "@/lib/auth/guards";
 import { StaffNotificationBell } from "@/components/staff/notifications/staff-notification-bell";
+import { AttentionStrip } from "@/components/shell/attention-strip";
 
 /** Whether the page has scrolled down past a few pixels, so the header can show its shadow. The page scrolls the window. */
 function useScrolled(threshold = 4): boolean {
@@ -76,6 +77,11 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const offline = useOfflineAttention(offlineAdmissionEnabled ? role : null);
   // 24 Nov: instructor pay has nothing waiting any more (the Master Admin records payments by hand), so it has no count.
   const staffCounts = { ...attention, admissions: offline.admissions, offlineFees: offline.offlineFees };
+  // What each count is made of: the explanations on the sidebar numbers and the "Needs your attention" strip.
+  const attentionParts = useAttentionParts(role, { ...staffCounts, exams: pendingCount, reviews: reviewsCount });
+  // The strip shows the parts of the page's own item, when that item has something waiting.
+  const activeKey = activeNavFor(pathname ?? "/staff", items)?.key ?? null;
+  const stripParts = activeKey ? (attentionParts[activeKey] ?? []) : [];
 
   function toggleCollapsed() {
     setNavCollapsed(!collapsed);
@@ -89,13 +95,13 @@ export function StaffShell({ children }: { children: ReactNode }) {
         collapsed ? "md:grid-cols-[80px_1fr]" : "md:grid-cols-[240px_1fr]",
       )}
     >
-      <StaffSidebar items={items} collapsed={collapsed} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} />
+      <StaffSidebar items={items} collapsed={collapsed} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} parts={attentionParts} />
 
       <Drawer side="start" open={drawerOpen} onOpenChange={setDrawerOpen} title={t("common.nav.menu")}>
         <div className="grid gap-4 rounded-card bg-sidebar p-3 text-sidebar-text">
           {role ? <RoleChip role={role} /> : null}
           <nav aria-label={t("common.nav.main")}>
-            <StaffNavList items={items} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} onNavigate={() => setDrawerOpen(false)} />
+            <StaffNavList items={items} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} parts={attentionParts} onNavigate={() => setDrawerOpen(false)} />
           </nav>
         </div>
         <div className="mt-5 grid gap-3 border-t border-border pt-4 min-[480px]:hidden">
@@ -149,7 +155,10 @@ export function StaffShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className={cn("mx-auto w-full flex-1 px-4 py-6 md:px-6", widePage ? "max-w-[1680px]" : "max-w-[1120px]")}>{children}</main>
+        <main className={cn("mx-auto w-full flex-1 px-4 py-6 md:px-6", widePage ? "max-w-[1680px]" : "max-w-[1120px]")}>
+          <AttentionStrip parts={stripParts} />
+          {children}
+        </main>
       </div>
       <UnsavedChangesDialog />
       {canSearch ? (
