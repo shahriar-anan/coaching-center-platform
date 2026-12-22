@@ -122,7 +122,7 @@ public class ShopActivityService {
 		List<ActivityRow> items = jdbc.query("""
 				select a.id, a.created_at, a.actor_user_id, a.action, a.entity_type, a.entity_id,
 				  (select ap.full_name from admin_profiles ap where ap.user_id = a.actor_user_id) as actor_name,
-				  case a.entity_type
+				  coalesce(case a.entity_type
 				    when 'SHOP_BOOK' then (select b.title from shop_books b where b.id = a.entity_id)
 				    when 'SHOP_SET' then (select s.title_en from shop_sets s where s.id = a.entity_id)
 				    when 'SHOP_ORDER' then (select o.order_code from shop_orders o where o.id = a.entity_id)
@@ -135,7 +135,8 @@ public class ShopActivityService {
 				    when 'SHOP_SECTION' then (select sc.title_en from shop_sections sc where sc.id = a.entity_id)
 				    when 'SHOP_COURIER' then (select cr.name from shop_couriers cr where cr.id = a.entity_id)
 				    when 'SHOP_REVIEW' then (select b.title from shop_reviews r join shop_books b on b.id = r.book_id where r.id = a.entity_id)
-				    else null end as entity_label
+				    else null end,
+				    (select d.code from shop_deleted_records d where d.record_id = a.entity_id order by d.deleted_at desc limit 1)) as entity_label
 				from audit_log a
 				where\s""" + where + """
 
