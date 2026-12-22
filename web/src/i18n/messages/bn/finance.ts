@@ -42,6 +42,7 @@ const finance = {
     BOOK_SALES: "বই বিক্রি",
     OFFLINE_BOOK_SALES: "অফলাইনে বই বিক্রি",
     BOOK_REFUNDS: "বইয়ের ফেরত",
+    OFFLINE_BOOK_REFUNDS: "অফলাইন বইয়ের রিফান্ড",
     OFFLINE_FEES: "অফলাইন ফি",
     OTHER_ONLINE: "অন্যান্য অনলাইন",
     STAFF_PAY: "স্টাফ ও অনলাইন শিক্ষকের বেতন",

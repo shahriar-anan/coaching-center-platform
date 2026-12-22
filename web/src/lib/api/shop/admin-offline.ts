@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 import { shopKeys } from "@/lib/api/shop/keys";
+import type { OfflineCourier, OfflineDiscountInput, OfflineSaleStatus, ReturnView } from "@/lib/api/shop/types";
 
 const base = "/api/v1/staff/shop/offline-sales";
 
@@ -20,6 +21,16 @@ export type OfflineSaleInput = {
   paymentMethod: PaymentMethod;
   note?: string;
   lines: OfflineLineInput[];
+  saleDiscount?: OfflineDiscountInput | null;
+  courier?: {
+    name: string;
+    phone: string;
+    district: string;
+    area?: string;
+    addressLine: string;
+    courierId?: string | null;
+    collectAmount: number;
+  } | null;
 };
 export type OfflineLine = {
   id: string;
@@ -30,6 +41,7 @@ export type OfflineLine = {
   unitPrice: number;
   listPrice: number;
   lineTotal: number;
+  returnedQty: number;
 };
 export type OfflineSale = {
   id: string;
@@ -49,6 +61,13 @@ export type OfflineSale = {
   voidedByName: string | null;
   voidReason: string | null;
   lines: OfflineLine[];
+  subtotal: number;
+  saleDiscount: number;
+  saleDiscountPercent?: number | null;
+  courier?: OfflineCourier | null;
+  status: OfflineSaleStatus;
+  returns: ReturnView[];
+  refunded: number;
 };
 export type OfflineSaleRow = {
   id: string;
@@ -60,6 +79,7 @@ export type OfflineSaleRow = {
   itemCount: number;
   createdByName: string | null;
   voided: boolean;
+  status: OfflineSaleStatus;
 };
 export type OfflineTotals = { count: number; amount: number; byMethod: Record<PaymentMethod, number> };
 export type OfflineSalePage = { items: OfflineSaleRow[]; page: number; size: number; total: number; totals: OfflineTotals };

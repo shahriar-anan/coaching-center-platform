@@ -148,6 +148,9 @@ export interface LmsCourseDraft {
   price: number;
   discountPercent: number | null;
   discountEndsAt: string | null;
+  discountAmount: number | null;
+  plannedClasses: number | null;
+  plannedExams: number | null;
   popular: boolean;
   graceDays: number;
   access: LmsAccessRule;
@@ -229,6 +232,9 @@ export interface LmsCourseCard {
   ratingCount: number;
   classCount: number;
   examCount: number;
+  /** The numbers the admin typed for the course (null on older courses). */
+  plannedClasses?: number | null;
+  plannedExams?: number | null;
   materialCount: number;
   /** Total minutes of class video. */
   totalMinutes: number;

@@ -90,7 +90,7 @@ export type BookFilter = {
   page: number;
 };
 
-export type StockReason = "RECEIVED" | "DAMAGED" | "CORRECTION";
+export type StockReason = "RECEIVED" | "DAMAGED" | "CORRECTION" | "LOST";
 
 export type ReviewFilter = { status: "" | "PENDING" | "APPROVED" | "HIDDEN"; bookId: string; page: number };
 

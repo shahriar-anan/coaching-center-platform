@@ -47,6 +47,16 @@ const shopErrors = {
   offlineStockShort: "Not enough copies in stock. Correct the stock first, then save the sale.",
   offlineAlreadyVoid: "This sale is already void.",
   offlineNoLines: "Add at least one book.",
+  returnNothing: "Choose at least one copy to return, or enter a refund amount.",
+  returnTooMany: "You chose more copies than are left to return.",
+  returnCancelled: "This sale is cancelled, so nothing can be returned.",
+  returnNotAllowed: "This order is not in a state where copies can be returned.",
+  slipNoCourier: "This sale is not marked to be sent by courier.",
+  slipTooMany: "You can print up to 50 slips at a time.",
+  paymentNotPaid: "Nothing was paid online on this order, so there is nothing to reverse.",
+  writerNameMissing: "Enter the writer's name.",
+  discountTooHigh: "The discount cannot be more than the total of the books.",
+  courierMissing: "Enter the amount to collect from the customer (0 if already paid).",
 } satisfies MessageTree;
 
 export default shopErrors;

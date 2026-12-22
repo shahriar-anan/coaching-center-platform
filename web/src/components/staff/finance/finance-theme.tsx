@@ -19,6 +19,7 @@ const CSS = `
   --fin-src-11: #a4452f;
   --fin-src-12: #4f6b35;
   --fin-src-13: #7a5c99;
+  --fin-src-14: #8a4a6b;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .finance-viz {
@@ -35,6 +36,7 @@ const CSS = `
     --fin-src-11: #d97a62;
     --fin-src-12: #8fb26c;
     --fin-src-13: #b59ad6;
+    --fin-src-14: #d08aae;
   }
 }
 :root[data-theme="dark"] .finance-viz {
@@ -51,6 +53,7 @@ const CSS = `
   --fin-src-11: #d97a62;
   --fin-src-12: #8fb26c;
   --fin-src-13: #b59ad6;
+  --fin-src-14: #d08aae;
 }
 `;
 
@@ -63,6 +66,7 @@ export const SOURCE_COLOR: Record<FinanceSource, string> = {
   BOOK_SALES: "var(--fin-src-11)",
   BOOK_REFUNDS: "var(--fin-src-12)",
   OFFLINE_BOOK_SALES: "var(--fin-src-13)",
+  OFFLINE_BOOK_REFUNDS: "var(--fin-src-14)",
   OFFLINE_FEES: "var(--fin-src-3)",
   OTHER_ONLINE: "var(--fin-src-4)",
   STAFF_PAY: "var(--fin-src-5)",

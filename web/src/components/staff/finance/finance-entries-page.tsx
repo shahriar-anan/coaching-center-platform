@@ -51,7 +51,7 @@ import { FinanceTheme, SOURCE_COLOR } from "@/components/staff/finance/finance-t
 const STREAM_GROUPS: { key: "online" | "offline" | "books" | "staff" | "accounts"; sources: FinanceSource[] }[] = [
   { key: "online", sources: ["ONLINE_ORDERS", "DIRECT_ENROLMENT", "COURSE_PAYMENTS", "COURSE_REFUNDS", "OTHER_ONLINE"] },
   { key: "offline", sources: ["OFFLINE_FEES", "OFFLINE_INSTRUCTORS"] },
-  { key: "books", sources: ["BOOK_SALES", "OFFLINE_BOOK_SALES", "BOOK_REFUNDS"] },
+  { key: "books", sources: ["BOOK_SALES", "OFFLINE_BOOK_SALES", "BOOK_REFUNDS", "OFFLINE_BOOK_REFUNDS"] },
   { key: "staff", sources: ["STAFF_PAY"] },
   { key: "accounts", sources: ["ACCOUNTS_INCOME", "ACCOUNTS_EXPENSE"] },
 ];

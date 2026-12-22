@@ -47,6 +47,9 @@ export function staffOrder(overrides: Partial<StaffOrder> = {}): StaffOrder {
     paid: 0,
     events: [{ kind: "CREATED", status: "PLACED", at: "2026-12-10T05:00:00Z", byName: "Sample Student" }],
     nextActions: [],
+    returns: [],
+    returnable: [],
+    paidOnline: 0,
     buyer: { userId: "u-1", name: "Sample Student", orders: 1, delivered: 0, returned: 0, cancelled: 0, codBlocked: false },
     ...overrides,
   };
@@ -81,4 +84,9 @@ export const settingsBody: ShopSettings = {
   reviewsText: true,
   reviewsOnCards: true,
   homepageRow: false,
+  slipSenderName: "SYMAM LAW Bookstore",
+  slipSenderPhone: "",
+  slipSenderAddress: "Binodpur Bazar, Motihar, Rajshahi",
+  refundPolicyEn: "",
+  refundPolicyBn: "",
 };

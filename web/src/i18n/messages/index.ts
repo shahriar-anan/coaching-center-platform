@@ -48,6 +48,10 @@ import bnShopBuy from "./bn/shopBuy";
 import bnShopAdmin from "./bn/shopAdmin";
 import bnShopCatalogAdmin from "./bn/shopCatalogAdmin";
 import bnShopOffline from "./bn/shopOffline";
+import bnStaffAttention from "./bn/staffAttention";
+import bnShopSlips from "./bn/shopSlips";
+import bnShopStock from "./bn/shopStock";
+import bnShopReturns from "./bn/shopReturns";
 import bnShopActivity from "./bn/shopActivity";
 import bnStaffOfflineResults from "./bn/staffOfflineResults";
 import bnCourses from "./bn/courses";
@@ -96,6 +100,10 @@ import enShopBuy from "./en/shopBuy";
 import enShopAdmin from "./en/shopAdmin";
 import enShopCatalogAdmin from "./en/shopCatalogAdmin";
 import enShopOffline from "./en/shopOffline";
+import enStaffAttention from "./en/staffAttention";
+import enShopSlips from "./en/shopSlips";
+import enShopStock from "./en/shopStock";
+import enShopReturns from "./en/shopReturns";
 import enShopActivity from "./en/shopActivity";
 import enStaffOfflineResults from "./en/staffOfflineResults";
 import enCourses from "./en/courses";
@@ -158,6 +166,10 @@ export const bn: MessageTree = merge(bnLegacy as MessageTree, {
   shopAdmin: bnShopAdmin,
   shopCatalogAdmin: bnShopCatalogAdmin,
   shopOffline: bnShopOffline,
+  staffAttention: bnStaffAttention,
+  shopSlips: bnShopSlips,
+  shopStock: bnShopStock,
+  shopReturns: bnShopReturns,
   shopActivity: bnShopActivity,
   staffOfflineResults: bnStaffOfflineResults,
   courses: bnCourses,
@@ -207,6 +219,10 @@ export const en: MessageTree = merge(enLegacy as MessageTree, {
   shopAdmin: enShopAdmin,
   shopCatalogAdmin: enShopCatalogAdmin,
   shopOffline: enShopOffline,
+  staffAttention: enStaffAttention,
+  shopSlips: enShopSlips,
+  shopStock: enShopStock,
+  shopReturns: enShopReturns,
   shopActivity: enShopActivity,
   staffOfflineResults: enStaffOfflineResults,
   courses: enCourses,

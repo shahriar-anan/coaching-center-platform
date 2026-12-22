@@ -66,6 +66,8 @@ export type ShopInfo = DeliveryInfo & {
   /** Whether the main homepage shows a row of books, and which section (else the first with books). */
   homepageRow: boolean;
   homepageSectionId?: string | null;
+  refundPolicyEn?: string;
+  refundPolicyBn?: string;
 };
 
 export type BookDetail = BookCard & {
@@ -285,6 +287,9 @@ export type StaffOrder = StaffOrderRow & {
   refundNote?: string | null;
   cancelReason?: string | null;
   buyer: { userId: string; name: string; orders: number; delivered: number; returned: number; cancelled: number; codBlocked: boolean };
+  returns: ReturnView[];
+  returnable: Returnable[];
+  paidOnline: number;
 };
 /** trackingUrl may hold {code}. */
 export type Courier = { id: string; name: string; trackingUrl?: string | null; active: boolean; position: number };
@@ -455,7 +460,20 @@ export type StockMove = {
   bookTitle: string;
   delta: number;
   after: number;
-  reason: "RECEIVED" | "DAMAGED" | "CORRECTION" | "ORDER" | "CANCEL" | "RETURN" | "START" | "OFFLINE_SALE" | "OFFLINE_VOID";
+  reason:
+    | "RECEIVED"
+    | "DAMAGED"
+    | "CORRECTION"
+    | "LOST"
+    | "ORDER"
+    | "CANCEL"
+    | "RETURN"
+    | "START"
+    | "OFFLINE_SALE"
+    | "OFFLINE_VOID"
+    | "OFFLINE_RETURN"
+    | "SALE_DELETED"
+    | "ORDER_DELETED";
   orderNo?: string | null;
   offlineSaleId?: string | null;
   offlineSaleCode?: string | null;
@@ -537,4 +555,83 @@ export type ShopSettings = {
   reviewsOnCards: boolean;
   homepageRow: boolean;
   homepageSectionId?: string | null;
+  slipSenderName: string;
+  slipSenderPhone: string;
+  slipSenderAddress: string;
+  refundPolicyEn: string;
+  refundPolicyBn: string;
+};
+
+// Client round, 22 Dec 2026 (docs/client-round/CONTRACTS.md section 4).
+export type ReturnReason = "CUSTOMER_RETURNED" | "COURIER_FAILED" | "PAYMENT_FAILED" | "DAMAGED" | "OTHER";
+export type RefundMethod = "CASH" | "BKASH" | "NAGAD" | "CARD" | "BANK" | "SSLCOMMERZ" | "OTHER";
+export type ReturnLineView = {
+  bookId?: string | null;
+  setId?: string | null;
+  offlineItemId?: string | null;
+  title: string;
+  qty: number;
+  restock: boolean;
+};
+export type ReturnView = {
+  id: string;
+  reason: ReturnReason;
+  note?: string | null;
+  refundAmount: number;
+  refundMethod?: RefundMethod | null;
+  refundedOn: string;
+  byName?: string | null;
+  at: string;
+  lines: ReturnLineView[];
+};
+export type ReturnInput = {
+  lines: { lineId?: string; bookId?: string; setId?: string; qty: number; restock: boolean }[];
+  reason: ReturnReason;
+  note: string | null;
+  refundAmount: number;
+  refundMethod: RefundMethod | null;
+  refundedOn: string;
+};
+export type DeletePreview = { code: string; copies: { bookId: string; title: string; qty: number }[]; paidUnrefunded?: number | null };
+export type OfflineSaleStatus = "ACTIVE" | "CANCELLED" | "PARTLY_RETURNED" | "RETURNED";
+export type OfflineCourier = {
+  name: string;
+  phone: string;
+  district: string;
+  area?: string | null;
+  addressLine: string;
+  courierId?: string | null;
+  courierName?: string | null;
+  collectAmount: number;
+  weightGrams?: number | null;
+};
+export type OfflineDiscountInput = { kind: "PERCENT" | "AMOUNT" | "TOTAL"; value: number };
+export type Returnable = {
+  bookId?: string | null;
+  setId?: string | null;
+  title: string;
+  sold: number;
+  returned: number;
+  unitPrice: number;
+};
+export type Slip = {
+  code: string;
+  date: string;
+  recipient: { name: string; phone: string; district?: string; area?: string; addressLine?: string };
+  courierName?: string | null;
+  collect: number;
+  weightGrams?: number | null;
+  copies: number;
+  lines: { title: string; qty: number }[];
+};
+export type SlipSheet = { sender: { name: string; phone?: string; address?: string }; slips: Slip[] };
+export type ShopAttention = {
+  toConfirm: number;
+  toConfirmByPhone: number;
+  toPack: number;
+  toShip: number;
+  refundsDue: number;
+  outOfStock: number;
+  lowStock: number;
+  reviewsPending: number;
 };

@@ -30,6 +30,10 @@ const REASON_KEY = {
   START: "reasonStart",
   OFFLINE_SALE: "reasonOfflineSale",
   OFFLINE_VOID: "reasonOfflineVoid",
+  LOST: "reasonLost",
+  OFFLINE_RETURN: "reasonOfflineReturn",
+  SALE_DELETED: "reasonSaleDeleted",
+  ORDER_DELETED: "reasonOrderDeleted",
 } as const;
 
 /**
