@@ -162,7 +162,7 @@ public class LmsCourseService {
 			return view(id);
 		}
 		// Both sides go through the same checks, so a stored draft with other number scales still compares equal.
-		LmsCourseDraft live = checks.check(drafts.liveCourse(id), false);
+		LmsCourseDraft live = checks.check(drafts.liveCourse(id), false, false);
 		if (json.writeValueAsString(checked).equals(json.writeValueAsString(live))) {
 			clearStaged(id);
 			audit.record(LmsStaffAudit.COURSE_STAGE_DISCARDED, LmsStaffAudit.COURSE, id);

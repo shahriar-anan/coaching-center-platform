@@ -68,6 +68,14 @@ public class LmsDraftChecks {
 	 * class needs its video, every material its PDF, every exam item its exam. A draft being edited may leave them empty.
 	 */
 	public LmsCourseDraft check(LmsCourseDraft draft, boolean complete) {
+		return check(draft, complete, true);
+	}
+
+	/**
+	 * As {@link #check(LmsCourseDraft, boolean)}; {@code requireCounts} false lets a stored live draft of an older course, which has no
+	 * planned counts yet, pass (used only to compare the stored live draft with a new save).
+	 */
+	public LmsCourseDraft check(LmsCourseDraft draft, boolean complete, boolean requireCounts) {
 		if (draft == null) {
 			throw validation("body", "Send the course.");
 		}
@@ -93,8 +101,12 @@ public class LmsDraftChecks {
 		if (!LmsStanding.optionsPastAccess(options, access, today).isEmpty()) {
 			throw LmsErrors.refuse("optionPastAccess");
 		}
-		requirePlanned(draft.plannedClasses(), "plannedClasses", "Enter the number of classes.");
-		requirePlanned(draft.plannedExams(), "plannedExams", "Enter the number of exams.");
+		if (requireCounts || draft.plannedClasses() != null) {
+			requirePlanned(draft.plannedClasses(), "plannedClasses", "Enter the number of classes.");
+		}
+		if (requireCounts || draft.plannedExams() != null) {
+			requirePlanned(draft.plannedExams(), "plannedExams", "Enter the number of exams.");
+		}
 		Integer discount = draft.discountPercent();
 		if (discount != null && (discount < 1 || discount > 99)) {
 			throw LmsErrors.refuse("discount");
