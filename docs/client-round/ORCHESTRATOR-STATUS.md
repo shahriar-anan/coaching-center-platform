@@ -70,3 +70,12 @@
   offlineAlreadyVoid wording, tests nav-badge / shop-w4 stock-adjust / shop-w3 settings updated for the new UI. Phase 3 wording sweep done (Library->Bookstore, লাইব্রেরি/বইঘর->বুকস্টোর in messages).
   Full vitest: 2729/2730 (only ws4/pdf-viewer worker-copy test fails, not from this round). tsc clean. eslint: 3 errors in untouched files (module assign, setState in effect).
   NEXT: phase 4 browser check (BROWSER-CHECK.md), then phase 5 (API full suite incl. fixture counts for 4 course ITs), then release (needs go).
+- 23 Dec 2026: phase 4 browser check done on cc_client_round_qa (API 8092 + web 3000, both stopped afterwards). Verified: site menu order (Bookstore, Materials); staff strip + sidebar;
+  offline sale form (discount, courier toggle); courier slip print page (OFS code, barcode, Bangla address joins, one A4 page via page.pdf); order Return/Refund dialog (Escape closes, focus returns);
+  stock page (list, -/+, history shows deleted/returned lines); footer navy in light mode; book form (action bar above, writer list collapsed, Bangla-only writer saved with Enter, form not submitted);
+  course editor on an OLD published course: Bangla digits typed into planned counts became 15/5, Save -> Publish appears with no reload, publish OK, public page shows 15 classes / 5 exams.
+  API (scripted, bearer): order return with written-off copy (stock net 0, +1 RETURN, -1 DAMAGED unlinked), delete preview excludes written-off copy, System Admin 403 on delete; offline sale TOTAL discount,
+  courier, partial return, cancel gave back only the rest (56 end), delete w/o restock 204, Finance shows OFFLINE_BOOK_REFUNDS, activity shows the new actions.
+  Not looked at in the browser: dark mode / 390 px / Bangla-English toggles for every page, MCQ explanation, Materials staff page, instalment pricing UI. Orchestrator fix: activity labels for RETURNED / PAYMENT_REVERSED.
+  Note: sample course "Bar written and viva guide" is free with options -> existing rule blocks saving it (sample data, not this round).
+  NEXT: phase 5 full API suite (-Agent INT -Full -ResetDb) in background.
