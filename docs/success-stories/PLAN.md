@@ -1,5 +1,18 @@
 # Success stories: plan
 
+> **As built (23 Dec 2026).** Shahriar agreed to the defaults in section 9, with three changes after seeing demos:
+> - The site's own theme, with no gold `--honour` token.
+> - No arched "door" frames and no big spotlight. Instead, a **collage** like the reviews wall: small cards (a round photo, the name, the exam and year, the post, one line) in three drifting columns on the navy band. Six stories or more drift; fewer stand still in a grid. A click opens the whole story.
+> - No featured flag and no batch fields.
+>
+> What was built:
+> - V125 (`success_stories`), the 13 endpoints in section 3.3 without `/featured`, and the permissions in 3.2.
+> - Photos are a 1200 px full image and a 320 px thumb. The smallest accepted side is 240 px.
+> - The full page `/success-stories`, linked from More.
+> - The staff list, with up/down ordering, and the editor, with a face-point picker, the consent tick and a live card preview.
+>
+> Sections 2.1 to 2.4 below describe the earlier spotlight design and are kept for the record.
+
 Branch `feat/success-stories` (worktree `F:\cc-wt\stories`, from 2437cd9f; the course-filter pill commit 1ee593ac is on top).
 Written 23 Dec 2026. Plan only: nothing is built and nothing has been run. Every path and name below was checked against
 this branch.

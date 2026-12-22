@@ -17,6 +17,7 @@ const ENTRIES = [
   { label: "Materials", href: "/materials" },
   { label: "Notice Board", href: "/notice-board" },
   { label: "Blog & Case Study", href: "/blog" },
+  { label: "Success Stories", href: "/success-stories" },
 ];
 
 function renderVisitor(route = "/") {

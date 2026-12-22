@@ -120,6 +120,12 @@ public final class Permissions {
 	/** Publish, unpublish, edit or delete a published notice. The Master Admin only. */
 	public static final String SITE_NOTICE_PUBLISH = "SITE_NOTICE_PUBLISH";
 
+	/** Write, photograph, publish, hide and order the success stories on the homepage. System Admins and the Master Admin. */
+	public static final String SUCCESS_STORY_EDIT = "SUCCESS_STORY_EDIT";
+
+	/** Delete a success story. The Master Admin only (System Admins hide stories instead). */
+	public static final String SUCCESS_STORY_DELETE = "SUCCESS_STORY_DELETE";
+
 	/** Read one's own staff notifications and mark them read. Every staff role; students are not granted it. */
 	public static final String STAFF_NOTICE_READ = "STAFF_NOTICE_READ";
 

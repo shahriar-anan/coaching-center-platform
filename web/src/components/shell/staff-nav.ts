@@ -1,4 +1,5 @@
 import {
+  Award,
   Activity,
   Banknote,
   BookOpen,
@@ -72,6 +73,7 @@ export type StaffNavKey =
   | "systemStatus"
   | "homepageVideo"
   | "prepTracks"
+  | "successStories"
   | "staffPay"
   | "myPay"
   | "admissions"
@@ -469,6 +471,13 @@ export const STAFF_NAV: StaffNavItem[] = [
     href: "/staff/prep-tracks",
     access: { MASTER_ADMIN: "full" },
     icon: ListChecks,
+  },
+  {
+    key: "successStories",
+    group: "website",
+    href: "/staff/success-stories",
+    access: { MASTER_ADMIN: "full", SYSTEM_ADMIN: "full" },
+    icon: Award,
   },
   {
     key: "myPay",
