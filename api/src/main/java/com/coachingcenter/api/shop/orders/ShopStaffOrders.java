@@ -187,6 +187,14 @@ public class ShopStaffOrders {
 		return detail(id);
 	}
 
+	/** Marks the online payments of one order as reversed, with a note (Master Admin only; contracts 3.6). */
+	public ShopStaffOrder reversePayment(UUID id, ShopReversePayment input) {
+		access.require(Permissions.SHOP_DELETE);
+		String note = ShopSupport.text(input == null ? null : input.note(), "note", 500, true);
+		tx.reversePayment(id, note, ShopSupport.actorId());
+		return detail(id);
+	}
+
 	/**
 	 * Packs or ships many orders. Each order is its own step: an order that cannot take it is listed with its reason, and the rest still go
 	 * through.

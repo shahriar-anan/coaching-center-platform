@@ -387,6 +387,30 @@ class ShopStaffOrderTx {
 		audit.record("SHOP_ORDER_RETURNED", "SHOP_ORDER", orderId);
 	}
 
+	/**
+	 * Marks every PAID online payment of the order as reversed (the money did not stay with the shop). The order's paid falls by their sum,
+	 * its due rises by the same, and neither goes below zero. Nothing paid refuses {@code paymentNotPaid}.
+	 */
+	@Transactional
+	void reversePayment(UUID orderId, String note, UUID actorId) {
+		facts(orderId).orElseThrow(ShopSupport::notFound);
+		Instant now = clock.instant();
+		Timestamp stamp = Timestamp.from(now);
+		BigDecimal reversed = jdbc.queryForObject(
+				"select coalesce(sum(amount), 0) from shop_payments where order_id = ? and status = 'PAID'", BigDecimal.class, orderId);
+		if (reversed == null || reversed.signum() <= 0) {
+			throw ShopErrors.refuse("paymentNotPaid");
+		}
+		jdbc.update("""
+				update shop_payments set status = 'REVERSED', reversed_at = ?, reversed_by = ?, reverse_note = ?, updated_at = ?
+				where order_id = ? and status = 'PAID'
+				""", stamp, actorId, note, stamp, orderId);
+		jdbc.update("update shop_orders set paid = greatest(paid - ?, 0), due = greatest(due + ?, 0), updated_at = ? where id = ?",
+				reversed, reversed, stamp, orderId);
+		orders.event(orderId, "PAYMENT_REVERSED", null, note, actorId, now);
+		audit.record("SHOP_ORDER_PAYMENT_REVERSED", "SHOP_ORDER", orderId);
+	}
+
 	/** One copy-count of a book: back on the shelf, or back and written off (a damaged move with no order link). */
 	private void stockBack(UUID bookId, int qty, boolean restock, UUID orderId, String code, UUID actor) {
 		stock.move(bookId, qty, "RETURN", orderId, code, actor);

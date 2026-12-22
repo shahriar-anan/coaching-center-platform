@@ -52,6 +52,11 @@ public class ShopStaffOrdersController {
 		return orders.returnItems(id, input);
 	}
 
+	@PostMapping("/api/v1/staff/shop/orders/{id}/reverse-payment")
+	public ShopStaffOrder reversePayment(@PathVariable UUID id, @RequestBody ShopReversePayment input) {
+		return orders.reversePayment(id, input);
+	}
+
 	@PostMapping("/api/v1/staff/shop/orders/bulk")
 	public ShopBulkResult bulk(@RequestBody ShopBulkOrderAction input) {
 		return orders.bulk(input);
