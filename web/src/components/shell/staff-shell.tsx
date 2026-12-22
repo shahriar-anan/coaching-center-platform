@@ -20,7 +20,7 @@ import { cn } from "@/components/ui/cn";
 import { fx } from "@/components/ui/fx";
 import { usePendingChanges } from "@/lib/api/exam/staff-exams";
 import { usePendingReviewCount } from "@/lib/api/exam/staff-reviews";
-import { useStaffAttention } from "@/lib/api/exam/staff-attention";
+import { useAttentionParts, useStaffAttention } from "@/lib/api/exam/staff-attention";
 import { useOfflineAttention } from "@/lib/api/exam/offline-admin";
 import { offlineAdmissionEnabled } from "@/lib/config";
 import { canModerateReviews } from "@/components/staff/reviews/review-access";
@@ -76,6 +76,8 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const offline = useOfflineAttention(offlineAdmissionEnabled ? role : null);
   // 24 Nov: instructor pay has nothing waiting any more (the Master Admin records payments by hand), so it has no count.
   const staffCounts = { ...attention, admissions: offline.admissions, offlineFees: offline.offlineFees };
+  // What each count is made of: the explanations on the sidebar numbers and the "Needs your attention" strip.
+  const attentionParts = useAttentionParts(role, { ...staffCounts, exams: pendingCount, reviews: reviewsCount });
 
   function toggleCollapsed() {
     setNavCollapsed(!collapsed);
@@ -89,13 +91,13 @@ export function StaffShell({ children }: { children: ReactNode }) {
         collapsed ? "md:grid-cols-[80px_1fr]" : "md:grid-cols-[240px_1fr]",
       )}
     >
-      <StaffSidebar items={items} collapsed={collapsed} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} />
+      <StaffSidebar items={items} collapsed={collapsed} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} parts={attentionParts} />
 
       <Drawer side="start" open={drawerOpen} onOpenChange={setDrawerOpen} title={t("common.nav.menu")}>
         <div className="grid gap-4 rounded-card bg-sidebar p-3 text-sidebar-text">
           {role ? <RoleChip role={role} /> : null}
           <nav aria-label={t("common.nav.main")}>
-            <StaffNavList items={items} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} onNavigate={() => setDrawerOpen(false)} />
+            <StaffNavList items={items} pendingCount={pendingCount} reviewsCount={reviewsCount} counts={staffCounts} parts={attentionParts} onNavigate={() => setDrawerOpen(false)} />
           </nav>
         </div>
         <div className="mt-5 grid gap-3 border-t border-border pt-4 min-[480px]:hidden">
