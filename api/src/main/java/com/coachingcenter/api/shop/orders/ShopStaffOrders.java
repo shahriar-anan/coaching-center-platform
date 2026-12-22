@@ -1,5 +1,7 @@
 package com.coachingcenter.api.shop.orders;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -19,6 +21,7 @@ import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.common.error.ErrorCode;
 import com.coachingcenter.api.shop.ShopAccess;
+import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.ShopSettings;
 import com.coachingcenter.api.shop.ShopSupport;
 
@@ -78,14 +81,17 @@ public class ShopStaffOrders {
 
 	private final ShopOrderPdfs pdfs;
 
+	private final ShopReturns returnStore;
+
 	public ShopStaffOrders(JdbcTemplate jdbc, ShopAccess access, ShopStaffOrderTx tx, ShopOrderViews views, ShopSettings settings,
-			ShopOrderPdfs pdfs) {
+			ShopOrderPdfs pdfs, ShopReturns returnStore) {
 		this.jdbc = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
 		this.tx = tx;
 		this.views = views;
 		this.settings = settings;
 		this.pdfs = pdfs;
+		this.returnStore = returnStore;
 	}
 
 	@Transactional(readOnly = true)
@@ -120,15 +126,36 @@ public class ShopStaffOrders {
 		if (!access.has(Permissions.SHOP_MONEY)) {
 			allowed.removeAll(ShopOrderRules.MONEY);
 		}
+		List<ShopOrderLine> lines = views.lines(id);
+		BigDecimal paidOnline = jdbc.queryForObject(
+				"select coalesce(sum(amount), 0) from shop_payments where order_id = :id and status = 'PAID'",
+				new MapSqlParameterSource("id", id), BigDecimal.class);
 		return new ShopStaffOrder(row.id(), row.orderNo(), row.createdAt(), row.status(), row.buyerName(), row.phone(), row.district(),
 				row.deliveryKind(), row.paymentKind(), row.total(), row.due(), row.itemCount(), row.phoneConfirmed(), row.risky(),
-				views.lines(id), new ShopAddress(row.buyerName(), row.phone(), row.district(), (String) extra.get("area"),
+				lines, new ShopAddress(row.buyerName(), row.phone(), row.district(), (String) extra.get("area"),
 						(String) extra.get("address_line")),
 				(String) extra.get("note"), (java.math.BigDecimal) extra.get("subtotal"), (java.math.BigDecimal) extra.get("list_total"),
 				(java.math.BigDecimal) extra.get("delivery_fee"), paid,
 				views.courier((UUID) extra.get("courier_id"), (String) extra.get("tracking_code")), events(id), allowed,
 				instant(extra.get("cash_received_at")), (java.math.BigDecimal) extra.get("refund_amount"),
-				(String) extra.get("refund_note"), (String) extra.get("cancel_reason"), buyer(userId, row.buyerName(), row.phone()));
+				(String) extra.get("refund_note"), (String) extra.get("cancel_reason"), buyer(userId, row.buyerName(), row.phone()),
+				returnStore.forOrder(id), returnable(row.status(), lines, id), paidOnline);
+	}
+
+	/** The lines copies can still come back from: only on a shipped or delivered order, each with the copies already back. */
+	private List<Returnable> returnable(String status, List<ShopOrderLine> lines, UUID orderId) {
+		if (!ShopOrderKinds.SHIPPED.equals(status) && !ShopOrderKinds.DELIVERED.equals(status)) {
+			return List.of();
+		}
+		Map<String, Integer> back = returnStore.returnedByOrderLine(orderId);
+		List<Returnable> out = new ArrayList<>();
+		for (ShopOrderLine line : lines) {
+			String key = line.bookId() != null ? "B:" + line.bookId() : "S:" + line.setId();
+			BigDecimal unit = line.qty() > 0 ? line.lineTotal().divide(BigDecimal.valueOf(line.qty()), 2, RoundingMode.HALF_UP)
+					: BigDecimal.ZERO;
+			out.add(new Returnable(line.bookId(), line.setId(), line.title(), line.qty(), back.getOrDefault(key, 0), unit));
+		}
+		return out;
 	}
 
 	/** A staff step on one order. The money steps need {@code SHOP_MONEY}, held by both admins; the step itself is checked in {@link ShopStaffOrderTx}. */
