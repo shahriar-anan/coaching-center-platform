@@ -140,12 +140,11 @@ function WriterForm({ row, onDone, onCancel }: { row: StaffWriter | null; onDone
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const next = {
-      en: nameEn.trim() ? undefined : t("shopCatalogAdmin.common.required"),
-      bn: nameBn.trim() ? undefined : t("shopCatalogAdmin.common.required"),
-    };
+    // One name is enough: a blank one is stored as the other (CONTRACTS 3.10), so only two blanks are refused.
+    const missing = !nameEn.trim() && !nameBn.trim() ? t("shopCatalogAdmin.common.required") : undefined;
+    const next = { en: missing, bn: missing };
     setErrors(next);
-    if (next.en || next.bn) return;
+    if (missing) return;
     setFailure(null);
     try {
       await save.mutateAsync({
@@ -164,10 +163,11 @@ function WriterForm({ row, onDone, onCancel }: { row: StaffWriter | null; onDone
 
   return (
     <form className="grid gap-4" onSubmit={submit} noValidate>
-      <Field label={t("shopCatalogAdmin.writers.nameEn")} required error={errors.en}>
+      <p className="text-meta text-muted">{t("shopCatalogAdmin.writers.nameHint")}</p>
+      <Field label={t("shopCatalogAdmin.writers.nameEn")} error={errors.en}>
         <TextInput value={nameEn} onChange={(event) => setNameEn(event.target.value)} invalid={Boolean(errors.en)} />
       </Field>
-      <Field label={t("shopCatalogAdmin.writers.nameBn")} required error={errors.bn}>
+      <Field label={t("shopCatalogAdmin.writers.nameBn")} error={errors.bn}>
         <TextInput value={nameBn} onChange={(event) => setNameBn(event.target.value)} invalid={Boolean(errors.bn)} />
       </Field>
       <Field label={t("shopCatalogAdmin.writers.aboutEn")} hint={t("shopCatalogAdmin.writers.aboutHint")}>

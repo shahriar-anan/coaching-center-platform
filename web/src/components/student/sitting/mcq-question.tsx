@@ -1,8 +1,9 @@
 "use client";
 
 import { memo } from "react";
-import { Check, X } from "lucide-react";
-import type { SittingQuestion } from "@/lib/api/exam/sitting";
+import { Check, Lightbulb, X } from "lucide-react";
+import { Pill, type PillTone } from "@/components/ui/pill";
+import type { SittingOption, SittingQuestion } from "@/lib/api/exam/sitting";
 import type { Locale } from "@/i18n/locale-context";
 
 export type PaperLanguage = "BN" | "EN";
@@ -26,7 +27,23 @@ export type OptionLabels = {
   selectAll: string;
   confirm: string;
   final: string;
+  /** The explanation panel's line for the right answer. Without it the line is not shown. */
+  correctAnswer?: string;
+  /** The panel's outcome pill: right, wrong or not answered. Without them the pill is not shown. */
+  outcomeCorrect?: string;
+  outcomeWrong?: string;
+  outcomeSkipped?: string;
 };
+
+/**
+ * The student's outcome on a reviewed question: not answered, right (the picks are exactly the correct options) or wrong.
+ * Only called when the correct options are known.
+ */
+export function reviewOutcome(options: SittingOption[], picked: string[]): "correct" | "wrong" | "skipped" {
+  if (picked.length === 0) return "skipped";
+  const exact = options.every((option) => (option.correct === true) === picked.includes(option.id));
+  return exact ? "correct" : "wrong";
+}
 
 type Props = {
   question: SittingQuestion;
@@ -76,6 +93,14 @@ export const McqQuestion = memo(function McqQuestion({
   const paperFont = { fontSize: "var(--paper-font, 16px)" };
   const multi = question.multipleAnswer === true;
   const confirmable = Boolean(onConfirm) && multi && editable && !reviewing && !locked;
+  // The right answers (one, or several for "select all") with their letters, once the server has sent them.
+  const correctOptions = question.options.flatMap((option, position) =>
+    option.correct === true ? [{ letter: letters[position] ?? "", text: option.text }] : [],
+  );
+  const outcome = reviewing && correctOptions.length > 0 ? reviewOutcome(question.options, selectedOptionIds) : null;
+  const outcomeText = outcome === "correct" ? labels.outcomeCorrect : outcome === "wrong" ? labels.outcomeWrong : labels.outcomeSkipped;
+  const outcomeTone: PillTone = outcome === "correct" ? "ok" : outcome === "wrong" ? "danger" : "muted";
+  const showPanel = reviewing && (Boolean(question.explanation) || correctOptions.length > 0);
 
   return (
     <article
@@ -147,11 +172,29 @@ export const McqQuestion = memo(function McqQuestion({
         </button>
       ) : null}
       {locked && !reviewing && editable ? <p className="mt-3 text-meta text-muted">{labels.final}</p> : null}
-      {reviewing && question.explanation ? (
-        <p className="mt-3 rounded-control bg-bg p-3 text-body text-muted">
-          <span className="font-semibold text-text">{labels.explanation}: </span>
-          {question.explanation}
-        </p>
+      {showPanel ? (
+        <div className="mt-3 grid gap-2 rounded-card border-s-4 border-s-accent bg-bg p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {question.explanation ? (
+              <>
+                <Lightbulb aria-hidden="true" className="size-4 text-accent-text" />
+                <p className="text-label font-semibold text-text">{labels.explanation}</p>
+              </>
+            ) : null}
+            {outcome && outcomeText ? <Pill tone={outcomeTone}>{outcomeText}</Pill> : null}
+          </div>
+          {correctOptions.length > 0 && labels.correctAnswer ? (
+            <p className={`text-body text-text ${stemFace}`} style={paperFont}>
+              <span className="font-semibold">{labels.correctAnswer}: </span>
+              {correctOptions.map((option) => `${option.letter}. ${option.text}`).join(" · ")}
+            </p>
+          ) : null}
+          {question.explanation ? (
+            <p className={`whitespace-pre-line leading-relaxed text-text ${stemFace}`} style={paperFont}>
+              {question.explanation}
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </article>
   );

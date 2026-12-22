@@ -241,3 +241,18 @@ export function previewAvailability(
 export function formKey(form: BookForm): string {
   return JSON.stringify(form);
 }
+
+/** A Bangla letter or sign anywhere in the text (U+0980–U+09FF). */
+export function hasBanglaLetter(text: string): boolean {
+  return /[\u0980-\u09FF]/.test(text);
+}
+
+/**
+ * The two names sent for a new writer (CONTRACTS 3.10). The typed name goes to the column of its script; the optional name in the
+ * other language goes to the other column, or is blank when empty (the API fills a blank one from the other).
+ */
+export function writerNamesFrom(typed: string, other: string): { nameEn: string; nameBn: string } {
+  const first = typed.trim();
+  const second = other.trim();
+  return hasBanglaLetter(first) ? { nameEn: second, nameBn: first } : { nameEn: first, nameBn: second };
+}
