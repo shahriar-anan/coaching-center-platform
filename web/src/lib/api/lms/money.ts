@@ -41,8 +41,29 @@ export function discountActive(percent: number | null, endsAt: string | null, no
   return percent != null && percent > 0 && (!endsAt || Date.parse(endsAt) > now);
 }
 
-/** The discounted amount, in whole taka. */
-export function discounted(amount: number, percent: number | null): number {
+/** Whether a course's discount (a percent or a taka amount) is on now: one is set and its end date has not passed. */
+export function courseDiscountOn(
+  draft: { discountPercent?: number | null; discountAmount?: number | null; discountEndsAt?: string | null },
+  now: number = Date.now(),
+): boolean {
+  const set = draft.discountPercent != null || draft.discountAmount != null;
+  return set && (!draft.discountEndsAt || Date.parse(draft.discountEndsAt) > now);
+}
+
+/** What a student pays in full now: the price, less the discount when it is on (instalments are never discounted, F3). */
+export function courseFullPrice(
+  draft: { price: number; discountPercent?: number | null; discountAmount?: number | null; discountEndsAt?: string | null },
+  now: number = Date.now(),
+): number {
+  return courseDiscountOn(draft, now) ? discounted(draft.price, draft.discountPercent ?? null, draft.discountAmount ?? null) : draft.price;
+}
+
+/**
+ * The discounted amount, in whole taka: a percent off, or a taka amount off when `fixed` is given (F3). Instalments are never
+ * discounted, so this is only for the full price.
+ */
+export function discounted(amount: number, percent: number | null, fixed: number | null = null): number {
+  if (fixed != null) return Math.max(0, amount - fixed);
   return percent ? Math.round((amount * (100 - percent)) / 100) : amount;
 }
 
