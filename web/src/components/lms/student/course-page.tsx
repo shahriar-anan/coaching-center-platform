@@ -33,6 +33,7 @@ import { CourseProgress, EnrolmentPanel, EnrolmentStatusLine } from "./enrolment
 import { CourseReviews } from "./course-reviews";
 import { CourseRoutine } from "./course-routine";
 import { CoursePackagesBlock } from "./course-package-card";
+import { shownCounts } from "./course-view";
 
 type CourseTab = "contents" | "about" | "routine" | "reviews";
 
@@ -83,9 +84,10 @@ function BuyCard({ course }: { course: LmsCourseDetail }) {
   const free = course.pricing.free;
   const cheapest = course.options.length ? Math.min(...course.options.map((o) => o.parts[0]?.amount ?? 0)) : null;
 
+  const counts = shownCounts(course);
   const included = [
-    t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) }) + (course.totalMinutes ? ` · ${formatDuration(course.totalMinutes, locale)}` : ""),
-    ...(course.examCount ? [t(countKey("courses.page.includedExams", course.examCount), { count: formatNumber(course.examCount, locale) })] : []),
+    t(countKey("courses.card.classes", counts.classes), { count: formatNumber(counts.classes, locale) }) + (course.totalMinutes ? ` · ${formatDuration(course.totalMinutes, locale)}` : ""),
+    ...(counts.exams ? [t(countKey("courses.page.includedExams", counts.exams), { count: formatNumber(counts.exams, locale) })] : []),
     ...(course.materialCount ? [t(countKey("courses.page.includedMaterials", course.materialCount), { count: formatNumber(course.materialCount, locale) })] : []),
     t("courses.page.includedQa"),
     accessLine(course, t, locale),
@@ -234,7 +236,7 @@ export function CoursePage({ courseId }: { courseId: string }) {
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted">
               <span className="inline-flex items-center gap-1">
                 <PlayCircle aria-hidden="true" className="size-3.5" />
-                {t(countKey("courses.card.classes", course.classCount), { count: formatNumber(course.classCount, locale) })}
+                {t(countKey("courses.card.classes", shownCounts(course).classes), { count: formatNumber(shownCounts(course).classes, locale) })}
               </span>
               {course.totalMinutes ? (
                 <span className="inline-flex items-center gap-1">

@@ -8,7 +8,6 @@ import { formatDateTime, formatNumber, pickTitle } from "@/lib/format";
 import { staffLmsKeys, useCourseAction, useDeleteCourse, useSaveDraft, useStaffCourse } from "@/lib/api/lms/staff";
 import type { LmsCourseDraft, LmsStaffCourse } from "@/lib/api/lms/types";
 import { useLmsRole, useErrorText } from "@/components/lms/shared/lms-common";
-import { ApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -18,6 +17,7 @@ import { Pill } from "@/components/ui/pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
+import { ApiError } from "@/lib/api/errors";
 import { DetailsTab } from "./details-tab";
 import { ContentTab } from "./content-tab";
 import { PricingTab } from "./pricing-tab";
@@ -192,6 +192,7 @@ function Workspace({ course, tab, readOnly, onTab }: { course: LmsStaffCourse; t
   const role = useLmsRole();
   const base = course.staged ?? course.live;
   const [draft, setDraft] = useState<LmsCourseDraft>(base);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const dirty = JSON.stringify(draft) !== JSON.stringify(base);
   const save = useSaveDraft(course.id);
   const action = useCourseAction(course.id);
@@ -202,6 +203,7 @@ function Workspace({ course, tab, readOnly, onTab }: { course: LmsStaffCourse; t
   const canSave = !readOnly && dirty && role !== null;
 
   function doSave(then?: () => void) {
+    setFieldErrors({});
     save.mutate(draft, {
       onSuccess: (saved) => {
         // The server's answer is the saved course. Its shape can differ from what was typed (empty strings, omitted nulls), so the
@@ -211,7 +213,13 @@ function Workspace({ course, tab, readOnly, onTab }: { course: LmsStaffCourse; t
         toast({ title: course.status === "DRAFT" ? t("courses.staff.saved") : t("courses.staff.stagedSaved"), tone: "ok" });
         then?.();
       },
-      onError: (error) => toast({ title: errorText(error), tone: "danger" }),
+      onError: (error) => {
+        // Field errors go under their fields (the Details tab shows them); the toast still says what went wrong.
+        if (error instanceof ApiError && error.fieldErrors) {
+          setFieldErrors(Object.fromEntries(error.fieldErrors.map((problem) => [problem.field, problem.message])));
+        }
+        toast({ title: errorText(error), tone: "danger" });
+      },
     });
   }
 
@@ -224,7 +232,7 @@ function Workspace({ course, tab, readOnly, onTab }: { course: LmsStaffCourse; t
           {role === "MASTER_ADMIN" ? t("courses.staff.liveNoteMaster") : t("courses.staff.liveNoteStaff")}
         </p>
       ) : null}
-      {tab === "details" ? <DetailsTab {...props} /> : null}
+      {tab === "details" ? <DetailsTab {...props} errors={fieldErrors} /> : null}
       {tab === "content" ? <ContentTab {...props} /> : null}
       {tab === "pricing" ? <PricingTab {...props} /> : null}
       {tab === "people" ? <PeopleTab {...props} /> : null}

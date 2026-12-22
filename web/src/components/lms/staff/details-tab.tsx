@@ -8,6 +8,7 @@ import { CourseCover } from "@/components/lms/shared/lms-common";
 import { LmsFileDrop } from "@/components/lms/shared/lms-file-drop";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { NumberInput } from "@/components/ui/number-input";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,8 +18,11 @@ import { CourseCategoryPicker } from "@/components/lms/staff/course-category-pic
 
 const MAX_IMAGE = 5 * 1024 * 1024;
 
-/** The Details tab: what the course is called, what it says, its category and its WhatsApp group. */
-export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
+/**
+ * The Details tab: what the course is called, what it says, its category, the planned numbers of classes and exams (F2) and its
+ * WhatsApp group. `errors` holds the API's field errors from the last save, by field name.
+ */
+export function DetailsTab({ draft, setDraft, readOnly, errors = {} }: DraftProps & { errors?: Record<string, string> }) {
   const { t, locale } = useLocale();
   const categories = useStaffCategories();
   const set = <K extends keyof LmsCourseDraft>(key: K, value: LmsCourseDraft[K]) => setDraft({ ...draft, [key]: value });
@@ -66,6 +70,26 @@ export function DetailsTab({ draft, setDraft, readOnly }: DraftProps) {
             value={draft.categoryId ?? null}
             disabled={readOnly}
             onChange={(id) => set("categoryId", id)}
+          />
+        </Field>
+        <Field label={t("courses.staff.plannedClasses")} hint={t("courses.staff.plannedHint")} error={errors.plannedClasses} required>
+          <NumberInput
+            min={0}
+            max={999}
+            step={1}
+            value={draft.plannedClasses ?? ""}
+            disabled={readOnly}
+            onChange={(e) => set("plannedClasses", e.target.value.trim() === "" ? null : Number(e.target.value))}
+          />
+        </Field>
+        <Field label={t("courses.staff.plannedExams")} hint={t("courses.staff.plannedHint")} error={errors.plannedExams} required>
+          <NumberInput
+            min={0}
+            max={999}
+            step={1}
+            value={draft.plannedExams ?? ""}
+            disabled={readOnly}
+            onChange={(e) => set("plannedExams", e.target.value.trim() === "" ? null : Number(e.target.value))}
           />
         </Field>
         <Field label={t("courses.staff.whatsapp")} hint={t("courses.staff.whatsappHint")}>
