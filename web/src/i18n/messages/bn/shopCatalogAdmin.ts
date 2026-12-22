@@ -206,8 +206,6 @@ const shopCatalogAdmin = {
     sampleRemove: "PDF সরান",
     sampleUpload: "PDF আপলোড করুন",
     saveFirst: "আগে বইটি সংরক্ষণ করুন, তারপর ছবি ও PDF যোগ করুন।",
-    asideTitle: "দোকানের কার্ড",
-    asidePreviewHint: "দোকানে বইটি এভাবে দেখাবে। চূড়ান্ত দাম ও স্টক সার্ভার থেকে আসে।",
     status: "অবস্থা",
     publish: "প্রকাশ করুন",
     hide: "লুকান",

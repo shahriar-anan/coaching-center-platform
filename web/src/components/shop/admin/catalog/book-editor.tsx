@@ -12,7 +12,6 @@ import {
   useStaffBook,
   useStaffTaxonomy,
   usePublishers,
-  useStaffWriters,
 } from "@/lib/api/shop/admin-catalog";
 import type { StaffBook } from "@/lib/api/shop/types";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
@@ -41,7 +40,8 @@ import {
   type BookFormErrors,
   type FieldCode,
 } from "./book-form";
-import { BookAside, FilesSection, TagChecks, WriterPicker } from "./book-editor-parts";
+import { FilesSection, TagChecks, WriterPicker } from "./book-editor-parts";
+import { BookActionBar } from "./book-action-bar";
 
 /** A book's editor. `id` is "new" for a new book. The form starts from the saved book and is kept on its own afterwards. */
 export function BookEditor({ id }: { id: string }) {
@@ -72,7 +72,6 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
   const remove = useDeleteBook();
   const copy = useDuplicateBook();
   const categories = useStaffTaxonomy("categories");
-  const writers = useStaffWriters("");
   const [initial] = useState(() => formFromBook(book));
   const [form, setForm] = useState<BookForm>(initial);
   const [baseline, setBaseline] = useState(() => formKey(initial));
@@ -149,7 +148,6 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
     return code ? t(`shopCatalogAdmin.editor.invalid.${code}`) : undefined;
   }
 
-  const writerRefs = writers.data ?? [];
   const bookId = book?.id;
 
   return (
@@ -164,7 +162,26 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
       />
       {book ? <BookFacts bookId={book.id} /> : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid min-w-0 gap-6">
+        <BookActionBar
+          book={book}
+          dirty={dirty}
+          saving={save.isPending}
+          busy={busy}
+          onPublish={() => void act(() => state.mutateAsync({ id: bookId ?? "", action: "publish" }), t("shopCatalogAdmin.common.publish"))}
+          onHide={() => void act(() => state.mutateAsync({ id: bookId ?? "", action: "hide" }), t("shopCatalogAdmin.common.hide"))}
+          onDuplicate={() => {
+            if (!bookId) return;
+            void copy
+              .mutateAsync(bookId)
+              .then((made) => {
+                toast({ title: t("shopCatalogAdmin.books.duplicated"), tone: "ok" });
+                router.push(`/staff/bookstore/books/${made.id}`);
+              })
+              .catch((error: unknown) => toast({ title: errorText(error), tone: "danger" }));
+          }}
+          onDelete={() => setConfirmDelete(true)}
+        />
         <form id="book-form" className="grid min-w-0 gap-6" onSubmit={submit} noValidate>
           <section className="grid min-w-0 grid-cols-1 gap-4 rounded-card border border-border bg-card p-4 sm:p-5">
             <h2 className="text-card-title font-extrabold text-text">{t("shopCatalogAdmin.editor.sections.basics")}</h2>
@@ -354,30 +371,6 @@ function BookEditorView({ book, title }: { book: StaffBook | null; title: string
             {!form.stockCounted ? <p className="text-meta text-muted">{t("shopCatalogAdmin.editor.manualHint")}</p> : null}
           </section>
         </form>
-
-        <div className="grid min-w-0 gap-6">
-          <BookAside
-            form={form}
-            book={book}
-            dirty={dirty}
-            saving={save.isPending}
-            writerNames={writerRefs}
-            busy={busy}
-            onPublish={() => void act(() => state.mutateAsync({ id: bookId ?? "", action: "publish" }), t("shopCatalogAdmin.common.publish"))}
-            onHide={() => void act(() => state.mutateAsync({ id: bookId ?? "", action: "hide" }), t("shopCatalogAdmin.common.hide"))}
-            onDuplicate={() => {
-              if (!bookId) return;
-              void copy
-                .mutateAsync(bookId)
-                .then((made) => {
-                  toast({ title: t("shopCatalogAdmin.books.duplicated"), tone: "ok" });
-                  router.push(`/staff/bookstore/books/${made.id}`);
-                })
-                .catch((error: unknown) => toast({ title: errorText(error), tone: "danger" }));
-            }}
-            onDelete={() => setConfirmDelete(true)}
-          />
-        </div>
       </div>
 
       <section className="grid min-w-0 grid-cols-1 gap-4 rounded-card border border-border bg-card p-4 sm:p-5">

@@ -206,8 +206,6 @@ const shopCatalogAdmin = {
     sampleRemove: "Remove PDF",
     sampleUpload: "Upload a PDF",
     saveFirst: "Save the book first, then add its pictures and PDF.",
-    asideTitle: "Shop Card",
-    asidePreviewHint: "How the book looks in the shop. The final price and stock come from the server.",
     status: "Status",
     publish: "Publish",
     hide: "Hide",
