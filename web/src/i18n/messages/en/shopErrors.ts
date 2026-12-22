@@ -45,7 +45,7 @@ const shopErrors = {
   offlineLineRepeated: "A book or set is in the list twice. Change its quantity instead.",
   offlineDateRange: "Pick a sale date from the last 365 days, not in the future.",
   offlineStockShort: "Not enough copies in stock. Correct the stock first, then save the sale.",
-  offlineAlreadyVoid: "This sale is already void.",
+  offlineAlreadyVoid: "This sale is already cancelled.",
   offlineNoLines: "Add at least one book.",
   returnNothing: "Choose at least one copy to return, or enter a refund amount.",
   returnTooMany: "You chose more copies than are left to return.",

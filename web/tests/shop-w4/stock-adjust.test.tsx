@@ -35,9 +35,9 @@ describe("stock adjust dialog", () => {
       locale: "en",
     });
 
-    await userEvent.type(screen.getByLabelText(/^Change/), "-2");
-    await userEvent.selectOptions(screen.getByLabelText(/^Reason/), "DAMAGED");
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.type(screen.getByLabelText(/^Copies/), "2");
+    await userEvent.selectOptions(screen.getByLabelText(/^Why/), "DAMAGED");
+    await userEvent.click(screen.getByRole("button", { name: "Save Change" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     const sent = api.calls.find((call) => call.method === "POST" && call.path === ADJUST);
@@ -51,10 +51,10 @@ describe("stock adjust dialog", () => {
       locale: "en",
     });
 
-    await userEvent.type(screen.getByLabelText(/^Change/), "0");
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.type(screen.getByLabelText(/^Copies/), "0");
+    await userEvent.click(screen.getByRole("button", { name: "Save Change" }));
 
-    expect(await screen.findByText("Enter a whole number that isn't zero.")).toBeInTheDocument();
+    expect(await screen.findByText("Enter a number of copies, more than zero.")).toBeInTheDocument();
     expect(api.calls.some((call) => call.path === ADJUST)).toBe(false);
   });
 });

@@ -360,7 +360,7 @@ const shopCatalogAdmin = {
     deltaHint: "Use a minus sign to take copies out, for example -2.",
     reason: "Reason",
     reasonReceived: "New copies received",
-    reasonDamaged: "Damaged or lost",
+    reasonDamaged: "Damaged",
     reasonCorrection: "Correction after a count",
     note: "Note (optional)",
     notCounted: "This book's stock isn't counted, so set it by hand.",

@@ -360,7 +360,7 @@ const shopCatalogAdmin = {
     deltaHint: "কমাতে বিয়োগ চিহ্ন দিন, যেমন -2।",
     reason: "কারণ",
     reasonReceived: "নতুন কপি এসেছে",
-    reasonDamaged: "নষ্ট বা হারিয়েছে",
+    reasonDamaged: "নষ্ট হয়েছে",
     reasonCorrection: "গোনার পর ঠিক করা",
     note: "মন্তব্য (ঐচ্ছিক)",
     notCounted: "এই বইয়ের স্টক গোনা হয় না, তাই হাতে ঠিক করুন।",

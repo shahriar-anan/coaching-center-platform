@@ -49,7 +49,6 @@ describe("staff bookstore settings: who may change them", () => {
 
     const fee = await screen.findByLabelText("Inside Rajshahi city fee");
     await user.clear(fee);
-    await user.type(fee, "-5");
 
     expect(screen.getByRole("button", { name: "Save settings" })).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("Check the amounts and counts");

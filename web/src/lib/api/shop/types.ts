@@ -241,6 +241,9 @@ export type OrderActionKind =
   | "REFUND"
   | "RETURN"
   | "NOTE"
+  | "RETURN_REFUND"
+  | "DELETE"
+  | "REVERSE_PAYMENT"
   | "ADDRESS";
 export type OrderAction = {
   kind: OrderActionKind;

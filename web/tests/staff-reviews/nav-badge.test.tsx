@@ -25,7 +25,7 @@ describe("the Reviews item in the staff sidebar", () => {
   ])("%s sees the item with the count of reviews waiting", async (_label, user) => {
     const api = renderShell(user);
     const link = await screen.findByRole("link", { name: /Reviews/ });
-    expect(await within(link).findByText("4 reviews waiting for approval")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "4 reviews waiting for approval" })).toBeInTheDocument();
     expect(api.calls.some((call) => call.path === "/api/v1/staff/reviews/pending-count")).toBe(true);
   });
 
