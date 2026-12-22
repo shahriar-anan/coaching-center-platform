@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDateTime, formatNumber, pickTitle } from "@/lib/format";
-import { useCourseAction, useDeleteCourse, useSaveDraft, useStaffCourse } from "@/lib/api/lms/staff";
+import { staffLmsKeys, useCourseAction, useDeleteCourse, useSaveDraft, useStaffCourse } from "@/lib/api/lms/staff";
 import type { LmsCourseDraft, LmsStaffCourse } from "@/lib/api/lms/types";
 import { useLmsRole, useErrorText } from "@/components/lms/shared/lms-common";
 import { ApiError } from "@/lib/api/errors";
@@ -194,6 +195,7 @@ function Workspace({ course, tab, readOnly, onTab }: { course: LmsStaffCourse; t
   const dirty = JSON.stringify(draft) !== JSON.stringify(base);
   const save = useSaveDraft(course.id);
   const action = useCourseAction(course.id);
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const errorText = useErrorText();
   const canPublish = role === "MASTER_ADMIN" && !dirty && (course.status === "DRAFT" || Boolean(course.staged));
@@ -201,7 +203,11 @@ function Workspace({ course, tab, readOnly, onTab }: { course: LmsStaffCourse; t
 
   function doSave(then?: () => void) {
     save.mutate(draft, {
-      onSuccess: () => {
+      onSuccess: (saved) => {
+        // The server's answer is the saved course. Its shape can differ from what was typed (empty strings, omitted nulls), so the
+        // editor takes the answer as its draft; otherwise the typed copy stays "changed" and Publish stays hidden until a refresh.
+        queryClient.setQueryData(staffLmsKeys.course(course.id), saved);
+        setDraft(saved.staged ?? saved.live);
         toast({ title: course.status === "DRAFT" ? t("courses.staff.saved") : t("courses.staff.stagedSaved"), tone: "ok" });
         then?.();
       },
