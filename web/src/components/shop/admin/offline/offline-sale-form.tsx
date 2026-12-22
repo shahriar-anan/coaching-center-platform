@@ -13,12 +13,15 @@ import {
   type PaymentMethod,
 } from "@/lib/api/shop/admin-offline";
 import { useStaffSets } from "@/lib/api/shop/admin-catalog";
+import type { OfflineDiscountInput } from "@/lib/api/shop/types";
 import { titleOf } from "@/components/shop/kit/shop-text";
 import { BookFinder } from "@/components/shop/admin/catalog/book-finder";
 import { methodKey } from "./offline-text";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { NumberInput } from "@/components/ui/number-input";
 import { PageHeader } from "@/components/ui/page-header";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { Table, type Column } from "@/components/ui/table";
 import { TextInput } from "@/components/ui/text-input";
@@ -60,6 +63,26 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** How the whole-sale discount is typed: a percent off, a taka amount off, or the new total. */
+type DiscountKind = OfflineDiscountInput["kind"];
+
+/**
+ * The whole-sale discount in taka for what was typed (CONTRACTS 3.1): percent 0.01–100 of the subtotal, amount 0–subtotal, or new
+ * total 0–subtotal (the discount is the difference). Empty means no discount. `error` when the text is not in range.
+ */
+function wholeSaleDiscount(kind: DiscountKind, text: string, subtotal: number): { discount: number; error: boolean } {
+  const trimmed = text.trim();
+  if (trimmed === "") return { discount: 0, error: false };
+  const value = priceOf(trimmed);
+  if (value === null) return { discount: 0, error: true };
+  if (kind === "PERCENT") {
+    if (value <= 0 || value > 100) return { discount: 0, error: true };
+    return { discount: round2((subtotal * value) / 100), error: false };
+  }
+  if (value > subtotal) return { discount: 0, error: true };
+  return { discount: kind === "AMOUNT" ? value : round2(subtotal - value), error: false };
+}
+
 function keyOf(item: { bookId?: string; setId?: string }): string {
   return item.bookId ? `book:${item.bookId}` : `set:${item.setId}`;
 }
@@ -79,6 +102,8 @@ export function OfflineSaleForm() {
   const [buyerPhone, setBuyerPhone] = useState("");
   const [note, setNote] = useState("");
   const [setId, setSetId] = useState("");
+  const [discountKind, setDiscountKind] = useState<DiscountKind>("PERCENT");
+  const [discountText, setDiscountText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   /** Adds a book or set, or one more copy when it is already in the list. */
@@ -121,15 +146,19 @@ export function OfflineSaleForm() {
   }
 
   const lineValid = (line: DraftLine) => qtyOf(line.qty) !== null && priceOf(line.unitPrice) !== null;
-  const canSave = lines.length > 0 && lines.every(lineValid) && Boolean(soldOn) && !save.isPending;
   const listTotal = round2(lines.reduce((sum, line) => sum + (qtyOf(line.qty) ?? 0) * line.listPrice, 0));
-  const total = round2(lines.reduce((sum, line) => sum + (qtyOf(line.qty) ?? 0) * (priceOf(line.unitPrice) ?? 0), 0));
-  const discount = round2(listTotal - total);
+  /** What the lines add up to, after any per-book price change. */
+  const subtotal = round2(lines.reduce((sum, line) => sum + (qtyOf(line.qty) ?? 0) * (priceOf(line.unitPrice) ?? 0), 0));
+  const bookDiscount = round2(listTotal - subtotal);
+  const sale = wholeSaleDiscount(discountKind, discountText, subtotal);
+  const saleDiscount = sale.discount;
+  const total = round2(subtotal - saleDiscount);
+  const canSave = lines.length > 0 && lines.every(lineValid) && Boolean(soldOn) && !sale.error && !save.isPending;
 
   async function submit() {
     setError(null);
     try {
-      const sale = await save.mutateAsync({
+      const saved = await save.mutateAsync({
         soldOn,
         paymentMethod: method,
         buyerName: buyerName.trim() || undefined,
@@ -141,9 +170,10 @@ export function OfflineSaleForm() {
           qty: Number(line.qty),
           unitPrice: Number(line.unitPrice),
         })),
+        saleDiscount: saleDiscount > 0 ? { kind: discountKind, value: Number(discountText.trim()) } : null,
       });
-      toast({ title: t("shopOffline.saved", { code: sale.saleCode }), tone: "ok" });
-      router.push(`/staff/bookstore/offline-sales/${sale.id}`);
+      toast({ title: t("shopOffline.saved", { code: saved.saleCode }), tone: "ok" });
+      router.push(`/staff/bookstore/offline-sales/${saved.id}`);
     } catch (failure) {
       setError(errorText(failure));
     }
@@ -291,6 +321,40 @@ export function OfflineSaleForm() {
             rowKey={(line) => line.key}
             empty={<p className="rounded-card border border-border bg-card p-5 text-body text-muted">{t("shopOffline.noLines")}</p>}
           />
+
+          <section aria-labelledby="offline-discount-title" className="grid gap-4 rounded-card border border-border bg-card p-5">
+            <div className="grid gap-1">
+              <h2 id="offline-discount-title" className="text-label font-semibold">
+                {t("shopOffline.wholeSaleTitle")}
+              </h2>
+              <p className="text-meta text-muted">{t("shopOffline.wholeSaleHint")}</p>
+            </div>
+            <SegmentedControl
+              ariaLabel={t("shopOffline.wholeSaleTitle")}
+              value={discountKind}
+              onChange={(next) => {
+                setDiscountKind(next as DiscountKind);
+                setDiscountText("");
+              }}
+              options={[
+                { value: "PERCENT", label: t("shopOffline.discountPercent") },
+                { value: "AMOUNT", label: t("shopOffline.discountAmount") },
+                { value: "TOTAL", label: t("shopOffline.discountTotal") },
+              ]}
+            />
+            <Field
+              label={t(`shopOffline.discountValue.${discountKind}`)}
+              error={sale.error ? t(`shopOffline.discountRange.${discountKind}`, { max: formatMoney(subtotal, locale) ?? "" }) : undefined}
+            >
+              <NumberInput
+                min={0}
+                invalid={sale.error}
+                className="w-40"
+                value={discountText}
+                onChange={(event) => setDiscountText(event.target.value)}
+              />
+            </Field>
+          </section>
         </div>
 
         <aside className="grid content-start gap-4 rounded-card border border-border bg-card p-5 lg:sticky lg:top-20">
@@ -317,18 +381,30 @@ export function OfflineSaleForm() {
           </Field>
 
           <dl className="grid gap-2 border-t border-border pt-4 text-body">
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted">{t("shopOffline.listTotal")}</dt>
-              <dd className="tabular-nums">{formatMoney(listTotal, locale)}</dd>
-            </div>
-            {discount > 0 ? (
+            {listTotal !== subtotal ? (
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted">{t("shopOffline.listTotal")}</dt>
+                <dd className="tabular-nums">{formatMoney(listTotal, locale)}</dd>
+              </div>
+            ) : null}
+            {bookDiscount > 0 ? (
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-muted">{t("shopOffline.discount")}</dt>
-                <dd className="tabular-nums">{formatMoney(discount, locale)}</dd>
+                <dd className="tabular-nums">{formatMoney(bookDiscount, locale)}</dd>
               </div>
             ) : null}
             <div className="flex items-center justify-between gap-3">
-              <dt className="font-semibold">{t("shopOffline.total")}</dt>
+              <dt className="text-muted">{t("shopOffline.subtotal")}</dt>
+              <dd className="tabular-nums">{formatMoney(subtotal, locale)}</dd>
+            </div>
+            {saleDiscount > 0 ? (
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted">{t("shopOffline.wholeSaleDiscount")}</dt>
+                <dd className="tabular-nums">{formatMoney(saleDiscount, locale)}</dd>
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between gap-3">
+              <dt className="font-semibold">{t("shopOffline.totalToCollect")}</dt>
               <dd className="text-title tabular-nums">{formatMoney(total, locale)}</dd>
             </div>
           </dl>
