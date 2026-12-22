@@ -17,12 +17,12 @@ function renderShell(route: string, user: typeof fixtures.student | null) {
 }
 
 describe("student top bar (S1.1)", () => {
-  it("shows Dashboard, My exams, Results and Routine to a signed-in student (Phase 4, A2: no MCQ or Written)", async () => {
+  it("shows Dashboard, My exams, Results, Routine and Materials to a signed-in student (Phase 4, A2: no MCQ or Written)", async () => {
     renderShell("/results", fixtures.student);
     const bar = await screen.findByRole("navigation", { name: TOP_BAR });
     const links = within(bar).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual(["Dashboard", "My Orders", "Results", "Routine"]);
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/dashboard", "/my-modules", "/results", "/routine"]);
+    expect(links.map((link) => link.textContent)).toEqual(["Dashboard", "My Orders", "Results", "Routine", "Materials"]);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/dashboard", "/my-modules", "/results", "/routine", "/materials"]);
     expect(within(bar).queryByRole("link", { name: "MCQ" })).not.toBeInTheDocument();
     expect(within(bar).queryByRole("link", { name: "Written" })).not.toBeInTheDocument();
   });

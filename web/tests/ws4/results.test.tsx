@@ -212,7 +212,7 @@ describe("result page", () => {
     renderWithProviders(<ResultPage examId="ex-1" />, { locale: "bn" });
     expect(await screen.findByText("আপনার উত্তর")).toBeInTheDocument();
     expect(screen.getByText("সঠিক উত্তর")).toBeInTheDocument();
-    expect(screen.getByText("ব্যাখ্যা:", { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText("ব্যাখ্যা").length).toBeGreaterThanOrEqual(2);
   });
 
   it("written, failed to submit: the mark is zero and the result says so", async () => {

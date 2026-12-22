@@ -16,7 +16,7 @@ const shopStore = {
   home: {
     title: "লাইব্রেরি",
     lead: "বার কাউন্সিল, বিজেএস ও এলএল.বি.-র আইনের বই, সারা দেশে ডেলিভারি।",
-    freeBooks: "ফ্রি বই",
+    freeBooks: "ম্যাটেরিয়ালস",
     allCategories: "সব ক্যাটাগরি",
     bookCount: "{count}টি বই",
     browseAll: "সব বই দেখুন",

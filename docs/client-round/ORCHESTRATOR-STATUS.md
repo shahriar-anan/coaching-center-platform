@@ -59,3 +59,9 @@
   (compile needed them; W2 may reword), test fixtures (tests/lms/support.ts, tests/shop-w3/fixtures.ts) with the new fields.
 - 23 Dec 2026: wave 1 launched (Haiku, high, background) in F:\cc-wt\cr-a1..a4, cr-w4, cr-w5 from e5a34ff4.
   Agent ids: A1 a926a71cfeb0b143c, A2 afdc8883bd9caf398, A3 a221312c9a37448a4, A4 a4f9da3283c766187, W4 a00699d25bdb3d3f9, W5 ac2cd377db4058658.
+- 23 Dec 2026: wave 1 done and merged in order A3, A1, A2, A4, W5, W4 (no conflicts). Gates: INT test-compile OK, tsc clean.
+  Orchestrator fixes: A4 lenient live recheck (a77fb712, old courses lack planned counts); home.freeBooks -> Materials; tests/student-nav top-bar (+Materials),
+  tests/ws4/results (explanation heading). tests/ws4/pdf-viewer "worker matches pdfjs" fails: tracked public/pdf.worker.min.mjs vs node_modules, not from this round (check on baseline in phase 5).
+  Decisions: cash summary stays a bare sales-only array (contract 3.5 "refunds" key dropped: it would change the shape the web reads; offline refunds show in Finance);
+  StaffDailySummaryJob offline refunds: not added (record for later). A2: refund-only on any status allowed as the contract says; web hides it where wrong.
+  Known test churn for phase 5: LmsDraftValidationIT/LmsCourseDraftIT/LmsPublishIT/LmsUploadIT fixtures need plannedClasses/plannedExams numbers.
