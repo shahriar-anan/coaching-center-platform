@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useLocale } from "@/i18n/locale-context";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { newLmsId } from "@/lib/api/lms/ids";
@@ -7,8 +8,10 @@ import { addDays, courseFullPrice, dhakaToday, optionsPastAccess, resolveOption 
 import type { LmsAccessKind, LmsOptionPart, LmsPaymentOption } from "@/lib/api/lms/types";
 import { Button } from "@/components/ui/button";
 import { DateTimeInput } from "@/components/ui/date-time-input";
+import { cn } from "@/components/ui/cn";
 import { Field } from "@/components/ui/field";
 import { NumberInput } from "@/components/ui/number-input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select } from "@/components/ui/select";
 import { TextInput } from "@/components/ui/text-input";
 import type { DraftProps } from "./course-editor";
@@ -17,6 +20,9 @@ import type { DraftProps } from "./course-editor";
 function emptyPart(seq: number): LmsOptionPart {
   return { seq, amount: 0, dueDays: 30 * (seq - 1), dueDate: null };
 }
+
+/** A course discount is one or the other: a percent off, or a taka amount off (F3b). */
+type DiscountKind = "PERCENT" | "AMOUNT";
 
 /** The day an instalment is due: its fixed date, or today plus its days. */
 function dueOn(part: LmsOptionPart, today: string): string {
@@ -46,6 +52,10 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
   const past = optionsPastAccess(draft.paymentOptions, access, today);
   // The price a student pays in full today: the discount when one is on, the list price otherwise.
   const fullPrice = courseFullPrice(draft);
+  const discountOn = draft.discountPercent != null || draft.discountAmount != null;
+  // A new discount starts as a percent until the admin picks the other kind; an amount that is not less than the price is refused.
+  const [discountKind, setDiscountKind] = useState<DiscountKind>(draft.discountAmount != null ? "AMOUNT" : "PERCENT");
+  const amountTooHigh = draft.discountAmount != null && draft.discountAmount >= draft.price;
   const instalmentsTotal = (option: LmsPaymentOption) => option.parts.reduce((sum, part) => sum + part.amount, 0);
 
   function setOptions(options: LmsPaymentOption[]) {
@@ -53,6 +63,20 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
   }
   function setOption(index: number, patch: Partial<LmsPaymentOption>) {
     setOptions(draft.paymentOptions.map((o, i) => (i === index ? { ...o, ...patch } : o)));
+  }
+  /** Switching the kind clears the value typed for the other kind: only one of the two is ever set. */
+  function switchDiscountKind(next: DiscountKind) {
+    if (next === discountKind) return;
+    setDiscountKind(next);
+    set({ discountPercent: null, discountAmount: null, discountEndsAt: null });
+  }
+  function setDiscountValue(text: string) {
+    const value = text.trim() === "" ? null : Number(text);
+    if (discountKind === "PERCENT") {
+      set({ discountPercent: value === null ? null : Math.min(99, Math.max(1, value)), discountAmount: null, ...(value === null ? { discountEndsAt: null } : {}) });
+    } else {
+      set({ discountAmount: value === null ? null : Math.max(1, value), discountPercent: null, ...(value === null ? { discountEndsAt: null } : {}) });
+    }
   }
   function setPart(optionIndex: number, partIndex: number, patch: Partial<LmsOptionPart>) {
     const option = draft.paymentOptions[optionIndex];
@@ -68,20 +92,42 @@ export function PricingTab({ draft, setDraft, readOnly }: DraftProps) {
         <Field label={t("courses.staff.graceDays")} hint={t("courses.staff.graceHint")}>
           <NumberInput min={0} max={30} step={1} value={draft.graceDays} disabled={readOnly} onChange={(e) => set({ graceDays: Math.min(30, Math.max(0, Number(e.target.value) || 0)) })} />
         </Field>
-        <Field label={t("courses.staff.discount")} hint={t("courses.staff.discountHint")}>
+        <div className="grid content-start gap-2">
+          <span className="text-label font-medium text-text">{t("courses.staff.courseDiscount")}</span>
+          <div className={cn(readOnly || free ? "pointer-events-none opacity-60" : undefined)}>
+            <SegmentedControl
+              ariaLabel={t("courses.staff.courseDiscount")}
+              value={discountKind}
+              options={[
+                { value: "PERCENT", label: t("courses.staff.discountPercentOption") },
+                { value: "AMOUNT", label: t("courses.staff.discountAmountOption") },
+              ]}
+              onChange={(next) => switchDiscountKind(next as DiscountKind)}
+            />
+          </div>
           <NumberInput
+            aria-label={t("courses.staff.courseDiscount")}
             min={1}
-            max={99}
+            max={discountKind === "PERCENT" ? 99 : undefined}
             step={1}
             disabled={readOnly || free}
-            value={draft.discountPercent ?? ""}
-            onChange={(e) => set({ discountPercent: e.target.value ? Math.min(99, Math.max(1, Number(e.target.value))) : null, ...(e.target.value ? {} : { discountEndsAt: null }) })}
+            value={(discountKind === "PERCENT" ? draft.discountPercent : draft.discountAmount) ?? ""}
+            onChange={(e) => setDiscountValue(e.target.value)}
           />
-        </Field>
+          <p className="text-meta text-muted">{t("courses.staff.discountHint")}</p>
+          {discountOn ? (
+            <p className="text-meta text-muted">
+              {t("courses.staff.fullPaymentResult", { full: formatMoney(fullPrice, locale) ?? "", regular: formatMoney(draft.price, locale) ?? "" })}
+            </p>
+          ) : null}
+          {amountTooHigh ? (
+            <p role="alert" className="text-meta text-danger">{t("courses.errors.discountAmount")}</p>
+          ) : null}
+        </div>
         <Field label={t("courses.staff.discountEnds")}>
           <DateTimeInput
             value={draft.discountEndsAt}
-            disabled={readOnly || free || draft.discountPercent == null}
+            disabled={readOnly || free || !discountOn}
             onChange={(iso) => set({ discountEndsAt: iso })}
             clearable
             futureOnly
