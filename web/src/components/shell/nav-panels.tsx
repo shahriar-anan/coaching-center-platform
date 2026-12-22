@@ -22,10 +22,10 @@ import { pickTitle } from "@/lib/format";
  */
 /** A header link that is not the current page. */
 export const navBar =
-  "inline-flex min-h-10 items-center whitespace-nowrap rounded-control border border-border bg-card px-3.5 fx-transition hover:border-accent hover:bg-accent/10 hover:text-text";
+  "inline-flex min-h-10 items-center whitespace-nowrap rounded-control border border-border bg-card px-3 fx-transition hover:border-accent hover:bg-accent/10 hover:text-text";
 /** The header link for the current page: the box stays tinted. */
 export const navBarOn =
-  "inline-flex min-h-10 items-center whitespace-nowrap rounded-control border border-accent bg-accent/10 px-3.5 text-text fx-transition";
+  "inline-flex min-h-10 items-center whitespace-nowrap rounded-control border border-accent bg-accent/10 px-3 text-text fx-transition";
 
 /**
  * A header link that opens a panel of links. It opens on click (Enter and Space work too, as Radix buttons) and closes on
@@ -179,7 +179,8 @@ export function ExtraPanel({
   onOpenChange,
 }: {
   label: string;
-  links: { label: string; href: string }[];
+  /** `className` on a link lets the bar move a link into this panel at some widths only (WideNav, Materials). */
+  links: { label: string; href: string; className?: string }[];
   active: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -187,7 +188,7 @@ export function ExtraPanel({
     <HeaderPanel label={label} active={active} width="w-[min(14rem,calc(100vw-2rem))]" onOpenChange={onOpenChange}>
       <ul className="grid gap-1">
         {links.map((link) => (
-          <li key={link.href}>
+          <li key={link.href} className={link.className}>
             <Popover.Close asChild>
               <Link href={link.href} prefetch={false} className={cn(menuItem, fx.rowBar)}>
                 {link.label}
