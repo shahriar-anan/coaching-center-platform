@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useLocale } from "@/i18n/locale-context";
 import { useShopErrorText } from "@/lib/api/shop/client";
@@ -24,27 +24,50 @@ import { TextInput } from "@/components/ui/text-input";
 import { useToast } from "@/components/ui/toast";
 import { useShopCan, type ShopCan } from "./shop-can";
 import { StaffCover, useStaffImageUrl } from "./staff-file";
-import { dhakaToday, previewAvailability, previewPrice, type BookForm } from "./book-form";
+import { dhakaToday, previewAvailability, previewPrice, writerNamesFrom, type BookForm } from "./book-form";
 
 const MB = 1024 * 1024;
+/** How many writers the search list shows at a time. */
+const LIST_PAGE = 8;
 
-/** Ordered picks of writers, a search to add them, and a short form for a new writer. */
+/**
+ * Ordered picks of writers, a search to add them, and a short form for a new writer. The list shows only after typing (or after
+ * "Show all writers"). A new writer is saved on its own: the book is not saved with it.
+ */
 export function WriterPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
   const { t } = useLocale();
   const { toast } = useToast();
   const errorText = useShopErrorText();
   const all = useStaffWriters("");
   const [search, setSearch] = useState("");
+  const [browsing, setBrowsing] = useState(false);
+  const [limit, setLimit] = useState(LIST_PAGE);
   const found = useStaffWriters(search.trim());
   const create = useSaveWriter();
   const [creating, setCreating] = useState(false);
-  const [nameEn, setNameEn] = useState("");
-  const [nameBn, setNameBn] = useState("");
+  const [typedName, setTypedName] = useState("");
+  const [otherName, setOtherName] = useState("");
   const [failure, setFailure] = useState<string | null>(null);
+  // A writer saved here is shown at once, even before the list is fetched again.
+  const [made, setMade] = useState<StaffWriter[]>([]);
 
-  const known = all.data ?? [];
+  const listed = all.data ?? [];
+  const known = [...listed, ...made.filter((writer) => !listed.some((item) => item.id === writer.id))];
   const chosen = value.map((id) => known.find((writer) => writer.id === id)).filter((writer): writer is StaffWriter => Boolean(writer));
-  const options = (found.data ?? []).filter((writer) => !value.includes(writer.id));
+  const listOpen = search.trim() !== "" || browsing;
+  const matches = (found.data ?? []).filter((writer) => !value.includes(writer.id));
+  const options = matches.slice(0, limit);
+
+  function changeSearch(text: string) {
+    setSearch(text);
+    setLimit(LIST_PAGE);
+  }
+
+  function hideList() {
+    setBrowsing(false);
+    setSearch("");
+    setLimit(LIST_PAGE);
+  }
 
   function move(index: number, step: -1 | 1) {
     const target = index + step;
@@ -54,23 +77,39 @@ export function WriterPicker({ value, onChange }: { value: string[]; onChange: (
     onChange(next);
   }
 
-  async function createWriter(event: FormEvent) {
-    event.preventDefault();
-    if (!nameEn.trim() || !nameBn.trim()) {
+  async function createWriter() {
+    if (!typedName.trim()) {
       setFailure(t("shopCatalogAdmin.editor.invalid.required"));
       return;
     }
     setFailure(null);
     try {
-      const made = await create.mutateAsync({ nameEn: nameEn.trim(), nameBn: nameBn.trim(), aboutEn: null, aboutBn: null });
-      onChange([...value, made.id]);
-      setNameEn("");
-      setNameBn("");
+      const names = writerNamesFrom(typedName, otherName);
+      const saved = await create.mutateAsync({ ...names, aboutEn: null, aboutBn: null });
+      setMade((current) => [...current, saved]);
+      onChange([...value, saved.id]);
+      setTypedName("");
+      setOtherName("");
       setCreating(false);
       toast({ title: t("shopCatalogAdmin.common.saved"), tone: "ok" });
     } catch (error) {
       setFailure(errorText(error));
     }
+  }
+
+  // Enter in the new-writer fields saves the writer; it must not submit the book form around them.
+  function keyInBox(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+      void createWriter();
+    }
+  }
+
+  function cancelCreate() {
+    setCreating(false);
+    setTypedName("");
+    setOtherName("");
+    setFailure(null);
   }
 
   return (
@@ -107,44 +146,59 @@ export function WriterPicker({ value, onChange }: { value: string[]; onChange: (
       </ol>
 
       <Field label={t("shopCatalogAdmin.editor.writerSearch")}>
-        <SearchInput value={search} onChange={setSearch} placeholder={t("shopCatalogAdmin.editor.writerSearch")} />
+        <SearchInput value={search} onChange={changeSearch} placeholder={t("shopCatalogAdmin.editor.writerSearch")} />
       </Field>
-      {options.length > 0 ? (
-        <ul className="grid gap-2">
-          {options.map((writer) => (
-            <li key={writer.id} className="flex items-center gap-2 rounded-control border border-border px-3 py-2">
-              <span className="min-w-0 flex-1 truncate text-label">{writer.nameEn}</span>
-              <span className="text-meta text-muted">{writer.nameBn}</span>
-              <Button size="sm" variant="secondary" onClick={() => onChange([...value, writer.id])}>
-                {t("shopCatalogAdmin.editor.writerAdd")}
+      {listOpen ? (
+        <div className="grid gap-2">
+          {options.length > 0 ? (
+            <ul className="grid gap-2">
+              {options.map((writer) => (
+                <li key={writer.id} className="flex items-center gap-2 rounded-control border border-border px-3 py-2">
+                  <span className="min-w-0 flex-1 truncate text-label">{writer.nameEn}</span>
+                  <span className="text-meta text-muted">{writer.nameBn}</span>
+                  <Button size="sm" variant="secondary" onClick={() => onChange([...value, writer.id])}>
+                    {t("shopCatalogAdmin.editor.writerAdd")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : found.isPending ? null : (
+            <p className="text-meta text-muted">{t("shopCatalogAdmin.writers.empty")}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {matches.length > limit ? (
+              <Button size="sm" variant="ghost" onClick={() => setLimit((current) => current + LIST_PAGE)}>
+                {t("shopCatalogAdmin.editor.writerShowMore")}
               </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+            ) : null}
+            <Button size="sm" variant="ghost" onClick={hideList}>
+              {t("shopCatalogAdmin.editor.writerHideList")}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button size="sm" variant="ghost" onClick={() => setBrowsing(true)}>
+          {t("shopCatalogAdmin.editor.writerShowAll")}
+        </Button>
+      )}
 
       {creating ? (
-        <form className="grid gap-3 rounded-control border border-border p-3" onSubmit={createWriter} noValidate>
-          <Field label={t("shopCatalogAdmin.writers.nameEn")} required>
-            <TextInput value={nameEn} onChange={(event) => setNameEn(event.target.value)} />
+        <div role="group" aria-label={t("shopCatalogAdmin.editor.writerNew")} className="grid gap-3 rounded-control border border-border p-3" onKeyDown={keyInBox}>
+          <Field label={t("shopCatalogAdmin.editor.writerName")} required error={failure ?? undefined}>
+            <TextInput value={typedName} onChange={(event) => setTypedName(event.target.value)} invalid={Boolean(failure)} />
           </Field>
-          <Field label={t("shopCatalogAdmin.writers.nameBn")} required>
-            <TextInput value={nameBn} onChange={(event) => setNameBn(event.target.value)} />
+          <Field label={t("shopCatalogAdmin.editor.writerOtherName")}>
+            <TextInput value={otherName} onChange={(event) => setOtherName(event.target.value)} />
           </Field>
-          {failure ? (
-            <p role="alert" className="text-meta text-danger">
-              {failure}
-            </p>
-          ) : null}
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setCreating(false)}>
+            <Button type="button" variant="ghost" onClick={cancelCreate}>
               {t("shopCatalogAdmin.common.cancel")}
             </Button>
-            <Button type="submit" loading={create.isPending}>
+            <Button type="button" loading={create.isPending} onClick={() => void createWriter()}>
               {t("shopCatalogAdmin.common.save")}
             </Button>
           </div>
-        </form>
+        </div>
       ) : (
         <Button variant="secondary" onClick={() => setCreating(true)}>
           {t("shopCatalogAdmin.editor.writerNew")}
