@@ -8,16 +8,21 @@ import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.offline.OfflineSales.CashRow;
+import com.coachingcenter.api.shop.offline.OfflineSales.DeletePreview;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflinePrice;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineSale;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineSaleInput;
@@ -28,7 +33,7 @@ import com.coachingcenter.api.shop.offline.OfflineSales.StaffName;
 /**
  * The offline book sales of the staff bookstore: record, list, one sale, void, receipt, CSV, cash summary, price and staff names
  * (docs/staff-library/PLAN.md section 3.3). The shop switch filter already answers 404 for every {@code /api/v1/staff/shop} route when
- * the shop is off. There is no delete route.
+ * the shop is off. The delete (Master Admin only) comes with a snapshot of the sale.
  */
 @RestController
 public class OfflineSaleController {
@@ -98,6 +103,25 @@ public class OfflineSaleController {
 	@PostMapping("/api/v1/staff/shop/offline-sales/{id}/void")
 	public OfflineSale voidSale(@PathVariable UUID id, @RequestBody OfflineVoidInput input) {
 		return service.voidSale(id, input);
+	}
+
+	/** What a delete of the sale would remove: the copies still out. Master Admin only. */
+	@GetMapping("/api/v1/staff/shop/offline-sales/{id}/delete-preview")
+	public DeletePreview deletePreview(@PathVariable UUID id) {
+		return service.deletePreview(id);
+	}
+
+	/** Deletes a sale; {@code restock} puts the copies still out back in the stock. Master Admin only. */
+	@DeleteMapping("/api/v1/staff/shop/offline-sales/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void delete(@PathVariable UUID id, @RequestParam boolean restock) {
+		service.delete(id, restock);
+	}
+
+	/** Takes copies back and/or records a refund on a sale. Answers the sale. */
+	@PostMapping("/api/v1/staff/shop/offline-sales/{id}/returns")
+	public OfflineSale returns(@PathVariable UUID id, @RequestBody ShopReturns.ReturnInput input) {
+		return service.returnItems(id, input);
 	}
 
 	/** The receipt of a sale as a PDF. */

@@ -12,6 +12,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,15 +29,24 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.coachingcenter.api.auth.PhoneNumbers;
 import com.coachingcenter.api.auth.permission.Permissions;
 import com.coachingcenter.api.common.audit.AuditRecorder;
+import com.coachingcenter.api.common.error.ApiException;
 import com.coachingcenter.api.shop.ShopAccess;
+import com.coachingcenter.api.shop.ShopDeletes;
+import com.coachingcenter.api.shop.ShopDeletes.CopiesOut;
 import com.coachingcenter.api.shop.ShopErrors;
 import com.coachingcenter.api.shop.ShopNotices;
 import com.coachingcenter.api.shop.ShopPricing;
+import com.coachingcenter.api.shop.ShopReturns;
 import com.coachingcenter.api.shop.ShopStock;
 import com.coachingcenter.api.shop.ShopSupport;
 import com.coachingcenter.api.shop.offline.OfflineSales.CashRow;
+import com.coachingcenter.api.shop.offline.OfflineSales.DeletePreview;
+import com.coachingcenter.api.shop.offline.OfflineSales.OfflineCourier;
+import com.coachingcenter.api.shop.offline.OfflineSales.OfflineCourierInput;
+import com.coachingcenter.api.shop.offline.OfflineSales.OfflineDiscountInput;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineLine;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflineLineInput;
 import com.coachingcenter.api.shop.offline.OfflineSales.OfflinePrice;
@@ -59,6 +69,9 @@ public class OfflineSaleService {
 
 	/** The payment methods a sale may use. */
 	static final List<String> METHODS = List.of("CASH", "BKASH", "NAGAD", "CARD", "OTHER");
+
+	/** The kinds of a whole-sale discount: a percent, a taka amount, or the new total. */
+	static final List<String> DISCOUNT_KINDS = List.of("PERCENT", "AMOUNT", "TOTAL");
 
 	/** The most lines one sale may have. */
 	static final int MAX_LINES = 50;
@@ -89,33 +102,42 @@ public class OfflineSaleService {
 
 	private static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
 
+	/** Copies sold on a sale, and copies returned on it (restocked or written off), as subqueries on the sale row s. */
+	private static final String SOLD_SQL = "(select coalesce(sum(i.qty), 0) from shop_offline_sale_items i where i.sale_id = s.id)";
+
+	private static final String RETURNED_SQL = "(select coalesce(sum(ri.qty), 0) from shop_return_items ri"
+			+ " join shop_returns r on r.id = ri.return_id where r.offline_sale_id = s.id)";
+
+	/** Refunds recorded through returns on a sale. */
+	private static final String REFUNDED_SQL = "(select coalesce(sum(r.refund_amount), 0) from shop_returns r where r.offline_sale_id = s.id)";
+
 	private static final String ROW_SQL = """
 			select s.id, s.sale_code, s.sold_on, s.buyer_name, s.payment_method, s.total, s.item_count, s.voided_at,
-			    (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as created_by_name
+			    (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as created_by_name,
+			    """ + SOLD_SQL + " as sold_copies, " + RETURNED_SQL + """
+			 as returned_copies
 			from shop_offline_sales s
 			""";
 
 	private static final String HEADER_SQL = """
 			select s.*,
 			    (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as created_by_name,
-			    (select ap.full_name from admin_profiles ap where ap.user_id = s.voided_by) as voided_by_name
+			    (select ap.full_name from admin_profiles ap where ap.user_id = s.voided_by) as voided_by_name,
+			    (select cr.name from shop_couriers cr where cr.id = s.courier_id) as courier_name
 			from shop_offline_sales s where s.id = ?
 			""";
 
 	private static final String CSV_SQL = """
 			select s.sale_code, s.sold_on, s.buyer_name, s.buyer_phone, s.payment_method, s.item_count, s.total, s.voided_at,
-			    s.void_reason, (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as staff_name
+			    s.void_reason, (select ap.full_name from admin_profiles ap where ap.user_id = s.created_by) as staff_name,
+			    coalesce(s.subtotal, s.total) as subtotal, s.sale_discount, """ + REFUNDED_SQL + " as refunded, " + SOLD_SQL
+			+ " as sold_copies, " + RETURNED_SQL + """
+			 as returned_copies
 			from shop_offline_sales s
 			""";
 
 	private static final String SET_BOOKS_SQL = """
 			select sb.book_id from shop_set_books sb join shop_books b on b.id = sb.book_id and b.deleted_at is null where sb.set_id = ?
-			""";
-
-	private static final String GIVE_BACK_SQL = """
-			select m.book_id, -sum(m.delta) as qty from shop_stock_moves m
-			join shop_books b on b.id = m.book_id and b.deleted_at is null
-			where m.offline_sale_id = ? group by m.book_id having sum(m.delta) < 0 order by m.book_id
 			""";
 
 	private final JdbcTemplate jdbc;
@@ -136,13 +158,20 @@ public class OfflineSaleService {
 
 	private final ShopNotices notices;
 
+	private final ShopReturns shopReturns;
+
+	private final ShopDeletes shopDeletes;
+
 	/** The filters of the sales list and its CSV. Dates are inclusive; {@code status} is ALL, ACTIVE or VOID. */
 	public record Filter(LocalDate from, LocalDate to, String method, UUID staff, String q, String status) {
 	}
 
-	/** Injects the database, the permission check, the stock, the prices, the audit log, the receipt, the clock and the notices. */
+	/**
+	 * Injects the database, the permission check, the stock, the prices, the audit log, the receipt, the clock, the notices, the returns
+	 * and the delete helpers.
+	 */
 	public OfflineSaleService(JdbcTemplate jdbc, ShopAccess access, ShopStock stock, ShopPricing pricing, AuditRecorder audit,
-			ShopOfflineReceiptPdf receipts, Clock clock, ShopNotices notices) {
+			ShopOfflineReceiptPdf receipts, Clock clock, ShopNotices notices, ShopReturns shopReturns, ShopDeletes shopDeletes) {
 		this.jdbc = jdbc;
 		this.named = new NamedParameterJdbcTemplate(jdbc);
 		this.access = access;
@@ -152,6 +181,8 @@ public class OfflineSaleService {
 		this.receipts = receipts;
 		this.clock = clock;
 		this.notices = notices;
+		this.shopReturns = shopReturns;
+		this.shopDeletes = shopDeletes;
 	}
 
 	/**
@@ -178,19 +209,22 @@ public class OfflineSaleService {
 		Map<UUID, Integer> need = copies(items);
 		lockStock(need);
 
-		BigDecimal total = BigDecimal.ZERO;
+		BigDecimal subtotal = BigDecimal.ZERO;
 		BigDecimal listTotal = BigDecimal.ZERO;
 		int itemCount = 0;
 		for (Item item : items) {
-			total = total.add(lineTotal(item));
+			subtotal = subtotal.add(lineTotal(item));
 			listTotal = listTotal.add(item.listPrice().multiply(BigDecimal.valueOf(item.qty())));
 			itemCount += item.qty();
 		}
-		total = total.setScale(2, RoundingMode.HALF_UP);
+		subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);
 		listTotal = listTotal.setScale(2, RoundingMode.HALF_UP);
-		if (total.compareTo(MAX_TOTAL) > 0 || listTotal.compareTo(MAX_TOTAL) > 0) {
+		if (subtotal.compareTo(MAX_TOTAL) > 0 || listTotal.compareTo(MAX_TOTAL) > 0) {
 			throw ShopSupport.validation("lines", "This sale is too large. Split it into two sales.");
 		}
+		Discount discount = discount(input.saleDiscount(), subtotal);
+		BigDecimal total = subtotal.subtract(discount.amount());
+		CourierRow courier = courier(input.courier(), total);
 
 		Long saleNo = jdbc.queryForObject("select nextval('shop_offline_sale_no_seq')", Long.class);
 		String saleCode = "OFS-" + String.format("%06d", saleNo);
@@ -198,10 +232,15 @@ public class OfflineSaleService {
 		UUID actor = ShopSupport.actorId();
 		jdbc.update("""
 				insert into shop_offline_sales (id, sale_no, sale_code, sold_on, buyer_name, buyer_phone, payment_method, note, list_total,
-				    total, item_count, created_by, created_at)
-				values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				    total, item_count, created_by, created_at, subtotal, sale_discount, sale_discount_percent, ship_by_courier, ship_name,
+				    ship_phone, ship_district, ship_area, ship_address, courier_id, collect_amount)
+				values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				""", id, saleNo, saleCode, soldOn, buyerName, buyerPhone, method, note, listTotal, total, itemCount, actor,
-				Timestamp.from(clock.instant()));
+				Timestamp.from(clock.instant()), subtotal, discount.amount(), discount.percent(), courier != null,
+				courier == null ? null : courier.name(), courier == null ? null : courier.phone(),
+				courier == null ? null : courier.district(), courier == null ? null : courier.area(),
+				courier == null ? null : courier.addressLine(), courier == null ? null : courier.courierId(),
+				courier == null ? null : courier.collectAmount());
 		for (int position = 0; position < items.size(); position++) {
 			Item item = items.get(position);
 			jdbc.update("""
@@ -221,9 +260,13 @@ public class OfflineSaleService {
 	@Transactional(readOnly = true)
 	public OfflineSale detail(UUID id) {
 		access.require(Permissions.SHOP_ORDERS);
+		Map<UUID, Integer> returned = shopReturns.returnedByOfflineItem(id);
 		List<OfflineLine> lines = jdbc.query("select * from shop_offline_sale_items where sale_id = ? order by position",
-				(rs, i) -> line(rs), id);
-		List<OfflineSale> found = jdbc.query(HEADER_SQL, (rs, i) -> sale(rs, lines), id);
+				(rs, i) -> line(rs, returned.getOrDefault(rs.getObject("id", UUID.class), 0)), id);
+		Integer weight = weightGrams(id);
+		List<ShopReturns.View> returns = shopReturns.forSale(id);
+		BigDecimal refunded = shopReturns.refundedForSale(id);
+		List<OfflineSale> found = jdbc.query(HEADER_SQL, (rs, i) -> sale(rs, lines, weight, returns, refunded), id);
 		if (found.isEmpty()) {
 			throw ShopSupport.notFound();
 		}
@@ -248,15 +291,154 @@ public class OfflineSaleService {
 			throw ShopErrors.refuse("offlineAlreadyVoid");
 		}
 		UUID actor = ShopSupport.actorId();
-		for (Map.Entry<UUID, Integer> give : jdbc.query(GIVE_BACK_SQL,
-				(rs, i) -> Map.entry(rs.getObject("book_id", UUID.class), rs.getInt("qty")), id)) {
-			stock.move(give.getKey(), give.getValue(), "OFFLINE_VOID", null, id, head.saleCode(), actor);
+		// Only the copies still out: a copy returned earlier is already back (or written off) and must not go back twice.
+		for (CopiesOut copy : shopDeletes.copiesOutForSale(id)) {
+			stock.move(copy.bookId(), copy.qty(), "OFFLINE_VOID", null, id, head.saleCode(), actor);
 		}
 		jdbc.update("update shop_offline_sales set voided_at = ?, voided_by = ?, void_reason = ? where id = ?",
 				Timestamp.from(clock.instant()), actor, reason, id);
 		audit.record("SHOP_OFFLINE_SALE_VOIDED", "SHOP_OFFLINE_SALE", id);
 		notices.offlineSaleVoided(id, actor);
 		return detail(id);
+	}
+
+	/**
+	 * Takes copies back and/or records a refund on a sale. Each returned line is checked against the copies still out; a copy taken back
+	 * is restocked, or written off (it goes back and then leaves as damaged, so the count does not change). Not on a cancelled sale.
+	 */
+	@Transactional
+	public OfflineSale returnItems(UUID id, ShopReturns.ReturnInput input) {
+		access.require(Permissions.SHOP_ORDERS);
+		List<SaleTotals> heads = jdbc.query("select sale_code, voided_at, total from shop_offline_sales where id = ? for update",
+				(rs, i) -> new SaleTotals(rs.getString("sale_code"), rs.getTimestamp("voided_at") != null, rs.getBigDecimal("total")), id);
+		if (heads.isEmpty()) {
+			throw ShopSupport.notFound();
+		}
+		SaleTotals head = heads.get(0);
+		if (head.voided()) {
+			throw ShopErrors.refuse("returnCancelled");
+		}
+		ShopReturns.ReturnInput in = input == null ? new ShopReturns.ReturnInput(null, null, null, null, null, null) : input;
+		List<ShopReturns.ReturnLineInput> asked = in.lines() == null ? List.of() : in.lines();
+		Map<UUID, OfflineLine> items = new HashMap<>();
+		for (OfflineLine line : jdbc.query("select * from shop_offline_sale_items where sale_id = ?", (rs, i) -> line(rs, 0), id)) {
+			items.put(line.id(), line);
+		}
+		Map<UUID, Integer> back = shopReturns.returnedByOfflineItem(id);
+		Map<UUID, Integer> taking = new HashMap<>();
+		List<ShopReturns.Line> lines = new ArrayList<>();
+		int copies = 0;
+		for (int i = 0; i < asked.size(); i++) {
+			ShopReturns.ReturnLineInput ask = asked.get(i);
+			String at = "lines[" + i + "]";
+			if (ask == null) {
+				throw ShopSupport.validation(at, "Pick a line of this sale.");
+			}
+			if (ask.qty() < 0) {
+				throw ShopSupport.validation(at + ".qty", "Use zero or more copies.");
+			}
+			if (ask.qty() == 0) {
+				continue;
+			}
+			OfflineLine item = ask.lineId() == null ? null : items.get(ask.lineId());
+			if (item == null) {
+				throw ShopSupport.validation(at + ".lineId", "Pick a line of this sale.");
+			}
+			int taken = taking.merge(item.id(), ask.qty(), Integer::sum);
+			if (taken > item.qty() - back.getOrDefault(item.id(), 0)) {
+				throw ShopErrors.refuse("returnTooMany");
+			}
+			lines.add(new ShopReturns.Line(item.bookId(), item.setId(), item.id(), item.title(), ask.qty(), ask.restock()));
+			copies += ask.qty();
+		}
+		BigDecimal refund = in.refundAmount() == null ? BigDecimal.ZERO : in.refundAmount();
+		if (copies == 0 && refund.signum() == 0) {
+			throw ShopErrors.refuse("returnNothing");
+		}
+		if (refund.compareTo(head.total().subtract(shopReturns.refundedForSale(id))) > 0) {
+			throw ShopErrors.refuse("refundTooHigh");
+		}
+		LocalDate refundedOn = refundDate(in.refundedOn());
+		String note = shopReturns.checkHead(in.reason(), in.note(), in.refundAmount(), in.refundMethod(), refundedOn);
+		String method = refund.signum() > 0 ? in.refundMethod() : null;
+
+		UUID actor = ShopSupport.actorId();
+		for (ShopReturns.Line line : lines) {
+			List<UUID> books = line.bookId() != null ? List.of(line.bookId())
+					: jdbc.queryForList(SET_BOOKS_SQL, UUID.class, line.setId());
+			for (UUID bookId : books) {
+				if (line.bookId() != null && !activeBook(bookId)) {
+					continue;
+				}
+				giveBack(bookId, line.qty(), line.restock(), id, head.saleCode(), actor);
+			}
+		}
+		shopReturns.insert(id, null, in.reason(), note, refund, method, refundedOn, lines, actor);
+		audit.record("SHOP_OFFLINE_SALE_RETURNED", "SHOP_OFFLINE_SALE", id);
+		return detail(id);
+	}
+
+	/**
+	 * One copy batch taken back: the link to the sale shows the copies coming back. A restocked batch is done there; a written-off batch
+	 * then leaves as damaged with no link, so the copies no longer count as still out with the sale.
+	 */
+	private void giveBack(UUID bookId, int qty, boolean restock, UUID saleId, String code, UUID actor) {
+		stock.move(bookId, qty, "OFFLINE_RETURN", null, saleId, code + " returned", actor);
+		if (!restock) {
+			stock.move(bookId, -qty, "DAMAGED", null, null, code + " returned damaged", actor);
+		}
+	}
+
+	/** True when the book is still in the catalogue. A deleted book cannot take stock moves. */
+	private boolean activeBook(UUID bookId) {
+		Integer count = jdbc.queryForObject("select count(*) from shop_books where id = ? and deleted_at is null", Integer.class, bookId);
+		return count != null && count > 0;
+	}
+
+	/** The refund date: the one given (2026-12-19), or today in Dhaka when none is given. */
+	private LocalDate refundDate(String value) {
+		if (value == null || value.isBlank()) {
+			return LocalDate.now(clock.withZone(DHAKA));
+		}
+		try {
+			return LocalDate.parse(value.trim());
+		}
+		catch (DateTimeParseException invalid) {
+			throw ShopSupport.validation("refundedOn", "Use a date like 2026-12-19.");
+		}
+	}
+
+	/** What a delete of the sale would remove: its code and the copies still out. Master Admin only. */
+	@Transactional(readOnly = true)
+	public DeletePreview deletePreview(UUID id) {
+		access.require(Permissions.SHOP_DELETE);
+		List<String> codes = jdbc.query("select sale_code from shop_offline_sales where id = ?", (rs, i) -> rs.getString(1), id);
+		if (codes.isEmpty()) {
+			throw ShopSupport.notFound();
+		}
+		return new DeletePreview(codes.get(0), shopDeletes.copiesOutForSale(id), null);
+	}
+
+	/**
+	 * Deletes a sale. The copies still out go back to the stock when {@code restock} is true; either way the history shows the delete. The
+	 * sale, its lines and its returns are removed, and a snapshot of it is kept for the Master Admin. Master Admin only.
+	 */
+	@Transactional
+	public void delete(UUID id, boolean restock) {
+		access.require(Permissions.SHOP_DELETE);
+		List<SaleTotals> heads = jdbc.query("select sale_code, voided_at, total from shop_offline_sales where id = ? for update",
+				(rs, i) -> new SaleTotals(rs.getString("sale_code"), rs.getTimestamp("voided_at") != null, rs.getBigDecimal("total")), id);
+		if (heads.isEmpty()) {
+			throw ShopSupport.notFound();
+		}
+		SaleTotals head = heads.get(0);
+		OfflineSale sale = detail(id);
+		UUID actor = ShopSupport.actorId();
+		List<CopiesOut> copies = shopDeletes.copiesOutForSale(id);
+		shopDeletes.stockForDelete(copies, restock, true, id, head.saleCode(), actor);
+		shopDeletes.snapshot("OFFLINE_SALE", id, head.saleCode(), head.total(), restock && !copies.isEmpty(), sale, actor);
+		jdbc.update("delete from shop_offline_sales where id = ?", id);
+		audit.record("SHOP_OFFLINE_SALE_DELETED", "SHOP_OFFLINE_SALE", id);
 	}
 
 	/** One page of the sales list, newest sale date first, with the totals of the sales that are not void. */
@@ -299,7 +481,7 @@ public class OfflineSaleService {
 		List<String> rows = named.query(CSV_SQL + " where " + conditions.sql()
 				+ " order by s.sold_on desc, s.created_at desc limit :limit", params, (rs, i) -> csvLine(rs));
 		StringBuilder csv = new StringBuilder("﻿");
-		csv.append("Sale,Date,Buyer,Phone,Method,Copies,Total,Staff,Void,Void reason\r\n");
+		csv.append("Sale,Date,Buyer,Phone,Method,Copies,Total,Subtotal,Sale discount,Refunded,Status,Staff,Void,Void reason\r\n");
 		for (String row : rows) {
 			csv.append(row).append("\r\n");
 		}
@@ -379,7 +561,8 @@ public class OfflineSaleService {
 					line.lineTotal()))
 			.toList();
 		return receipts.render(sale.saleCode(), sale.soldOn(), sale.buyerName(), sale.buyerPhone(), sale.paymentMethod(), lines,
-				sale.listTotal(), sale.total(), sale.voidedAt() != null);
+				sale.listTotal(), sale.subtotal(), sale.saleDiscount(), sale.saleDiscountPercent(), sale.total(), sale.returns(),
+				sale.voidedAt() != null);
 	}
 
 	/** The sale date: required, a date like 2026-12-19, not after today in Dhaka and not more than 365 days back. */
@@ -438,6 +621,91 @@ public class OfflineSaleService {
 	private static boolean validPrice(BigDecimal price) {
 		return price != null && price.signum() >= 0 && price.compareTo(MAX_PRICE) <= 0
 				&& Math.max(price.stripTrailingZeros().scale(), 0) <= 2;
+	}
+
+	/**
+	 * The whole-sale discount: a percent (0.01 to 100, rounded to taka), a taka amount, or a new total. Null means none. The discount
+	 * may not be more than the subtotal (or, for a new total, the total may not be more than the subtotal).
+	 */
+	private static Discount discount(OfflineDiscountInput input, BigDecimal subtotal) {
+		if (input == null) {
+			return new Discount(BigDecimal.ZERO, null);
+		}
+		String kind = upper(input.kind());
+		if (kind == null || !DISCOUNT_KINDS.contains(kind)) {
+			throw ShopSupport.validation("saleDiscount.kind", "Choose a percent, a taka amount or a new total.");
+		}
+		BigDecimal value = input.value();
+		if (value == null) {
+			throw ShopSupport.validation("saleDiscount.value", "This is required.");
+		}
+		if ("PERCENT".equals(kind)) {
+			if (value.compareTo(new BigDecimal("0.01")) < 0 || value.compareTo(new BigDecimal("100")) > 0
+					|| Math.max(value.stripTrailingZeros().scale(), 0) > 2) {
+				throw ShopSupport.validation("saleDiscount.value", "Use a percent from 0.01 to 100 with at most 2 decimals.");
+			}
+			BigDecimal amount = subtotal.multiply(value).divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+			return new Discount(amount, value.setScale(2, RoundingMode.HALF_UP));
+		}
+		if (!validPrice(value)) {
+			throw ShopSupport.validation("saleDiscount.value", "Use an amount from 0 with at most 2 decimals.");
+		}
+		if ("AMOUNT".equals(kind)) {
+			if (value.compareTo(subtotal) > 0) {
+				throw ShopErrors.refuse("discountTooHigh");
+			}
+			return new Discount(value.setScale(2, RoundingMode.HALF_UP), null);
+		}
+		if (value.compareTo(subtotal) > 0) {
+			throw ShopErrors.refuse("discountTooHigh");
+		}
+		return new Discount(subtotal.subtract(value).setScale(2, RoundingMode.HALF_UP), null);
+	}
+
+	/**
+	 * The courier block of a sale, checked as checkout checks an address: text limits, a normalised phone, an active courier when one is
+	 * picked, and the amount to collect from 0 up to the total. Null when the sale is not sent by courier.
+	 */
+	private CourierRow courier(OfflineCourierInput input, BigDecimal total) {
+		if (input == null) {
+			return null;
+		}
+		if (input.collectAmount() == null) {
+			throw ShopErrors.refuse("courierMissing");
+		}
+		String name = ShopSupport.text(input.name(), "courier.name", 120, true);
+		String phone = courierPhone(input.phone());
+		String district = ShopSupport.text(input.district(), "courier.district", 60, true);
+		String area = ShopSupport.text(input.area(), "courier.area", 120, false);
+		String addressLine = ShopSupport.text(input.addressLine(), "courier.addressLine", 300, true);
+		if (input.courierId() != null && !activeCourier(input.courierId())) {
+			throw ShopSupport.validation("courier.courierId", "Choose an active courier.");
+		}
+		BigDecimal collect = input.collectAmount();
+		if (!validPrice(collect) || collect.compareTo(total) > 0) {
+			throw ShopSupport.validation("courier.collectAmount", "Use an amount from 0 up to the total.");
+		}
+		return new CourierRow(name, phone, district, area, addressLine, input.courierId(), collect.setScale(2, RoundingMode.HALF_UP));
+	}
+
+	/** The phone as checkout normalises it (+8801… or 01…), or a field error. */
+	private static String courierPhone(String value) {
+		if (value == null || value.isBlank()) {
+			throw ShopSupport.validation("courier.phone", "This is required.");
+		}
+		try {
+			return PhoneNumbers.normalize(value);
+		}
+		catch (ApiException invalid) {
+			throw ShopSupport.validation("courier.phone", "Enter a valid phone number.");
+		}
+	}
+
+	/** True when the courier exists, is active and is not deleted. */
+	private boolean activeCourier(UUID courierId) {
+		Integer count = jdbc.queryForObject("select count(*) from shop_couriers where id = ? and active and deleted_at is null",
+				Integer.class, courierId);
+		return count != null && count > 0;
 	}
 
 	/** Each line with its title and the price it lists at now. A missing book or set is a 404. */
@@ -585,32 +853,84 @@ public class OfflineSaleService {
 		return value == null || value.isBlank() ? null : value.trim().toUpperCase(Locale.ROOT);
 	}
 
-	private static OfflineLine line(ResultSet rs) throws SQLException {
+	private static OfflineLine line(ResultSet rs, int returnedQty) throws SQLException {
 		return new OfflineLine(rs.getObject("id", UUID.class), rs.getObject("book_id", UUID.class), rs.getObject("set_id", UUID.class),
 				rs.getString("title"), rs.getInt("qty"), rs.getBigDecimal("unit_price"), rs.getBigDecimal("list_price"),
-				rs.getBigDecimal("line_total"));
+				rs.getBigDecimal("line_total"), returnedQty);
 	}
 
-	private static OfflineSale sale(ResultSet rs, List<OfflineLine> lines) throws SQLException {
+	/** The sale header. A sale written before the discount columns has no subtotal: its total is the subtotal. */
+	private static OfflineSale sale(ResultSet rs, List<OfflineLine> lines, Integer weight, List<ShopReturns.View> returns,
+			BigDecimal refunded) throws SQLException {
+		BigDecimal subtotal = rs.getBigDecimal("subtotal") == null ? rs.getBigDecimal("total") : rs.getBigDecimal("subtotal");
+		OfflineCourier courier = rs.getBoolean("ship_by_courier") ? new OfflineCourier(rs.getString("ship_name"),
+				rs.getString("ship_phone"), rs.getString("ship_district"), rs.getString("ship_area"), rs.getString("ship_address"),
+				rs.getObject("courier_id", UUID.class), rs.getString("courier_name"), rs.getBigDecimal("collect_amount"), weight) : null;
+		int sold = lines.stream().mapToInt(OfflineLine::qty).sum();
+		int back = lines.stream().mapToInt(OfflineLine::returnedQty).sum();
 		return new OfflineSale(rs.getObject("id", UUID.class), rs.getString("sale_code"), rs.getObject("sold_on", LocalDate.class),
 				rs.getString("buyer_name"), rs.getString("buyer_phone"), rs.getString("payment_method"), rs.getString("note"),
 				rs.getBigDecimal("list_total"), rs.getBigDecimal("total"), rs.getInt("item_count"), rs.getObject("created_by", UUID.class),
 				rs.getString("created_by_name"), instant(rs, "created_at"), instant(rs, "voided_at"), rs.getString("voided_by_name"),
-				rs.getString("void_reason"), lines);
+				rs.getString("void_reason"), lines, subtotal, rs.getBigDecimal("sale_discount"),
+				rs.getBigDecimal("sale_discount_percent"), courier, rowStatus(instant(rs, "voided_at") != null, sold, back), returns,
+				refunded);
 	}
 
 	private static OfflineSaleRow row(ResultSet rs) throws SQLException {
+		boolean voided = rs.getTimestamp("voided_at") != null;
 		return new OfflineSaleRow(rs.getObject("id", UUID.class), rs.getString("sale_code"), rs.getObject("sold_on", LocalDate.class),
 				rs.getString("buyer_name"), rs.getString("payment_method"), rs.getBigDecimal("total"), rs.getInt("item_count"),
-				rs.getString("created_by_name"), rs.getTimestamp("voided_at") != null);
+				rs.getString("created_by_name"), voided,
+				rowStatus(voided, rs.getInt("sold_copies"), rs.getInt("returned_copies")));
+	}
+
+	/**
+	 * The weight of a sale in grams: each book's weight times its copies, a set counting each of its books. Null when no book of the sale
+	 * has a weight.
+	 */
+	private Integer weightGrams(UUID saleId) {
+		List<Integer> parts = jdbc.query("""
+				select i.qty, b.weight_grams from shop_offline_sale_items i join shop_books b on b.id = i.book_id
+				where i.sale_id = ? and i.book_id is not null
+				union all
+				select i.qty, b.weight_grams from shop_offline_sale_items i join shop_set_books sb on sb.set_id = i.set_id
+				join shop_books b on b.id = sb.book_id where i.sale_id = ? and i.set_id is not null
+				""", (rs, i) -> {
+					Integer grams = rs.getObject("weight_grams", Integer.class);
+					return grams == null ? null : grams * rs.getInt("qty");
+				}, saleId, saleId);
+		int sum = 0;
+		boolean known = false;
+		for (Integer part : parts) {
+			if (part != null) {
+				sum += part;
+				known = true;
+			}
+		}
+		return known ? sum : null;
+	}
+
+	/** CANCELLED when voided; RETURNED when every copy came back; PARTLY_RETURNED when some did; else ACTIVE. */
+	static String rowStatus(boolean voided, int sold, int returned) {
+		if (voided) {
+			return "CANCELLED";
+		}
+		if (returned <= 0) {
+			return "ACTIVE";
+		}
+		return returned >= sold ? "RETURNED" : "PARTLY_RETURNED";
 	}
 
 	private static String csvLine(ResultSet rs) throws SQLException {
+		boolean voided = rs.getTimestamp("voided_at") != null;
 		return String.join(",", cell(rs.getString("sale_code")), cell(rs.getObject("sold_on", LocalDate.class).toString()),
 				cell(rs.getString("buyer_name")), cell(rs.getString("buyer_phone")), cell(rs.getString("payment_method")),
 				cell(String.valueOf(rs.getInt("item_count"))), cell(rs.getBigDecimal("total").toPlainString()),
-				cell(rs.getString("staff_name")), cell(rs.getTimestamp("voided_at") == null ? "no" : "yes"),
-				cell(rs.getString("void_reason")));
+				cell(rs.getBigDecimal("subtotal").toPlainString()), cell(rs.getBigDecimal("sale_discount").toPlainString()),
+				cell(rs.getBigDecimal("refunded").toPlainString()),
+				cell(rowStatus(voided, rs.getInt("sold_copies"), rs.getInt("returned_copies"))),
+				cell(rs.getString("staff_name")), cell(voided ? "yes" : "no"), cell(rs.getString("void_reason")));
 	}
 
 	/** A CSV cell: quoted when it needs it, and a leading formula sign is neutralised so a spreadsheet does not run it. */
@@ -647,6 +967,15 @@ public class OfflineSaleService {
 	private record Item(UUID bookId, UUID setId, String title, BigDecimal listPrice, int qty, BigDecimal unitPrice) {
 	}
 
+	/** The whole-sale discount in taka, and the percent when it was typed as one. */
+	private record Discount(BigDecimal amount, BigDecimal percent) {
+	}
+
+	/** A courier block as it is stored, checked. */
+	private record CourierRow(String name, String phone, String district, String area, String addressLine, UUID courierId,
+			BigDecimal collectAmount) {
+	}
+
 	private record SetRow(String title, BigDecimal price) {
 	}
 
@@ -654,6 +983,10 @@ public class OfflineSaleService {
 	}
 
 	private record SaleHead(String saleCode, Instant voidedAt) {
+	}
+
+	/** The code, whether it is cancelled, and the total of a sale, read under a lock for a return or a delete. */
+	private record SaleTotals(String saleCode, boolean voided, BigDecimal total) {
 	}
 
 }
