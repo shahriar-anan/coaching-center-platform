@@ -260,6 +260,33 @@ describe("LandingPage", () => {
     expect(player).toHaveAttribute("src", expect.stringContaining("https://www.youtube-nocookie.com/embed/abcDEF12345?autoplay=1"));
   });
 
+  it("the hero says Live now, with the exam name, while an exam is on, and counts down before it starts", async () => {
+    const at = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+    const exam = (id: string, titleEn: string, start: number, end: number) => ({ id, examType: "MCQ", titleEn, titleBn: titleEn, liveAt: at(start), endAt: at(end) });
+    mockApi({
+      "GET /api/v1/public/live-exam-categories": tree,
+      "GET /api/v1/public/live-exams": ({ url }: { url: URL }) => ({
+        content: url.searchParams.get("examType") === "MCQ" ? [exam("now", "Exam on air", -10, 30)] : [],
+        page: 0, size: 5, totalElements: 1, totalPages: 1,
+      }),
+    });
+    const { unmount } = renderWithProviders(<LandingPage />, { user: null, locale: "en" });
+    expect(await screen.findByText(en.nextExamLive)).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 2, name: "Exam on air" }).length).toBeGreaterThan(0);
+    expect(screen.queryByText(en.nextExamDays)).not.toBeInTheDocument();
+    unmount();
+
+    mockApi({
+      "GET /api/v1/public/live-exam-categories": tree,
+      "GET /api/v1/public/live-exams": ({ url }: { url: URL }) => ({
+        content: url.searchParams.get("examType") === "MCQ" ? [exam("later", "Exam later", 120, 180)] : [],
+        page: 0, size: 5, totalElements: 1, totalPages: 1,
+      }),
+    });
+    renderWithProviders(<LandingPage />, { user: null, locale: "en" });
+    expect(await screen.findByText(en.nextExamDays)).toBeInTheDocument();
+  });
+
   it("lists upcoming MCQ exams from the API", async () => {
     const exam = {
       id: "e1",

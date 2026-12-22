@@ -7,7 +7,7 @@ import { staffHref } from "@/lib/config";
 import { examPath } from "@/components/student/catalog/catalog-helpers";
 import { useUpcomingExams, type UpcomingExam } from "@/lib/api/exam/catalog";
 import { useHomepageVideo, type HomepageVideo } from "@/lib/api/site/homepage-video";
-import { formatNumber, pickTitle } from "@/lib/format";
+import { formatNumber, formatRelative, pickTitle } from "@/lib/format";
 import { useServerNow } from "@/lib/time/clock";
 import { nextExams } from "@/components/student/landing/landing-data";
 import { useLocale } from "@/i18n/locale-context";
@@ -119,6 +119,11 @@ function pad(value: number, locale: "en" | "bn") {
 function NextExamCard({ exam, liveAt }: { exam: UpcomingExam; liveAt: string }) {
   const { t, locale } = useLocale();
   const now = useServerNow(30_000);
+  // Once the start has passed (and the window has not closed) the exam is live: the card says so instead of counting zeros.
+  const endsAt = exam.endAt ? Date.parse(exam.endAt) : null;
+  if (Date.parse(liveAt) <= now && (endsAt === null || endsAt > now)) {
+    return <LiveExamCard exam={exam} left={endsAt === null ? null : endsAt - now} />;
+  }
   const left = Math.max(0, Date.parse(liveAt) - now);
   const parts = [
     { key: "nextExamDays", value: Math.floor(left / 86_400_000) },
@@ -143,6 +148,38 @@ function NextExamCard({ exam, liveAt }: { exam: UpcomingExam; liveAt: string }) 
         className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-control bg-action px-5 text-label font-bold text-on-action fx-transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {t("landing.nextExamCta")}
+      </Link>
+    </div>
+  );
+}
+
+/** The card for an exam that is on now: a pulsing "Live now" tag, the exam name, how long the window has left, and a button in. */
+function LiveExamCard({ exam, left }: { exam: UpcomingExam; left: number | null }) {
+  const { t, locale } = useLocale();
+  return (
+    <div className="relative w-full overflow-hidden rounded-2xl bg-card p-5 text-text shadow-elev-3 md:ms-auto md:max-w-md md:p-6">
+      {/* A soft red wash along the top edge, so the card reads as on air next to the calm upcoming card. */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-danger" />
+      <p className="inline-flex items-center gap-2 rounded-full bg-danger/10 px-3 py-1 text-label font-extrabold uppercase tracking-wide text-danger">
+        <span aria-hidden="true" className="relative flex size-2.5">
+          <span className="absolute inline-flex size-full rounded-full bg-danger opacity-75 motion-safe:animate-ping" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-danger" />
+        </span>
+        {t("landing.nextExamLive")}
+      </p>
+      <h2 className="mt-3 line-clamp-2 font-display text-xl font-extrabold leading-snug md:text-2xl">{pickTitle(exam, locale)}</h2>
+      {left !== null ? (
+        <p role="timer" className="mt-2 text-body text-muted">
+          {t("landing.nextExamEnds", { time: formatRelative(left, locale) })}
+        </p>
+      ) : null}
+      <Link
+        href={examPath(exam.id)}
+        prefetch
+        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-danger px-5 text-label font-bold text-on-action fx-transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        {t("landing.nextExamLiveCta")}
+        <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
       </Link>
     </div>
   );

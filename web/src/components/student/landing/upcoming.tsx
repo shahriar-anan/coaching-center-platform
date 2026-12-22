@@ -75,7 +75,9 @@ function Spotlight({ exam, liveAt, now }: { exam: UpcomingExam; liveAt: string; 
   const packageName = pickTitle({ titleEn: exam.moduleTitleEn ?? "", titleBn: exam.moduleTitleBn ?? "" }, locale);
   const days = daysUntil(liveAt, now);
   let relative: string | null = null;
-  if (days === 0) {
+  if (Date.parse(liveAt) <= now && (!exam.endAt || Date.parse(exam.endAt) > now)) {
+    relative = t("landing.nextExamLive");
+  } else if (days === 0) {
     relative = t("catalog.routine.today");
   } else if (days === 1) {
     relative = t("catalog.routine.tomorrow");

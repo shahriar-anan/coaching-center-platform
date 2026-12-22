@@ -161,12 +161,14 @@ export function LandingCourses() {
 
   return (
     <Section id="landing-courses" title={title} subtitle={subtitle} align="center">
-      <div className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-card p-3 md:flex-row md:items-center md:justify-between">
+      <div className="mb-6 flex flex-col gap-3 rounded-card border border-border bg-card p-3 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
+        {/* An empty first column keeps the tabs centred while the Free and Paid toggles stay at the far end. */}
+        <div aria-hidden="true" className="hidden md:block" />
         {/* On a phone the tabs are a grid, All across the full width and the categories two by two, so nothing scrolls. From 768 px they sit in one row and wrap if a name is long. */}
         <div
           role="group"
           aria-label={t("landing.courseCategoryLabel")}
-          className="grid grid-cols-2 gap-2 md:flex md:min-w-0 md:flex-wrap"
+          className="grid grid-cols-2 gap-2 md:flex md:min-w-0 md:flex-wrap md:justify-center"
         >
           <Tab wide label={t("landing.courseViewAll")} on={active === null} onClick={() => setSelected(null)} />
           {tabs.map((tab) => (
@@ -176,7 +178,7 @@ export function LandingCourses() {
         <div
           role="group"
           aria-label={t("landing.courseViewLabel")}
-          className="grid grid-cols-2 gap-2 border-t border-border pt-3 md:flex md:shrink-0 md:items-center md:border-s md:border-t-0 md:ps-4 md:pt-0"
+          className="grid grid-cols-2 gap-2 border-t border-border pt-3 md:flex md:shrink-0 md:items-center md:justify-self-end md:border-s md:border-t-0 md:ps-4 md:pt-0"
         >
           <PriceToggle label={t("landing.courseViewFree")} on={price === "free"} onClick={() => setPrice(price === "free" ? null : "free")} />
           <PriceToggle label={t("landing.courseViewPaid")} on={price === "paid"} onClick={() => setPrice(price === "paid" ? null : "paid")} />
