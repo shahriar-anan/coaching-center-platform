@@ -65,3 +65,4 @@
   Decisions: cash summary stays a bare sales-only array (contract 3.5 "refunds" key dropped: it would change the shape the web reads; offline refunds show in Finance);
   StaffDailySummaryJob offline refunds: not added (record for later). A2: refund-only on any status allowed as the contract says; web hides it where wrong.
   Known test churn for phase 5: LmsDraftValidationIT/LmsCourseDraftIT/LmsPublishIT/LmsUploadIT fixtures need plannedClasses/plannedExams numbers.
+- 23 Dec 2026: wave 2 launched from 83e93db5 in F:\cc-wt\cr-w1..w3. Agent ids: W1 a2ff5c6068c7455ef, W2 a4769240e4f8d5ad6, W3 a48a2c33c18b88e05.
