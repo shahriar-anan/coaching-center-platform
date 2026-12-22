@@ -86,7 +86,12 @@ export function OfflineSalesPage() {
     {
       key: "status",
       header: t("shopOffline.status.label"),
-      cell: (row) => (row.voided ? <Pill tone="warn">{t("shopOffline.status.VOID")}</Pill> : null),
+      cell: (row) =>
+        row.status === "ACTIVE" ? null : (
+          <Pill tone={row.status === "CANCELLED" ? "warn" : row.status === "PARTLY_RETURNED" ? "accent" : "muted"}>
+            {t(`shopOffline.status.${row.status}`)}
+          </Pill>
+        ),
     },
   ];
 
@@ -143,7 +148,7 @@ export function OfflineSalesPage() {
           <Select value={filter.status ?? "ALL"} onChange={(event) => update({ status: event.target.value as OfflineFilter["status"] })}>
             <option value="ALL">{t("shopOffline.all")}</option>
             <option value="ACTIVE">{t("shopOffline.status.ACTIVE")}</option>
-            <option value="VOID">{t("shopOffline.status.VOID")}</option>
+            <option value="VOID">{t("shopOffline.status.CANCELLED")}</option>
           </Select>
         </Field>
         <div className="grid gap-1.5">

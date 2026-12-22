@@ -71,6 +71,22 @@ function DeleteForm({
     return <p className="text-body text-muted">{t("shopReturns.deleteLoading")}</p>;
   }
 
+  // Without the preview the copies still out are unknown, so the delete is not offered.
+  if (!preview) {
+    return (
+      <div className="grid gap-4">
+        <p role="alert" className="text-meta text-danger">
+          {t("shopReturns.deleteNoPreview")}
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            {t("shopReturns.cancel")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4">
       {hasCopies ? (

@@ -56,6 +56,7 @@ const shopReturns = {
   deleteSaleButton: "বিক্রি মুছে ফেলুন",
   deleteOrderButton: "অর্ডার মুছে ফেলুন",
   deleteLoading: "কী কী মুছে যাবে, তা দেখা হচ্ছে…",
+  deleteNoPreview: "কী কী মুছে যাবে, তা যাচাই করা যায়নি। বন্ধ করে আবার চেষ্টা করুন।",
   restockTick: "{count}টি কপি আবার স্টকে যোগ করুন",
   restockList: "এখনও বাইরে আছে এমন কপি",
   restockItem: "{title} × {qty}",

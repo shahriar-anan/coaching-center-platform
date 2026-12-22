@@ -53,9 +53,10 @@ const shopReturns = {
     "The sale leaves the sales list, the CSV export, the cash summary and the Finance totals. A copy of the sale is kept in the records, and the Activity page keeps a line with its code.",
   deleteOrderBody:
     "The order leaves the orders list, the reports and the Finance totals, with its payments and returns. Student notices about it stay, without a link. A copy of the order is kept in the records, and the Activity page keeps a line with its code.",
-  deleteSaleButton: "Delete Sale",
-  deleteOrderButton: "Delete Order",
+  deleteSaleButton: "Delete sale",
+  deleteOrderButton: "Delete order",
   deleteLoading: "Checking what would be removed…",
+  deleteNoPreview: "Could not check what would be removed. Close this and try again.",
   restockTick: "Put the {count} copies back in stock",
   restockList: "Copies still out",
   restockItem: "{title} × {qty}",
